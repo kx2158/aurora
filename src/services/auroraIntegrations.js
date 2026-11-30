@@ -244,6 +244,18 @@ export async function initIntegrations() {
     watch(() => [state.weather?.city, state.weather?.enabled, state.weather?.fahrenheit], startWeather);
     watch(() => sysInfo.value, trackMedia);
     watch(() => state.medialink?.enabled, startMediaPoll);
+    // nvidia-smi is only started while the chatbox shows GPU or VRAM
+    const syncGpu = () => {
+        const c = state.components;
+        const want = !!(chatboxEnabled.value && c?.enabled && (c.gpu || c.vram));
+        try {
+            AppApi.NeonWantGpu?.(want);
+        } catch {
+            // older build
+        }
+    };
+    watch(() => [chatboxEnabled.value, state.components?.enabled, state.components?.gpu, state.components?.vram], syncGpu);
+    syncGpu();
     startMediaPoll();
     registerComposer(compose);
     startWeather();

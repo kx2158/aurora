@@ -38,6 +38,18 @@ function saveStore() {
     configRepository.setString(KEY_STORE, JSON.stringify(moduleData));
 }
 
+/** The once-a-second event poll only runs while at least one module is on. */
+function syncPoll() {
+    const need = modules.value.some((m) => m.enabled && !m.error);
+    if (need && !timer) {
+        last = { world: null, song: null, friends: null };
+        timer = setInterval(pollEvents, 1000);
+    } else if (!need && timer) {
+        clearInterval(timer);
+        timer = null;
+    }
+}
+
 function emit(event, payload) {
     for (const l of listeners.get(event) || []) {
         try {
@@ -144,7 +156,7 @@ export async function initModules() {
         modules.value = [];
     }
     modules.value.forEach(startModule);
-    timer = setInterval(pollEvents, 1000);
+    syncPoll();
 }
 
 /** Installs (or updates) a module from its source text. Returns the entry; throws a plain Error when it will not load. */
@@ -175,6 +187,7 @@ export function installModule(source) {
     entry.enabled = true;
     if (!existing) modules.value.push(entry);
     startModule(entry);
+    syncPoll();
     saveList();
     return entry;
 }
@@ -184,12 +197,14 @@ export function setModuleEnabled(id, on) {
     if (!m) return;
     m.enabled = !!on;
     startModule(m);
+    syncPoll();
     saveList();
 }
 
 export function removeModule(id) {
     stopModule(id);
     modules.value = modules.value.filter((m) => m.id !== id);
+    syncPoll();
     delete moduleOpts[id];
     delete moduleData[id];
     saveList();

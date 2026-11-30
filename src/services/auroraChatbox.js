@@ -250,10 +250,16 @@ async function refreshSysInfo() {
         sysInfo.value = {};
     }
 }
+// the system info call is fairly heavy (window, media, network...), so ask for it often only while the chatbox needs it
+const SYS_FAST_MS = 3000;
+const SYS_SLOW_MS = 12000;
 function startSysInfo() {
-    clearInterval(sysTimer);
-    refreshSysInfo();
-    sysTimer = setInterval(refreshSysInfo, 3000);
+    clearTimeout(sysTimer);
+    const run = async () => {
+        await refreshSysInfo();
+        sysTimer = setTimeout(run, chatboxEnabled.value ? SYS_FAST_MS : SYS_SLOW_MS);
+    };
+    run();
 }
 
 export function setChatboxNotify(v) {

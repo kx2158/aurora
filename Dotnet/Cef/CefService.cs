@@ -67,6 +67,15 @@ namespace VRCX
             cefSettings.CefCommandLineArgs.Add("unsafely-disable-devtools-self-xss-warnings");
             cefSettings.CefCommandLineArgs.Add("do-not-de-elevate"); // fix program failing to start when running as admin
 
+            // less background work and fewer helper processes (nothing here changes what the app does)
+            cefSettings.CefCommandLineArgs.Add("disable-background-networking");
+            cefSettings.CefCommandLineArgs.Add("disable-component-update");
+            cefSettings.CefCommandLineArgs.Add("disable-domain-reliability");
+            cefSettings.CefCommandLineArgs.Add("disable-sync");
+            cefSettings.CefCommandLineArgs.Add("no-pings");
+            cefSettings.CefCommandLineArgs.Add("metrics-recording-only");
+            cefSettings.CefCommandLineArgs["disable-features"] = "AudioServiceOutOfProcess,Translate,MediaRouter,OptimizationHints";
+
             if (WebApi.ProxySet)
             {
                 cefSettings.CefCommandLineArgs["proxy-server"] = WebApi.ProxyUrl;

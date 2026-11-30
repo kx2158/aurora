@@ -12,6 +12,10 @@ namespace VRCX
             return "{}";
         }
 
+        public void NeonWantGpu(bool want)
+        {
+        }
+
         public string GetNeonMedia()
         {
             return "{}";

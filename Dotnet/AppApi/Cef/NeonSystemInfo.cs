@@ -206,6 +206,15 @@ namespace VRCX
             result["netUpKb"] = (int)Math.Max(0, _neonUpKb);
         }
 
+        private static volatile bool _neonWantGpu;
+
+        /// <summary>The GPU numbers cost a helper process every few seconds, so they are only read while an integration shows them.</summary>
+        public void NeonWantGpu(bool want)
+        {
+            _neonWantGpu = want;
+            if (!want) { _neonGpu = -1; _neonVram = -1; }
+        }
+
         private static long _neonGpuChecked;
         private static int _neonGpu = -1, _neonVram = -1;
 
@@ -213,6 +222,8 @@ namespace VRCX
         private static void AddGpu(Dictionary<string, object> result)
         {
             var now = Environment.TickCount64;
+            if (!_neonWantGpu)
+                return;
             if (now - _neonGpuChecked > 5000)
             {
                 _neonGpuChecked = now;

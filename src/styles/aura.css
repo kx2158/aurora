@@ -577,8 +577,7 @@
 :root:is([data-theme='aura'], [data-theme='auradark']) .a-card,
 :root:is([data-theme='aura'], [data-theme='auradark']) .au-glass {
     background: var(--aura-glass) !important;
-    -webkit-backdrop-filter: var(--aura-blur);
-    backdrop-filter: var(--aura-blur);
+    /* no backdrop blur here: the page behind is a flat colour, so it showed nothing but cost the GPU on every card */
     box-shadow:
         inset 0 1px 0 var(--aura-edge),
         0 24px 60px -34px var(--aura-shadow) !important;
@@ -1755,4 +1754,15 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.001ms !important;
     }
+}
+
+/* Decorative loops stop while Aura is not the window you are using (for example while you play), so they cost nothing then. */
+:root[data-aura-away] .orb-pulse,
+:root[data-aura-away] .aura-login-bg i,
+:root[data-aura-away] .aura-login-star,
+:root[data-aura-away] .aura-login-spark,
+:root[data-aura-away] [class*='sheen'],
+:root[data-aura-away] [class*='sheen']::before,
+:root[data-aura-away] [class*='sheen']::after {
+    animation-play-state: paused !important;
 }

@@ -5,9 +5,10 @@
  */
 import { reactive, ref, watch } from 'vue';
 
+import { visibleIndexes } from './chatboxPages';
 import configRepository from './config';
 import { revealText } from './chatboxTypeout';
-import { chatboxEnabled, chatboxNudge, chatboxPages, chatboxPageSlots, registerComposer, renderChatbox, sysInfo } from './auroraChatbox';
+import { chatboxEnabled, chatboxNudge, chatboxPageHidden, chatboxStatusHidden, chatboxPages, chatboxPageSlots, registerComposer, renderChatbox, sysInfo } from './auroraChatbox';
 import { useGameStore, useLocationStore } from '../stores';
 
 const KEY = 'Neon_integrations';
@@ -578,14 +579,26 @@ function compose(counter = 0, reveal = null) {
         (slot === 'top' ? top : slot === 'bottom' ? bottom : rotate).push(line);
     };
     if (!loaded) {
-        return maskStatus(renderChatbox(chatboxPages.value[counter % chatboxPages.value.length] || ''), reveal);
+        if (chatboxStatusHidden.value) {
+            return '';
+        }
+        const shown = visibleIndexes(chatboxPageHidden.value, chatboxPages.value.length);
+        return shown.length ? maskStatus(renderChatbox(chatboxPages.value[shown[counter % shown.length]] || ''), reveal) : '';
     }
     for (const def of INTEGRATIONS) {
         if (!state[def.id]?.enabled) {
             continue;
         }
         if (def.id === 'status') {
-            chatboxPages.value.forEach((page, i) => put(chatboxPageSlots.value[i] || 'rotate', maskStatus(renderChatbox(page), reveal)));
+            if (chatboxStatusHidden.value) {
+                continue;
+            }
+            chatboxPages.value.forEach((page, i) => {
+                if (chatboxPageHidden.value[i]) {
+                    return;
+                }
+                put(chatboxPageSlots.value[i] || 'rotate', maskStatus(renderChatbox(page), reveal));
+            });
         } else {
             put(state[def.id].slot, lineFor(def.id, ''));
         }

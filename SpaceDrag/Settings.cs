@@ -21,6 +21,18 @@ public sealed class DragSettings
     [JsonPropertyName("allowVertical")] public bool AllowVertical { get; set; } = true;
     /// <summary>Comfort mode: the world moves in small steps instead of continuously, which is easier on the stomach.</summary>
     [JsonPropertyName("comfort")] public bool Comfort { get; set; } = false;
+    /// <summary>Hand tracking: the telephone hand (thumb and little finger out) turns you around while you hold it.</summary>
+    [JsonPropertyName("rotate")] public bool Rotate { get; set; } = true;
+    /// <summary>"left" or "right": which hand's telephone gesture turns you.</summary>
+    [JsonPropertyName("rotateHand")] public string RotateHand { get; set; } = "right";
+    /// <summary>How far you turn for one degree the hand swings around you. 1 is 1:1.</summary>
+    [JsonPropertyName("rotateMultiplier")] public double RotateMultiplier { get; set; } = 1.0;
+    /// <summary>When on and a base position is saved, a reset (and SteamVR resetting the play space) goes back to the base.</summary>
+    [JsonPropertyName("keepBase")] public bool KeepBase { get; set; } = true;
+    /// <summary>Each increase saves the current play space position as the base.</summary>
+    [JsonPropertyName("setBaseCounter")] public int SetBaseCounter { get; set; } = 0;
+    /// <summary>Each increase forgets the saved base.</summary>
+    [JsonPropertyName("clearBaseCounter")] public int ClearBaseCounter { get; set; } = 0;
     /// <summary>Each increase asks the helper to put the play space back where SteamVR has it.</summary>
     [JsonPropertyName("resetCounter")] public int ResetCounter { get; set; } = 0;
 
@@ -37,6 +49,12 @@ public sealed class DragSettings
             Multiplier = double.IsFinite(Multiplier) ? Math.Clamp(Multiplier, MinMultiplier, MaxMultiplier) : 1.0,
             AllowVertical = AllowVertical,
             Comfort = Comfort,
+            Rotate = Rotate,
+            RotateHand = (RotateHand ?? "right").ToLowerInvariant() is "left" ? "left" : "right",
+            RotateMultiplier = double.IsFinite(RotateMultiplier) ? Math.Clamp(RotateMultiplier, 0.25, 4.0) : 1.0,
+            KeepBase = KeepBase,
+            SetBaseCounter = SetBaseCounter,
+            ClearBaseCounter = ClearBaseCounter,
             ResetCounter = ResetCounter
         };
     }

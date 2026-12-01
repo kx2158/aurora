@@ -6,6 +6,9 @@
                 <p class="nx-meta">{{ t('view.chatbox.subtitle') }}</p>
             </div>
             <div class="nx-switch">
+                <button type="button" class="nx-chip" :class="{ on: chatboxStatusHidden }" :title="t('view.chatbox.hide_status_hint')" @click="setChatboxStatusHidden(!chatboxStatusHidden)">
+                    {{ chatboxStatusHidden ? t('view.chatbox.show_status') : t('view.chatbox.hide_status') }}
+                </button>
                 <span class="nx-meta">{{ chatboxEnabled ? 'LIVE' : 'OFF' }}</span>
                 <Switch :model-value="chatboxEnabled" :ariaLabel="t('view.chatbox.title')" @update:modelValue="setChatboxEnabled" />
             </div>
@@ -82,8 +85,12 @@
                     <p v-if="def.id === 'status'" class="nx-meta nx-full">{{ t('view.chatbox.status_hint') }}</p>
                     <div v-if="def.id === 'status'" class="nx-full nx-pages-in">
                 <h2 class="nx-h2">{{ t('view.chatbox.pages') }}</h2>
-                <div v-for="(page, i) in pages" :key="i" class="nx-page" :class="{ active: i === activeIndex }">
+                <div v-for="(page, i) in pages" :key="i" class="nx-page" :class="{ active: i === activeIndex, dim: hiddenOf(i) }">
                     <span class="nx-num">{{ i + 1 }}</span>
+                    <span class="nx-order">
+                        <button type="button" class="nx-x" :disabled="i === 0" :aria-label="t('view.chatbox.move_up')" @click="movePage(i, i - 1)">&uarr;</button>
+                        <button type="button" class="nx-x" :disabled="i === pages.length - 1" :aria-label="t('view.chatbox.move_down')" @click="movePage(i, i + 1)">&darr;</button>
+                    </span>
                     <Input
                         :model-value="page"
                         maxlength="144"
@@ -101,6 +108,15 @@
                             {{ sl.toUpperCase() }}
                         </button>
                     </span>
+                    <button
+                        type="button"
+                        class="nx-pill"
+                        :class="{ on: !hiddenOf(i) }"
+                        :aria-pressed="!hiddenOf(i)"
+                        :title="t('view.chatbox.page_visible_hint')"
+                        @click="toggleHidden(i)">
+                        {{ hiddenOf(i) ? t('view.chatbox.page_hidden') : t('view.chatbox.page_shown') }}
+                    </button>
                     <button type="button" class="nx-x" :aria-label="t('common.actions.delete')" @click="removePage(i)">x</button>
                 </div>
                 <button v-if="pages.length < 12" type="button" class="nx-add" @click="addPage">+ {{ t('view.chatbox.add_page') }}</button>
@@ -142,6 +158,8 @@
                         :model-value="chatboxTypingIndicator"
                         :ariaLabel="t('view.chatbox.typing_indicator')"
                         @update:modelValue="setChatboxTypingIndicator" />
+                    <label class="nx-meta">{{ t('view.chatbox.tw_indicator') }}</label>
+                    <Switch :model-value="chatboxTwIndicator" :ariaLabel="t('view.chatbox.tw_indicator')" @update:modelValue="setChatboxTwIndicator" />
                     <label class="nx-meta">{{ t('view.chatbox.anim_speed') }}</label>
                     <Input
                         type="number"
@@ -199,6 +217,8 @@
     import {
         afkMinutes,
         chatboxEnabled,
+        chatboxStatusHidden,
+        setChatboxStatusHidden,
         chatboxAnimMs,
         chatboxLive,
         chatboxPad,
@@ -209,12 +229,15 @@
         setTypewriterTimes,
         chatboxNoBg,
         chatboxTypingIndicator,
+        chatboxTwIndicator,
+        setChatboxTwIndicator,
         chatboxInterval,
         chatboxNotify,
         chatboxPageIndex,
         chatboxPreview,
         chatboxPages,
         chatboxPageSlots,
+        chatboxPageHidden,
         initChatbox,
         renderChatbox,
         sendChatboxNow,
@@ -233,6 +256,7 @@
         setTyping
     } from '@/services/auroraChatbox';
     import { friendlyApp, initIntegrations, INTEGRATIONS, mediaSessions, setEnabled, setOption, setSlot, state } from '@/services/auroraIntegrations';
+    import { moveItem } from '@/services/chatboxPages';
     import { devUnlocked } from '@/services/devLock';
     import { useGameStore } from '@/stores';
 
@@ -271,19 +295,35 @@
         slots[i] = sl;
         setChatboxPages([...pages.value], slots);
     }
+    function hiddenOf(i) {
+        return chatboxPageHidden.value[i] === true;
+    }
+    function toggleHidden(i) {
+        const next = [...chatboxPageHidden.value];
+        next[i] = !next[i];
+        setChatboxPages([...pages.value], chatboxPageSlots.value, next);
+    }
+    function movePage(from, to) {
+        setChatboxPages(
+            moveItem(pages.value, from, to),
+            moveItem(chatboxPageSlots.value, from, to),
+            moveItem(chatboxPageHidden.value, from, to)
+        );
+    }
     function editPage(i, v) {
         const next = [...pages.value];
         next[i] = v;
         setChatboxPages(next);
     }
     function addPage() {
-        setChatboxPages([...pages.value, ''], [...chatboxPageSlots.value, 'rotate']);
+        setChatboxPages([...pages.value, ''], [...chatboxPageSlots.value, 'rotate'], [...chatboxPageHidden.value, false]);
         focused.value = pages.value.length - 1;
     }
     function removePage(i) {
         setChatboxPages(
             pages.value.filter((_, idx) => idx !== i),
-            chatboxPageSlots.value.filter((_, idx) => idx !== i)
+            chatboxPageSlots.value.filter((_, idx) => idx !== i),
+            chatboxPageHidden.value.filter((_, idx) => idx !== i)
         );
         focused.value = 0;
     }
@@ -392,6 +432,16 @@
     }
     .nx-input {
         flex: 1;
+    }
+    .nx-order {
+        display: inline-flex;
+    }
+    .nx-page.dim {
+        opacity: 0.55;
+    }
+    .nx-x:disabled {
+        opacity: 0.3;
+        cursor: default;
     }
     .nx-x {
         width: 26px;

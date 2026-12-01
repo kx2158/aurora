@@ -59,6 +59,16 @@ export async function resetDragSpace() {
     await api('ResetSpaceDrag')?.();
 }
 
+/** Saves where the play space is now as the base: a reset (and SteamVR resetting the room) goes back to it until you set it again. */
+export async function setDragBase() {
+    await api('SetSpaceDragBase')?.();
+}
+
+/** Forgets the saved base, so a reset goes back to where SteamVR has the play space. */
+export async function clearDragBase() {
+    await api('ClearSpaceDragBase')?.();
+}
+
 export async function openSteamVrBindings() {
     await api('OpenSteamVrBindings')?.();
 }

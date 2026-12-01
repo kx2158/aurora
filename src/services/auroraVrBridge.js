@@ -20,11 +20,11 @@ import {
 } from './auroraMusicMic';
 import { addTimer, alarms, removeAlarm, stopRinging } from './auroraAlarms';
 import configRepository from './config';
-import { chatboxEnabled, chatboxPreview, sendChatboxNow, setChatboxEnabled } from './auroraChatbox';
+import { chatboxEnabled, chatboxPreview, chatboxStatusHidden, sendChatboxNow, setChatboxEnabled, setChatboxStatusHidden } from './auroraChatbox';
 import { setEnabled, state } from './auroraIntegrations';
 import { herePeople, instanceWatch, openProfile, toggleWatched, watchAlert } from './auroraWatch';
 import { backToNormal, height, initHeight, normalHeight, setHeight, setNormalHeight, stepHeight } from './auroraHeight';
-import { dragSettings, dragUiState, initSpaceDrag, resetDragSpace, updateDragSettings } from './auroraSpaceDrag';
+import { dragSettings, dragUiState, initSpaceDrag, resetDragSpace, setDragBase, updateDragSettings } from './auroraSpaceDrag';
 import { useLocationStore } from '../stores/location';
 
 /** The instance you are in, for the overlays: name, people and the latest flagged join. */
@@ -236,7 +236,9 @@ function pushState() {
                 watchAlert: hereState().alert,
                 height: height.value,
                 drag: !!dragSettings.value.enabled,
-                dragState: dragUiState.value
+                dragState: dragUiState.value,
+                dragRotate: !!dragSettings.value.rotate,
+                statusHidden: chatboxStatusHidden.value
             })
         );
     } catch {
@@ -251,6 +253,9 @@ export function neonCommand(command) {
         return;
     }
     switch (String(command)) {
+        case 'chatboxStatus':
+            setChatboxStatusHidden(!chatboxStatusHidden.value);
+            break;
         case 'chatbox':
             setChatboxEnabled(!chatboxEnabled.value);
             break;
@@ -327,6 +332,12 @@ export function neonCommand(command) {
         case 'dragReset':
             resetDragSpace();
             break;
+        case 'dragBase':
+            setDragBase();
+            break;
+        case 'dragRotate':
+            updateDragSettings({ rotate: !dragSettings.value.rotate });
+            break;
         default:
             break;
     }
@@ -343,7 +354,7 @@ export async function initVrBridge() {
     // the space drag helper starts with Aurora, so the dashboard buttons work without opening the Tools page
     initSpaceDrag();
     watch([dragSettings, dragUiState], pushState, { deep: true });
-    watch([accent, mm, chatboxEnabled, chatboxPreview, alarms, audioApps, instanceWatch, watchAlert, height, normalHeight], pushState, { deep: true });
+    watch([accent, mm, chatboxEnabled, chatboxStatusHidden, chatboxPreview, alarms, audioApps, instanceWatch, watchAlert, height, normalHeight], pushState, { deep: true });
     // people coming and going
     watch(() => useLocationStore().lastLocation.playerList.size, pushDesk);
     // the overlay follows the theme too

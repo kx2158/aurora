@@ -19,6 +19,8 @@ export const chatboxNotify = ref(false);
 export const NO_BG_SUFFIX = '\u0003\u001f';
 export const chatboxNoBg = ref(false);
 export const chatboxTypingIndicator = ref(true);
+/** Quick hide for the Personal status lines: the rest of the chatbox keeps going. */
+export const chatboxStatusHidden = ref(false);
 export const chatboxLive = ref(false);
 export const chatboxTypeout = ref(false);
 export const chatboxTypeMs = ref(TYPEOUT_DEFAULTS.typeMs);
@@ -103,6 +105,7 @@ export async function initChatbox() {
     chatboxLive.value = await configRepository.getBool('Aurora_chatboxLive', false);
     chatboxNoBg.value = await configRepository.getBool('Aurora_chatboxNoBg', false);
     chatboxTypingIndicator.value = await configRepository.getBool('Aurora_chatboxTyping', true);
+    chatboxStatusHidden.value = await configRepository.getBool('Aura_chatboxStatusHidden', false);
     chatboxAnimMs.value = clampAnim(await configRepository.getInt('Aurora_chatboxAnimMs', 1200));
     watch([chatboxEnabled, chatboxInterval, chatboxAnimMs], restart);
     startSysInfo();
@@ -150,6 +153,11 @@ export function setChatboxLive(v) {
 export function setChatboxNoBg(v) {
     chatboxNoBg.value = !!v;
     configRepository.setBool('Aurora_chatboxNoBg', chatboxNoBg.value);
+    lastSent = '';
+}
+export function setChatboxStatusHidden(v) {
+    chatboxStatusHidden.value = !!v;
+    configRepository.setBool('Aura_chatboxStatusHidden', chatboxStatusHidden.value);
     lastSent = '';
 }
 export function setChatboxTypingIndicator(v) {

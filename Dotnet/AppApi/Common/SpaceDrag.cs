@@ -70,7 +70,7 @@ public partial class AppApi
                 var fresh = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - updated < 5000;
                 if (fresh)
                 {
-                    foreach (var key in new[] { "steamVr", "bound", "dragging", "hand", "offset", "error" })
+                    foreach (var key in new[] { "steamVr", "bound", "dragging", "hand", "offset", "error", "hasBase", "rotating", "fingers" })
                         if (s[key] != null) result[key] = s[key].DeepClone();
                 }
             }
@@ -94,7 +94,7 @@ public partial class AppApi
         {
             if (JsonNode.Parse(json) is JsonObject incoming)
             {
-                foreach (var key in new[] { "enabled", "hand", "multiplier", "allowVertical", "comfort" })
+                foreach (var key in new[] { "enabled", "hand", "multiplier", "allowVertical", "comfort", "rotate", "rotateHand", "rotateMultiplier", "keepBase" })
                     if (incoming[key] != null) saved[key] = incoming[key].DeepClone();
                 WriteSpaceDragSettings(saved);
             }
@@ -166,6 +166,27 @@ public partial class AppApi
             return false;
         }
     }
+
+    private static bool BumpSpaceDragCounter(string key)
+    {
+        try
+        {
+            var s = ReadSpaceDragSettings();
+            s[key] = (s[key]?.GetValue<int>() ?? 0) + 1;
+            WriteSpaceDragSettings(s);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Saves where the play space is right now as the base position (the helper must be running).</summary>
+    public bool SetSpaceDragBase() => BumpSpaceDragCounter("setBaseCounter");
+
+    /// <summary>Forgets the saved base position, so a reset goes back to where SteamVR has the play space.</summary>
+    public bool ClearSpaceDragBase() => BumpSpaceDragCounter("clearBaseCounter");
 
     /// <summary>Opens SteamVR's controller binding page in the browser (it only works while SteamVR is running).</summary>
     public bool OpenSteamVrBindings()

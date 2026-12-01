@@ -7,7 +7,7 @@ import { reactive, ref, watch } from 'vue';
 
 import configRepository from './config';
 import { revealText } from './chatboxTypeout';
-import { chatboxEnabled, chatboxNudge, chatboxPages, chatboxPageSlots, registerComposer, renderChatbox, sysInfo } from './auroraChatbox';
+import { chatboxEnabled, chatboxNudge, chatboxStatusHidden, chatboxPages, chatboxPageSlots, registerComposer, renderChatbox, sysInfo } from './auroraChatbox';
 import { useGameStore, useLocationStore } from '../stores';
 
 const KEY = 'Neon_integrations';
@@ -578,6 +578,9 @@ function compose(counter = 0, reveal = null) {
         (slot === 'top' ? top : slot === 'bottom' ? bottom : rotate).push(line);
     };
     if (!loaded) {
+        if (chatboxStatusHidden.value) {
+            return '';
+        }
         return maskStatus(renderChatbox(chatboxPages.value[counter % chatboxPages.value.length] || ''), reveal);
     }
     for (const def of INTEGRATIONS) {
@@ -585,6 +588,9 @@ function compose(counter = 0, reveal = null) {
             continue;
         }
         if (def.id === 'status') {
+            if (chatboxStatusHidden.value) {
+                continue;
+            }
             chatboxPages.value.forEach((page, i) => put(chatboxPageSlots.value[i] || 'rotate', maskStatus(renderChatbox(page), reveal)));
         } else {
             put(state[def.id].slot, lineFor(def.id, ''));

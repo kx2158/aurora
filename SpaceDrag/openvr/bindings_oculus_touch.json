@@ -21,6 +21,16 @@
           "mode": "button",
           "path": "/user/hand/right/input/grip"
         }
+      ],
+      "skeleton": [
+        {
+          "output": "/actions/spacedrag/in/skel_left",
+          "path": "/user/hand/left/input/skeleton/left"
+        },
+        {
+          "output": "/actions/spacedrag/in/skel_right",
+          "path": "/user/hand/right/input/skeleton/right"
+        }
       ]
     }
   },

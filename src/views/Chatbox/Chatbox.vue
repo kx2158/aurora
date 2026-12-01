@@ -6,6 +6,9 @@
                 <p class="nx-meta">{{ t('view.chatbox.subtitle') }}</p>
             </div>
             <div class="nx-switch">
+                <button type="button" class="nx-chip" :class="{ on: chatboxStatusHidden }" :title="t('view.chatbox.hide_status_hint')" @click="setChatboxStatusHidden(!chatboxStatusHidden)">
+                    {{ chatboxStatusHidden ? t('view.chatbox.show_status') : t('view.chatbox.hide_status') }}
+                </button>
                 <span class="nx-meta">{{ chatboxEnabled ? 'LIVE' : 'OFF' }}</span>
                 <Switch :model-value="chatboxEnabled" :ariaLabel="t('view.chatbox.title')" @update:modelValue="setChatboxEnabled" />
             </div>
@@ -199,6 +202,8 @@
     import {
         afkMinutes,
         chatboxEnabled,
+        chatboxStatusHidden,
+        setChatboxStatusHidden,
         chatboxAnimMs,
         chatboxLive,
         chatboxPad,

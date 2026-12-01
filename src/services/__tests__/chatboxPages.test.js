@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { KEEPALIVE_MS, moveItem, needsKeepAlive, normalizeHidden, visibleIndexes } from '../chatboxPages.js';
 
 describe('chatbox keep-alive', () => {
-    it('resends unchanged text once it is about to fade', () => {
+    it('resends unchanged text once the interval has passed', () => {
         expect(needsKeepAlive(1000 + KEEPALIVE_MS, 1000, 'hello')).toBe(true);
         expect(needsKeepAlive(1000 + KEEPALIVE_MS - 1, 1000, 'hello')).toBe(false);
     });

@@ -2,8 +2,8 @@
  * Pure helpers for the chatbox pages (kept apart from the stores so they can be tested on their own).
  */
 
-/** VRChat takes the chatbox bubble down after a while; resend the same text before that happens. */
-export const KEEPALIVE_MS = 20000;
+/** VRChat takes the chatbox bubble down quickly; resend the same text every couple of seconds (VRChat allows about one send per 1.5 s). */
+export const KEEPALIVE_MS = 2000;
 
 /** True when the text on screen is about to fade and nothing new has been sent: it should be sent again, quietly. */
 export function needsKeepAlive(now, lastSentAt, text, ms = KEEPALIVE_MS) {

@@ -455,7 +455,7 @@ function keepAlive() {
 function restart() {
     clearInterval(timer);
     clearInterval(keepTimer);
-    keepTimer = setInterval(keepAlive, 4000);
+    keepTimer = setInterval(keepAlive, 500);
     lastSent = '';
     timer = setInterval(tick, chatboxInterval.value * 1000);
     clearInterval(animTimer);

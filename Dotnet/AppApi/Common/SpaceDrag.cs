@@ -70,7 +70,7 @@ public partial class AppApi
                 var fresh = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - updated < 5000;
                 if (fresh)
                 {
-                    foreach (var key in new[] { "steamVr", "bound", "dragging", "hand", "offset", "error", "hasBase" })
+                    foreach (var key in new[] { "steamVr", "bound", "dragging", "hand", "offset", "error", "hasBase", "baseSets" })
                         if (s[key] != null) result[key] = s[key].DeepClone();
                 }
             }

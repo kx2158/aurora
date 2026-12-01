@@ -2119,6 +2119,25 @@
             "installed": "Installed {name}",
             "none": "No modules yet.",
             "remove": "Remove"
+        },
+        "speech": {
+            "title": "Speech to text",
+            "desc": "Talk and it turns into text on this PC, then goes into your VRChat chatbox. Nothing is sent anywhere.",
+            "download": "Download the speech model",
+            "downloading": "Downloading... {n}%",
+            "download_note": "One time, about 670 MB. It uses NVIDIA Parakeet TDT 0.6B v3, which is much faster than Whisper and handles 25 languages, including Slovak and English, with punctuation.",
+            "talk": "Talk",
+            "stop": "Done",
+            "level": "Microphone level",
+            "to_chatbox": "Put what I say into the VRChat chatbox",
+            "unavailable": "Speech to text is only in the Windows app.",
+            "how": "Uses the Windows default microphone. It stops by itself when you pause for a second. The Speech to text button in the SteamVR dashboard does the same, so you can talk without taking the headset off.",
+            "state_listening": "Listening",
+            "state_busy": "Writing",
+            "state_ready": "Ready",
+            "state_no_model": "No model",
+            "state_downloading_badge": "Downloading",
+            "state_off": "Off"
         }
     },
     "dialog": {

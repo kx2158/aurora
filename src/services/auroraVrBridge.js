@@ -25,6 +25,7 @@ import { setEnabled, state } from './auroraIntegrations';
 import { herePeople, instanceWatch, openProfile, toggleWatched, watchAlert } from './auroraWatch';
 import { backToNormal, height, initHeight, normalHeight, setHeight, setNormalHeight, stepHeight } from './auroraHeight';
 import { dragSettings, dragUiState, initSpaceDrag, resetDragSpace, setDragBase, updateDragSettings } from './auroraSpaceDrag';
+import { initSpeech, sttPhaseNow, toggleStt, sttStatus } from './auraSpeech';
 import { requestersHere, pendingRequestPanel, setPendingRequestPanel, loadPendingRequestPanel } from './pendingRequests';
 import { useLocationStore } from '../stores/location';
 import { useNotificationStore } from '../stores/notification';
@@ -248,6 +249,7 @@ function pushState() {
                 drag: !!dragSettings.value.enabled,
                 dragState: dragUiState.value,
                 statusHidden: chatboxStatusHidden.value,
+                stt: sttPhaseNow(),
                 requestsOn: pendingRequestPanel.value,
                 requests: pendingRequestPanel.value ? requestersNow() : []
             })
@@ -264,6 +266,9 @@ export function neonCommand(command) {
         return;
     }
     switch (String(command)) {
+        case 'stt':
+            toggleStt();
+            break;
         case 'requests':
             setPendingRequestPanel(!pendingRequestPanel.value);
             break;
@@ -364,6 +369,8 @@ export async function initVrBridge() {
     initHeight();
     // the space drag helper starts with Aurora, so the dashboard buttons work without opening the Tools page
     initSpaceDrag();
+    initSpeech();
+    watch(sttStatus, pushState);
     loadPendingRequestPanel().then(pushState);
     watch(pendingRequestPanel, pushState);
     watch([dragSettings, dragUiState], pushState, { deep: true });

@@ -1,0 +1,343 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using NAudio.Wave;
+using SherpaOnnx;
+
+namespace VRCX
+{
+    /// <summary>
+    /// Speech to text, fully on this PC. Uses NVIDIA's Parakeet TDT 0.6B v3 (25 languages, punctuation and capital letters)
+    /// through sherpa-onnx, on the CPU. The model (about 670 MB) is downloaded once, on request, into the Aurora data folder.
+    /// The microphone is the Windows default recording device. Listening ends by itself after a pause in speech.
+    /// </summary>
+    public partial class AppApi
+    {
+        private const string SttModelName = "parakeet-tdt-0.6b-v3-int8";
+        private const string SttModelBase = "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/main/";
+        private static readonly string[] SttFiles = { "tokens.txt", "decoder.int8.onnx", "joiner.int8.onnx", "encoder.int8.onnx" };
+
+        private const int SttRate = 16000;
+        private const double SttSilenceSeconds = 1.0; // a pause this long after speech ends the sentence
+        private const double SttNoSpeechSeconds = 8.0; // nobody said anything: give up
+        private const double SttMaxSeconds = 28.0;
+        private const double SttMinSpeechSeconds = 0.25;
+        private static readonly TimeSpan SttIdleUnload = TimeSpan.FromMinutes(5);
+
+        private static readonly object SttLock = new();
+        private static readonly HttpClient SttHttp = new() { Timeout = TimeSpan.FromMinutes(30) };
+        private static OfflineRecognizer _sttRecognizer;
+        private static WaveInEvent _sttMic;
+        private static List<float> _sttSamples = new();
+        private static string _sttState = "idle"; // idle, listening, transcribing
+        private static string _sttError = "";
+        private static bool _sttDownloading;
+        private static double _sttProgress;
+        private static int _sttResultId;
+        private static string _sttResultText = "";
+        private static long _sttResultMs;
+        private static double _sttLevel;
+        private static double _sttNoise = 0.004;
+        private static bool _sttHeardSpeech;
+        private static double _sttSpeechSeconds, _sttQuietSeconds, _sttTotalSeconds;
+        private static Timer _sttIdleTimer;
+
+        private static string SttModelDir() => Path.Join(Program.AppDataDirectory, "stt", SttModelName);
+
+        private static bool SttModelReady() => SttFiles.All(f => File.Exists(Path.Join(SttModelDir(), f)));
+
+        /// <summary>The state of speech to text, as JSON: model, download, listening, the last result.</summary>
+        public string SttStatus()
+        {
+            lock (SttLock)
+            {
+                return JsonSerializer.Serialize(new Dictionary<string, object>
+                {
+                    ["modelReady"] = SttModelReady(),
+                    ["downloading"] = _sttDownloading,
+                    ["progress"] = Math.Round(_sttProgress, 1),
+                    ["state"] = _sttState,
+                    ["error"] = _sttError,
+                    ["resultId"] = _sttResultId,
+                    ["text"] = _sttResultText,
+                    ["ms"] = _sttResultMs,
+                    ["level"] = Math.Round(_sttLevel, 3),
+                    ["model"] = "Parakeet TDT 0.6B v3"
+                });
+            }
+        }
+
+        /// <summary>Downloads the model files (once). Progress shows up in SttStatus.</summary>
+        public void SttDownloadModel()
+        {
+            lock (SttLock)
+            {
+                if (_sttDownloading || SttModelReady()) return;
+                _sttDownloading = true;
+                _sttProgress = 0;
+                _sttError = "";
+            }
+
+            Task.Run(async () =>
+            {
+                try
+                {
+                    var dir = SttModelDir();
+                    Directory.CreateDirectory(dir);
+                    // sizes are only for the progress bar
+                    var weights = new Dictionary<string, double> { ["tokens.txt"] = 0.001, ["decoder.int8.onnx"] = 0.02, ["joiner.int8.onnx"] = 0.01, ["encoder.int8.onnx"] = 0.969 };
+                    double done = 0;
+                    foreach (var name in SttFiles)
+                    {
+                        var target = Path.Join(dir, name);
+                        var weight = weights[name];
+                        if (File.Exists(target))
+                        {
+                            done += weight;
+                            continue;
+                        }
+
+                        var part = target + ".part";
+                        using var response = await SttHttp.GetAsync(SttModelBase + name, HttpCompletionOption.ResponseHeadersRead);
+                        response.EnsureSuccessStatusCode();
+                        var total = response.Content.Headers.ContentLength ?? 0;
+                        await using (var input = await response.Content.ReadAsStreamAsync())
+                        await using (var output = File.Create(part))
+                        {
+                            var buffer = new byte[256 * 1024];
+                            long read = 0;
+                            int n;
+                            while ((n = await input.ReadAsync(buffer)) > 0)
+                            {
+                                await output.WriteAsync(buffer.AsMemory(0, n));
+                                read += n;
+                                if (total > 0) _sttProgress = (done + weight * read / total) * 100;
+                            }
+                        }
+
+                        File.Move(part, target, true);
+                        done += weight;
+                        _sttProgress = done * 100;
+                    }
+                }
+                catch (Exception e)
+                {
+                    _sttError = "Download failed: " + e.Message;
+                }
+                finally
+                {
+                    _sttDownloading = false;
+                }
+            });
+        }
+
+        private static OfflineRecognizer SttGetRecognizer()
+        {
+            lock (SttLock)
+            {
+                if (_sttRecognizer != null) return _sttRecognizer;
+                var dir = SttModelDir();
+                var config = new OfflineRecognizerConfig();
+                config.ModelConfig.Transducer.Encoder = Path.Join(dir, "encoder.int8.onnx");
+                config.ModelConfig.Transducer.Decoder = Path.Join(dir, "decoder.int8.onnx");
+                config.ModelConfig.Transducer.Joiner = Path.Join(dir, "joiner.int8.onnx");
+                config.ModelConfig.Tokens = Path.Join(dir, "tokens.txt");
+                config.ModelConfig.ModelType = "nemo_transducer";
+                config.ModelConfig.NumThreads = Math.Clamp(Environment.ProcessorCount / 2, 2, 8);
+                config.ModelConfig.Provider = "cpu";
+                config.ModelConfig.Debug = 0;
+                config.DecodingMethod = "greedy_search";
+                _sttRecognizer = new OfflineRecognizer(config);
+                return _sttRecognizer;
+            }
+        }
+
+        private static void SttTouchIdle()
+        {
+            _sttIdleTimer?.Dispose();
+            _sttIdleTimer = new Timer(_ =>
+            {
+                lock (SttLock)
+                {
+                    if (_sttState != "idle") return;
+                    _sttRecognizer?.Dispose();
+                    _sttRecognizer = null;
+                }
+            }, null, SttIdleUnload, Timeout.InfiniteTimeSpan);
+        }
+
+        /// <summary>Starts listening on the default microphone. It stops by itself after you finish a sentence.</summary>
+        public void SttStart()
+        {
+            lock (SttLock)
+            {
+                if (_sttState != "idle") return;
+                if (!SttModelReady())
+                {
+                    _sttError = "The speech model is not downloaded yet.";
+                    return;
+                }
+
+                _sttError = "";
+                _sttSamples = new List<float>(SttRate * 10);
+                _sttHeardSpeech = false;
+                _sttSpeechSeconds = _sttQuietSeconds = _sttTotalSeconds = 0;
+                _sttNoise = 0.004;
+                try
+                {
+                    _sttMic = new WaveInEvent { WaveFormat = new WaveFormat(SttRate, 16, 1), BufferMilliseconds = 40 };
+                    _sttMic.DataAvailable += SttOnData;
+                    _sttMic.RecordingStopped += (_, _) => { };
+                    _sttMic.StartRecording();
+                    _sttState = "listening";
+                }
+                catch (Exception e)
+                {
+                    _sttError = "Microphone: " + e.Message;
+                    SttCloseMic();
+                    return;
+                }
+            }
+
+            // load the recognizer while the person starts talking
+            Task.Run(() =>
+            {
+                try { SttGetRecognizer(); }
+                catch (Exception e) { _sttError = "Model: " + e.Message; }
+            });
+        }
+
+        /// <summary>Stops listening. With transcribe true the speech so far is turned into text; false throws it away.</summary>
+        public void SttStop(bool transcribe)
+        {
+            lock (SttLock)
+            {
+                if (_sttState != "listening") return;
+                SttFinish(transcribe);
+            }
+        }
+
+        public void SttUnload()
+        {
+            lock (SttLock)
+            {
+                if (_sttState != "idle") return;
+                _sttRecognizer?.Dispose();
+                _sttRecognizer = null;
+            }
+        }
+
+        private static void SttCloseMic()
+        {
+            try
+            {
+                if (_sttMic != null)
+                {
+                    _sttMic.DataAvailable -= SttOnData;
+                    _sttMic.StopRecording();
+                    _sttMic.Dispose();
+                }
+            }
+            catch
+            {
+                // already closed
+            }
+
+            _sttMic = null;
+        }
+
+        private static void SttOnData(object sender, WaveInEventArgs e)
+        {
+            lock (SttLock)
+            {
+                if (_sttState != "listening") return;
+                var count = e.BytesRecorded / 2;
+                if (count == 0) return;
+                double sum = 0;
+                for (var i = 0; i < count; i++)
+                {
+                    var s = BitConverter.ToInt16(e.Buffer, i * 2) / 32768f;
+                    _sttSamples.Add(s);
+                    sum += s * s;
+                }
+
+                var rms = Math.Sqrt(sum / count);
+                var seconds = count / (double)SttRate;
+                _sttLevel = Math.Min(1, rms * 8);
+                _sttTotalSeconds += seconds;
+
+                var threshold = Math.Max(0.012, _sttNoise * 3.5);
+                if (rms > threshold)
+                {
+                    _sttSpeechSeconds += seconds;
+                    _sttQuietSeconds = 0;
+                    if (_sttSpeechSeconds >= SttMinSpeechSeconds) _sttHeardSpeech = true;
+                }
+                else
+                {
+                    _sttQuietSeconds += seconds;
+                    if (!_sttHeardSpeech) _sttNoise = _sttNoise * 0.9 + rms * 0.1;
+                }
+
+                if (_sttHeardSpeech && _sttQuietSeconds >= SttSilenceSeconds) SttFinish(true);
+                else if (_sttTotalSeconds >= SttMaxSeconds) SttFinish(_sttHeardSpeech);
+                else if (!_sttHeardSpeech && _sttTotalSeconds >= SttNoSpeechSeconds) SttFinish(false);
+            }
+        }
+
+        // call with SttLock held
+        private static void SttFinish(bool transcribe)
+        {
+            var samples = _sttSamples;
+            _sttSamples = new List<float>();
+            _sttLevel = 0;
+            SttCloseMic();
+            if (!transcribe || samples.Count < SttRate / 4)
+            {
+                _sttState = "idle";
+                SttTouchIdle();
+                return;
+            }
+
+            _sttState = "transcribing";
+            Task.Run(() =>
+            {
+                string text = "";
+                long ms = 0;
+                try
+                {
+                    var recognizer = SttGetRecognizer();
+                    var clock = Stopwatch.StartNew();
+                    using var stream = recognizer.CreateStream();
+                    stream.AcceptWaveform(SttRate, samples.ToArray());
+                    recognizer.Decode(stream);
+                    text = (stream.Result.Text ?? "").Trim();
+                    ms = clock.ElapsedMilliseconds;
+                }
+                catch (Exception e)
+                {
+                    _sttError = "Transcribing failed: " + e.Message;
+                }
+
+                lock (SttLock)
+                {
+                    if (text.Length > 0)
+                    {
+                        _sttResultText = text;
+                        _sttResultMs = ms;
+                        _sttResultId++;
+                    }
+
+                    _sttState = "idle";
+                    SttTouchIdle();
+                }
+            });
+        }
+    }
+}

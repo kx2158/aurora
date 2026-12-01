@@ -12,9 +12,7 @@
   ],
   "actions": [
     { "name": "/actions/spacedrag/in/drag_left", "type": "boolean", "requirement": "optional" },
-    { "name": "/actions/spacedrag/in/drag_right", "type": "boolean", "requirement": "optional" },
-    { "name": "/actions/spacedrag/in/skel_left", "type": "skeleton", "skeleton": "/skeleton/hand/left", "requirement": "optional" },
-    { "name": "/actions/spacedrag/in/skel_right", "type": "skeleton", "skeleton": "/skeleton/hand/right", "requirement": "optional" }
+    { "name": "/actions/spacedrag/in/drag_right", "type": "boolean", "requirement": "optional" }
   ],
   "action_sets": [
     { "name": "/actions/spacedrag", "usage": "single" }
@@ -24,9 +22,7 @@
       "language_tag": "en_US",
       "/actions/spacedrag": "Aurora Space Drag",
       "/actions/spacedrag/in/drag_left": "Drag space (left hand)",
-      "/actions/spacedrag/in/drag_right": "Drag space (right hand)",
-      "/actions/spacedrag/in/skel_left": "Hand shape (left hand)",
-      "/actions/spacedrag/in/skel_right": "Hand shape (right hand)"
+      "/actions/spacedrag/in/drag_right": "Drag space (right hand)"
     }
   ]
 }

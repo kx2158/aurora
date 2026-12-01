@@ -25,7 +25,9 @@ import { setEnabled, state } from './auroraIntegrations';
 import { herePeople, instanceWatch, openProfile, toggleWatched, watchAlert } from './auroraWatch';
 import { backToNormal, height, initHeight, normalHeight, setHeight, setNormalHeight, stepHeight } from './auroraHeight';
 import { dragSettings, dragUiState, initSpaceDrag, resetDragSpace, setDragBase, updateDragSettings } from './auroraSpaceDrag';
+import { requestersHere, pendingRequestPanel, setPendingRequestPanel, loadPendingRequestPanel } from './pendingRequests';
 import { useLocationStore } from '../stores/location';
+import { useNotificationStore } from '../stores/notification';
 
 /** The instance you are in, for the overlays: name, people and the latest flagged join. */
 function hereState() {
@@ -212,6 +214,14 @@ export function deskCommand(command, value) {
     pushState();
 }
 
+function requestersNow() {
+    try {
+        return requestersHere(herePeople(), useNotificationStore().notificationTable.data);
+    } catch {
+        return [];
+    }
+}
+
 function pushState() {
     pushDesk();
     const next = alarms.value.filter((a) => a.enabled).map((a) => a.time).sort()[0] || '';
@@ -237,8 +247,9 @@ function pushState() {
                 height: height.value,
                 drag: !!dragSettings.value.enabled,
                 dragState: dragUiState.value,
-                dragRotate: !!dragSettings.value.rotate,
-                statusHidden: chatboxStatusHidden.value
+                statusHidden: chatboxStatusHidden.value,
+                requestsOn: pendingRequestPanel.value,
+                requests: pendingRequestPanel.value ? requestersNow() : []
             })
         );
     } catch {
@@ -253,6 +264,9 @@ export function neonCommand(command) {
         return;
     }
     switch (String(command)) {
+        case 'requests':
+            setPendingRequestPanel(!pendingRequestPanel.value);
+            break;
         case 'chatboxStatus':
             setChatboxStatusHidden(!chatboxStatusHidden.value);
             break;
@@ -335,9 +349,6 @@ export function neonCommand(command) {
         case 'dragBase':
             setDragBase();
             break;
-        case 'dragRotate':
-            updateDragSettings({ rotate: !dragSettings.value.rotate });
-            break;
         default:
             break;
     }
@@ -353,6 +364,8 @@ export async function initVrBridge() {
     initHeight();
     // the space drag helper starts with Aurora, so the dashboard buttons work without opening the Tools page
     initSpaceDrag();
+    loadPendingRequestPanel().then(pushState);
+    watch(pendingRequestPanel, pushState);
     watch([dragSettings, dragUiState], pushState, { deep: true });
     watch([accent, mm, chatboxEnabled, chatboxStatusHidden, chatboxPreview, alarms, audioApps, instanceWatch, watchAlert, height, normalHeight], pushState, { deep: true });
     // people coming and going

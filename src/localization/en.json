@@ -858,6 +858,10 @@
                 },
                 "friend_requests": {
                     "header": "Friend Requests"
+                },
+                "pending_request": {
+                    "header": "Tell me when someone who sent me a friend request is in my instance",
+                    "tooltip": "Also counts old and ignored requests, not just new ones. When such a person joins your instance (or is already there when you arrive) you get a notification with how long ago they asked, so you can decide on them without accepting everyone. Shown once per person per instance."
                 }
             },
             "vr": {
@@ -1866,16 +1870,6 @@
             "help_no_steamvr": "Start SteamVR and put your headset on. Space drag connects as soon as SteamVR is up.",
             "help_unbound": "SteamVR has no grab button for Aurora Space Drag yet. Press Open SteamVR controller bindings, pick Aurora Space Drag and keep the default, or set your own buttons.",
             "help_error": "The helper reported a problem. Restart SteamVR, then switch space drag off and on.",
-            "rotate_title": "Hand tracking turn",
-            "rotate": "Telephone hand turns you",
-            "rotate_hand": "Which hand",
-            "rotate_speed": "Turn amount",
-            "rotate_state_off": "Off",
-            "rotate_state_no_hand": "No hand data",
-            "rotate_state_ready": "Ready",
-            "rotate_state_rotating": "Turning",
-            "rotate_how": "Hold your hand like a phone: thumb and little finger out, the other three fingers curled. While you hold it, swing the hand around you like a dial and your whole play space turns with it. Open your hand to stop. It works around your head, so you spin on the spot.",
-            "rotate_help_no_hand": "SteamVR is not sending finger data for this hand. Turn on hand tracking in your headset software (Quest Link, Virtual Desktop or Steam Link) and take your controllers out of your hands.",
             "base_title": "Base position",
             "base_keep": "Reset goes back to my base",
             "base_saved": "Saved",
@@ -4339,7 +4333,8 @@
         "blocked": "has blocked you",
         "unblocked": "has unblocked you",
         "muted": "has muted you",
-        "unmuted": "has unmuted you"
+        "unmuted": "has unmuted you",
+        "pending_request": "is here - sent you a friend request {when}"
     },
     "status": {
         "title": "VRChat Status"

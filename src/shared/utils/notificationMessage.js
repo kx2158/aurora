@@ -23,7 +23,7 @@ export function getNotificationMessage(noty, message, displayNameOverride) {
         case 'OnPlayerLeft':
             return { title: name, body: t('notifications.has_left') };
         case 'AuraPendingRequest':
-            return { title: name, body: t('notifications.pending_request') };
+            return { title: name, body: t('notifications.pending_request', { when: noty.requestAgo || '' }) };
         case 'OnPlayerJoining':
             return { title: name, body: t('notifications.is_joining') };
         case 'GPS':

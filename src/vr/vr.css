@@ -1829,3 +1829,41 @@ i.x-user-status.busy {
     justify-content: center;
     text-align: center;
 }
+
+/* friend requests of people in the instance: a small card in the corner of the overlay */
+.vr-req {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 5;
+    max-width: 230px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(12, 12, 14, 0.72);
+    color: var(--vr-text-primary, #eee);
+    font-size: 12px;
+    line-height: 1.35;
+}
+.vr-req-head {
+    margin-bottom: 4px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--vr-text-secondary, #aaa);
+}
+.vr-req-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+.vr-req-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.vr-req-ago {
+    flex: none;
+    color: var(--vr-text-secondary, #aaa);
+}

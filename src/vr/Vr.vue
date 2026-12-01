@@ -1324,6 +1324,14 @@
                 <div class="vr-glass"></div>
                 <div class="vr-scanline"></div>
             </div>
+            <!-- people here who sent you a friend request, in the corner -->
+            <div v-if="neonState.requestsOn && neonState.requests.length" class="vr-req">
+                <div class="vr-req-head">friend requests here</div>
+                <div v-for="r in neonState.requests" :key="r.id" class="vr-req-row">
+                    <span class="vr-req-name">{{ r.name }}</span>
+                    <span class="vr-req-ago">{{ r.ago }}</span>
+                </div>
+            </div>
         </div>
         <!-- Aurora SteamVR dashboard: big buttons for the laser pointer -->
         <div class="vr-dash">
@@ -1596,7 +1604,7 @@
 
 
     // Aurora in the headset: a tiny synth blip for events, alarms and the quick controls.
-    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragState: 'off', dragRotate: true, statusHidden: false });
+    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragState: 'off', dragRotate: true, statusHidden: false, requestsOn: true, requests: [] });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1766,6 +1774,7 @@
             tab: 'main',
             buttons: [
                 { cmd: 'chatbox', icon: 'chat', label: 'Chatbox', state: onOffWord(neonState.chatbox), on: neonState.chatbox },
+                { cmd: 'requests', icon: 'heart', label: 'Request panel', state: neonState.requestsOn ? 'On' : 'Off', on: neonState.requestsOn },
                 { cmd: 'chatboxStatus', icon: 'close', label: 'Status', state: neonState.statusHidden ? 'Hidden' : 'Shown', on: !neonState.statusHidden },
                 { cmd: 'brb', icon: 'arrow', label: 'Send BRB' },
                 { cmd: 'clear', icon: 'close', label: 'Clear' },
@@ -2336,7 +2345,7 @@
                 text = `<strong>${noty.displayName}</strong> has left`;
                 break;
             case 'AuraPendingRequest':
-                text = `<strong>${noty.displayName}</strong> is here, and you have not answered their friend request`;
+                text = `<strong>${noty.displayName}</strong> is here - sent you a friend request ${noty.requestAgo || ''}`;
                 break;
             case 'OnPlayerJoining':
                 text = `<strong>${noty.displayName}</strong> is joining`;

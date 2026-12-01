@@ -1605,7 +1605,8 @@
             "move_down": "Move down",
             "page_shown": "Shown",
             "page_hidden": "Hidden",
-            "page_visible_hint": "Hide a status without deleting it, or show it again. Hidden statuses stay saved."
+            "page_visible_hint": "Hide a status without deleting it, or show it again. Hidden statuses stay saved.",
+            "tw_indicator": "Typing bubble during the typewriter (VRChat shifts the whole chatbox when it appears, so it is off by default)"
         },
         "dock": {
             "title": "DOCK",

@@ -22,6 +22,8 @@ export const chatboxNoBg = ref(false);
 export const chatboxTypingIndicator = ref(true);
 /** Quick hide for the Personal status lines: the rest of the chatbox keeps going. */
 export const chatboxStatusHidden = ref(false);
+/** The typewriter's own typing bubble. Off by default: VRChat shifts the whole chatbox when the bubble comes and goes. */
+export const chatboxTwIndicator = ref(false);
 export const chatboxLive = ref(false);
 export const chatboxTypeout = ref(false);
 export const chatboxTypeMs = ref(TYPEOUT_DEFAULTS.typeMs);
@@ -115,6 +117,7 @@ export async function initChatbox() {
     chatboxNoBg.value = await configRepository.getBool('Aurora_chatboxNoBg', false);
     chatboxTypingIndicator.value = await configRepository.getBool('Aurora_chatboxTyping', true);
     chatboxStatusHidden.value = await configRepository.getBool('Aura_chatboxStatusHidden', false);
+    chatboxTwIndicator.value = await configRepository.getBool('Aura_chatboxTwIndicator', false);
     chatboxAnimMs.value = clampAnim(await configRepository.getInt('Aurora_chatboxAnimMs', 1200));
     watch([chatboxEnabled, chatboxInterval, chatboxAnimMs], restart);
     startSysInfo();
@@ -163,6 +166,13 @@ export function setChatboxNoBg(v) {
     chatboxNoBg.value = !!v;
     configRepository.setBool('Aurora_chatboxNoBg', chatboxNoBg.value);
     lastSent = '';
+}
+export function setChatboxTwIndicator(v) {
+    chatboxTwIndicator.value = !!v;
+    configRepository.setBool('Aura_chatboxTwIndicator', chatboxTwIndicator.value);
+    if (loaded) {
+        startTypewriter();
+    }
 }
 export function setChatboxStatusHidden(v) {
     chatboxStatusHidden.value = !!v;
@@ -335,7 +345,9 @@ function stopTypewriter() {
     twTimers = [];
     if (twActive) {
         twActive = false;
-        setTyping(false);
+        if (chatboxTwIndicator.value) {
+            setTyping(false);
+        }
     }
 }
 
@@ -376,7 +388,7 @@ function twStep(st, counter) {
     if (!chatboxEnabled.value || !useGameStore().isGameRunning) {
         return;
     }
-    if (st.typing !== undefined) {
+    if (st.typing !== undefined && chatboxTwIndicator.value) {
         setTyping(st.typing);
     }
     if (Date.now() < holdUntil || text === lastSent) {

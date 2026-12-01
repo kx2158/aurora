@@ -158,6 +158,8 @@
                         :model-value="chatboxTypingIndicator"
                         :ariaLabel="t('view.chatbox.typing_indicator')"
                         @update:modelValue="setChatboxTypingIndicator" />
+                    <label class="nx-meta">{{ t('view.chatbox.tw_indicator') }}</label>
+                    <Switch :model-value="chatboxTwIndicator" :ariaLabel="t('view.chatbox.tw_indicator')" @update:modelValue="setChatboxTwIndicator" />
                     <label class="nx-meta">{{ t('view.chatbox.anim_speed') }}</label>
                     <Input
                         type="number"
@@ -227,6 +229,8 @@
         setTypewriterTimes,
         chatboxNoBg,
         chatboxTypingIndicator,
+        chatboxTwIndicator,
+        setChatboxTwIndicator,
         chatboxInterval,
         chatboxNotify,
         chatboxPageIndex,

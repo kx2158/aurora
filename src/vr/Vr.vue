@@ -1604,7 +1604,9 @@
 
 
     // Aurora in the headset: a tiny synth blip for events, alarms and the quick controls.
-    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragState: 'off', statusHidden: false, requestsOn: true, requests: [] });
+    const sttWord = (phase) =>
+        ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
+    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable' });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1774,6 +1776,7 @@
             tab: 'main',
             buttons: [
                 { cmd: 'chatbox', icon: 'chat', label: 'Chatbox', state: onOffWord(neonState.chatbox), on: neonState.chatbox },
+                { cmd: 'stt', icon: 'mic', label: 'Speech to text', state: sttWord(neonState.stt), on: neonState.stt === 'listening' },
                 { cmd: 'requests', icon: 'heart', label: 'Request panel', state: neonState.requestsOn ? 'On' : 'Off', on: neonState.requestsOn },
                 { cmd: 'chatboxStatus', icon: 'close', label: 'Status', state: neonState.statusHidden ? 'Hidden' : 'Shown', on: !neonState.statusHidden },
                 { cmd: 'brb', icon: 'arrow', label: 'Send BRB' },

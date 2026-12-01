@@ -1,0 +1,115 @@
+<template>
+    <section class="a-card stt-card">
+        <div class="flex items-center gap-3">
+            <h2 class="a-h2 flex-1"><AuroraIcon name="mic" :size="15" /> {{ t('view.speech.title') }}</h2>
+            <span class="a-pill" :class="badge.tone">{{ badge.text }}</span>
+        </div>
+        <p class="a-note mb-4">{{ t('view.speech.desc') }}</p>
+
+        <div class="stt-controls">
+            <div v-if="phase === 'download' || phase === 'downloading'" class="stt-group">
+                <button type="button" class="a-btn" :disabled="phase === 'downloading'" @click="downloadSttModel">
+                    {{ phase === 'downloading' ? t('view.speech.downloading', { n: Math.round(status?.progress || 0) }) : t('view.speech.download') }}
+                </button>
+                <p class="a-note">{{ t('view.speech.download_note') }}</p>
+            </div>
+
+            <div v-else-if="phase !== 'unavailable'" class="stt-group">
+                <div class="flex items-center gap-3">
+                    <button type="button" class="a-btn" :disabled="phase === 'busy'" @click="toggleStt">
+                        <AuroraIcon name="mic" :size="14" />
+                        {{ phase === 'listening' ? t('view.speech.stop') : t('view.speech.talk') }}
+                    </button>
+                    <div class="stt-meter" :aria-label="t('view.speech.level')">
+                        <i :style="{ width: `${Math.round((status?.level || 0) * 100)}%` }"></i>
+                    </div>
+                </div>
+                <label class="a-switch">
+                    <input type="checkbox" :checked="sttToChatbox" @change="(e) => setSttToChatbox(e.target.checked)" />
+                    <span class="a-switch-track"><span class="a-switch-knob"></span></span>
+                    <span class="flex-1">{{ t('view.speech.to_chatbox') }}</span>
+                </label>
+            </div>
+
+            <p v-if="status?.error" class="a-note stt-error">{{ status.error }}</p>
+            <p v-if="phase === 'unavailable'" class="a-note">{{ t('view.speech.unavailable') }}</p>
+
+            <ul v-if="sttHistory.length" class="stt-history">
+                <li v-for="h in sttHistory" :key="h.at">
+                    <span class="stt-text">{{ h.text }}</span>
+                    <span class="stt-ms">{{ h.ms }} ms</span>
+                </li>
+            </ul>
+            <p class="a-note">{{ t('view.speech.how') }}</p>
+        </div>
+    </section>
+</template>
+
+<script setup>
+    import { computed, onBeforeUnmount, onMounted } from 'vue';
+    import { useI18n } from 'vue-i18n';
+
+    import { downloadSttModel, initSpeech, setSttToChatbox, sttHistory, sttPhaseNow, sttStatus, sttToChatbox, toggleStt } from '../services/auraSpeech';
+
+    const { t } = useI18n();
+    const status = sttStatus;
+    const phase = computed(() => sttPhaseNow());
+    const badge = computed(() => {
+        const map = {
+            listening: ['ok', 'listening'],
+            busy: ['ok', 'busy'],
+            idle: ['', 'ready'],
+            download: ['warn', 'no_model'],
+            downloading: ['warn', 'downloading_badge'],
+            unavailable: ['', 'off']
+        };
+        const [tone, key] = map[phase.value] || ['', 'off'];
+        return { tone, text: t(`view.speech.state_${key}`) };
+    });
+
+    onMounted(initSpeech);
+    onBeforeUnmount(() => {});
+</script>
+
+<style scoped>
+    .stt-controls,
+    .stt-group {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+    .stt-meter {
+        flex: 1;
+        height: 8px;
+        border-radius: 99px;
+        background: var(--a-line, rgba(255, 255, 255, 0.1));
+        overflow: hidden;
+    }
+    .stt-meter i {
+        display: block;
+        height: 100%;
+        background: var(--a-accent, #b4b4b4);
+        transition: width 0.12s linear;
+    }
+    .stt-error {
+        color: #ff8a8a;
+    }
+    .stt-history {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .stt-history li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.85rem;
+    }
+    .stt-ms {
+        flex: none;
+        color: var(--a-muted);
+    }
+</style>

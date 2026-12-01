@@ -15,6 +15,7 @@ import { createMediaParsers } from './mediaParsers';
 import { createNowPlayingSpecHandler } from './nowPlayingSpec';
 import { database } from '../../services/database';
 import { tryLoadPlayerList } from '../../coordinators/gameLogCoordinator';
+import { createAnnouncer, ensurePendingRequestSetting, findPendingRequest, pendingRequestAlert } from '../../services/pendingRequests';
 import { useAdvancedSettingsStore } from '../settings/advanced';
 import { useFriendStore } from '../friend';
 import { useNotificationStore } from '../notification';
@@ -421,9 +422,25 @@ export const useGameLogStore = defineStore('GameLog', () => {
     /**
      * @param entry
      */
+    const announcePending = createAnnouncer();
+    async function checkPendingRequest(entry) {
+        if (entry.type !== 'OnPlayerJoined' || !entry.userId || entry.userId === userStore.currentUser.id || entry.isFriend) {
+            return;
+        }
+        await ensurePendingRequestSetting();
+        if (!pendingRequestAlert.value) {
+            return;
+        }
+        const request = findPendingRequest(notificationStore.notificationTable.data, entry.userId);
+        if (request && announcePending(entry.location, entry.userId)) {
+            notificationStore.announcePendingRequest(entry, request);
+        }
+    }
+
     function addGameLog(entry) {
         entry.isFriend = gameLogIsFriend(entry);
         entry.isFavorite = gameLogIsFavorite(entry);
+        checkPendingRequest(entry);
 
         // Update ref for GameLog Widget (independent data stream)
         latestGameLogEntry.value = entry;

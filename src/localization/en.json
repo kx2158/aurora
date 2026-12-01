@@ -858,6 +858,10 @@
                 },
                 "friend_requests": {
                     "header": "Friend Requests"
+                },
+                "pending_request": {
+                    "header": "Tell me when a pending friend request is in my instance",
+                    "tooltip": "When someone who sent you a friend request joins your instance (or is already there when you arrive), you get a notification, so you can decide on them without accepting everyone. Shown once per person per instance."
                 }
             },
             "vr": {
@@ -4339,7 +4343,8 @@
         "blocked": "has blocked you",
         "unblocked": "has unblocked you",
         "muted": "has muted you",
-        "unmuted": "has unmuted you"
+        "unmuted": "has unmuted you",
+        "pending_request": "is here, and you have not answered their friend request"
     },
     "status": {
         "title": "VRChat Status"

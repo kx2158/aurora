@@ -2335,6 +2335,9 @@
             case 'OnPlayerLeft':
                 text = `<strong>${noty.displayName}</strong> has left`;
                 break;
+            case 'AuraPendingRequest':
+                text = `<strong>${noty.displayName}</strong> is here, and you have not answered their friend request`;
+                break;
             case 'OnPlayerJoining':
                 text = `<strong>${noty.displayName}</strong> is joining`;
                 break;

@@ -22,6 +22,8 @@ export function getNotificationMessage(noty, message, displayNameOverride) {
             return { title: name, body: t('notifications.has_joined') };
         case 'OnPlayerLeft':
             return { title: name, body: t('notifications.has_left') };
+        case 'AuraPendingRequest':
+            return { title: name, body: t('notifications.pending_request') };
         case 'OnPlayerJoining':
             return { title: name, body: t('notifications.is_joining') };
         case 'GPS':

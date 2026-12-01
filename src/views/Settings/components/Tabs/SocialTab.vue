@@ -41,6 +41,15 @@
                     :ariaLabel="t('view.settings.general.friend_requests.header')"
                     @update:modelValue="setAutoDeclineFriendRequests" />
             </SettingsItem>
+            <SettingsItem
+                :label="t('view.settings.social.pending_request.header')"
+                :description="t('view.settings.social.pending_request.tooltip')"
+                toggle>
+                <Switch
+                    :model-value="pendingRequestAlert"
+                    :ariaLabel="t('view.settings.social.pending_request.header')"
+                    @update:modelValue="setPendingRequestAlert" />
+            </SettingsItem>
         </SettingsGroup>
 
         <SettingsGroup :title="t('view.settings.social.favorites.header')">
@@ -80,6 +89,7 @@
 
 <script setup>
     import { Switch } from '@/components/ui/switch';
+    import { ensurePendingRequestSetting, pendingRequestAlert, setPendingRequestAlert } from '@/services/pendingRequests';
 
     import {
         NumberField,
@@ -109,6 +119,8 @@
 
     const generalSettingsStore = useGeneralSettingsStore();
     const favoriteStore = useFavoriteStore();
+
+    ensurePendingRequestSetting();
 
     const {
         recentActionCooldownEnabled,

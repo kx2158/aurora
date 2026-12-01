@@ -18,6 +18,7 @@ import { useLocationStore } from '../stores/location';
 import { useModerationStore } from '../stores/moderation';
 import { useUserStore } from '../stores/user';
 import configRepository from './config';
+import { matchNameWord } from './nameMatch';
 
 const KEY = 'Aurora_instanceWatch';
 
@@ -29,6 +30,8 @@ export const instanceWatch = ref({
     newAccounts: true,
     newDays: 30,
     visitors: false,
+    autoName: true,
+    nameWords: [],
     people: []
 });
 
@@ -45,7 +48,9 @@ export async function initInstanceWatch() {
     try {
         const saved = JSON.parse(await configRepository.getString(KEY, ''));
         if (saved && typeof saved === 'object') {
-            instanceWatch.value = { ...instanceWatch.value, ...saved, people: Array.isArray(saved.people) ? saved.people : [] };
+            instanceWatch.value = { ...instanceWatch.value, ...saved, people: Array.isArray(saved.people) ? saved.people : [],
+                nameWords: Array.isArray(saved.nameWords) ? saved.nameWords.filter((w) => typeof w === 'string') : []
+            };
         }
     } catch {
         // first run, defaults are fine
@@ -74,6 +79,18 @@ export function toggleWatched(id, name) {
     } else {
         addWatched(id, name);
     }
+}
+
+export function addNameWord(word) {
+    const w = String(word || '').trim();
+    if (!w || instanceWatch.value.nameWords.some((x) => x.toLowerCase() === w.toLowerCase())) {
+        return;
+    }
+    instanceWatch.value.nameWords = [...instanceWatch.value.nameWords, w];
+}
+
+export function removeNameWord(word) {
+    instanceWatch.value.nameWords = instanceWatch.value.nameWords.filter((x) => x !== word);
 }
 
 /** Days since the account was made, or -1 when VRChat did not tell us. */
@@ -162,6 +179,12 @@ export function watchPlayerJoined(id, name, when) {
     setTimeout(() => {
         if (!useLocationStore().lastLocation.playerList.has(id)) {
             return;
+        }
+        if (instanceWatch.value.autoName && !isWatched(id)) {
+            const hit = matchNameWord(name, instanceWatch.value.nameWords);
+            if (hit) {
+                addWatched(id, name, `Name contains "${hit}"`);
+            }
         }
         const flags = flagsFor(id).filter((f) => f.alert);
         if (!flags.length) {

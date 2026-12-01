@@ -263,6 +263,33 @@
                         </template>
                     </label>
                 </div>
+                <h3 class="rule-step-label mt-4">{{ t('view.automations.watch_auto') }}</h3>
+                <p class="a-note mb-2">{{ t('view.automations.watch_auto_desc') }}</p>
+                <label class="flex items-center gap-3 mb-2">
+                    <button
+                        type="button"
+                        class="a-switch"
+                        :class="{ on: instanceWatch.autoName }"
+                        :aria-pressed="instanceWatch.autoName"
+                        @click="instanceWatch.autoName = !instanceWatch.autoName"></button>
+                    <span>{{ t('view.automations.watch_auto_on') }}</span>
+                </label>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span v-for="w in instanceWatch.nameWords" :key="w" class="a-pill">
+                        {{ w }}
+                        <button type="button" class="a-btn icon" :aria-label="t('view.automations.remove')" @click="removeNameWord(w)">
+                            <AuroraIcon name="close" :size="12" />
+                        </button>
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input
+                        v-model="nameWordDraft"
+                        class="a-input flex-1"
+                        :placeholder="t('view.automations.watch_auto_placeholder')"
+                        @keydown.enter.prevent="submitNameWord" />
+                    <button type="button" class="a-btn" @click="submitNameWord">{{ t('view.automations.watch_auto_add') }}</button>
+                </div>
                 <h3 class="rule-step-label mt-4">{{ t('view.automations.watch_list') }}</h3>
                 <p v-if="!instanceWatch.people.length" class="a-note">{{ t('view.automations.watch_list_empty') }}</p>
                 <div v-for="p in instanceWatch.people" :key="p.id" class="watch-person">
@@ -326,9 +353,14 @@
         statusRules
     } from '../../services/auroraStatusRules';
     import { autoInvite, initAutoInvite, normalizePeople, resetCount } from '../../services/autoInvite';
-    import { initInstanceWatch, instanceWatch, openProfile, removeWatched } from '../../services/auroraWatch';
+    import { addNameWord, initInstanceWatch, instanceWatch, openProfile, removeNameWord, removeWatched } from '../../services/auroraWatch';
 
     const { t, locale } = useI18n();
+    const nameWordDraft = ref('');
+    function submitNameWord() {
+        addNameWord(nameWordDraft.value);
+        nameWordDraft.value = '';
+    }
     const watchOptions = [
         { key: 'blocked', label: t('view.automations.watch_blocked') },
         { key: 'watch', label: t('view.automations.watch_listed') },

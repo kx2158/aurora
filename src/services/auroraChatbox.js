@@ -7,6 +7,7 @@ import { ref, watch } from 'vue';
 
 import configRepository from './config';
 import { animFrame, hasAnimation } from './chatboxAnim';
+import { moveItem, needsKeepAlive, normalizeHidden, visibleIndexes } from './chatboxPages';
 import { clampMs, revealText, TYPEOUT_DEFAULTS, typewriterPlan } from './chatboxTypeout';
 import { unmuteCount, unmuteEnabled } from './unmuteCounter';
 import { useFriendStore, useGameStore, useLocationStore } from '../stores';
@@ -44,6 +45,8 @@ export const chatboxPages = ref(['{time} | {world} | {friends} friends online'])
 export const chatboxPageIndex = ref(0);
 /** Where each page sits: 'top' and 'bottom' are always shown, 'rotate' pages take turns in the middle. */
 export const chatboxPageSlots = ref(['rotate']);
+/** One flag per page: true hides it (it stays saved, just not shown in the chatbox). */
+export const chatboxPageHidden = ref([false]);
 /** Counts ticks, used to pick which rotating item is shown. */
 export const rotateCounter = ref(0);
 /** Latest snapshot from the PC: window, app, music, cpu, ram, battery, idleSeconds. */
@@ -61,6 +64,7 @@ let loaded = false;
 let timer = null;
 let lastSent = '';
 let lastSentAt = 0;
+let keepTimer = null;
 let nudgeTimer = null;
 // VRChat rate-limits chatbox updates (about 5 per 5 seconds, and stricter since 2024), so under about 1.1 s updates may be dropped
 // and can earn a "timed out for spam" pause. It is still allowed on purpose: the speed is a setting, 1.2 s by default, 1 s at the lowest.
@@ -95,6 +99,11 @@ export async function initChatbox() {
         chatboxPageSlots.value = chatboxPages.value.map((_, i) => (['top', 'bottom', 'rotate'].includes(slots?.[i]) ? slots[i] : 'rotate'));
     } catch {
         chatboxPageSlots.value = chatboxPages.value.map(() => 'rotate');
+    }
+    try {
+        chatboxPageHidden.value = normalizeHidden(JSON.parse(await configRepository.getString('Aura_chatboxPageHidden', '[]')), chatboxPages.value.length);
+    } catch {
+        chatboxPageHidden.value = normalizeHidden([], chatboxPages.value.length);
     }
     afkMinutes.value = await configRepository.getInt('Neon_afkMinutes', 5);
     chatboxPad.value = await configRepository.getInt('Aurora_chatboxPad', 0);
@@ -177,7 +186,7 @@ export function setChatboxInterval(v) {
     chatboxInterval.value = Math.min(60, Math.max(3, Number(v) || 5));
     configRepository.setInt('Neon_chatboxInterval', chatboxInterval.value);
 }
-export function setChatboxPages(pages, slots) {
+export function setChatboxPages(pages, slots, hidden) {
     chatboxPages.value = pages.map((p) => String(p).slice(0, 300)).slice(0, 12);
     if (!chatboxPages.value.length) {
         chatboxPages.value = [''];
@@ -185,6 +194,8 @@ export function setChatboxPages(pages, slots) {
     const old = slots || chatboxPageSlots.value;
     chatboxPageSlots.value = chatboxPages.value.map((_, i) => (['top', 'bottom', 'rotate'].includes(old[i]) ? old[i] : 'rotate'));
     configRepository.setString('Neon_chatboxPageSlots', JSON.stringify(chatboxPageSlots.value));
+    chatboxPageHidden.value = normalizeHidden(hidden || chatboxPageHidden.value, chatboxPages.value.length);
+    configRepository.setString('Aura_chatboxPageHidden', JSON.stringify(chatboxPageHidden.value));
     chatboxPageIndex.value = 0;
     configRepository.setString('Neon_chatboxPages', JSON.stringify(chatboxPages.value));
     lastSent = '';
@@ -358,8 +369,8 @@ function twStep(st, counter) {
     if (composer) {
         text = composer(counter, st.fraction);
     } else {
-        const pages = chatboxPages.value;
-        text = revealText(renderChatbox(pages[counter % pages.length] || ''), st.fraction);
+        const shown = visibleIndexes(chatboxPageHidden.value, chatboxPages.value.length);
+        text = shown.length ? revealText(renderChatbox(chatboxPages.value[shown[counter % shown.length]] || ''), st.fraction) : '';
     }
     chatboxPreview.value = text;
     if (!chatboxEnabled.value || !useGameStore().isGameRunning) {
@@ -391,8 +402,8 @@ function tick(advance = true) {
     if (composer) {
         chatboxPreview.value = composer(counter);
     } else {
-        const pages = chatboxPages.value;
-        chatboxPreview.value = renderChatbox(pages[counter % pages.length] || '');
+        const shown = visibleIndexes(chatboxPageHidden.value, chatboxPages.value.length);
+        chatboxPreview.value = shown.length ? renderChatbox(chatboxPages.value[shown[counter % shown.length]] || '') : '';
     }
     if (chatboxEnabled.value && advance) {
         rotateCounter.value++;
@@ -413,8 +424,26 @@ function tick(advance = true) {
     }
 }
 
+/** Sends the text that is on screen again, without a notification, so it does not fade when nothing changes. */
+function keepAlive() {
+    if (!chatboxEnabled.value || Date.now() < holdUntil || !useGameStore().isGameRunning) {
+        return;
+    }
+    if (!needsKeepAlive(Date.now(), lastSentAt, lastSent)) {
+        return;
+    }
+    lastSentAt = Date.now();
+    try {
+        AppApi.SendOscChatbox(withBackgroundSetting(lastSent, chatboxNoBg.value), true, false, 9000);
+    } catch (e) {
+        console.error('chatbox keep-alive failed', e);
+    }
+}
+
 function restart() {
     clearInterval(timer);
+    clearInterval(keepTimer);
+    keepTimer = setInterval(keepAlive, 4000);
     lastSent = '';
     timer = setInterval(tick, chatboxInterval.value * 1000);
     clearInterval(animTimer);

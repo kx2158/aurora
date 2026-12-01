@@ -1604,7 +1604,7 @@
 
 
     // Aurora in the headset: a tiny synth blip for events, alarms and the quick controls.
-    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragState: 'off', dragRotate: true, statusHidden: false, requestsOn: true, requests: [] });
+    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragState: 'off', statusHidden: false, requestsOn: true, requests: [] });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1800,7 +1800,6 @@
                 { cmd: 'dragToggle', icon: 'power', label: 'Space drag', state: dragStateWord.value, on: neonState.drag, warn: neonState.dragState === 'missing' },
                 { cmd: 'dragReset', icon: 'refresh', label: 'Reset space', state: 'Put it back' },
                 { cmd: 'dragBase', icon: 'check', label: 'Set as base', state: 'Keep this spot' },
-                { cmd: 'dragRotate', icon: 'power', label: 'Telephone turn', state: neonState.dragRotate ? 'On' : 'Off', on: neonState.dragRotate }
             ]
         },
         {

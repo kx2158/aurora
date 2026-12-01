@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultDragSettings, DRAG_LIMITS, dragState, enabledFromStatus, rotateState, sanitizeDragSettings } from '../spaceDragCore.js';
+import { defaultDragSettings, DRAG_LIMITS, dragState, enabledFromStatus, sanitizeDragSettings } from '../spaceDragCore.js';
 
 describe('space drag settings', () => {
     it('falls back to defaults for junk', () => {
@@ -60,26 +60,10 @@ describe('space drag state', () => {
     });
 });
 
-describe('space drag telephone turn and base', () => {
-    it('defaults: turning on with the right hand, base kept', () => {
-        expect(defaultDragSettings()).toMatchObject({ rotate: true, rotateHand: 'right', rotateMultiplier: 1, keepBase: true });
-    });
-    it('sanitizes the rotate settings', () => {
-        expect(sanitizeDragSettings({ rotateHand: 'both' }).rotateHand).toBe('right');
-        expect(sanitizeDragSettings({ rotateHand: 'left' }).rotateHand).toBe('left');
-        expect(sanitizeDragSettings({ rotateMultiplier: 99 }).rotateMultiplier).toBe(DRAG_LIMITS.rotateMultiplier[1]);
-        expect(sanitizeDragSettings({ rotateMultiplier: 0 }).rotateMultiplier).toBe(DRAG_LIMITS.rotateMultiplier[0]);
-        expect(sanitizeDragSettings({ rotate: false, keepBase: false })).toMatchObject({ rotate: false, keepBase: false });
-        expect(sanitizeDragSettings({ rotate: 'yes' }).rotate).toBe(false);
-    });
-    it('rotateState tells the card what hand tracking is doing', () => {
-        const on = { rotate: true };
-        const live = { running: true, enabled: true };
-        expect(rotateState(null, on)).toBe('off');
-        expect(rotateState(live, { rotate: false })).toBe('off');
-        expect(rotateState({ ...live, enabled: false }, on)).toBe('off');
-        expect(rotateState(live, on)).toBe('no-hand');
-        expect(rotateState({ ...live, fingers: [0, 0, 0, 0, 0] }, on)).toBe('ready');
-        expect(rotateState({ ...live, fingers: [0, 1, 1, 1, 0], rotating: true }, on)).toBe('rotating');
+describe('space drag base position', () => {
+    it('keeps the base by default and sanitizes the switch', () => {
+        expect(defaultDragSettings().keepBase).toBe(true);
+        expect(sanitizeDragSettings({ keepBase: false }).keepBase).toBe(false);
+        expect(sanitizeDragSettings({}).keepBase).toBe(true);
     });
 });

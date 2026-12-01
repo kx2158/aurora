@@ -247,7 +247,6 @@ function pushState() {
                 height: height.value,
                 drag: !!dragSettings.value.enabled,
                 dragState: dragUiState.value,
-                dragRotate: !!dragSettings.value.rotate,
                 statusHidden: chatboxStatusHidden.value,
                 requestsOn: pendingRequestPanel.value,
                 requests: pendingRequestPanel.value ? requestersNow() : []
@@ -349,9 +348,6 @@ export function neonCommand(command) {
             break;
         case 'dragBase':
             setDragBase();
-            break;
-        case 'dragRotate':
-            updateDragSettings({ rotate: !dragSettings.value.rotate });
             break;
         default:
             break;

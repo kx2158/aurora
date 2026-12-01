@@ -70,7 +70,7 @@ public partial class AppApi
                 var fresh = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - updated < 5000;
                 if (fresh)
                 {
-                    foreach (var key in new[] { "steamVr", "bound", "dragging", "hand", "offset", "error", "hasBase", "rotating", "fingers" })
+                    foreach (var key in new[] { "steamVr", "bound", "dragging", "hand", "offset", "error", "hasBase" })
                         if (s[key] != null) result[key] = s[key].DeepClone();
                 }
             }
@@ -94,7 +94,7 @@ public partial class AppApi
         {
             if (JsonNode.Parse(json) is JsonObject incoming)
             {
-                foreach (var key in new[] { "enabled", "hand", "multiplier", "allowVertical", "comfort", "rotate", "rotateHand", "rotateMultiplier", "keepBase" })
+                foreach (var key in new[] { "enabled", "hand", "multiplier", "allowVertical", "comfort", "keepBase" })
                     if (incoming[key] != null) saved[key] = incoming[key].DeepClone();
                 WriteSpaceDragSettings(saved);
             }

@@ -22,6 +22,6 @@ describe('SteamVR dashboard buttons', () => {
         expect(missing).toEqual([]);
         expect(sent.has('dragToggle')).toBe(true);
         expect(sent.has('dragReset')).toBe(true);
-        for (const c of ['dragBase', 'dragRotate', 'chatboxStatus', 'requests']) expect(sent.has(c)).toBe(true);
+        for (const c of ['dragBase', 'chatboxStatus', 'requests']) expect(sent.has(c)).toBe(true);
     });
 });

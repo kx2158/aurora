@@ -75,49 +75,4 @@ public static class DragMath
         }
         return true;
     }
-
-    /// <summary>Angle of the hand around the head on the floor plane: 0 straight ahead (-Z), growing as the hand moves to the right.</summary>
-    public static float HandAngle(Vector3 head, Vector3 hand)
-    {
-        var d = hand - head;
-        return MathF.Atan2(d.X, -d.Z);
-    }
-
-    /// <summary>An angle brought into -pi..pi.</summary>
-    public static float WrapAngle(float a)
-    {
-        while (a > MathF.PI) a -= 2 * MathF.PI;
-        while (a < -MathF.PI) a += 2 * MathF.PI;
-        return a;
-    }
-
-    /// <summary>
-    /// Turns the play space around the vertical axis through pivot (a raw tracking position, normally the head).
-    /// raw = R * standing + t becomes R' = Ry(a) * R and t' = pivot - Ry(a) * (pivot - t), so the pivot keeps its place in
-    /// standing space and the player ends up turned to the right by a (a negative turns left).
-    /// </summary>
-    public static float[,] YawAbout(float[,] basis, Vector3 pivot, float a)
-    {
-        var c = MathF.Cos(a);
-        var s = MathF.Sin(a);
-        float[,] ry = { { c, 0, s }, { 0, 1, 0 }, { -s, 0, c } };
-        var m = new float[3, 4];
-        for (var r = 0; r < 3; r++)
-        for (var col = 0; col < 3; col++)
-            m[r, col] = ry[r, 0] * basis[0, col] + ry[r, 1] * basis[1, col] + ry[r, 2] * basis[2, col];
-        var d = pivot - new Vector3(basis[0, 3], basis[1, 3], basis[2, 3]);
-        var turned = new Vector3(ry[0, 0] * d.X + ry[0, 1] * d.Y + ry[0, 2] * d.Z, ry[1, 0] * d.X + ry[1, 1] * d.Y + ry[1, 2] * d.Z, ry[2, 0] * d.X + ry[2, 1] * d.Y + ry[2, 2] * d.Z);
-        var t = pivot - turned;
-        m[0, 3] = t.X;
-        m[1, 3] = t.Y;
-        m[2, 3] = t.Z;
-        return m;
-    }
-
-    /// <summary>
-    /// The telephone hand: thumb and little finger out, the three fingers between them curled. Curl values run from
-    /// 0 (straight) to 1 (fully curled), as SteamVR's skeletal summary gives them.
-    /// </summary>
-    public static bool IsTelephone(float thumb, float index, float middle, float ring, float pinky) =>
-        thumb < 0.4f && pinky < 0.4f && index > 0.6f && middle > 0.6f && ring > 0.6f;
 }

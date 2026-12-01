@@ -57,48 +57,6 @@
             </label>
 
             <div class="drag-section">
-                <h3 class="drag-sub">{{ t('view.space_drag.rotate_title') }}</h3>
-                <label class="a-switch">
-                    <input type="checkbox" :checked="dragSettings.rotate" @change="(e) => updateDragSettings({ rotate: e.target.checked })" />
-                    <span class="a-switch-track"><span class="a-switch-knob"></span></span>
-                    <span class="flex-1">{{ t('view.space_drag.rotate') }}</span>
-                    <span class="a-pill" :class="rotateBadge.tone">{{ rotateBadge.text }}</span>
-                </label>
-                <template v-if="dragSettings.rotate">
-                    <div class="drag-group">
-                        <span class="drag-label">{{ t('view.space_drag.rotate_hand') }}</span>
-                        <div class="a-seg" role="group" :aria-label="t('view.space_drag.rotate_hand')">
-                            <button
-                                v-for="h in ROTATE_HANDS"
-                                :key="h"
-                                type="button"
-                                :class="{ on: dragSettings.rotateHand === h }"
-                                @click="updateDragSettings({ rotateHand: h })">
-                                {{ t(`view.space_drag.hand_${h}`) }}
-                            </button>
-                        </div>
-                    </div>
-                    <div class="drag-group">
-                        <div class="drag-head">
-                            <span class="drag-label">{{ t('view.space_drag.rotate_speed') }}</span>
-                            <span class="drag-value">{{ dragSettings.rotateMultiplier.toFixed(2) }}x</span>
-                        </div>
-                        <input
-                            type="range"
-                            class="a-range full"
-                            :min="DRAG_LIMITS.rotateMultiplier[0]"
-                            :max="DRAG_LIMITS.rotateMultiplier[1]"
-                            step="0.05"
-                            :value="dragSettings.rotateMultiplier"
-                            :aria-label="t('view.space_drag.rotate_speed')"
-                            :style="{ '--fill': `${rotateFill}%` }"
-                            @input="(e) => updateDragSettings({ rotateMultiplier: e.target.value })" />
-                    </div>
-                    <p class="a-note drag-hint">{{ rotateHelp }}</p>
-                </template>
-            </div>
-
-            <div class="drag-section">
                 <h3 class="drag-sub">{{ t('view.space_drag.base_title') }}</h3>
                 <label class="a-switch">
                     <input type="checkbox" :checked="dragSettings.keepBase" @change="(e) => updateDragSettings({ keepBase: e.target.checked })" />
@@ -145,7 +103,7 @@
         stopSpaceDrag,
         updateDragSettings
     } from '../services/auroraSpaceDrag';
-    import { DRAG_LIMITS, HANDS, ROTATE_HANDS, rotateState } from '../services/spaceDragCore';
+    import { DRAG_LIMITS, HANDS } from '../services/spaceDragCore';
 
     const { t } = useI18n();
     const state = dragUiState;
@@ -169,17 +127,6 @@
         return key ? t(`view.space_drag.help_${key}`) : '';
     });
     const hasBase = computed(() => dragStatus.value?.hasBase === true);
-    const rState = computed(() => rotateState(dragStatus.value, dragSettings.value));
-    const rotateBadge = computed(() => {
-        const tone = { rotating: 'ok', ready: 'ok', 'no-hand': 'warn', off: '' }[rState.value] ?? '';
-        const key = { rotating: 'rotating', ready: 'ready', 'no-hand': 'no_hand', off: 'off' }[rState.value] ?? 'off';
-        return { tone, text: t(`view.space_drag.rotate_state_${key}`) };
-    });
-    const rotateHelp = computed(() => t(rState.value === 'no-hand' ? 'view.space_drag.rotate_help_no_hand' : 'view.space_drag.rotate_how'));
-    const rotateFill = computed(() => {
-        const [lo, hi] = DRAG_LIMITS.rotateMultiplier;
-        return ((dragSettings.value.rotateMultiplier - lo) / (hi - lo)) * 100;
-    });
     const fill = computed(() => {
         const [lo, hi] = DRAG_LIMITS.multiplier;
         return ((dragSettings.value.multiplier - lo) / (hi - lo)) * 100;

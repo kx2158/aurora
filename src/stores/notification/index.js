@@ -1,6 +1,7 @@
 import { autoRejectGroupInvites, declineResponseType, loadGroupInviteSetting } from '../../services/groupInvites';
 import { newsFromNoty } from '../../services/auroraNews';
 import { isAlertEvent, loadFriendAlerts } from '../../services/friendAlerts';
+import { requestAge } from '../../services/pendingRequests';
 import { computed, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { toast } from 'vue-sonner';
@@ -794,6 +795,23 @@ export const useNotificationStore = defineStore('Notification', () => {
         return true;
     }
 
+    /**
+     * Someone with an open friend request from me to decide on is in my instance.
+     * Sent as an alert, so it comes through even when set to busy.
+     */
+    function announcePendingRequest(entry, request) {
+        playNoty(
+            {
+                type: 'AuraPendingRequest',
+                displayName: entry.displayName || request.senderUsername,
+                senderUserId: request.senderUserId,
+                requestAgo: requestAge(request.created_at),
+                created_at: new Date().toJSON()
+            },
+            true
+        );
+    }
+
     function queueNotificationNoty(noty) {
         newsFromNoty(noty);
         noty.isFriend = friendStore.friends.has(noty.senderUserId);
@@ -1491,6 +1509,7 @@ export const useNotificationStore = defineStore('Notification', () => {
     }
 
     return {
+        announcePendingRequest,
         notificationInitStatus,
         notificationTable,
         unseenNotifications,

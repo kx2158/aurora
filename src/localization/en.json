@@ -2138,7 +2138,7 @@
             "level": "Microphone level",
             "to_chatbox": "Put what I say into the VRChat chatbox",
             "unavailable": "Speech to text is only in the Windows app.",
-            "how": "Uses the Windows default microphone. It stops by itself when you pause for a second. The Speech to text button in the SteamVR dashboard does the same, so you can talk without taking the headset off.",
+            "how": "Uses the microphone you pick above. It keeps listening and sends every sentence to the chatbox when you pause, until you press the button again. The Speech to text button in the SteamVR dashboard does the same, so you can talk without taking the headset off.",
             "state_listening": "Listening",
             "state_busy": "Writing",
             "state_ready": "Ready",

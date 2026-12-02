@@ -25,7 +25,6 @@ namespace VRCX
 
         private const int SttRate = 16000;
         private const double SttSilenceSeconds = 1.0; // a pause this long after speech ends the sentence
-        private const double SttNoSpeechSeconds = 8.0; // nobody said anything: give up
         private const double SttMaxSeconds = 28.0;
         private const double SttMinSpeechSeconds = 0.25;
         private static readonly TimeSpan SttIdleUnload = TimeSpan.FromMinutes(5);
@@ -227,7 +226,7 @@ namespace VRCX
             return -1;
         }
 
-        /// <summary>Starts listening on the chosen microphone (the default one unless you picked another). It stops by itself after you finish a sentence.</summary>
+        /// <summary>Starts listening on the chosen microphone (the default one unless you picked another). It keeps listening and sends each sentence until you press the button again.</summary>
         public void SttStart()
         {
             lock (SttLock)
@@ -282,7 +281,7 @@ namespace VRCX
         {
             lock (SttLock)
             {
-                if (_sttState != "idle") return;
+                if (_sttState != "idle" || _sttDecoding > 0) return;
                 _sttRecognizer?.Dispose();
                 _sttRecognizer = null;
             }
@@ -337,43 +336,60 @@ namespace VRCX
                 else
                 {
                     _sttQuietSeconds += seconds;
-                    if (!_sttHeardSpeech) _sttNoise = _sttNoise * 0.9 + rms * 0.1;
+                    if (!_sttHeardSpeech)
+                    {
+                        _sttSpeechSeconds = 0;
+                        _sttNoise = _sttNoise * 0.9 + rms * 0.1;
+                    }
                 }
 
-                if (_sttHeardSpeech && _sttQuietSeconds >= SttSilenceSeconds) SttFinish(true);
-                else if (_sttTotalSeconds >= SttMaxSeconds) SttFinish(_sttHeardSpeech);
-                else if (!_sttHeardSpeech && _sttTotalSeconds >= SttNoSpeechSeconds) SttFinish(false);
+                // it keeps listening until the button is pressed: every sentence is cut out and
+                // transcribed while the microphone stays open
+                if (_sttHeardSpeech && _sttQuietSeconds >= SttSilenceSeconds) SttCutSegment(true);
+                else if (_sttTotalSeconds >= SttMaxSeconds) SttCutSegment(_sttHeardSpeech);
+                else if (!_sttHeardSpeech && _sttSpeechSeconds == 0)
+                {
+                    // nothing said yet: keep only half a second before the next word
+                    var keep = SttRate / 2;
+                    if (_sttSamples.Count > keep) _sttSamples.RemoveRange(0, _sttSamples.Count - keep);
+                    _sttTotalSeconds = _sttSamples.Count / (double)SttRate;
+                }
             }
         }
 
-        // call with SttLock held
-        private static void SttFinish(bool transcribe)
+        // call with SttLock held: takes what was said so far, and keeps listening
+        private static void SttCutSegment(bool transcribe)
         {
             var samples = _sttSamples;
-            _sttSamples = new List<float>();
-            _sttLevel = 0;
-            SttCloseMic();
-            if (!transcribe || samples.Count < SttRate / 4)
-            {
-                _sttState = "idle";
-                SttTouchIdle();
-                return;
-            }
+            _sttSamples = new List<float>(SttRate * 10);
+            _sttHeardSpeech = false;
+            _sttSpeechSeconds = _sttQuietSeconds = _sttTotalSeconds = 0;
+            if (transcribe && samples.Count >= SttRate / 4) SttDecodeAsync(samples);
+        }
 
-            _sttState = "transcribing";
+        private static readonly object SttDecodeLock = new();
+        private static int _sttDecoding;
+
+        // call with SttLock held
+        private static void SttDecodeAsync(List<float> samples)
+        {
+            _sttDecoding++;
             Task.Run(() =>
             {
                 string text = "";
                 long ms = 0;
                 try
                 {
-                    var recognizer = SttGetRecognizer();
-                    var clock = Stopwatch.StartNew();
-                    using var stream = recognizer.CreateStream();
-                    stream.AcceptWaveform(SttRate, samples.ToArray());
-                    recognizer.Decode(stream);
-                    text = (stream.Result.Text ?? "").Trim();
-                    ms = clock.ElapsedMilliseconds;
+                    lock (SttDecodeLock)
+                    {
+                        var recognizer = SttGetRecognizer();
+                        var clock = Stopwatch.StartNew();
+                        using var stream = recognizer.CreateStream();
+                        stream.AcceptWaveform(SttRate, samples.ToArray());
+                        recognizer.Decode(stream);
+                        text = (stream.Result.Text ?? "").Trim();
+                        ms = clock.ElapsedMilliseconds;
+                    }
                 }
                 catch (Exception e)
                 {
@@ -382,6 +398,7 @@ namespace VRCX
 
                 lock (SttLock)
                 {
+                    _sttDecoding--;
                     if (text.Length > 0)
                     {
                         _sttResultText = text;
@@ -389,10 +406,22 @@ namespace VRCX
                         _sttResultId++;
                     }
 
-                    _sttState = "idle";
-                    SttTouchIdle();
+                    if (_sttState == "idle") SttTouchIdle();
                 }
             });
+        }
+
+        // call with SttLock held: the button was pressed. With transcribe the last words are used too.
+        private static void SttFinish(bool transcribe)
+        {
+            var samples = _sttSamples;
+            var heard = _sttHeardSpeech;
+            _sttSamples = new List<float>();
+            _sttLevel = 0;
+            SttCloseMic();
+            _sttState = "idle";
+            if (transcribe && heard && samples.Count >= SttRate / 4) SttDecodeAsync(samples);
+            else SttTouchIdle();
         }
     }
 }

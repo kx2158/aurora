@@ -14,7 +14,12 @@ Aura (formerly Aurora) is a personal fork of [VRCX](https://github.com/vrcx-team
 - **A sidebar that makes sense:** grouped into People, Worlds, Insights and Aurora, with the Aurora tools one click away.
 - **Mic:** mixes one app's music with your voice into a virtual cable, with noise suppression (fans, keyboard, room noise), bass boost, up to 500% voice and 1000% music, and it turns on by itself when VRChat opens.
 - **Insights:** time played per day, your week as a heat map, who you spend time with, when friends come online, friends over time, where you hang out and how many people you meet.
-- **Chatbox:** live text in the VRChat chatbox with pages and integrations (time, music, system stats...).
+- **Chatbox:** live text in the VRChat chatbox with pages and integrations (time, music, system stats...). Pages can be hidden, shown and reordered, the status lines can be hidden with one button, and the box is refreshed every 2 seconds so it never fades. The typewriter's typing bubble is its own switch (off by default).
+- **Speech to text:** talk and it becomes text on your PC (NVIDIA Parakeet TDT 0.6B v3, much faster than Whisper, 25 languages, CPU only), then goes into the chatbox. Pick your microphone, it keeps listening until you press the button again, a dialogue boost evens out quiet speech, and long text is split into numbered `1/3`, `2/3` messages. The first use downloads the model (about 670 MB). Nothing leaves your PC.
+- **Space drag:** move your play space by grabbing the air with a controller. Reset puts you back at the starting position and the next drag starts from there. "Set current position as base" saves a position that Aura returns to.
+- **Friend request alerts:** a notice when someone who sent you a friend request (new, old or ignored, with how long ago) is in your instance, so you do not have to add people just to know who they are. A small corner panel in VR can be switched on from the SteamVR dashboard.
+- **Instance watch:** flags blocked people, your watch list and new accounts when they join. You can also add words, and anyone who joins with one in their name goes on the watch list automatically.
+- **SteamVR dashboard:** buttons for the mic, speech to text, space drag, the requests panel and more, without taking the headset off.
 - **Automations:** alarms and timers, and a status that switches itself while chosen friends are online.
 - **Data safety:** daily database backups, and Aurora never deletes your time together or online history.
 - **Data cleanup and app lock:** remove clutter (invites, expired notifications, caches), and an optional PIN.
@@ -35,6 +40,8 @@ Windows SmartScreen or Defender may say "unknown publisher" or flag the installe
 
 ### Notes
 
+- The name shown in the app is **Aura**. The program file, install folder, data folder and settings keys keep their old names (`Aurora.exe`, `Aurora_*` keys) on purpose, so updates and your data carry over without breaking anything.
+- Speech to text, space drag and the SteamVR features need Windows. They cannot be tried in the browser preview, and they were only built and unit tested by automated checks, so tell me if something misbehaves on a real PC.
 - Aurora installs over VRCX and uses the same data folder (`%APPDATA%\VRCX`). Do not run stock VRCX and Aurora at the same time. Back up that folder before the first run if you want to be extra safe.
 - This is a hobby project and has had little testing on real machines. If something breaks, open an issue.
 

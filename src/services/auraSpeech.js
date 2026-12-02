@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 
-import { cleanText, hasNewResult, holdForText, pollDelay, splitForChatbox, sttPhase } from './auraSpeechCore';
+import { cleanText, hasNewResult, inferQuestion, holdForText, pollDelay, splitForChatbox, sttPhase } from './auraSpeechCore';
 import { sendChatboxNow } from './auroraChatbox';
 import configRepository from './config';
 
@@ -94,7 +94,7 @@ let queue = [];
 let pumpTimer = null;
 
 function handleResult(status) {
-    const text = cleanText(status.text);
+    const text = inferQuestion(status.text);
     if (!text) return;
     sttHistory.value = [{ text, ms: status.ms, at: Date.now() }, ...sttHistory.value].slice(0, 8);
     if (sttToChatbox.value) {

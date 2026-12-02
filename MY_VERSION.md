@@ -71,3 +71,9 @@ Settings > Neon > Security sets a PIN (4 to 12 digits). Neon then starts locked 
 ## Mascot
 
 The mascot is named Neon. Voice lines are spoken by her (Settings > Neon). The mascot sprites (expression and mouth sheets) are not in the repo yet.
+
+## Update notes (Aura)
+
+The display name is now **Aura** (it was Aurora, and briefly Neon). Only what you see changed: `Aurora.exe`, the install folder, the data folder, the update repository and all existing settings keys are the same. New settings keys use the `Aura_` prefix.
+
+Recent additions: chatbox page hiding and a 2 second keep-alive, status page manager, speech to text with microphone choice, dialogue boost and numbered message splitting, friend request alerts with a VR corner panel, instance watch by name, space drag reset and base position fixes. See `README.md` for what each does and `docs/GUIDE.md` (sections 12 to 15) for where the code lives.

@@ -222,7 +222,7 @@ export function sendChatboxNow(text, typingFirst = false, holdMs = HOLD_MS) {
     }
     AppApi.SendOscChatbox(withBackgroundSetting(renderChatbox(line), chatboxNoBg.value), true, chatboxNotify.value, 9000);
     // keep this message on screen: nothing else (rotation, animation, nudges) may replace it for a while
-    holdUntil = Date.now() + Math.max(HOLD_MS, Number(holdMs) || 0);
+    holdUntil = Date.now() + (Number(holdMs) > 0 ? Number(holdMs) : HOLD_MS);
     heldLine = line;
     lastSentAt = Date.now();
     lastSent = '';

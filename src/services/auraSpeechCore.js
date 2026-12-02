@@ -42,10 +42,10 @@ export function pollDelay(phase) {
     }
 }
 
-/** How long a spoken line stays up: a base time plus reading time, between 6 and 30 seconds. */
+/** How long a spoken line stays up: a base time plus reading time, between 4 and 28 seconds. */
 export function holdForText(text) {
     const len = String(text || '').length;
-    return Math.min(30000, Math.max(6000, 3000 + len * 90));
+    return Math.min(28000, Math.max(4000, 1000 + len * 90));
 }
 
 /** Whitespace tidied, nothing cut off. */

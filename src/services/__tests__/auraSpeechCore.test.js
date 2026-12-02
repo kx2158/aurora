@@ -49,12 +49,12 @@ describe('pollDelay', () => {
 });
 
 describe('holdForText', () => {
-    it('keeps short lines up for at least 6 seconds', () => {
-        expect(holdForText('hi')).toBe(6000);
+    it('keeps short lines up for at least 4 seconds', () => {
+        expect(holdForText('hi')).toBe(4000);
     });
-    it('keeps longer lines up longer, up to 30 seconds', () => {
+    it('keeps longer lines up longer, up to 28 seconds', () => {
         expect(holdForText('x'.repeat(100))).toBeGreaterThan(holdForText('x'.repeat(40)));
-        expect(holdForText('x'.repeat(1000))).toBe(30000);
+        expect(holdForText('x'.repeat(1000))).toBe(28000);
     });
 });
 

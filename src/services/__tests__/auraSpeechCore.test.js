@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHATBOX_LIMIT, hasNewResult, holdForText, pollDelay, sttPhase, toChatboxText } from '../auraSpeechCore.js';
+import { CHATBOX_LIMIT, hasNewResult, holdForText, pollDelay, splitForChatbox, sttPhase, toChatboxText } from '../auraSpeechCore.js';
 
 describe('sttPhase', () => {
     it('tells what the card should show', () => {
@@ -55,5 +55,21 @@ describe('holdForText', () => {
     it('keeps longer lines up longer, up to 30 seconds', () => {
         expect(holdForText('x'.repeat(100))).toBeGreaterThan(holdForText('x'.repeat(40)));
         expect(holdForText('x'.repeat(1000))).toBe(30000);
+    });
+});
+
+describe('splitForChatbox', () => {
+    it('leaves short text alone', () => {
+        expect(splitForChatbox('hello there')).toEqual(['hello there']);
+    });
+    it('numbers long text and keeps every chunk within the limit', () => {
+        const text = Array.from({ length: 60 }, (_, i) => `word${i}`).join(' ');
+        const chunks = splitForChatbox(text);
+        expect(chunks.length).toBeGreaterThan(1);
+        chunks.forEach((c, i) => {
+            expect(c.startsWith(`${i + 1}/${chunks.length} `)).toBe(true);
+            expect(c.length).toBeLessThanOrEqual(144);
+        });
+        expect(chunks.map((c) => c.replace(/^\d+\/\d+ /, '')).join(' ')).toBe(text);
     });
 });

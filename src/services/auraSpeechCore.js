@@ -47,3 +47,33 @@ export function holdForText(text) {
     const len = String(text || '').length;
     return Math.min(30000, Math.max(6000, 3000 + len * 90));
 }
+
+/** Whitespace tidied, nothing cut off. */
+export function cleanText(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Splits a long line into chunks that each fit the chatbox, numbered "1/3 ", "2/3 " and so on.
+ * Cuts at the end of a sentence when there is one, else at a word. Short text comes back unchanged.
+ */
+export function splitForChatbox(text, limit = CHATBOX_LIMIT) {
+    const t = cleanText(text);
+    if (t.length <= limit) return t ? [t] : [];
+    for (let count = 2; count <= 99; count++) {
+        const room = limit - `${count}/${count} `.length;
+        const chunks = [];
+        let rest = t;
+        while (rest.length > room && chunks.length < count) {
+            const cut = rest.slice(0, room + 1);
+            let at = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? ')) + 1;
+            if (at < room * 0.5) at = cut.lastIndexOf(' ');
+            if (at < room * 0.3) at = room;
+            chunks.push(rest.slice(0, at).trim());
+            rest = rest.slice(at).trim();
+        }
+        if (rest) chunks.push(rest);
+        if (chunks.length === count) return chunks.map((c, i) => `${i + 1}/${count} ${c}`);
+    }
+    return [t.slice(0, limit)];
+}

@@ -24,7 +24,7 @@ namespace VRCX
         private static readonly string[] SttFiles = { "tokens.txt", "decoder.int8.onnx", "joiner.int8.onnx", "encoder.int8.onnx" };
 
         private const int SttRate = 16000;
-        private const double SttSilenceSeconds = 1.0; // a pause this long after speech ends the sentence
+        private const double SttSilenceSeconds = 0.6; // a pause this long after speech ends the sentence
         private const double SttMaxSeconds = 28.0;
         private const double SttMinSpeechSeconds = 0.25;
         private static readonly TimeSpan SttIdleUnload = TimeSpan.FromMinutes(5);
@@ -46,6 +46,7 @@ namespace VRCX
         private static bool _sttHeardSpeech;
         private static double _sttSpeechSeconds, _sttQuietSeconds, _sttTotalSeconds;
         private static Timer _sttIdleTimer;
+        private static bool _sttBoost = true;
         private static string _sttDeviceName = ""; // empty = Windows default
         private static string _sttDeviceUsed = "";
 
@@ -70,6 +71,7 @@ namespace VRCX
                     ["ms"] = _sttResultMs,
                     ["level"] = Math.Round(_sttLevel, 3),
                     ["model"] = "Parakeet TDT 0.6B v3",
+                    ["boost"] = _sttBoost,
                     ["device"] = _sttDeviceName,
                     ["deviceUsed"] = _sttDeviceUsed
                 });
@@ -192,6 +194,69 @@ namespace VRCX
             }
 
             return JsonSerializer.Serialize(list);
+        }
+
+        /// <summary>Turns the dialogue boost on or off (it evens out quiet speech before it is recognised).</summary>
+        public void SttSetBoost(bool on)
+        {
+            lock (SttLock)
+            {
+                _sttBoost = on;
+            }
+        }
+
+        /// <summary>
+        /// Prepares one spoken segment for the recognizer: removes hum and offset, brings quiet speech up to a steady level
+        /// (gain follows the loud part, capped so noise is not blown up), and adds a little silence on both sides.
+        /// </summary>
+        private static float[] SttPrepare(List<float> samples, bool boost)
+        {
+            var n = samples.Count;
+            var pad = SttRate / 4;
+            var output = new float[n + pad * 2];
+            if (!boost)
+            {
+                samples.CopyTo(output, pad);
+                return output;
+            }
+
+            double mean = 0;
+            for (var i = 0; i < n; i++) mean += samples[i];
+            mean /= Math.Max(1, n);
+
+            // high-pass: drop slow rumble and desk thumps below roughly 80 Hz
+            var alpha = 0.97f;
+            float prevIn = 0, prevOut = 0;
+            var filtered = new float[n];
+            for (var i = 0; i < n; i++)
+            {
+                var x = (float)(samples[i] - mean);
+                var y = alpha * (prevOut + x - prevIn);
+                prevIn = x;
+                prevOut = y;
+                filtered[i] = y;
+            }
+
+            // level of the loud part: the 95th percentile of short-window peaks
+            var win = SttRate / 50;
+            var peaks = new List<float>();
+            for (var i = 0; i + win <= n; i += win)
+            {
+                float m = 0;
+                for (var j = i; j < i + win; j++) m = Math.Max(m, Math.Abs(filtered[j]));
+                peaks.Add(m);
+            }
+
+            peaks.Sort();
+            var loud = peaks.Count > 0 ? peaks[Math.Min(peaks.Count - 1, (int)(peaks.Count * 0.95))] : 0f;
+            var gain = loud > 0.0005f ? Math.Clamp(0.6f / loud, 1f, 14f) : 1f;
+            for (var i = 0; i < n; i++)
+            {
+                var v = filtered[i] * gain;
+                output[pad + i] = (float)Math.Tanh(v); // soft limit, never clips
+            }
+
+            return output;
         }
 
         /// <summary>Chooses the microphone by name. An empty name means the Windows default.</summary>
@@ -326,7 +391,7 @@ namespace VRCX
                 _sttLevel = Math.Min(1, rms * 8);
                 _sttTotalSeconds += seconds;
 
-                var threshold = Math.Max(0.012, _sttNoise * 3.5);
+                var threshold = Math.Max(0.008, _sttNoise * 3.0);
                 if (rms > threshold)
                 {
                     _sttSpeechSeconds += seconds;
@@ -350,7 +415,7 @@ namespace VRCX
                 else if (!_sttHeardSpeech && _sttSpeechSeconds == 0)
                 {
                     // nothing said yet: keep only half a second before the next word
-                    var keep = SttRate / 2;
+                    var keep = SttRate * 4 / 5;
                     if (_sttSamples.Count > keep) _sttSamples.RemoveRange(0, _sttSamples.Count - keep);
                     _sttTotalSeconds = _sttSamples.Count / (double)SttRate;
                 }
@@ -374,6 +439,7 @@ namespace VRCX
         private static void SttDecodeAsync(List<float> samples)
         {
             _sttDecoding++;
+            var boost = _sttBoost;
             Task.Run(() =>
             {
                 string text = "";
@@ -385,7 +451,7 @@ namespace VRCX
                         var recognizer = SttGetRecognizer();
                         var clock = Stopwatch.StartNew();
                         using var stream = recognizer.CreateStream();
-                        stream.AcceptWaveform(SttRate, samples.ToArray());
+                        stream.AcceptWaveform(SttRate, SttPrepare(samples, boost));
                         recognizer.Decode(stream);
                         text = (stream.Result.Text ?? "").Trim();
                         ms = clock.ElapsedMilliseconds;

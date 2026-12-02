@@ -17,6 +17,10 @@ namespace VRCX
             return "[]";
         }
 
+        public void SttSetBoost(bool on)
+        {
+        }
+
         public void SttSetDevice(string name)
         {
         }

@@ -19,10 +19,10 @@ namespace VRCX
     /// </summary>
     public partial class AppApi
     {
-        // "v3" understands 25 languages and picks the language by itself; "v2" is English only and often more accurate
+        // "ultra" is Moondream's further trained v3 (same 25 languages, fewer mistakes); "v3" understands 25 languages and picks the language by itself; "v2" is English only and often more accurate
         // for English with an accent, because it never mistakes the language
-        private static string _sttModelId = "v3";
-        private static string SttModelName => _sttModelId == "v2" ? "parakeet-tdt-0.6b-v2-int8" : "parakeet-tdt-0.6b-v3-int8";
+        private static string _sttModelId = "ultra";
+        private static string SttModelName => _sttModelId == "v2" ? "parakeet-tdt-0.6b-v2-int8" : _sttModelId == "v3" ? "parakeet-tdt-0.6b-v3-int8" : "parakeet-tdt-0.6b-ultra-int8";
         private static string SttModelBase => "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-" + SttModelName + "/resolve/main/";
         private static string _sttSensitivity = "high"; // low, normal, high
         private static double _sttFloor = 0.003;
@@ -75,7 +75,7 @@ namespace VRCX
                     ["text"] = _sttResultText,
                     ["ms"] = _sttResultMs,
                     ["level"] = Math.Round(_sttLevel, 3),
-                    ["model"] = _sttModelId == "v2" ? "Parakeet TDT 0.6B v2 (English)" : "Parakeet TDT 0.6B v3",
+                    ["model"] = _sttModelId == "v2" ? "Parakeet TDT 0.6B v2 (English)" : _sttModelId == "v3" ? "Parakeet TDT 0.6B v3" : "Parakeet Ultra (Moondream)",
                     ["boost"] = _sttBoost,
                     ["modelId"] = _sttModelId,
                     ["sensitivity"] = _sttSensitivity,
@@ -203,12 +203,12 @@ namespace VRCX
             return JsonSerializer.Serialize(list);
         }
 
-        /// <summary>Chooses the speech model: "v3" (25 languages) or "v2" (English only). Needs the model files downloaded.</summary>
+        /// <summary>Chooses the speech model: "ultra", "v3" (25 languages) or "v2" (English only). Needs the model files downloaded.</summary>
         public void SttSetModel(string id)
         {
             lock (SttLock)
             {
-                var next = id == "v2" ? "v2" : "v3";
+                var next = id == "v2" ? "v2" : id == "v3" ? "v3" : "ultra";
                 if (next == _sttModelId || _sttState != "idle" || _sttDecoding > 0 || _sttDownloading) return;
                 _sttModelId = next;
                 _sttRecognizer?.Dispose();

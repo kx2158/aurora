@@ -12,6 +12,15 @@ namespace VRCX
         {
         }
 
+        public string SttDevices()
+        {
+            return "[]";
+        }
+
+        public void SttSetDevice(string name)
+        {
+        }
+
         public void SttStart()
         {
         }

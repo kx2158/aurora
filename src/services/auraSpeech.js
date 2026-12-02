@@ -13,6 +13,11 @@ export const sttToChatbox = ref(true);
 /** The last things you said, newest first. */
 export const sttHistory = ref([]);
 
+/** The microphones Windows lists: [{ index, name }]. */
+export const sttDevices = ref([]);
+/** The chosen microphone by name, empty for the Windows default. */
+export const sttDevice = ref('');
+
 let seenId = 0;
 let timer = null;
 let loaded = false;
@@ -22,11 +27,28 @@ export async function initSpeech() {
         loaded = true;
         try {
             sttToChatbox.value = await configRepository.getBool('Aura_sttToChatbox', true);
+            sttDevice.value = await configRepository.getString('Aura_sttDevice', '');
         } catch {
             // keep the default
         }
     }
+    await api('SttSetDevice')?.(sttDevice.value);
+    await refreshDevices();
     await refreshStt();
+}
+
+export async function refreshDevices() {
+    try {
+        sttDevices.value = JSON.parse((await api('SttDevices')?.()) || '[]');
+    } catch {
+        sttDevices.value = [];
+    }
+}
+
+export async function setSttDevice(name) {
+    sttDevice.value = name || '';
+    configRepository.setString('Aura_sttDevice', sttDevice.value);
+    await api('SttSetDevice')?.(sttDevice.value);
 }
 
 export function setSttToChatbox(v) {

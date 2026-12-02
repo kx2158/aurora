@@ -2131,6 +2131,8 @@
             "download": "Download the speech model",
             "downloading": "Downloading... {n}%",
             "download_note": "One time, about 670 MB. It uses NVIDIA Parakeet TDT 0.6B v3, which is much faster than Whisper and handles 25 languages, including Slovak and English, with punctuation.",
+            "mic": "Microphone",
+            "mic_default": "Windows default",
             "talk": "Talk",
             "stop": "Done",
             "level": "Microphone level",

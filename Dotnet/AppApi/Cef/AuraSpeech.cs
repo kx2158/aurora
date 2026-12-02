@@ -47,6 +47,8 @@ namespace VRCX
         private static bool _sttHeardSpeech;
         private static double _sttSpeechSeconds, _sttQuietSeconds, _sttTotalSeconds;
         private static Timer _sttIdleTimer;
+        private static string _sttDeviceName = ""; // empty = Windows default
+        private static string _sttDeviceUsed = "";
 
         private static string SttModelDir() => Path.Join(Program.AppDataDirectory, "stt", SttModelName);
 
@@ -68,7 +70,9 @@ namespace VRCX
                     ["text"] = _sttResultText,
                     ["ms"] = _sttResultMs,
                     ["level"] = Math.Round(_sttLevel, 3),
-                    ["model"] = "Parakeet TDT 0.6B v3"
+                    ["model"] = "Parakeet TDT 0.6B v3",
+                    ["device"] = _sttDeviceName,
+                    ["deviceUsed"] = _sttDeviceUsed
                 });
             }
         }
@@ -172,7 +176,58 @@ namespace VRCX
             }, null, SttIdleUnload, Timeout.InfiniteTimeSpan);
         }
 
-        /// <summary>Starts listening on the default microphone. It stops by itself after you finish a sentence.</summary>
+        /// <summary>The microphones Windows knows about, as JSON: [{ index, name }].</summary>
+        public string SttDevices()
+        {
+            var list = new List<Dictionary<string, object>>();
+            try
+            {
+                for (var i = 0; i < WaveInEvent.DeviceCount; i++)
+                {
+                    list.Add(new Dictionary<string, object> { ["index"] = i, ["name"] = WaveInEvent.GetCapabilities(i).ProductName });
+                }
+            }
+            catch
+            {
+                // no audio stack
+            }
+
+            return JsonSerializer.Serialize(list);
+        }
+
+        /// <summary>Chooses the microphone by name. An empty name means the Windows default.</summary>
+        public void SttSetDevice(string name)
+        {
+            lock (SttLock)
+            {
+                _sttDeviceName = name ?? "";
+            }
+        }
+
+        private static int SttResolveDevice()
+        {
+            _sttDeviceUsed = "";
+            if (string.IsNullOrEmpty(_sttDeviceName)) return -1;
+            try
+            {
+                for (var i = 0; i < WaveInEvent.DeviceCount; i++)
+                {
+                    if (WaveInEvent.GetCapabilities(i).ProductName == _sttDeviceName)
+                    {
+                        _sttDeviceUsed = _sttDeviceName;
+                        return i;
+                    }
+                }
+            }
+            catch
+            {
+                // fall back to the default
+            }
+
+            return -1;
+        }
+
+        /// <summary>Starts listening on the chosen microphone (the default one unless you picked another). It stops by itself after you finish a sentence.</summary>
         public void SttStart()
         {
             lock (SttLock)
@@ -191,7 +246,7 @@ namespace VRCX
                 _sttNoise = 0.004;
                 try
                 {
-                    _sttMic = new WaveInEvent { WaveFormat = new WaveFormat(SttRate, 16, 1), BufferMilliseconds = 40 };
+                    _sttMic = new WaveInEvent { DeviceNumber = SttResolveDevice(), WaveFormat = new WaveFormat(SttRate, 16, 1), BufferMilliseconds = 40 };
                     _sttMic.DataAvailable += SttOnData;
                     _sttMic.RecordingStopped += (_, _) => { };
                     _sttMic.StartRecording();

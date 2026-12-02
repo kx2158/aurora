@@ -24,6 +24,18 @@
                         <i :style="{ width: `${Math.round((status?.level || 0) * 100)}%` }"></i>
                     </div>
                 </div>
+                <label class="stt-mic">
+                    <span class="a-note">{{ t('view.speech.mic') }}</span>
+                    <select
+                        class="a-input"
+                        :value="sttDevice"
+                        :disabled="phase === 'listening'"
+                        @focus="refreshDevices"
+                        @change="(e) => setSttDevice(e.target.value)">
+                        <option value="">{{ t('view.speech.mic_default') }}</option>
+                        <option v-for="d in sttDevices" :key="d.index" :value="d.name">{{ d.name }}</option>
+                    </select>
+                </label>
                 <label class="a-switch">
                     <input type="checkbox" :checked="sttToChatbox" @change="(e) => setSttToChatbox(e.target.checked)" />
                     <span class="a-switch-track"><span class="a-switch-knob"></span></span>
@@ -49,7 +61,20 @@
     import { computed, onBeforeUnmount, onMounted } from 'vue';
     import { useI18n } from 'vue-i18n';
 
-    import { downloadSttModel, initSpeech, setSttToChatbox, sttHistory, sttPhaseNow, sttStatus, sttToChatbox, toggleStt } from '../services/auraSpeech';
+    import {
+        downloadSttModel,
+        initSpeech,
+        refreshDevices,
+        setSttDevice,
+        setSttToChatbox,
+        sttDevice,
+        sttDevices,
+        sttHistory,
+        sttPhaseNow,
+        sttStatus,
+        sttToChatbox,
+        toggleStt
+    } from '../services/auraSpeech';
 
     const { t } = useI18n();
     const status = sttStatus;
@@ -72,6 +97,11 @@
 </script>
 
 <style scoped>
+    .stt-mic {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
     .stt-controls,
     .stt-group {
         display: flex;

@@ -77,3 +77,24 @@ export function splitForChatbox(text, limit = CHATBOX_LIMIT) {
     }
     return [t.slice(0, limit)];
 }
+
+const QUESTION_START = /^(what|whats|what's|why|how|who|whom|whose|where|when|which|do|does|did|is|are|was|were|am|can|could|would|will|should|shall|have|has|had|may|might|isn't|aren't|don't|doesn't|didn't|can't|won't|wouldn't|shouldn't|couldn't|wanna|want)\b/i;
+const TAG_QUESTION = /,\s*(right|yeah|huh|okay|ok|eh|no|isn't it|aren't you|don't you|innit)\s*[.!]?$/i;
+
+/**
+ * The model gives punctuation, but it often ends a question with a full stop. This turns a closing "." (or nothing)
+ * into "?" when the text reads like a question: it opens with a question word or ends with a tag like "right".
+ * Text that already ends in ? or ! is left alone, and so is anything with more than one sentence in it that
+ * does not itself end like a question.
+ */
+export function inferQuestion(text) {
+    const t = cleanText(text);
+    if (!t || /[?!]$/.test(t)) return t;
+    const body = t.replace(/[.,;:]+$/, '');
+    const lastStart = Math.max(body.lastIndexOf('. '), body.lastIndexOf('! '), body.lastIndexOf('? ')) + 1;
+    const last = body.slice(lastStart).trim();
+    if (QUESTION_START.test(last) || TAG_QUESTION.test(t)) {
+        return `${body}?`;
+    }
+    return t;
+}

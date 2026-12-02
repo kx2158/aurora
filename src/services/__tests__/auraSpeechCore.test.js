@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHATBOX_LIMIT, hasNewResult, holdForText, pollDelay, splitForChatbox, sttPhase, toChatboxText } from '../auraSpeechCore.js';
+import { CHATBOX_LIMIT, hasNewResult, holdForText, inferQuestion, pollDelay, splitForChatbox, sttPhase, toChatboxText } from '../auraSpeechCore.js';
 
 describe('sttPhase', () => {
     it('tells what the card should show', () => {
@@ -71,5 +71,22 @@ describe('splitForChatbox', () => {
             expect(c.length).toBeLessThanOrEqual(144);
         });
         expect(chunks.map((c) => c.replace(/^\d+\/\d+ /, '')).join(' ')).toBe(text);
+    });
+});
+
+describe('inferQuestion', () => {
+    it('turns a full stop into a question mark when it reads like a question', () => {
+        expect(inferQuestion('Where are you going.')).toBe('Where are you going?');
+        expect(inferQuestion('Do you want to join')).toBe('Do you want to join?');
+        expect(inferQuestion("You're coming, right.")).toBe("You're coming, right?");
+    });
+    it('only looks at the last sentence', () => {
+        expect(inferQuestion('I got home. Are you there.')).toBe('I got home. Are you there?');
+        expect(inferQuestion('Are you there. I am home.')).toBe('Are you there. I am home.');
+    });
+    it('leaves statements and finished punctuation alone', () => {
+        expect(inferQuestion('I am going home.')).toBe('I am going home.');
+        expect(inferQuestion('What a day!')).toBe('What a day!');
+        expect(inferQuestion('Is it?')).toBe('Is it?');
     });
 });

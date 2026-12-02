@@ -24,7 +24,7 @@ namespace VRCX
         private static readonly string[] SttFiles = { "tokens.txt", "decoder.int8.onnx", "joiner.int8.onnx", "encoder.int8.onnx" };
 
         private const int SttRate = 16000;
-        private const double SttSilenceSeconds = 1.0; // a pause this long after speech ends the sentence
+        private const double SttSilenceSeconds = 0.6; // a pause this long after speech ends the sentence
         private const double SttMaxSeconds = 28.0;
         private const double SttMinSpeechSeconds = 0.25;
         private static readonly TimeSpan SttIdleUnload = TimeSpan.FromMinutes(5);

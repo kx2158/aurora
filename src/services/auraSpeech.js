@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 
 import { cleanText, hasNewResult, inferQuestion, holdForText, pollDelay, splitForChatbox, sttPhase } from './auraSpeechCore';
-import { sendChatboxNow } from './auroraChatbox';
+import { chatboxRoom, sendChatboxNow } from './auroraChatbox';
 import configRepository from './config';
 
 const api = (name) => (typeof AppApi !== 'undefined' && typeof AppApi[name] === 'function' ? AppApi[name].bind(AppApi) : null);
@@ -19,6 +19,12 @@ export const sttDevices = ref([]);
 export const sttDevice = ref('');
 /** Evens out quiet speech before it is recognised, so fewer words are missed. */
 export const sttBoost = ref(true);
+/** 'v3' (25 languages) or 'v2' (English only, no language mix-ups). */
+export const sttModelId = ref('v3');
+/** How easily speech is picked up: 'low', 'normal' or 'high'. */
+export const sttSensitivity = ref('high');
+/** How long spoken lines stay up, as a multiplier of the automatic time (0.5 = half as long). */
+export const sttHoldScale = ref(1);
 
 let seenId = 0;
 let timer = null;
@@ -31,12 +37,17 @@ export async function initSpeech() {
             sttToChatbox.value = await configRepository.getBool('Aura_sttToChatbox', true);
             sttDevice.value = await configRepository.getString('Aura_sttDevice', '');
             sttBoost.value = await configRepository.getBool('Aura_sttBoost', true);
+            sttModelId.value = await configRepository.getString('Aura_sttModel', 'v3');
+            sttSensitivity.value = await configRepository.getString('Aura_sttSensitivity', 'high');
+            sttHoldScale.value = Math.min(3, Math.max(0.3, Number(await configRepository.getString('Aura_sttHoldScale', '1')) || 1));
         } catch {
             // keep the default
         }
     }
     await api('SttSetDevice')?.(sttDevice.value);
     await api('SttSetBoost')?.(sttBoost.value);
+    await api('SttSetModel')?.(sttModelId.value);
+    await api('SttSetSensitivity')?.(sttSensitivity.value);
     await refreshDevices();
     await refreshStt();
 }
@@ -53,6 +64,24 @@ export async function setSttDevice(name) {
     sttDevice.value = name || '';
     configRepository.setString('Aura_sttDevice', sttDevice.value);
     await api('SttSetDevice')?.(sttDevice.value);
+}
+
+export function setSttHoldScale(v) {
+    sttHoldScale.value = Math.min(3, Math.max(0.3, Number(v) || 1));
+    configRepository.setString('Aura_sttHoldScale', String(sttHoldScale.value));
+}
+
+export async function setSttModel(id) {
+    sttModelId.value = id === 'v2' ? 'v2' : 'v3';
+    configRepository.setString('Aura_sttModel', sttModelId.value);
+    await api('SttSetModel')?.(sttModelId.value);
+    await refreshStt();
+}
+
+export async function setSttSensitivity(level) {
+    sttSensitivity.value = ['low', 'normal'].includes(level) ? level : 'high';
+    configRepository.setString('Aura_sttSensitivity', sttSensitivity.value);
+    await api('SttSetSensitivity')?.(sttSensitivity.value);
 }
 
 export async function setSttBoost(v) {
@@ -99,7 +128,7 @@ function handleResult(status) {
     sttHistory.value = [{ text, ms: status.ms, at: Date.now() }, ...sttHistory.value].slice(0, 8);
     if (sttToChatbox.value) {
         // long text goes out as 1/3, 2/3, 3/3, each held for as long as it needs to be read
-        queue.push(...splitForChatbox(text));
+        queue.push(...splitForChatbox(text, chatboxRoom()));
         if (!pumpTimer) pump();
     }
 }
@@ -110,7 +139,8 @@ function pump() {
         pumpTimer = null;
         return;
     }
-    const hold = holdForText(line);
+    // when more lines are waiting (you keep talking), each one goes by faster so the box does not fall behind
+    const hold = Math.round(holdForText(line, sttHoldScale.value) * (queue.length > 0 ? 0.6 : 1));
     try {
         sendChatboxNow(line, false, hold);
     } catch (e) {

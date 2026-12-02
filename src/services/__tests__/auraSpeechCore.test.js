@@ -90,3 +90,10 @@ describe('inferQuestion', () => {
         expect(inferQuestion('Is it?')).toBe('Is it?');
     });
 });
+
+describe('holdForText scale', () => {
+    it('scales the time with the slider', () => {
+        expect(holdForText('hi', 0.5)).toBe(2000);
+        expect(holdForText('hi', 2)).toBe(8000);
+    });
+});

@@ -214,10 +214,23 @@ export function setChatboxPages(pages, slots, hidden) {
 }
 
 /** Sends one line right now (for the manual box). */
+/** How many characters of your own text fit once the padding and the no-background marker are counted. */
+export function chatboxRoom() {
+    return Math.max(40, 144 - Math.max(0, Math.min(30, Number(chatboxPad.value) || 0)) - (chatboxNoBg.value ? NO_BG_SUFFIX.length : 0));
+}
+
 export function sendChatboxNow(text, typingFirst = false, holdMs = HOLD_MS) {
     clearTimeout(liveTimer);
     const line = String(text || '').slice(0, 144);
     if (!line) {
+        return;
+    }
+    // VRChat drops chatbox updates that come too close together: wait out the gap instead of losing the message,
+    // and block the status lines meanwhile so they cannot take its place
+    const wait = MIN_GAP() - (Date.now() - lastSentAt);
+    if (wait > 0) {
+        holdUntil = Date.now() + wait + (Number(holdMs) > 0 ? Number(holdMs) : HOLD_MS);
+        liveTimer = setTimeout(() => sendChatboxNow(line, typingFirst, holdMs), wait);
         return;
     }
     AppApi.SendOscChatbox(withBackgroundSetting(renderChatbox(line), chatboxNoBg.value), true, chatboxNotify.value, 9000);

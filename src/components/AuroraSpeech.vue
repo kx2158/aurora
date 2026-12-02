@@ -12,6 +12,13 @@
                     {{ phase === 'downloading' ? t('view.speech.downloading', { n: Math.round(status?.progress || 0) }) : t('view.speech.download') }}
                 </button>
                 <p class="a-note">{{ t('view.speech.download_note') }}</p>
+                <label class="stt-mic">
+                    <span class="a-note">{{ t('view.speech.model') }}</span>
+                    <select class="a-input" :value="sttModelId" :disabled="phase === 'downloading'" @change="(e) => setSttModel(e.target.value)">
+                        <option value="v3">{{ t('view.speech.model_v3') }}</option>
+                        <option value="v2">{{ t('view.speech.model_v2') }}</option>
+                    </select>
+                </label>
             </div>
 
             <div v-else-if="phase !== 'unavailable'" class="stt-group">
@@ -35,6 +42,32 @@
                         <option value="">{{ t('view.speech.mic_default') }}</option>
                         <option v-for="d in sttDevices" :key="d.index" :value="d.name">{{ d.name }}</option>
                     </select>
+                </label>
+                <label class="stt-mic">
+                    <span class="a-note">{{ t('view.speech.hold', { n: sttHoldScale.toFixed(1) }) }}</span>
+                    <input
+                        type="range"
+                        min="0.3"
+                        max="3"
+                        step="0.1"
+                        :value="sttHoldScale"
+                        @input="(e) => setSttHoldScale(e.target.value)" />
+                </label>
+                <label class="stt-mic">
+                    <span class="a-note">{{ t('view.speech.sensitivity') }}</span>
+                    <select class="a-input" :value="sttSensitivity" @change="(e) => setSttSensitivity(e.target.value)">
+                        <option value="high">{{ t('view.speech.sens_high') }}</option>
+                        <option value="normal">{{ t('view.speech.sens_normal') }}</option>
+                        <option value="low">{{ t('view.speech.sens_low') }}</option>
+                    </select>
+                </label>
+                <label class="stt-mic">
+                    <span class="a-note">{{ t('view.speech.model') }}</span>
+                    <select class="a-input" :value="sttModelId" :disabled="phase === 'listening'" @change="(e) => setSttModel(e.target.value)">
+                        <option value="v3">{{ t('view.speech.model_v3') }}</option>
+                        <option value="v2">{{ t('view.speech.model_v2') }}</option>
+                    </select>
+                    <span class="a-note">{{ t('view.speech.model_note') }}</span>
                 </label>
                 <label class="a-switch">
                     <input type="checkbox" :checked="sttBoost" @change="(e) => setSttBoost(e.target.checked)" />
@@ -71,6 +104,12 @@
         initSpeech,
         refreshDevices,
         setSttBoost,
+        setSttHoldScale,
+        sttHoldScale,
+        setSttModel,
+        setSttSensitivity,
+        sttModelId,
+        sttSensitivity,
         setSttDevice,
         sttBoost,
         setSttToChatbox,

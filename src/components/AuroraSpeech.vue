@@ -37,6 +37,11 @@
                     </select>
                 </label>
                 <label class="a-switch">
+                    <input type="checkbox" :checked="sttBoost" @change="(e) => setSttBoost(e.target.checked)" />
+                    <span class="a-switch-track"><span class="a-switch-knob"></span></span>
+                    <span class="flex-1">{{ t('view.speech.boost') }}</span>
+                </label>
+                <label class="a-switch">
                     <input type="checkbox" :checked="sttToChatbox" @change="(e) => setSttToChatbox(e.target.checked)" />
                     <span class="a-switch-track"><span class="a-switch-knob"></span></span>
                     <span class="flex-1">{{ t('view.speech.to_chatbox') }}</span>
@@ -65,7 +70,9 @@
         downloadSttModel,
         initSpeech,
         refreshDevices,
+        setSttBoost,
         setSttDevice,
+        sttBoost,
         setSttToChatbox,
         sttDevice,
         sttDevices,

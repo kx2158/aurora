@@ -17,6 +17,8 @@ export const sttHistory = ref([]);
 export const sttDevices = ref([]);
 /** The chosen microphone by name, empty for the Windows default. */
 export const sttDevice = ref('');
+/** Evens out quiet speech before it is recognised, so fewer words are missed. */
+export const sttBoost = ref(true);
 
 let seenId = 0;
 let timer = null;
@@ -28,11 +30,13 @@ export async function initSpeech() {
         try {
             sttToChatbox.value = await configRepository.getBool('Aura_sttToChatbox', true);
             sttDevice.value = await configRepository.getString('Aura_sttDevice', '');
+            sttBoost.value = await configRepository.getBool('Aura_sttBoost', true);
         } catch {
             // keep the default
         }
     }
     await api('SttSetDevice')?.(sttDevice.value);
+    await api('SttSetBoost')?.(sttBoost.value);
     await refreshDevices();
     await refreshStt();
 }
@@ -49,6 +53,12 @@ export async function setSttDevice(name) {
     sttDevice.value = name || '';
     configRepository.setString('Aura_sttDevice', sttDevice.value);
     await api('SttSetDevice')?.(sttDevice.value);
+}
+
+export async function setSttBoost(v) {
+    sttBoost.value = !!v;
+    configRepository.setBool('Aura_sttBoost', sttBoost.value);
+    await api('SttSetBoost')?.(sttBoost.value);
 }
 
 export function setSttToChatbox(v) {

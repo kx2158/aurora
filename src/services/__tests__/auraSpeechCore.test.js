@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHATBOX_LIMIT, hasNewResult, pollDelay, sttPhase, toChatboxText } from '../auraSpeechCore.js';
+import { CHATBOX_LIMIT, hasNewResult, holdForText, pollDelay, sttPhase, toChatboxText } from '../auraSpeechCore.js';
 
 describe('sttPhase', () => {
     it('tells what the card should show', () => {
@@ -45,5 +45,15 @@ describe('pollDelay', () => {
         expect(pollDelay('downloading')).toBeGreaterThan(0);
         expect(pollDelay('idle')).toBe(0);
         expect(pollDelay('download')).toBe(0);
+    });
+});
+
+describe('holdForText', () => {
+    it('keeps short lines up for at least 6 seconds', () => {
+        expect(holdForText('hi')).toBe(6000);
+    });
+    it('keeps longer lines up longer, up to 30 seconds', () => {
+        expect(holdForText('x'.repeat(100))).toBeGreaterThan(holdForText('x'.repeat(40)));
+        expect(holdForText('x'.repeat(1000))).toBe(30000);
     });
 });

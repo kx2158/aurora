@@ -17,6 +17,14 @@ namespace VRCX
             return "[]";
         }
 
+        public void SttSetModel(string id)
+        {
+        }
+
+        public void SttSetSensitivity(string level)
+        {
+        }
+
         public void SttSetBoost(bool on)
         {
         }

@@ -19,6 +19,10 @@ export const sttDevices = ref([]);
 export const sttDevice = ref('');
 /** Evens out quiet speech before it is recognised, so fewer words are missed. */
 export const sttBoost = ref(true);
+/** 'v3' (25 languages) or 'v2' (English only, no language mix-ups). */
+export const sttModelId = ref('v3');
+/** How easily speech is picked up: 'low', 'normal' or 'high'. */
+export const sttSensitivity = ref('high');
 
 let seenId = 0;
 let timer = null;
@@ -31,12 +35,16 @@ export async function initSpeech() {
             sttToChatbox.value = await configRepository.getBool('Aura_sttToChatbox', true);
             sttDevice.value = await configRepository.getString('Aura_sttDevice', '');
             sttBoost.value = await configRepository.getBool('Aura_sttBoost', true);
+            sttModelId.value = await configRepository.getString('Aura_sttModel', 'v3');
+            sttSensitivity.value = await configRepository.getString('Aura_sttSensitivity', 'high');
         } catch {
             // keep the default
         }
     }
     await api('SttSetDevice')?.(sttDevice.value);
     await api('SttSetBoost')?.(sttBoost.value);
+    await api('SttSetModel')?.(sttModelId.value);
+    await api('SttSetSensitivity')?.(sttSensitivity.value);
     await refreshDevices();
     await refreshStt();
 }
@@ -53,6 +61,19 @@ export async function setSttDevice(name) {
     sttDevice.value = name || '';
     configRepository.setString('Aura_sttDevice', sttDevice.value);
     await api('SttSetDevice')?.(sttDevice.value);
+}
+
+export async function setSttModel(id) {
+    sttModelId.value = id === 'v2' ? 'v2' : 'v3';
+    configRepository.setString('Aura_sttModel', sttModelId.value);
+    await api('SttSetModel')?.(sttModelId.value);
+    await refreshStt();
+}
+
+export async function setSttSensitivity(level) {
+    sttSensitivity.value = ['low', 'normal'].includes(level) ? level : 'high';
+    configRepository.setString('Aura_sttSensitivity', sttSensitivity.value);
+    await api('SttSetSensitivity')?.(sttSensitivity.value);
 }
 
 export async function setSttBoost(v) {

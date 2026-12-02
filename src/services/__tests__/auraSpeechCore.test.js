@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHATBOX_LIMIT, hasNewResult, holdForText, inferQuestion, pollDelay, splitForChatbox, sttPhase, toChatboxText } from '../auraSpeechCore.js';
+import { CHATBOX_LIMIT, cleanHallucination, hasNewResult, holdForText, inferQuestion, pollDelay, splitForChatbox, sttPhase, toChatboxText } from '../auraSpeechCore.js';
 
 describe('sttPhase', () => {
     it('tells what the card should show', () => {
@@ -95,5 +95,18 @@ describe('holdForText scale', () => {
     it('scales the time with the slider', () => {
         expect(holdForText('hi', 0.5)).toBe(2000);
         expect(holdForText('hi', 2)).toBe(8000);
+    });
+});
+
+describe('cleanHallucination', () => {
+    it('collapses a word that loops', () => {
+        expect(cleanHallucination('the the the the end')).toBe('the the end');
+    });
+    it('drops lines that are only filler', () => {
+        expect(cleanHallucination('Uh.')).toBe('');
+        expect(cleanHallucination('you')).toBe('');
+    });
+    it('keeps normal text', () => {
+        expect(cleanHallucination('I said no no, really.')).toBe('I said no no, really.');
     });
 });

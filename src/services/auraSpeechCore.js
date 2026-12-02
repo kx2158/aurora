@@ -99,3 +99,14 @@ export function inferQuestion(text) {
     }
     return t;
 }
+
+/**
+ * Models sometimes loop on noise ("the the the the" or a phrase repeated over and over). Keeps at most two
+ * of the same word in a row, and drops a line that is only filler left over from silence.
+ */
+export function cleanHallucination(text) {
+    let t = cleanText(text);
+    t = t.replace(/\b([\w']+)([\s,.]+\1\b){2,}/gi, '$1 $1');
+    if (/^(\W*(you|uh|um|hmm+|mm+|ah|oh)\W*)$/i.test(t)) return '';
+    return t;
+}

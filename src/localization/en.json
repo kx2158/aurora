@@ -2132,6 +2132,7 @@
             "downloading": "Downloading... {n}%",
             "download_note": "One time, about 670 MB. It uses NVIDIA Parakeet TDT 0.6B v3, which is much faster than Whisper and handles 25 languages, including Slovak and English, with punctuation.",
             "boost": "Boost dialogue (evens out quiet speech so fewer words are missed)",
+            "pause": "Pause that ends a sentence: {n} ms (lower is quicker, but may cut you off)",
             "hold": "How long a line stays up: {n}x (lower is quicker)",
             "sensitivity": "Pickup sensitivity",
             "sens_high": "High (picks up quiet speech)",

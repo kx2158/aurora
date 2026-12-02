@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 
-import { cleanText, hasNewResult, inferQuestion, holdForText, pollDelay, splitForChatbox, sttPhase } from './auraSpeechCore';
+import { cleanHallucination, hasNewResult, inferQuestion, holdForText, pollDelay, splitForChatbox, sttPhase } from './auraSpeechCore';
 import { chatboxRoom, sendChatboxNow } from './auroraChatbox';
 import configRepository from './config';
 
@@ -25,6 +25,8 @@ export const sttModelId = ref('ultra');
 export const sttSensitivity = ref('high');
 /** How long spoken lines stay up, as a multiplier of the automatic time (0.5 = half as long). */
 export const sttHoldScale = ref(1);
+/** The pause that ends a sentence, in seconds. Shorter is quicker but may cut you off. */
+export const sttPause = ref(0.4);
 
 let seenId = 0;
 let timer = null;
@@ -39,6 +41,7 @@ export async function initSpeech() {
             sttBoost.value = await configRepository.getBool('Aura_sttBoost', true);
             sttModelId.value = await configRepository.getString('Aura_sttModel', 'ultra');
             sttSensitivity.value = await configRepository.getString('Aura_sttSensitivity', 'high');
+            sttPause.value = Math.min(1.5, Math.max(0.25, Number(await configRepository.getString('Aura_sttPause', '0.4')) || 0.4));
             sttHoldScale.value = Math.min(3, Math.max(0.3, Number(await configRepository.getString('Aura_sttHoldScale', '1')) || 1));
         } catch {
             // keep the default
@@ -46,6 +49,7 @@ export async function initSpeech() {
     }
     await api('SttSetDevice')?.(sttDevice.value);
     await api('SttSetBoost')?.(sttBoost.value);
+    await api('SttSetPause')?.(sttPause.value);
     await api('SttSetModel')?.(sttModelId.value);
     await api('SttSetSensitivity')?.(sttSensitivity.value);
     await refreshDevices();
@@ -64,6 +68,12 @@ export async function setSttDevice(name) {
     sttDevice.value = name || '';
     configRepository.setString('Aura_sttDevice', sttDevice.value);
     await api('SttSetDevice')?.(sttDevice.value);
+}
+
+export async function setSttPause(v) {
+    sttPause.value = Math.min(1.5, Math.max(0.25, Number(v) || 0.4));
+    configRepository.setString('Aura_sttPause', String(sttPause.value));
+    await api('SttSetPause')?.(sttPause.value);
 }
 
 export function setSttHoldScale(v) {
@@ -123,7 +133,7 @@ let queue = [];
 let pumpTimer = null;
 
 function handleResult(status) {
-    const text = inferQuestion(status.text);
+    const text = inferQuestion(cleanHallucination(status.text));
     if (!text) return;
     sttHistory.value = [{ text, ms: status.ms, at: Date.now() }, ...sttHistory.value].slice(0, 8);
     if (sttToChatbox.value) {

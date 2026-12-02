@@ -44,6 +44,16 @@
                     </select>
                 </label>
                 <label class="stt-mic">
+                    <span class="a-note">{{ t('view.speech.hold', { n: sttHoldScale.toFixed(1) }) }}</span>
+                    <input
+                        type="range"
+                        min="0.3"
+                        max="3"
+                        step="0.1"
+                        :value="sttHoldScale"
+                        @input="(e) => setSttHoldScale(e.target.value)" />
+                </label>
+                <label class="stt-mic">
                     <span class="a-note">{{ t('view.speech.sensitivity') }}</span>
                     <select class="a-input" :value="sttSensitivity" @change="(e) => setSttSensitivity(e.target.value)">
                         <option value="high">{{ t('view.speech.sens_high') }}</option>
@@ -94,6 +104,8 @@
         initSpeech,
         refreshDevices,
         setSttBoost,
+        setSttHoldScale,
+        sttHoldScale,
         setSttModel,
         setSttSensitivity,
         sttModelId,

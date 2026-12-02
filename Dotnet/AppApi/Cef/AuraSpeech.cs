@@ -19,14 +19,19 @@ namespace VRCX
     /// </summary>
     public partial class AppApi
     {
-        private const string SttModelName = "parakeet-tdt-0.6b-v3-int8";
-        private const string SttModelBase = "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/main/";
+        // "v3" understands 25 languages and picks the language by itself; "v2" is English only and often more accurate
+        // for English with an accent, because it never mistakes the language
+        private static string _sttModelId = "v3";
+        private static string SttModelName => _sttModelId == "v2" ? "parakeet-tdt-0.6b-v2-int8" : "parakeet-tdt-0.6b-v3-int8";
+        private static string SttModelBase => "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-" + SttModelName + "/resolve/main/";
+        private static string _sttSensitivity = "high"; // low, normal, high
+        private static double _sttFloor = 0.003;
         private static readonly string[] SttFiles = { "tokens.txt", "decoder.int8.onnx", "joiner.int8.onnx", "encoder.int8.onnx" };
 
         private const int SttRate = 16000;
         private const double SttSilenceSeconds = 0.6; // a pause this long after speech ends the sentence
         private const double SttMaxSeconds = 28.0;
-        private const double SttMinSpeechSeconds = 0.25;
+        private const double SttMinSpeechSeconds = 0.12;
         private static readonly TimeSpan SttIdleUnload = TimeSpan.FromMinutes(5);
 
         private static readonly object SttLock = new();
@@ -70,8 +75,10 @@ namespace VRCX
                     ["text"] = _sttResultText,
                     ["ms"] = _sttResultMs,
                     ["level"] = Math.Round(_sttLevel, 3),
-                    ["model"] = "Parakeet TDT 0.6B v3",
+                    ["model"] = _sttModelId == "v2" ? "Parakeet TDT 0.6B v2 (English)" : "Parakeet TDT 0.6B v3",
                     ["boost"] = _sttBoost,
+                    ["modelId"] = _sttModelId,
+                    ["sensitivity"] = _sttSensitivity,
                     ["device"] = _sttDeviceName,
                     ["deviceUsed"] = _sttDeviceUsed
                 });
@@ -194,6 +201,29 @@ namespace VRCX
             }
 
             return JsonSerializer.Serialize(list);
+        }
+
+        /// <summary>Chooses the speech model: "v3" (25 languages) or "v2" (English only). Needs the model files downloaded.</summary>
+        public void SttSetModel(string id)
+        {
+            lock (SttLock)
+            {
+                var next = id == "v2" ? "v2" : "v3";
+                if (next == _sttModelId || _sttState != "idle" || _sttDecoding > 0 || _sttDownloading) return;
+                _sttModelId = next;
+                _sttRecognizer?.Dispose();
+                _sttRecognizer = null;
+                _sttError = "";
+            }
+        }
+
+        /// <summary>How easily speech is picked up: "low", "normal" or "high".</summary>
+        public void SttSetSensitivity(string level)
+        {
+            lock (SttLock)
+            {
+                _sttSensitivity = level == "low" || level == "normal" ? level : "high";
+            }
         }
 
         /// <summary>Turns the dialogue boost on or off (it evens out quiet speech before it is recognised).</summary>
@@ -391,8 +421,17 @@ namespace VRCX
                 _sttLevel = Math.Min(1, rms * 8);
                 _sttTotalSeconds += seconds;
 
-                var threshold = Math.Max(0.008, _sttNoise * 3.0);
-                if (rms > threshold)
+                // the noise floor follows the room: it drops fast to quiet moments and creeps up slowly,
+                // so a fan or a quiet mic is learned and speech is anything clearly above it
+                if (rms < _sttFloor) _sttFloor = _sttFloor * 0.8 + rms * 0.2;
+                else _sttFloor += (rms - _sttFloor) * 0.002;
+                _sttFloor = Math.Clamp(_sttFloor, 0.0005, 0.05);
+                var factor = _sttSensitivity == "low" ? 4.5 : _sttSensitivity == "normal" ? 3.0 : 2.0;
+                var start = Math.Max(0.0035, _sttFloor * factor);
+                var end = start * 0.6; // a lower bar to stay in speech, so soft word endings are not cut
+
+                var inSpeech = _sttHeardSpeech ? rms > end : rms > start;
+                if (inSpeech)
                 {
                     _sttSpeechSeconds += seconds;
                     _sttQuietSeconds = 0;
@@ -401,21 +440,18 @@ namespace VRCX
                 else
                 {
                     _sttQuietSeconds += seconds;
-                    if (!_sttHeardSpeech)
-                    {
-                        _sttSpeechSeconds = 0;
-                        _sttNoise = _sttNoise * 0.9 + rms * 0.1;
-                    }
+                    // a short dip between two syllables does not throw the start of a word away
+                    if (!_sttHeardSpeech && _sttQuietSeconds >= 0.35) _sttSpeechSeconds = 0;
                 }
 
                 // it keeps listening until the button is pressed: every sentence is cut out and
                 // transcribed while the microphone stays open
                 if (_sttHeardSpeech && _sttQuietSeconds >= SttSilenceSeconds) SttCutSegment(true);
                 else if (_sttTotalSeconds >= SttMaxSeconds) SttCutSegment(_sttHeardSpeech);
-                else if (!_sttHeardSpeech && _sttSpeechSeconds == 0)
+                else if (!_sttHeardSpeech && _sttSpeechSeconds == 0 && _sttQuietSeconds >= 0.35)
                 {
                     // nothing said yet: keep only half a second before the next word
-                    var keep = SttRate * 4 / 5;
+                    var keep = SttRate;
                     if (_sttSamples.Count > keep) _sttSamples.RemoveRange(0, _sttSamples.Count - keep);
                     _sttTotalSeconds = _sttSamples.Count / (double)SttRate;
                 }

@@ -77,6 +77,8 @@ const MIN_GAP = () => chatboxAnimMs.value;
 // a message you send through Aurora stays up at least this long before anything else replaces it
 export const HOLD_MS = 7000;
 let holdUntil = 0;
+// the line a held message is showing, resent every couple of seconds so it does not fade while it is held
+let heldLine = '';
 
 let animTimer = null;
 let frame = 0;
@@ -212,7 +214,7 @@ export function setChatboxPages(pages, slots, hidden) {
 }
 
 /** Sends one line right now (for the manual box). */
-export function sendChatboxNow(text, typingFirst = false) {
+export function sendChatboxNow(text, typingFirst = false, holdMs = HOLD_MS) {
     clearTimeout(liveTimer);
     const line = String(text || '').slice(0, 144);
     if (!line) {
@@ -220,7 +222,8 @@ export function sendChatboxNow(text, typingFirst = false) {
     }
     AppApi.SendOscChatbox(withBackgroundSetting(renderChatbox(line), chatboxNoBg.value), true, chatboxNotify.value, 9000);
     // keep this message on screen: nothing else (rotation, animation, nudges) may replace it for a while
-    holdUntil = Date.now() + HOLD_MS;
+    holdUntil = Date.now() + Math.max(HOLD_MS, Number(holdMs) || 0);
+    heldLine = line;
     lastSentAt = Date.now();
     lastSent = '';
     if (typingFirst) {
@@ -438,6 +441,18 @@ function tick(advance = true) {
 
 /** Sends the text that is on screen again, without a notification, so it does not fade when nothing changes. */
 function keepAlive() {
+    if (Date.now() < holdUntil && heldLine && useGameStore().isGameRunning) {
+        // a held message (like speech) stays visible for as long as it is held, then the normal pages come back
+        if (needsKeepAlive(Date.now(), lastSentAt, heldLine)) {
+            lastSentAt = Date.now();
+            try {
+                AppApi.SendOscChatbox(withBackgroundSetting(renderChatbox(heldLine), chatboxNoBg.value), true, false, 9000);
+            } catch (e) {
+                console.error('chatbox hold keep-alive failed', e);
+            }
+        }
+        return;
+    }
     if (!chatboxEnabled.value || Date.now() < holdUntil || !useGameStore().isGameRunning) {
         return;
     }

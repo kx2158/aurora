@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 
-import { hasNewResult, pollDelay, sttPhase, toChatboxText } from './auraSpeechCore';
+import { hasNewResult, holdForText, pollDelay, sttPhase, toChatboxText } from './auraSpeechCore';
 import { sendChatboxNow } from './auroraChatbox';
 import configRepository from './config';
 
@@ -86,7 +86,7 @@ function handleResult(status) {
     sttHistory.value = [{ text, ms: status.ms, at: Date.now() }, ...sttHistory.value].slice(0, 8);
     if (sttToChatbox.value) {
         try {
-            sendChatboxNow(text);
+            sendChatboxNow(text, false, holdForText(text));
         } catch (e) {
             console.error('speech to chatbox failed', e);
         }

@@ -2138,6 +2138,7 @@
             "sens_normal": "Normal",
             "sens_low": "Low (only clear, loud speech)",
             "model": "Speech model",
+            "model_ultra": "Parakeet Ultra - Moondream's improved v3, 25 languages (recommended)",
             "model_v3": "Parakeet v3 - 25 languages, picks the language itself",
             "model_v2": "Parakeet v2 - English only, about 660 MB more",
             "model_note": "If it mixes up words because of your accent, English only is often better, since it never guesses another language. Switching downloads that model the first time.",

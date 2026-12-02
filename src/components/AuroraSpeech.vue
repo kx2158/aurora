@@ -15,6 +15,7 @@
                 <label class="stt-mic">
                     <span class="a-note">{{ t('view.speech.model') }}</span>
                     <select class="a-input" :value="sttModelId" :disabled="phase === 'downloading'" @change="(e) => setSttModel(e.target.value)">
+                        <option value="ultra">{{ t('view.speech.model_ultra') }}</option>
                         <option value="v3">{{ t('view.speech.model_v3') }}</option>
                         <option value="v2">{{ t('view.speech.model_v2') }}</option>
                     </select>
@@ -64,6 +65,7 @@
                 <label class="stt-mic">
                     <span class="a-note">{{ t('view.speech.model') }}</span>
                     <select class="a-input" :value="sttModelId" :disabled="phase === 'listening'" @change="(e) => setSttModel(e.target.value)">
+                        <option value="ultra">{{ t('view.speech.model_ultra') }}</option>
                         <option value="v3">{{ t('view.speech.model_v3') }}</option>
                         <option value="v2">{{ t('view.speech.model_v2') }}</option>
                     </select>

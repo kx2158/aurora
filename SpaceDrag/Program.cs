@@ -81,6 +81,8 @@ internal static class Program
         public bool Dragging { get; set; }
         /// <summary>A base position is saved, and a reset goes back to it.</summary>
         public bool HasBase { get; set; }
+        /// <summary>How many times a base position was saved in this run (lets the card confirm that a press worked).</summary>
+        public int BaseSets { get; set; }
         public string Hand { get; set; }
         public double[] Offset { get; set; }
         public string Error { get; set; }
@@ -197,6 +199,23 @@ internal static class Program
         var dataSize = (uint)Marshal.SizeOf<InputDigitalActionData_t>();
         var evt = new VREvent_t();
 
+        // Where SteamVR itself has the play space (what Reset goes back to). Read once from a freshly reverted working copy
+        // while nothing of ours is showing, and never written back, so a drag always starts from the real position.
+        float[,] origin = null;
+        float[,] Live()
+        {
+            var cs = OpenVR.ChaperoneSetup;
+            if (cs == null) return null;
+            if (origin != null) return origin;
+            cs.RevertWorkingCopy();
+            var cm = new HmdMatrix34_t();
+            if (!cs.GetWorkingStandingZeroPoseToRawTrackingPose(ref cm)) return null;
+            var m = ToArray(cm);
+            if (!DragMath.IsSane(m)) return null;
+            origin = m;
+            return m;
+        }
+
         while (true)
         {
             Thread.Sleep(TickMs);
@@ -254,6 +273,7 @@ internal static class Program
                 OpenVR.Input.GetActionHandle(ActionLeft, ref leftAction);
                 OpenVR.Input.GetActionHandle(ActionRight, ref rightAction);
                 inited = true;
+                origin = null;
                 wantBase = baseMatrix != null;
                 status.SteamVr = true;
                 applied = null;
@@ -279,9 +299,13 @@ internal static class Program
                 else if ((type == EVREventType.VREvent_StandingZeroPoseReset || type == EVREventType.VREvent_ChaperoneUniverseHasChanged) &&
                          hand == null && (now - lastWrite).TotalSeconds > 1.0)
                 {
-                    // someone else (SteamVR room setup, another tool) moved the play space: what we remember is stale
-                    applied = null;
-                    wantBase = baseMatrix != null;
+                    // someone else (SteamVR room setup, another tool) moved the play space. Only matters while nothing of ours
+                    // is showing: our own preview overrides it, and late echoes of our own writes must not undo a drag.
+                    if (applied == null)
+                    {
+                        origin = null;
+                        wantBase = baseMatrix != null;
+                    }
                 }
             }
 
@@ -316,19 +340,13 @@ internal static class Program
                 var setup = OpenVR.ChaperoneSetup;
                 if (setup != null)
                 {
-                    float[,] current = applied;
-                    if (current == null)
-                    {
-                        setup.RevertWorkingCopy();
-                        var cm = new HmdMatrix34_t();
-                        if (setup.GetWorkingStandingZeroPoseToRawTrackingPose(ref cm)) current = ToArray(cm);
-                    }
-
+                    var current = applied ?? Live();
                     if (current != null && DragMath.IsSane(current))
                     {
                         baseMatrix = current;
                         applied = current;
                         SaveBase(current);
+                        status.BaseSets++;
                     }
                 }
             }
@@ -341,6 +359,14 @@ internal static class Program
                 if (setup != null)
                 {
                     setup.RevertWorkingCopy();
+                    // make sure the working copy really is the original, then stop previewing
+                    var o = origin ?? Live();
+                    if (o != null)
+                    {
+                        var om = ToMatrix(o);
+                        setup.SetWorkingStandingZeroPoseToRawTrackingPose(ref om);
+                    }
+
                     setup.HideWorkingSetPreview();
                 }
 
@@ -396,15 +422,14 @@ internal static class Program
                 {
                     // grab: remember where the hand and the play space are right now
                     var setup = OpenVR.ChaperoneSetup;
-                    var m = new HmdMatrix34_t();
                     if (setup == null) { hand = null; }
                     else
                     {
-                        // The working copy is the truth: if we have nothing of our own in it yet (or someone reset the
-                        // play space) load what SteamVR really has first, then start from whatever it holds now.
-                        if (applied == null) setup.RevertWorkingCopy();
-                        if (!setup.GetWorkingStandingZeroPoseToRawTrackingPose(ref m)) { hand = null; }
-                        else applied = ToArray(m);
+                        // Start from what we are showing, or from where SteamVR has the play space (after a reset). Never from
+                        // whatever the working copy happens to hold.
+                        var start = applied ?? Live();
+                        if (start == null) { hand = null; }
+                        else applied = start;
 
                         var idx = system.GetTrackedDeviceIndexForControllerRole(hand == "left" ? ETrackedControllerRole.LeftHand : ETrackedControllerRole.RightHand);
                         if (hand != null && idx != OpenVR.k_unTrackedDeviceIndexInvalid)

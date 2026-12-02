@@ -87,7 +87,23 @@ Mixes one app's sound with your microphone into a virtual cable (VB-Cable or sim
 - The installer (`Installer/installer.nsi`) replaces an old VRCX or Neon install and never touches the data folder.
 - Do not add auto-kick, bulk moderation or other automation of VRChat actions. It can get accounts banned.
 
-## 12. Rules of thumb
+## 12. Chatbox
+
+`src/services/auroraChatbox.js` sends text to VRChat over OSC (`AppApi.SendOscChatbox`, 144 characters). Pages can be shown, hidden and reordered (`chatboxPages.js` has the pure helpers). A line is resent every 2 seconds (`keepAlive`) so VRChat does not fade it, including a held message (like speech), which stays up for `holdMs` and then the normal pages return. New keys use the `Aura_` prefix.
+
+## 13. Speech to text
+
+C#: `Dotnet/AppApi/Cef/AuraSpeech.cs` (sherpa-onnx, NAudio `WaveInEvent` at 16 kHz). The microphone stays open until `SttStop`. Pauses cut sentences (0.6 s), each one is prepared (hum filter, level lift, padding) and decoded on a queue, and the result goes to `SttStatus`. The model is downloaded once to `%APPDATA%\VRCX\stt`. JS: `src/services/auraSpeech.js` polls the status and sends results to the chatbox, `auraSpeechCore.js` has the pure helpers (splitting long text into `1/3` messages, hold time from length) with tests. Add a stub in `AuraSpeechElectron.cs` for every new method.
+
+## 14. Space drag and SteamVR
+
+`SpaceDrag/` is a small overlay program (`Aurora.SpaceDrag.exe`) that moves the play space with OpenVR's chaperone setup. The app talks to it through `spacedrag.json` (settings and counters for reset, set base and forget base) and reads `spacedrag-status.json`. The saved base position is in `spacedrag-base.json`. `DragMath.cs` holds the maths and `tests/drag_math_check.py` mirrors it. The SteamVR dashboard is `src/vr/Vr.vue` with `src/services/auroraVrBridge.js`.
+
+## 15. Friend request alerts and instance watch
+
+`src/services/pendingRequests.js` finds people in your instance who have a pending (or ignored) friend request; the game log hook calls it on join. `src/services/auroraWatch.js` flags joins (blocked, watch list, new accounts, matching name words via `nameMatch.js`). Both show a notice in the app, on the VR wrist and in the corner panel.
+
+## 16. Rules of thumb
 
 - Keep `Neon_*`, `Aurora_*` and `VRCX_*` config keys stable.
 - Every `AppApi` method needs an Electron stub.

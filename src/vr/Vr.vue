@@ -1390,6 +1390,23 @@
                         <span class="vr-tile-label">{{ b.label }}</span>
                         <span v-if="b.state !== undefined" class="vr-tile-state">{{ b.state }}</span>
                     </button>
+                    <!-- which hand drags: the two empty cells next to the drag buttons, bright = used, dim = not used -->
+                    <template v-if="g.hands">
+                        <button
+                            v-for="side in ['left', 'right']"
+                            :key="side"
+                            type="button"
+                            class="vr-tile vr-hand"
+                            :class="{ on: handUsed(side) }"
+                            :aria-pressed="handUsed(side)"
+                            :aria-label="side === 'left' ? 'Left hand' : 'Right hand'"
+                            @click="dashPress(side === 'left' ? 'dragHandLeft' : 'dragHandRight')">
+                            <svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" :style="side === 'left' ? 'transform: scaleX(-1)' : ''">
+                                <path d="M24 58V38L15 29a3.4 3.4 0 0 1 5-4.6l4 4.2V14a3.2 3.2 0 0 1 6.4 0v14V9.5a3.2 3.2 0 0 1 6.4 0V28V12a3.2 3.2 0 0 1 6.4 0v16.5V19a3.2 3.2 0 0 1 6.4 0v26c0 7-4.5 13-12 13Z" />
+                            </svg>
+                            <span class="vr-tile-label">{{ side === 'left' ? 'Left hand' : 'Right hand' }}</span>
+                        </button>
+                    </template>
                 </div>
             </div>
             <div class="vr-music">
@@ -1606,7 +1623,7 @@
     // Aurora in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable' });
+    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable' });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1724,6 +1741,9 @@
         blip([[900, 0.05]]);
     }
     const onOffWord = (v) => (v ? 'On' : 'Off');
+    // 'left', 'right' or 'both': a hand is bright when it can drag
+    const handUsed = (side) => neonState.dragHand === 'both' || neonState.dragHand === side;
+
     const dragStateWord = computed(() => {
         if (neonState.dragState === 'missing') return 'Not found';
         if (neonState.dragState === 'starting') return 'Starting';
@@ -1799,6 +1819,7 @@
         {
             title: 'Space drag',
             tab: 'space',
+            hands: true,
             buttons: [
                 { cmd: 'dragToggle', icon: 'power', label: 'Space drag', state: dragStateWord.value, on: neonState.drag, warn: neonState.dragState === 'missing' },
                 { cmd: 'dragReset', icon: 'refresh', label: 'Reset space', state: 'Put it back' },

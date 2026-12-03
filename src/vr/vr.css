@@ -1867,3 +1867,19 @@ i.x-user-status.busy {
     flex: none;
     color: var(--vr-text-secondary, #aaa);
 }
+
+/* hand picker: a hand that is not used is dimmed, a used one lights up */
+.vr-hand svg {
+    opacity: 0.32;
+    transition: opacity 0.15s ease;
+}
+.vr-hand .vr-tile-label {
+    opacity: 0.5;
+}
+.vr-hand.on svg,
+.vr-hand.on .vr-tile-label {
+    opacity: 1;
+}
+.vr-hand.on svg {
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--vr-accent) 70%, transparent));
+}

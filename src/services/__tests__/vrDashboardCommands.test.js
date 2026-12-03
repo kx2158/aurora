@@ -12,6 +12,14 @@ function neonBody() {
 }
 
 describe('SteamVR dashboard buttons', () => {
+    it('has hand picker handlers for both hands', () => {
+        const body = neonBody();
+        expect(body).toContain("case 'dragHandLeft'");
+        expect(body).toContain("case 'dragHandRight'");
+        expect(vr).toContain("'dragHandLeft'");
+        expect(vr).toContain("'dragHandRight'");
+    });
+
     it('every button the dashboard sends has a handler in the app', () => {
         const dash = vr.slice(vr.indexOf('const dashGroups'), vr.indexOf('const musicLine'));
         const sent = new Set([...dash.matchAll(/cmd: '([A-Za-z0-9]+)'/g)].map((m) => m[1]));

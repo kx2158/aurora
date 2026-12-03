@@ -18,16 +18,16 @@ const asked = new Set();
 
 function herePeopleRaw() {
     const users = useUserStore().cachedUsers;
-    const moderated = useModerationStore().cachedPlayerModerations;
+    const moderation = useModerationStore();
     return [...useLocationStore().lastLocation.playerList.values()].map((p) => {
         const u = users.get(p.userId);
-        const mod = moderated?.get?.(p.userId);
+        const mod = moderation.getUserModerations(p.userId);
         return {
             id: p.userId,
             name: p.displayName || u?.displayName || p.userId,
             since: p.joinTime || 0,
             friend: !!u?.isFriend,
-            blocked: !!(mod && (mod.isBlocked || mod.isMuted))
+            blocked: !!(mod.isBlocked || mod.isMuted)
         };
     });
 }

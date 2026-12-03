@@ -290,6 +290,18 @@
                         @keydown.enter.prevent="submitNameWord" />
                     <button type="button" class="a-btn" @click="submitNameWord">{{ t('view.automations.watch_auto_add') }}</button>
                 </div>
+                <h3 class="rule-step-label mt-4">{{ t('view.automations.mass_add') }}</h3>
+                <p class="a-note mb-2">{{ t('view.automations.mass_add_desc') }}</p>
+                <div class="flex items-center gap-2 mb-2">
+                    <button v-if="!massAdd.running" type="button" class="a-btn" @click="startMassAdd">
+                        {{ t('view.automations.mass_add_start', { n: massAddCandidates() }) }}
+                    </button>
+                    <button v-else type="button" class="a-btn" @click="stopMassAdd">{{ t('view.automations.mass_add_stop') }}</button>
+                    <span v-if="massAdd.total" class="a-note">
+                        {{ t('view.automations.mass_add_progress', { done: massAdd.done, total: massAdd.total, name: massAdd.current }) }}
+                        <template v-if="massAdd.stoppedBy"> - {{ t('view.automations.mass_add_stopped', { by: massAdd.stoppedBy }) }}</template>
+                    </span>
+                </div>
                 <h3 class="rule-step-label mt-4">{{ t('view.automations.watch_list') }}</h3>
                 <p v-if="!instanceWatch.people.length" class="a-note">{{ t('view.automations.watch_list_empty') }}</p>
                 <div v-for="p in instanceWatch.people" :key="p.id" class="watch-person">
@@ -353,6 +365,7 @@
         statusRules
     } from '../../services/auroraStatusRules';
     import { autoInvite, initAutoInvite, normalizePeople, resetCount } from '../../services/autoInvite';
+    import { massAdd, massAddCandidates, startMassAdd, stopMassAdd } from '../../services/auroraMassAdd';
     import { addNameWord, initInstanceWatch, instanceWatch, openProfile, removeNameWord, removeWatched } from '../../services/auroraWatch';
 
     const { t, locale } = useI18n();

@@ -21,7 +21,7 @@ namespace VRCX
     {
         // "ultra" is Moondream's further trained v3 (same 25 languages, fewer mistakes); "v3" understands 25 languages and picks the language by itself; "v2" is English only and often more accurate
         // for English with an accent, because it never mistakes the language
-        private static string _sttModelId = "ultra";
+        private static string _sttModelId = "v2";
         private static string SttModelName => _sttModelId == "v2" ? "parakeet-tdt-0.6b-v2-int8" : _sttModelId == "v3" ? "parakeet-tdt-0.6b-v3-int8" : "parakeet-tdt-0.6b-ultra-int8";
         private static string SttModelBase => "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-" + SttModelName + "/resolve/main/";
         private static string _sttSensitivity = "high"; // low, normal, high

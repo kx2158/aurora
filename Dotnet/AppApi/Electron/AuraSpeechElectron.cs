@@ -25,6 +25,10 @@ namespace VRCX
         {
         }
 
+        public void SttSetPause(double seconds)
+        {
+        }
+
         public void SttSetBoost(bool on)
         {
         }

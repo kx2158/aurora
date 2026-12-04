@@ -29,9 +29,10 @@ namespace VRCX
         private static readonly string[] SttFiles = { "tokens.txt", "decoder.int8.onnx", "joiner.int8.onnx", "encoder.int8.onnx" };
 
         private const int SttRate = 16000;
-        private const double SttSilenceSeconds = 0.6; // a pause this long after speech ends the sentence
+        private static double _sttPause = 0.4; // a pause this long after speech ends the sentence
         private const double SttMaxSeconds = 28.0;
         private const double SttMinSpeechSeconds = 0.12;
+        private const double SttMinVoicedSeconds = 0.3; // less voiced time than this is thrown away
         private static readonly TimeSpan SttIdleUnload = TimeSpan.FromMinutes(5);
 
         private static readonly object SttLock = new();
@@ -79,6 +80,7 @@ namespace VRCX
                     ["boost"] = _sttBoost,
                     ["modelId"] = _sttModelId,
                     ["sensitivity"] = _sttSensitivity,
+                    ["pause"] = _sttPause,
                     ["device"] = _sttDeviceName,
                     ["deviceUsed"] = _sttDeviceUsed
                 });
@@ -217,6 +219,15 @@ namespace VRCX
             }
         }
 
+        /// <summary>How long a pause ends a sentence, in seconds (0.25 to 1.5). Shorter is quicker but may cut you off.</summary>
+        public void SttSetPause(double seconds)
+        {
+            lock (SttLock)
+            {
+                _sttPause = Math.Clamp(seconds, 0.25, 1.5);
+            }
+        }
+
         /// <summary>How easily speech is picked up: "low", "normal" or "high".</summary>
         public void SttSetSensitivity(string level)
         {
@@ -279,7 +290,8 @@ namespace VRCX
 
             peaks.Sort();
             var loud = peaks.Count > 0 ? peaks[Math.Min(peaks.Count - 1, (int)(peaks.Count * 0.95))] : 0f;
-            var gain = loud > 0.0005f ? Math.Clamp(0.6f / loud, 1f, 14f) : 1f;
+            // no lift for something that is barely louder than the room: lifting noise is what makes a model hear words
+            var gain = loud > 0.0005f && loud > _sttFloor * 4 ? Math.Clamp(0.6f / loud, 1f, 8f) : 1f;
             for (var i = 0; i < n; i++)
             {
                 var v = filtered[i] * gain;
@@ -446,7 +458,7 @@ namespace VRCX
 
                 // it keeps listening until the button is pressed: every sentence is cut out and
                 // transcribed while the microphone stays open
-                if (_sttHeardSpeech && _sttQuietSeconds >= SttSilenceSeconds) SttCutSegment(true);
+                if (_sttHeardSpeech && _sttQuietSeconds >= _sttPause) SttCutSegment(true);
                 else if (_sttTotalSeconds >= SttMaxSeconds) SttCutSegment(_sttHeardSpeech);
                 else if (!_sttHeardSpeech && _sttSpeechSeconds == 0 && _sttQuietSeconds >= 0.35)
                 {
@@ -462,10 +474,12 @@ namespace VRCX
         private static void SttCutSegment(bool transcribe)
         {
             var samples = _sttSamples;
+            var speech = _sttSpeechSeconds;
             _sttSamples = new List<float>(SttRate * 10);
             _sttHeardSpeech = false;
             _sttSpeechSeconds = _sttQuietSeconds = _sttTotalSeconds = 0;
-            if (transcribe && samples.Count >= SttRate / 4) SttDecodeAsync(samples);
+            // noise, a cough or a keyboard click is not a sentence: it needs real voiced time, or the model makes words up
+            if (transcribe && samples.Count >= SttRate / 4 && speech >= SttMinVoicedSeconds) SttDecodeAsync(samples);
         }
 
         private static readonly object SttDecodeLock = new();
@@ -517,7 +531,7 @@ namespace VRCX
         private static void SttFinish(bool transcribe)
         {
             var samples = _sttSamples;
-            var heard = _sttHeardSpeech;
+            var heard = _sttHeardSpeech && _sttSpeechSeconds >= SttMinVoicedSeconds;
             _sttSamples = new List<float>();
             _sttLevel = 0;
             SttCloseMic();

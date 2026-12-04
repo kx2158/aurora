@@ -247,6 +247,7 @@ function pushState() {
                 watchAlert: hereState().alert,
                 height: height.value,
                 drag: !!dragSettings.value.enabled,
+                dragHand: dragSettings.value.hand,
                 dragState: dragUiState.value,
                 statusHidden: chatboxStatusHidden.value,
                 stt: sttPhaseNow(),
@@ -348,6 +349,22 @@ export function neonCommand(command) {
         case 'dragToggle':
             updateDragSettings({ enabled: !dragSettings.value.enabled });
             break;
+        case 'dragHandLeft':
+        case 'dragHandRight': {
+            // a hand toggles on or off, and at least one stays on: both on means either hand can drag
+            const side = String(command) === 'dragHandLeft' ? 'left' : 'right';
+            const other = side === 'left' ? 'right' : 'left';
+            const hand = dragSettings.value.hand;
+            const used = hand === 'both' || hand === side;
+            let next = side;
+            if (used && hand === 'both') {
+                next = other;
+            } else if (!used) {
+                next = 'both';
+            }
+            updateDragSettings({ hand: next });
+            break;
+        }
         case 'dragReset':
             resetDragSpace();
             break;

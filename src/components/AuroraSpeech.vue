@@ -82,6 +82,11 @@
                     <span class="a-note">{{ t('view.speech.model_note') }}</span>
                 </label>
                 <label class="a-switch">
+                    <input type="checkbox" :checked="sttTyping" @change="(e) => setSttTyping(e.target.checked)" />
+                    <span class="a-switch-track"><span class="a-switch-knob"></span></span>
+                    <span class="flex-1">{{ t('view.speech.typing') }}</span>
+                </label>
+                <label class="a-switch">
                     <input type="checkbox" :checked="sttBoost" @change="(e) => setSttBoost(e.target.checked)" />
                     <span class="a-switch-track"><span class="a-switch-knob"></span></span>
                     <span class="flex-1">{{ t('view.speech.boost') }}</span>
@@ -118,6 +123,8 @@
         setSttBoost,
         setSttHoldScale,
         setSttPause,
+        setSttTyping,
+        sttTyping,
         sttPause,
         sttHoldScale,
         setSttModel,

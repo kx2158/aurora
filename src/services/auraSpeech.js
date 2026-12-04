@@ -27,6 +27,9 @@ export const sttSensitivity = ref('high');
 export const sttHoldScale = ref(1);
 /** The pause that ends a sentence, in seconds. Shorter is quicker but may cut you off. */
 export const sttPause = ref(0.4);
+/** Shows VRChat's typing bubble while you speak and while the sentence is being read. */
+export const sttTyping = ref(true);
+let typingOn = false;
 
 let seenId = 0;
 let timer = null;
@@ -41,6 +44,7 @@ export async function initSpeech() {
             sttBoost.value = await configRepository.getBool('Aura_sttBoost', true);
             sttModelId.value = await configRepository.getString('Aura_sttModel', 'ultra');
             sttSensitivity.value = await configRepository.getString('Aura_sttSensitivity', 'high');
+            sttTyping.value = await configRepository.getBool('Aura_sttTyping', true);
             sttPause.value = Math.min(1.5, Math.max(0.25, Number(await configRepository.getString('Aura_sttPause', '0.4')) || 0.4));
             sttHoldScale.value = Math.min(3, Math.max(0.3, Number(await configRepository.getString('Aura_sttHoldScale', '1')) || 1));
         } catch {
@@ -107,6 +111,27 @@ export function setSttToChatbox(v) {
 
 export const sttPhaseNow = () => sttPhase(sttStatus.value);
 
+function syncTyping(status) {
+    const want = sttTyping.value && !!(status?.speaking || status?.decoding > 0);
+    if (want === typingOn) {
+        return;
+    }
+    typingOn = want;
+    try {
+        AppApi.SendOscTyping(want, 9000);
+    } catch {
+        // OSC not ready
+    }
+}
+
+export function setSttTyping(v) {
+    sttTyping.value = !!v;
+    configRepository.setBool('Aura_sttTyping', sttTyping.value);
+    if (!sttTyping.value) {
+        syncTyping(null);
+    }
+}
+
 export async function refreshStt() {
     const fn = api('SttStatus');
     if (!fn) {
@@ -116,6 +141,7 @@ export async function refreshStt() {
     try {
         const status = JSON.parse(await fn());
         sttStatus.value = status;
+        syncTyping(status);
         if (hasNewResult(seenId, status)) {
             seenId = status.resultId;
             handleResult(status);

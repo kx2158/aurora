@@ -29,7 +29,7 @@ export const sttHoldScale = ref(1);
 export const sttPause = ref(0.4);
 /** Shows VRChat's typing bubble while you speak and while the sentence is being read. */
 export const sttTyping = ref(true);
-/** Takes um, uh and clear filler ("it was, like, big") out of the text, but not real words. */
+/** Takes sounds like um and uh out of the text. Real words are never removed. */
 export const sttFillers = ref(true);
 let typingOn = false;
 

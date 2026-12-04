@@ -112,27 +112,15 @@ export function cleanHallucination(text) {
 }
 
 const HESITATION = /(^|[\s,.;:!?-])(u+h+m*|u+m+|e+r+m*|e+h+|a+h+m*|h+m+|m+h*m+|uh-huh)(?=$|[\s,.;:!?-])/gi;
-const SMALL_WORDS = '(?:i|a|an|the|to|and|but|it|it\'s|its|my|we|so|that|this|is|of|in|for|you|he|she|they|do|have|just|if|or|as|on|at|be)';
 
 /**
- * Takes the "um"s out of speech without touching real words:
- * - hesitation sounds (um, uh, er, erm, hmm, ah) always go
- * - "like" and "you know" and "I mean" go only when they are clearly filler: set off with commas ("it was, like, big"),
- *   said twice in a row, or opening a sentence before a comma. "I like cats" and "like a bird" stay as they are
- * - a small word said twice because you were finding the next one ("I I want", "the the") becomes one
+ * Takes hesitation sounds (um, uh, er, erm, hmm, ah) out of the text and tidies the punctuation they leave behind.
+ * Real words are never touched, so "like", "you know" and "I mean" stay.
  */
 export function removeFillers(text) {
     let t = cleanText(text);
     if (!t) return t;
     t = t.replace(HESITATION, '$1').replace(/\s+/g, ' ');
-    // "like" with a pause on both sides, or opening the sentence before a comma
-    t = t.replace(/,\s*(like|you know|i mean)\s*,/gi, ',');
-    t = t.replace(/(^|[.!?]\s+)(like|you know|i mean|so like)\s*,\s*/gi, '$1');
-    t = t.replace(/\blike\s+like\b/gi, 'like');
-    t = t.replace(/\b(you know)\s+you know\b/gi, 'you know');
-    // a small word repeated while thinking
-    t = t.replace(new RegExp(`\\b(${SMALL_WORDS})(\\s+\\1\\b)+`, 'gi'), '$1');
-    // tidy the leftovers: doubled commas, a comma at the start, a space before punctuation
     t = t.replace(/\s+([,.!?;:])/g, '$1').replace(/([,;:])\s*([,.!?;:])/g, '$2').replace(/(^|[.!?]\s+),\s*/g, '$1');
     t = t.replace(/([.!?])(\s+[.!?])+/g, '$1').replace(/^[\s,;:.!?-]+/, '').replace(/\s+/g, ' ').trim();
     return t.replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());

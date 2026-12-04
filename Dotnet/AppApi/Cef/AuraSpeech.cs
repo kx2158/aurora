@@ -29,7 +29,7 @@ namespace VRCX
         private static readonly string[] SttFiles = { "tokens.txt", "decoder.int8.onnx", "joiner.int8.onnx", "encoder.int8.onnx" };
 
         private const int SttRate = 16000;
-        private static double _sttPause = 0.4; // a pause this long after speech ends the sentence
+        private static double _sttPause = 0.7; // a pause this long after speech ends the sentence
         private const double SttMaxSeconds = 28.0;
         private const double SttMinSpeechSeconds = 0.12;
         private const double SttMinVoicedSeconds = 0.3; // less voiced time than this is thrown away
@@ -52,7 +52,7 @@ namespace VRCX
         private static bool _sttHeardSpeech;
         private static double _sttSpeechSeconds, _sttQuietSeconds, _sttTotalSeconds;
         private static Timer _sttIdleTimer;
-        private static bool _sttBoost = true;
+        private static bool _sttBoost = false; // the model normalises loudness itself, so lifting the level only adds distortion
         private static string _sttDeviceName = ""; // empty = Windows default
         private static string _sttDeviceUsed = "";
 
@@ -303,6 +303,58 @@ namespace VRCX
             return output;
         }
 
+        private static string SttRecordingsDir() => Path.Join(Program.AppDataDirectory, "stt", "recordings");
+
+        /// <summary>
+        /// Keeps the last few sentences as WAV files (what the microphone gave, and what the recognizer was fed) with
+        /// the text it made, so a wrong result can be checked by ear. Only the newest 8 are kept, nothing is sent anywhere.
+        /// </summary>
+        private static void SttSaveRecording(float[] raw, float[] used, string text, long ms)
+        {
+            try
+            {
+                var dir = SttRecordingsDir();
+                Directory.CreateDirectory(dir);
+                var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
+                foreach (var (name, data) in new[] { ("raw", raw), ("used", used) })
+                {
+                    using var writer = new WaveFileWriter(Path.Join(dir, stamp + "-" + name + ".wav"), new WaveFormat(SttRate, 16, 1));
+                    writer.WriteSamples(data, 0, data.Length);
+                }
+
+                File.WriteAllText(Path.Join(dir, stamp + ".txt"), text + "\n(" + ms + " ms, " + _sttModelId + ", boost " + _sttBoost + ")\n");
+                var old = new DirectoryInfo(dir).GetFiles("*.txt").OrderByDescending(f => f.Name).Skip(8).ToList();
+                foreach (var f in old)
+                {
+                    var baseName = Path.GetFileNameWithoutExtension(f.Name);
+                    foreach (var ext in new[] { ".txt", "-raw.wav", "-used.wav" })
+                    {
+                        var path = Path.Join(dir, baseName + ext);
+                        if (File.Exists(path)) File.Delete(path);
+                    }
+                }
+            }
+            catch
+            {
+                // a full disk must never stop speech to text
+            }
+        }
+
+        /// <summary>Opens the folder with the last recorded sentences.</summary>
+        public void SttOpenRecordings()
+        {
+            try
+            {
+                var dir = SttRecordingsDir();
+                Directory.CreateDirectory(dir);
+                Process.Start(new ProcessStartInfo("explorer.exe", "\"" + dir + "\"") { UseShellExecute = true });
+            }
+            catch
+            {
+                // no explorer
+            }
+        }
+
         /// <summary>Chooses the microphone by name. An empty name means the Windows default.</summary>
         public void SttSetDevice(string name)
         {
@@ -503,10 +555,12 @@ namespace VRCX
                         var recognizer = SttGetRecognizer();
                         var clock = Stopwatch.StartNew();
                         using var stream = recognizer.CreateStream();
-                        stream.AcceptWaveform(SttRate, SttPrepare(samples, boost));
+                        var used = SttPrepare(samples, boost);
+                        stream.AcceptWaveform(SttRate, used);
                         recognizer.Decode(stream);
                         text = (stream.Result.Text ?? "").Trim();
                         ms = clock.ElapsedMilliseconds;
+                        SttSaveRecording(samples.ToArray(), used, text, ms);
                     }
                 }
                 catch (Exception e)

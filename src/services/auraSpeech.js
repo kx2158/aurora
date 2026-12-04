@@ -18,7 +18,7 @@ export const sttDevices = ref([]);
 /** The chosen microphone by name, empty for the Windows default. */
 export const sttDevice = ref('');
 /** Evens out quiet speech before it is recognised, so fewer words are missed. */
-export const sttBoost = ref(true);
+export const sttBoost = ref(false);
 /** 'ultra' (Moondream's retrained v3), 'v3' or 'v2' (English only). */
 export const sttModelId = ref('v2');
 /** How easily speech is picked up: 'low', 'normal' or 'high'. */
@@ -26,7 +26,7 @@ export const sttSensitivity = ref('high');
 /** How long spoken lines stay up, as a multiplier of the automatic time (0.5 = half as long). */
 export const sttHoldScale = ref(1);
 /** The pause that ends a sentence, in seconds. Shorter is quicker but may cut you off. */
-export const sttPause = ref(0.4);
+export const sttPause = ref(0.7);
 /** Shows VRChat's typing bubble while you speak and while the sentence is being read. */
 export const sttTyping = ref(true);
 /** Takes sounds like um and uh out of the text. Real words are never removed. */
@@ -43,12 +43,12 @@ export async function initSpeech() {
         try {
             sttToChatbox.value = await configRepository.getBool('Aura_sttToChatbox', true);
             sttDevice.value = await configRepository.getString('Aura_sttDevice', '');
-            sttBoost.value = await configRepository.getBool('Aura_sttBoost', true);
+            sttBoost.value = await configRepository.getBool('Aura_sttBoost', false);
             sttModelId.value = await configRepository.getString('Aura_sttModel', 'v2');
             sttSensitivity.value = await configRepository.getString('Aura_sttSensitivity', 'high');
             sttTyping.value = await configRepository.getBool('Aura_sttTyping', true);
             sttFillers.value = await configRepository.getBool('Aura_sttFillers', true);
-            sttPause.value = Math.min(1.5, Math.max(0.25, Number(await configRepository.getString('Aura_sttPause', '0.4')) || 0.4));
+            sttPause.value = Math.min(1.5, Math.max(0.25, Number(await configRepository.getString('Aura_sttPause', '0.7')) || 0.7));
             sttHoldScale.value = Math.min(3, Math.max(0.3, Number(await configRepository.getString('Aura_sttHoldScale', '1')) || 1));
         } catch {
             // keep the default
@@ -78,7 +78,7 @@ export async function setSttDevice(name) {
 }
 
 export async function setSttPause(v) {
-    sttPause.value = Math.min(1.5, Math.max(0.25, Number(v) || 0.4));
+    sttPause.value = Math.min(1.5, Math.max(0.25, Number(v) || 0.7));
     configRepository.setString('Aura_sttPause', String(sttPause.value));
     await api('SttSetPause')?.(sttPause.value);
 }
@@ -125,6 +125,10 @@ function syncTyping(status) {
     } catch {
         // OSC not ready
     }
+}
+
+export function openSttRecordings() {
+    api('SttOpenRecordings')?.();
 }
 
 export function setSttFillers(v) {

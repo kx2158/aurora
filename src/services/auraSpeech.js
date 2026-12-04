@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 
-import { cleanHallucination, hasNewResult, inferQuestion, holdForText, pollDelay, splitForChatbox, sttPhase } from './auraSpeechCore';
+import { cleanHallucination, hasNewResult, inferQuestion, removeFillers, holdForText, pollDelay, splitForChatbox, sttPhase } from './auraSpeechCore';
 import { chatboxRoom, sendChatboxNow } from './auroraChatbox';
 import configRepository from './config';
 
@@ -29,6 +29,8 @@ export const sttHoldScale = ref(1);
 export const sttPause = ref(0.4);
 /** Shows VRChat's typing bubble while you speak and while the sentence is being read. */
 export const sttTyping = ref(true);
+/** Takes um, uh and clear filler ("it was, like, big") out of the text, but not real words. */
+export const sttFillers = ref(true);
 let typingOn = false;
 
 let seenId = 0;
@@ -45,6 +47,7 @@ export async function initSpeech() {
             sttModelId.value = await configRepository.getString('Aura_sttModel', 'ultra');
             sttSensitivity.value = await configRepository.getString('Aura_sttSensitivity', 'high');
             sttTyping.value = await configRepository.getBool('Aura_sttTyping', true);
+            sttFillers.value = await configRepository.getBool('Aura_sttFillers', true);
             sttPause.value = Math.min(1.5, Math.max(0.25, Number(await configRepository.getString('Aura_sttPause', '0.4')) || 0.4));
             sttHoldScale.value = Math.min(3, Math.max(0.3, Number(await configRepository.getString('Aura_sttHoldScale', '1')) || 1));
         } catch {
@@ -124,6 +127,11 @@ function syncTyping(status) {
     }
 }
 
+export function setSttFillers(v) {
+    sttFillers.value = !!v;
+    configRepository.setBool('Aura_sttFillers', sttFillers.value);
+}
+
 export function setSttTyping(v) {
     sttTyping.value = !!v;
     configRepository.setBool('Aura_sttTyping', sttTyping.value);
@@ -159,7 +167,8 @@ let queue = [];
 let pumpTimer = null;
 
 function handleResult(status) {
-    const text = inferQuestion(cleanHallucination(status.text));
+    const cleaned = cleanHallucination(status.text);
+    const text = inferQuestion(sttFillers.value ? removeFillers(cleaned) : cleaned);
     if (!text) return;
     sttHistory.value = [{ text, ms: status.ms, at: Date.now() }, ...sttHistory.value].slice(0, 8);
     if (sttToChatbox.value) {

@@ -110,3 +110,18 @@ export function cleanHallucination(text) {
     if (/^(\W*(you|uh|um|hmm+|mm+|ah|oh)\W*)$/i.test(t)) return '';
     return t;
 }
+
+const HESITATION = /(^|[\s,.;:!?-])(u+h+m*|u+m+|e+r+m*|e+h+|a+h+m*|h+m+|m+h*m+|uh-huh)(?=$|[\s,.;:!?-])/gi;
+
+/**
+ * Takes hesitation sounds (um, uh, er, erm, hmm, ah) out of the text and tidies the punctuation they leave behind.
+ * Real words are never touched, so "like", "you know" and "I mean" stay.
+ */
+export function removeFillers(text) {
+    let t = cleanText(text);
+    if (!t) return t;
+    t = t.replace(HESITATION, '$1').replace(/\s+/g, ' ');
+    t = t.replace(/\s+([,.!?;:])/g, '$1').replace(/([,;:])\s*([,.!?;:])/g, '$2').replace(/(^|[.!?]\s+),\s*/g, '$1');
+    t = t.replace(/([.!?])(\s+[.!?])+/g, '$1').replace(/^[\s,;:.!?-]+/, '').replace(/\s+/g, ' ').trim();
+    return t.replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+}

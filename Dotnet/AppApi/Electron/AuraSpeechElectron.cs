@@ -29,6 +29,10 @@ namespace VRCX
         {
         }
 
+        public void SttOpenRecordings()
+        {
+        }
+
         public void SttSetBoost(bool on)
         {
         }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHATBOX_LIMIT, cleanHallucination, hasNewResult, holdForText, inferQuestion, pollDelay, splitForChatbox, sttPhase, toChatboxText } from '../auraSpeechCore.js';
+import { CHATBOX_LIMIT, cleanHallucination, hasNewResult, holdForText, removeFillers, inferQuestion, pollDelay, splitForChatbox, sttPhase, toChatboxText } from '../auraSpeechCore.js';
 
 describe('sttPhase', () => {
     it('tells what the card should show', () => {
@@ -108,5 +108,21 @@ describe('cleanHallucination', () => {
     });
     it('keeps normal text', () => {
         expect(cleanHallucination('I said no no, really.')).toBe('I said no no, really.');
+    });
+});
+
+describe('removeFillers', () => {
+    it('removes hesitation sounds', () => {
+        expect(removeFillers('Um, I want to, uh, go home.')).toBe('I want to, go home.');
+        expect(removeFillers('Hmm. Erm okay.')).toBe('Okay.');
+        expect(removeFillers('Fine. Um. Okay.')).toBe('Fine. Okay.');
+    });
+    it('never touches real words', () => {
+        expect(removeFillers('It was, like, really big, you know.')).toBe('It was, like, really big, you know.');
+        expect(removeFillers('I like cats and the human is here.')).toBe('I like cats and the human is here.');
+    });
+    it('leaves normal text and empty text alone', () => {
+        expect(removeFillers('Nothing to remove here.')).toBe('Nothing to remove here.');
+        expect(removeFillers('')).toBe('');
     });
 });

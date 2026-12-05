@@ -81,6 +81,15 @@
                     </select>
                     <span class="a-note">{{ t('view.speech.model_note') }}</span>
                 </label>
+                <div class="stt-mic">
+                    <button type="button" class="a-btn" @click="openSttRecordings">{{ t('view.speech.recordings') }}</button>
+                    <span class="a-note">{{ t('view.speech.recordings_note') }}</span>
+                </div>
+                <label class="a-switch">
+                    <input type="checkbox" :checked="sttFillers" @change="(e) => setSttFillers(e.target.checked)" />
+                    <span class="a-switch-track"><span class="a-switch-knob"></span></span>
+                    <span class="flex-1">{{ t('view.speech.fillers') }}</span>
+                </label>
                 <label class="a-switch">
                     <input type="checkbox" :checked="sttTyping" @change="(e) => setSttTyping(e.target.checked)" />
                     <span class="a-switch-track"><span class="a-switch-knob"></span></span>
@@ -120,10 +129,13 @@
         downloadSttModel,
         initSpeech,
         refreshDevices,
+        openSttRecordings,
         setSttBoost,
         setSttHoldScale,
         setSttPause,
+        setSttFillers,
         setSttTyping,
+        sttFillers,
         sttTyping,
         sttPause,
         sttHoldScale,

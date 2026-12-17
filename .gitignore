@@ -16,3 +16,6 @@ AGENTS.md
 AI_GUIDE.md
 CLAUDE.md
 coverage/
+
+# Rust audio helper build output
+AuraAudio/target/

@@ -63,6 +63,14 @@ jobs:
       - name: Build the space drag helper
         run: dotnet build SpaceDrag/SpaceDrag.csproj -p:Configuration=Release -p:Platform=x64 -p:PlatformTarget=x64 -p:WarningLevel=0 --runtime win-x64 --self-contained
 
+      - name: Build the audio capture helper (Rust)
+        shell: bash
+        run: |
+          cargo test --release --manifest-path AuraAudio/Cargo.toml
+          cargo build --release --manifest-path AuraAudio/Cargo.toml
+          mkdir -p build/Cef/AuraAudio
+          cp AuraAudio/target/release/aurora-audio-capture.exe build/Cef/AuraAudio/
+
       - name: Install NSIS
         run: |
           if ! command -v makensis >/dev/null 2>&1 && [ ! -f "/c/Program Files (x86)/NSIS/makensis.exe" ]; then

@@ -1,0 +1,20 @@
+[package]
+name = "aurora-audio-capture"
+version = "0.1.0"
+edition = "2021"
+description = "Aura microphone capture: reads the mic at its own sample rate and sends 16 kHz mono 16-bit audio to Aura"
+
+[[bin]]
+name = "aurora-audio-capture"
+path = "src/main.rs"
+
+# cpal (WASAPI) is only needed on Windows; the resampler and its tests build anywhere
+[target.'cfg(windows)'.dependencies]
+cpal = "=0.15.3"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

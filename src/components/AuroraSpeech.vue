@@ -45,6 +45,24 @@
                     </select>
                 </label>
                 <label class="stt-mic">
+                    <span class="a-note">{{ t('view.speech.capture') }}</span>
+                    <select
+                        class="a-input"
+                        :value="sttCapture"
+                        :disabled="phase === 'listening'"
+                        @change="(e) => setSttCapture(e.target.value)">
+                        <option value="rust">{{ t('view.speech.capture_rust') }}</option>
+                        <option value="builtin">{{ t('view.speech.capture_builtin') }}</option>
+                    </select>
+                    <span v-if="status?.captureUsed" class="a-note">
+                        {{
+                            status.captureUsed === 'rust'
+                                ? t('view.speech.capture_info', { info: status.captureInfo || '?' })
+                                : t('view.speech.capture_info_builtin')
+                        }}
+                    </span>
+                </label>
+                <label class="stt-mic">
                     <span class="a-note">{{ t('view.speech.pause', { n: Math.round(sttPause * 1000) }) }}</span>
                     <input
                         type="range"
@@ -131,6 +149,7 @@
         refreshDevices,
         openSttRecordings,
         setSttBoost,
+        setSttCapture,
         setSttHoldScale,
         setSttPause,
         setSttFillers,
@@ -145,6 +164,7 @@
         sttSensitivity,
         setSttDevice,
         sttBoost,
+        sttCapture,
         setSttToChatbox,
         sttDevice,
         sttDevices,

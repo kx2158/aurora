@@ -41,6 +41,10 @@ namespace VRCX
         {
         }
 
+        public void SttSetCapture(string mode)
+        {
+        }
+
         public void SttStart()
         {
         }

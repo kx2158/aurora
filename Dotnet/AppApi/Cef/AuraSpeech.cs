@@ -39,6 +39,11 @@ namespace VRCX
         private static readonly HttpClient SttHttp = new() { Timeout = TimeSpan.FromMinutes(30) };
         private static OfflineRecognizer _sttRecognizer;
         private static WaveInEvent _sttMic;
+        private static Process _sttHelper; // the Rust capture helper, when it is the one listening
+        private static string _sttCapture = "rust"; // rust = the helper reads the microphone at its own rate; builtin = the old Windows capture
+        private static string _sttCaptureUsed = "";
+        private static string _sttCaptureInfo = "";
+        private const int SttHelperFrame = 1280; // 40 ms of 16 kHz 16-bit audio, the piece the voice detection was tuned for
         private static List<float> _sttSamples = new();
         private static string _sttState = "idle"; // idle, listening, transcribing
         private static string _sttError = "";
@@ -84,7 +89,11 @@ namespace VRCX
                     ["sensitivity"] = _sttSensitivity,
                     ["pause"] = _sttPause,
                     ["device"] = _sttDeviceName,
-                    ["deviceUsed"] = _sttDeviceUsed
+                    ["deviceUsed"] = _sttDeviceUsed,
+                    ["capture"] = _sttCapture,
+                    ["captureUsed"] = _sttCaptureUsed,
+                    ["captureInfo"] = _sttCaptureInfo,
+                    ["helperInstalled"] = File.Exists(SttHelperExe())
                 });
             }
         }
@@ -248,6 +257,16 @@ namespace VRCX
             }
         }
 
+        /// <summary>Chooses how the microphone is read: "rust" (the capture helper, at the device's own rate) or "builtin" (Windows legacy capture). Only while not listening.</summary>
+        public void SttSetCapture(string mode)
+        {
+            lock (SttLock)
+            {
+                if (_sttState != "idle") return;
+                _sttCapture = mode == "builtin" ? "builtin" : "rust";
+            }
+        }
+
         /// <summary>
         /// Prepares one spoken segment for the recognizer: removes hum and offset, brings quiet speech up to a steady level
         /// (gain follows the loud part, capped so noise is not blown up), and adds a little silence on both sides.
@@ -387,6 +406,142 @@ namespace VRCX
             return -1;
         }
 
+        private static void SttStartBuiltin()
+        {
+            _sttMic = new WaveInEvent { DeviceNumber = SttResolveDevice(), WaveFormat = new WaveFormat(SttRate, 16, 1), BufferMilliseconds = 40 };
+            _sttMic.DataAvailable += SttOnData;
+            _sttMic.RecordingStopped += (_, _) => { };
+            _sttMic.StartRecording();
+        }
+
+        private static string SttHelperExe() => Path.Join(Program.BaseDirectory, "AuraAudio", "aurora-audio-capture.exe");
+
+        /// <summary>
+        /// Starts the capture helper: it opens the microphone at the rate the device really runs at and sends 16 kHz mono audio
+        /// through a pipe. Returns false when it is missing or does not come up, so the built-in capture can take over.
+        /// </summary>
+        private static bool SttStartHelper()
+        {
+            var exe = SttHelperExe();
+            if (!File.Exists(exe)) return false;
+            Process process = null;
+            try
+            {
+                var info = new ProcessStartInfo(exe)
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardInput = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                };
+                if (!string.IsNullOrEmpty(_sttDeviceName))
+                {
+                    info.ArgumentList.Add("--device");
+                    info.ArgumentList.Add(_sttDeviceName);
+                }
+
+                process = Process.Start(info);
+                if (process == null) return false;
+                var started = new ManualResetEventSlim(false);
+                var ok = false;
+                var errorProcess = process;
+                Task.Run(() =>
+                {
+                    try
+                    {
+                        string line;
+                        while ((line = errorProcess.StandardError.ReadLine()) != null)
+                        {
+                            if (line.StartsWith("INFO "))
+                            {
+                                var parts = line.Substring(5).Split('|');
+                                if (parts.Length >= 4)
+                                {
+                                    _sttCaptureInfo = parts[1] + " Hz, " + parts[2] + " ch, " + parts[3];
+                                    _sttDeviceUsed = parts[0];
+                                }
+
+                                ok = true;
+                                started.Set();
+                            }
+                            else if (line.StartsWith("ERROR "))
+                            {
+                                if (!ok) started.Set();
+                            }
+                        }
+                    }
+                    catch
+                    {
+                        // the helper closed
+                    }
+
+                    started.Set();
+                });
+
+                _sttDeviceUsed = "";
+                if (!started.Wait(3000) || !ok || process.HasExited)
+                {
+                    try { process.Kill(); } catch { }
+                    process.Dispose();
+                    return false;
+                }
+
+                _sttHelper = process;
+                var reader = process;
+                var thread = new Thread(() =>
+                {
+                    var frame = new byte[SttHelperFrame];
+                    try
+                    {
+                        var pipe = reader.StandardOutput.BaseStream;
+                        while (true)
+                        {
+                            pipe.ReadExactly(frame, 0, frame.Length);
+                            SttFeed(frame, frame.Length);
+                        }
+                    }
+                    catch
+                    {
+                        // the pipe ended
+                    }
+
+                    SttHelperEnded(reader);
+                })
+                { IsBackground = true, Name = "AuraAudioCapture" };
+                thread.Start();
+                return true;
+            }
+            catch
+            {
+                try { process?.Kill(); } catch { }
+                return false;
+            }
+        }
+
+        // the helper stopped. If that was not the button, carry on with the built-in microphone instead of going deaf
+        private static void SttHelperEnded(Process ended)
+        {
+            lock (SttLock)
+            {
+                if (!ReferenceEquals(_sttHelper, ended)) return;
+                _sttHelper = null;
+                if (_sttState != "listening") return;
+                try
+                {
+                    SttStartBuiltin();
+                    _sttCaptureUsed = "builtin";
+                    _sttCaptureInfo = "";
+                    _sttError = "The capture helper stopped, so the built-in microphone is used.";
+                }
+                catch (Exception e)
+                {
+                    _sttError = "Microphone: " + e.Message;
+                    SttFinish(false);
+                }
+            }
+        }
+
         /// <summary>Starts listening on the chosen microphone (the default one unless you picked another). It keeps listening and sends each sentence until you press the button again.</summary>
         public void SttStart()
         {
@@ -406,10 +561,18 @@ namespace VRCX
                 _sttNoise = 0.004;
                 try
                 {
-                    _sttMic = new WaveInEvent { DeviceNumber = SttResolveDevice(), WaveFormat = new WaveFormat(SttRate, 16, 1), BufferMilliseconds = 40 };
-                    _sttMic.DataAvailable += SttOnData;
-                    _sttMic.RecordingStopped += (_, _) => { };
-                    _sttMic.StartRecording();
+                    _sttCaptureUsed = "";
+                    _sttCaptureInfo = "";
+                    if (_sttCapture == "rust" && SttStartHelper())
+                    {
+                        _sttCaptureUsed = "rust";
+                    }
+                    else
+                    {
+                        SttStartBuiltin();
+                        _sttCaptureUsed = "builtin";
+                    }
+
                     _sttState = "listening";
                 }
                 catch (Exception e)
@@ -450,6 +613,15 @@ namespace VRCX
 
         private static void SttCloseMic()
         {
+            var helper = _sttHelper;
+            _sttHelper = null;
+            if (helper != null)
+            {
+                try { helper.StandardInput.Close(); } catch { }
+                try { if (!helper.HasExited) helper.Kill(); } catch { }
+                try { helper.Dispose(); } catch { }
+            }
+
             try
             {
                 if (_sttMic != null)
@@ -467,17 +639,20 @@ namespace VRCX
             _sttMic = null;
         }
 
-        private static void SttOnData(object sender, WaveInEventArgs e)
+        private static void SttOnData(object sender, WaveInEventArgs e) => SttFeed(e.Buffer, e.BytesRecorded);
+
+        // 16 kHz mono 16-bit audio from either capture path
+        private static void SttFeed(byte[] buffer, int bytes)
         {
             lock (SttLock)
             {
                 if (_sttState != "listening") return;
-                var count = e.BytesRecorded / 2;
+                var count = bytes / 2;
                 if (count == 0) return;
                 double sum = 0;
                 for (var i = 0; i < count; i++)
                 {
-                    var s = BitConverter.ToInt16(e.Buffer, i * 2) / 32768f;
+                    var s = BitConverter.ToInt16(buffer, i * 2) / 32768f;
                     _sttSamples.Add(s);
                     sum += s * s;
                 }

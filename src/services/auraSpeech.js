@@ -19,6 +19,8 @@ export const sttDevices = ref([]);
 export const sttDevice = ref('');
 /** Evens out quiet speech before it is recognised, so fewer words are missed. */
 export const sttBoost = ref(false);
+/** How the microphone is read: 'rust' (the capture helper, at the device's own sample rate) or 'builtin' (Windows legacy capture). */
+export const sttCapture = ref('rust');
 /** 'ultra' (Moondream's retrained v3), 'v3' or 'v2' (English only). */
 export const sttModelId = ref('v2');
 /** How easily speech is picked up: 'low', 'normal' or 'high'. */
@@ -44,6 +46,7 @@ export async function initSpeech() {
             sttToChatbox.value = await configRepository.getBool('Aura_sttToChatbox', true);
             sttDevice.value = await configRepository.getString('Aura_sttDevice', '');
             sttBoost.value = await configRepository.getBool('Aura_sttBoost', false);
+            sttCapture.value = (await configRepository.getString('Aura_sttCapture', 'rust')) === 'builtin' ? 'builtin' : 'rust';
             sttModelId.value = await configRepository.getString('Aura_sttModel', 'v2');
             sttSensitivity.value = await configRepository.getString('Aura_sttSensitivity', 'high');
             sttTyping.value = await configRepository.getBool('Aura_sttTyping', true);
@@ -56,6 +59,7 @@ export async function initSpeech() {
     }
     await api('SttSetDevice')?.(sttDevice.value);
     await api('SttSetBoost')?.(sttBoost.value);
+    await api('SttSetCapture')?.(sttCapture.value);
     await api('SttSetPause')?.(sttPause.value);
     await api('SttSetModel')?.(sttModelId.value);
     await api('SttSetSensitivity')?.(sttSensitivity.value);
@@ -105,6 +109,12 @@ export async function setSttBoost(v) {
     sttBoost.value = !!v;
     configRepository.setBool('Aura_sttBoost', sttBoost.value);
     await api('SttSetBoost')?.(sttBoost.value);
+}
+
+export async function setSttCapture(mode) {
+    sttCapture.value = mode === 'builtin' ? 'builtin' : 'rust';
+    configRepository.setString('Aura_sttCapture', sttCapture.value);
+    await api('SttSetCapture')?.(sttCapture.value);
 }
 
 export function setSttToChatbox(v) {

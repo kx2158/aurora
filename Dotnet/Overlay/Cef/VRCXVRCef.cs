@@ -47,6 +47,8 @@ namespace VRCX
         // Neon: the extra wrist/HUD settings travel in the bits above the hand number (see SetActive)
         private bool _wristToggle;       // the button opens and closes the wrist instead of holding it
         private bool _pointerLogged;
+        private bool _pointerActive;
+        private DateTime _wristLastActivity = DateTime.MinValue;
         private bool _watchOn = true;
         private ulong _watchHandle;
         private bool _watchVisible;
@@ -792,13 +794,24 @@ namespace VRCX
 
             // Neon: the wrist takes the laser pointer when it is set to be interactive
             var interactNow = _wristInteractive && (!_wristToggle || (_wristPinned && !dashboardVisible));
-            overlay.SetOverlayInputMethod(overlayHandle, interactNow && !_wristToggle ? VROverlayInputMethod.Mouse : VROverlayInputMethod.None);
+            overlay.SetOverlayInputMethod(overlayHandle, interactNow ? VROverlayInputMethod.Mouse : VROverlayInputMethod.None);
             // without this flag SteamVR only lets the laser hit world overlays while its dashboard is open
-            overlay.SetOverlayFlag(overlayHandle, VROverlayFlags.MakeOverlaysInteractiveIfVisible, interactNow && !_wristToggle);
-            if (interactNow && !_wristToggle)
+            overlay.SetOverlayFlag(overlayHandle, VROverlayFlags.MakeOverlaysInteractiveIfVisible, interactNow);
+            if (interactNow)
             {
                 // the pointer covers the wrist square itself (the quad), which sits at the page's upper left corner
                 PumpMouse(overlay, overlayHandle, WRIST_SIZE, WRIST_SIZE, 0, 0);
+                if (_pointerActive)
+                {
+                    _pointerActive = false;
+                    _wristLastActivity = DateTime.UtcNow;
+                }
+            }
+
+            // the menu never stays up for good: it closes itself after a while without any use
+            if (_wristToggle && _wristPinned && (DateTime.UtcNow - _wristLastActivity).TotalSeconds > 30)
+            {
+                _wristPinned = false;
             }
 
             if (overlayIndex != OpenVR.k_unTrackedDeviceIndexInvalid)
@@ -908,11 +921,7 @@ namespace VRCX
                 // the buttons float a little in front of the menu: a second overlay at the same spot, lifted towards you
                 var showTop = overlayVisible && overlayIndex != OpenVR.k_unTrackedDeviceIndexInvalid && wantWrist;
                 PlaceLayer(overlay, ref _menuTopHandle, "neon.menu.top", ref _menuTopVisible, showTop, overlayIndex, 0.2f,
-                    _rotation, _translation, LAYER_LIFT_MENU * _menuSign, 1536, 1024, interactNow);
-                if (_menuTopHandle != 0 && interactNow && _menuTopVisible)
-                {
-                    PumpMouse(overlay, _menuTopHandle, WRIST_SIZE, WRIST_SIZE, 1536, 1024);
-                }
+                    _rotation, _translation, LAYER_LIFT_MENU * _menuSign, 1536, 1024, false);
             }
 
             return err;
@@ -939,8 +948,11 @@ namespace VRCX
             {
                 _wristPinned = true;
                 _wristPinnedIndex = index;
+                _wristLastActivity = DateTime.UtcNow;
                 _nextOverlayUpdate = DateTime.MinValue;
             }
+
+            logger.Info("VR wrist menu {0}", _wristPinned ? "opened" : "closed");
         }
 
         /// <summary>One flat layer of the wrist: an overlay on a controller that shows one 512 x 512 slot of the shared page, moved along its own normal.</summary>
@@ -1122,7 +1134,7 @@ namespace VRCX
             var state = new VRControllerState_t();
             if (!system.GetControllerState(left, ref state, (uint)Marshal.SizeOf(state)))
                 return;
-            var menuDown = (state.ulButtonPressed & 2UL) != 0;
+            var menuDown = (state.ulButtonPressed & 2UL) != 0 || (_wristPinned && (state.ulButtonPressed & 128UL) != 0);
             if (menuDown && !_buttonDown[left])
             {
                 ToggleWristPin(left);
@@ -1147,6 +1159,7 @@ namespace VRCX
                     continue;
 
                 var type = (EVREventType)e.eventType;
+                _pointerActive = true;
                 if (!_pointerLogged && type == EVREventType.VREvent_MouseButtonDown)
                 {
                     _pointerLogged = true;

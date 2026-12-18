@@ -8,6 +8,7 @@
             :style="{ '--nw-fps': wristData.tone }">
             <WristMenu v-if="wristFaceName === 'menu'" :menu-style="menuStyleId" :w="wristData" @press="dashPress" />
             <WristWatch v-else :variant="neonState.wristStyle" :w="wristData" />
+            <button v-if="wristFaceName === 'menu' && wristDual" type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')">&times;</button>
         </div>
         <!-- the buttons of the menu, drawn again on their own so they can float in front of the menu -->
         <div

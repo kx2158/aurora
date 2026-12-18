@@ -407,6 +407,22 @@ export async function initVrBridge() {
     });
     initDeskHotkey();
     setInterval(pushState, 5000);
+    // VRChat's own mic state (over OSC), pushed as soon as it changes
+    let lastMic = '';
+    setInterval(() => {
+        if (typeof AppApi === 'undefined' || !AppApi.GetVrchatMic) return;
+        Promise.resolve(AppApi.GetVrchatMic())
+            .then((v) => {
+                const [m, vo] = String(v).split(',').map(Number);
+                const state = Number.isFinite(m) ? m : -1;
+                const voice = Math.round((Number.isFinite(vo) ? vo : 0) / 100) * 100;
+                const key = state + ',' + voice;
+                if (key === lastMic) return;
+                lastMic = key;
+                AppApi.ExecuteVrOverlayFunction('neonMic', JSON.stringify({ vrcMute: state, vrcVoice: voice }));
+            })
+            .catch(() => {});
+    }, 400);
     pushState();
 }
 

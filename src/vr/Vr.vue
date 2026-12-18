@@ -1647,7 +1647,7 @@
     // Neon in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true });
+    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1938,8 +1938,17 @@
             segs: Math.round((pct / 100) * 22),
             line: (width, top, bottom) =>
                 hist.map((v, i) => `${((i * width) / (hist.length - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`).join(' '),
-            micLive: neonState.mm && !neonState.mmMuted,
-            micWord: neonState.mm ? (neonState.mmMuted ? 'muted' : 'live') : 'off',
+            // VRChat's real mic (OSC) when it reports one, otherwise the music mic; the music mix is added when it is on
+            micLive: neonState.vrcMute >= 0 ? neonState.vrcMute === 0 : neonState.mm && !neonState.mmMuted,
+            micWord:
+                neonState.vrcMute >= 0
+                    ? (neonState.vrcMute === 1 ? 'muted' : neonState.vrcVoice >= 200 ? 'talking' : 'mic open') +
+                      (neonState.mm && !neonState.mmMuted ? ' + music' : '')
+                    : neonState.mm
+                      ? neonState.mmMuted
+                          ? 'muted'
+                          : 'live'
+                      : 'off',
             req: neonState.requests.length,
             song: musicLine.value,
             playing: neonState.playing,
@@ -2131,6 +2140,7 @@
         window.$vr.wristFeedUpdate = wristFeedUpdate;
         window.$vr.neonAlarm = neonAlarm;
         window.$vr.neonState = neonStateUpdate;
+        window.$vr.neonMic = (json) => Object.assign(neonState, JSON.parse(json));
         window.$vr.wristShown = wristShown;
         window.$vr.wristFace = wristFace;
         window.$vr.wristDual = setWristDual;

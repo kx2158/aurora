@@ -1061,15 +1061,55 @@ namespace VRCX
                         vDirection = new HmdVector3_t { v0 = -d.m2, v1 = -d.m6, v2 = -d.m10 }
                     };
                     var res = new VROverlayIntersectionResults_t();
-                    if (overlay.ComputeOverlayIntersection(handle, ref prm, ref res))
+                    if (overlay.ComputeOverlayIntersection(handle, ref prm, ref res) || RayNearMenu(overlay, handle, poses, prm))
                     {
-                        _pointerHoldUntil = now.AddMilliseconds(500);
+                        _pointerHoldUntil = now.AddMilliseconds(700);
                         break;
                     }
                 }
             }
 
             return now < _pointerHoldUntil;
+        }
+
+        /// <summary>
+        /// Generous aiming: the menu counts as aimed at when the ray passes within about 30 cm of its centre, however far
+        /// away you stand, so you do not have to hold the controller right up to it. The laser still has to touch the menu to click.
+        /// </summary>
+        private bool RayNearMenu(CVROverlay overlay, ulong handle, TrackedDevicePose_t[] poses, VROverlayIntersectionParams_t ray)
+        {
+            try
+            {
+                uint device = 0;
+                var rel = new HmdMatrix34_t();
+                if (overlay.GetOverlayTransformTrackedDeviceRelative(handle, ref device, ref rel) != EVROverlayError.None
+                    || device >= poses.Length || !poses[device].bPoseIsValid)
+                    return false;
+                var p = poses[device].mDeviceToAbsoluteTracking;
+                var cx = p.m0 * rel.m3 + p.m1 * rel.m7 + p.m2 * rel.m11 + p.m3;
+                var cy = p.m4 * rel.m3 + p.m5 * rel.m7 + p.m6 * rel.m11 + p.m7;
+                var cz = p.m8 * rel.m3 + p.m9 * rel.m7 + p.m10 * rel.m11 + p.m11;
+                var dx = cx - ray.vSource.v0;
+                var dy = cy - ray.vSource.v1;
+                var dz = cz - ray.vSource.v2;
+                var len = Math.Sqrt(ray.vDirection.v0 * ray.vDirection.v0 + ray.vDirection.v1 * ray.vDirection.v1 + ray.vDirection.v2 * ray.vDirection.v2);
+                if (len < 1e-6)
+                    return false;
+                var ux = ray.vDirection.v0 / len;
+                var uy = ray.vDirection.v1 / len;
+                var uz = ray.vDirection.v2 / len;
+                var along = dx * ux + dy * uy + dz * uz;
+                if (along < 0.02 || along > 4)
+                    return false;
+                var cxp = dy * uz - dz * uy;
+                var cyp = dz * ux - dx * uz;
+                var czp = dx * uy - dy * ux;
+                return Math.Sqrt(cxp * cxp + cyp * cyp + czp * czp) < 0.30;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private float LiftSign(CVRSystem system, uint device, float[] rot, float previous)

@@ -278,6 +278,7 @@ declare global {
         // Neon: window, music and system info (Windows build)
         GetNeonSystemInfo(): Promise<string>;
         ReadVrchatEyeHeight(timeoutMs: number): Promise<number>;
+        GetVrchatMic(): Promise<string>;
         VideoBegin(token: string): Promise<boolean>;
         VideoAppend(token: string, base64: string): Promise<boolean>;
         VideoOpen(token: string, ext: string): Promise<string>;

@@ -17,7 +17,7 @@ namespace VRCX
     internal static class UiPatch
     {
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
-        private const string ReleaseApi = "https://api.github.com/repos/kx2158/neon/releases/tags/ui-latest";
+        private const string ReleaseApi = "https://api.github.com/repos/kx2158/aurora/releases/tags/ui-latest";
 
         private static string PatchRoot => Path.Join(Program.AppDataDirectory, "ui-patch");
         private static string ActiveDir => Path.Join(PatchRoot, "html");

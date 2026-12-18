@@ -16,13 +16,13 @@ const VRChatCameraResolutions = [
 const branches = {
     Stable: {
         name: 'Stable',
-        urlReleases: 'https://api.github.com/repos/kx2158/neon/releases',
-        urlLatest: 'https://api.github.com/repos/kx2158/neon/releases/latest'
+        urlReleases: 'https://api.github.com/repos/kx2158/aurora/releases',
+        urlLatest: 'https://api.github.com/repos/kx2158/aurora/releases/latest'
     },
     Nightly: {
         name: 'Nightly',
-        urlReleases: 'https://api.github.com/repos/kx2158/neon/releases',
-        urlLatest: 'https://api.github.com/repos/kx2158/neon/releases/latest'
+        urlReleases: 'https://api.github.com/repos/kx2158/aurora/releases',
+        urlLatest: 'https://api.github.com/repos/kx2158/aurora/releases/latest'
     }
     // LinuxTest: {
     //     name: 'LinuxTest',

@@ -1,4 +1,4 @@
-const repo = 'https://github.com/kx2158/neon';
+const repo = 'https://github.com/kx2158/aurora';
 
 const links = {
     wiki: repo,

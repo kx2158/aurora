@@ -254,7 +254,7 @@ namespace VRCX
                     e, "Database error", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
                 if (messageBoxResult == DialogResult.Yes)
                 {
-                    AppApiInstance.OpenLink("https://github.com/kx2158/neon");
+                    AppApiInstance.OpenLink("https://github.com/kx2158/aurora");
                 }
             }
 

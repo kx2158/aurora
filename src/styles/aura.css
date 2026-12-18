@@ -1,5 +1,5 @@
 /*
- * Aura. One light look: thin Helvetica on pale grey paper, hairline rules, square outlined buttons,
+ * Neon. One light look: thin Helvetica on pale grey paper, hairline rules, square outlined buttons,
  * tiny letter-spaced labels. Every shadcn part (button, input, card, dialog, tabs...) is reshaped here
  * so the whole app reads like the concept, not just the pages built for it.
  */
@@ -1756,7 +1756,7 @@
     }
 }
 
-/* Decorative loops stop while Aura is not the window you are using (for example while you play), so they cost nothing then. */
+/* Decorative loops stop while Neon is not the window you are using (for example while you play), so they cost nothing then. */
 :root[data-aura-away] .orb-pulse,
 :root[data-aura-away] .aura-login-bg i,
 :root[data-aura-away] .aura-login-star,

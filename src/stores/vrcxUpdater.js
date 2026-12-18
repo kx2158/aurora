@@ -195,7 +195,7 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         }
     }
     /**
-     * Compares version numbers like "Aurora 2026.10.31.7" and "Neon 2026.09.16" by their numbers only.
+     * Compares version numbers like "Neon 2026.10.31.7" and "Neon 2026.09.16" by their numbers only.
      * @param {string} a
      * @param {string} b
      * @returns {boolean} true when a is newer than b
@@ -254,10 +254,10 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         }
         if (
             !currentVersion.value ||
-            currentVersion.value === 'Aura Nightly Build' ||
-            currentVersion.value === 'Aura Build' ||
-            currentVersion.value === 'Aurora Nightly Build' ||
-            currentVersion.value === 'Aurora Build'
+            currentVersion.value === 'Neon Nightly Build' ||
+            currentVersion.value === 'Neon Build' ||
+            currentVersion.value === 'Neon Nightly Build' ||
+            currentVersion.value === 'Neon Build'
         ) {
             // ignore custom builds
             return false;

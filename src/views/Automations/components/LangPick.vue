@@ -37,7 +37,7 @@
     const langs = computed(() => props.group.langs || []);
     const matches = computed(() => languageMatches(props.group));
 
-    // VRChat's own list of profile languages when it has loaded, otherwise the ones Aurora knows
+    // VRChat's own list of profile languages when it has loaded, otherwise the ones Neon knows
     const allLanguages = computed(() => {
         const fromVrc = userStore.subsetOfLanguages;
         const codes =

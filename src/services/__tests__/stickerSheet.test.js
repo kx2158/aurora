@@ -35,7 +35,7 @@ describe('sheet layout', () => {
         expect(last.x + last.size).toBe(SHEET_SIZE);
         expect(last.y + last.size).toBe(SHEET_SIZE);
     });
-    it('matches the frame positions Aurora animates emoji with', () => {
+    it('matches the frame positions Neon animates emoji with', () => {
         // animated-emoji-2: the second frame sits at -512px 0
         expect(cellRect(1, 2)).toMatchObject({ x: 512, y: 0 });
         // with 8 frames the grid is 4 wide, so frame 5 starts the second row

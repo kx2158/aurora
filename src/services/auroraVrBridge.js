@@ -388,7 +388,7 @@ export async function initVrBridge() {
     started = true;
     vrSounds = await configRepository.getBool('Neon_vrSounds', true);
     initHeight();
-    // the space drag helper starts with Aurora, so the dashboard buttons work without opening the Tools page
+    // the space drag helper starts with Neon, so the dashboard buttons work without opening the Tools page
     initSpaceDrag();
     initSpeech();
     watch(sttStatus, pushState);

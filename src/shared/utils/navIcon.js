@@ -1,4 +1,4 @@
-/** Sidebar icons are either a Remix icon class ('ri-...') or one of Aurora's own icons ('a:<name>'). */
+/** Sidebar icons are either a Remix icon class ('ri-...') or one of Neon's own icons ('a:<name>'). */
 export function isAuroraIcon(icon) {
     return typeof icon === 'string' && icon.startsWith('a:');
 }

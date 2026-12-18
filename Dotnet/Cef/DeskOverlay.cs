@@ -10,8 +10,8 @@ using NLog;
 namespace VRCX
 {
     /// <summary>
-    /// Aurora's desktop overlay: a small always-on-top panel (timers, chatbox, mic) that a global hotkey
-    /// shows over VRChat and hides again. It is a normal window of Aurora's own, nothing is injected into
+    /// Neon's desktop overlay: a small always-on-top panel (timers, chatbox, mic) that a global hotkey
+    /// shows over VRChat and hides again. It is a normal window of Neon's own, nothing is injected into
     /// the game, so it only appears over VRChat in windowed or borderless mode, not exclusive fullscreen.
     /// </summary>
     [SuppressMessage("Interoperability", "CA1416:Validate platform compatibility")]
@@ -45,7 +45,7 @@ namespace VRCX
             StartPosition = FormStartPosition.Manual;
             BackColor = Color.FromArgb(24, 25, 29);
             Size = new Size(400, 620);
-            Text = "Aura overlay";
+            Text = "Neon overlay";
             try
             {
                 Icon = MainForm.Instance?.Icon;

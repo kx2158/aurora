@@ -1,5 +1,5 @@
 /**
- * Friend alerts: mark a friend, pick what you want to hear about, and Aurora pops a notification for
+ * Friend alerts: mark a friend, pick what you want to hear about, and Neon pops a notification for
  * exactly those things, even when the normal notification filter for that event is off.
  * Marks live in config on this machine: { [userId]: ['online', 'boop', ...] }.
  */

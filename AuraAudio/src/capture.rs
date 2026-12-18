@@ -8,7 +8,7 @@ use cpal::{Device, Host, SampleFormat};
 use crate::resample::Resampler;
 
 const OUT_RATE: u32 = 16000;
-/// 40 ms of 16 kHz audio, the piece size Aura's voice detection was tuned for
+/// 40 ms of 16 kHz audio, the piece size Neon's voice detection was tuned for
 const CHUNK: usize = 640;
 
 fn arg_value(args: &[String], name: &str) -> Option<String> {
@@ -30,7 +30,7 @@ fn pick_device(host: &Host, wanted: &str) -> Option<Device> {
             if name == w {
                 return Some(d);
             }
-            // Aura's list comes from the old Windows API, which cuts names at 31 characters
+            // Neon's list comes from the old Windows API, which cuts names at 31 characters
             if partial.is_none() && (name.starts_with(&w) || w.starts_with(&name) || name.contains(&w)) {
                 partial = Some(d);
             }
@@ -168,7 +168,7 @@ pub fn run() {
     let name = device.name().unwrap_or_else(|_| "unknown".to_string());
     eprintln!("INFO {name}|{rate}|{channels}|{format:?}");
 
-    // when Aura closes our stdin (or dies), stop instead of lingering with the microphone open
+    // when Neon closes our stdin (or dies), stop instead of lingering with the microphone open
     std::thread::spawn(|| {
         let mut sink = [0u8; 64];
         let mut stdin = io::stdin();

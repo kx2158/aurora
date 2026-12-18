@@ -10,15 +10,15 @@ using Valve.VR;
 namespace AuroraSpaceDrag;
 
 /// <summary>
-/// Aurora's space drag. A small SteamVR overlay app (overlay type, so SteamVR gives it controller input and lets it
-/// move the play space) that runs at about 90 Hz next to Aurora:
+/// Neon's space drag. A small SteamVR overlay app (overlay type, so SteamVR gives it controller input and lets it
+/// move the play space) that runs at about 90 Hz next to Neon:
 ///
 ///  - it registers its own action manifest, whose default bindings put the drag on the grip of every common
 ///    controller, so there is nothing to bind by hand (SteamVR Input is only used to read the buttons);
 ///  - while a hand holds the button, DragMath moves the play space so the hand stays still in the world;
-///  - Aurora's card controls it through spacedrag.json and reads spacedrag-status.json (both next to Aurora's data).
+///  - Neon's card controls it through spacedrag.json and reads spacedrag-status.json (both next to Neon's data).
 ///
-///   Aurora.SpaceDrag.exe [--settings path] [--status path]
+///   Neon.SpaceDrag.exe [--settings path] [--status path]
 /// </summary>
 internal static class Program
 {
@@ -37,7 +37,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        using var single = new Mutex(true, "Aurora.SpaceDrag.Single", out var first);
+        using var single = new Mutex(true, "Neon.SpaceDrag.Single", out var first);
         if (!first) return 0; // already running
 
         _baseDir = AppContext.BaseDirectory;
@@ -92,7 +92,7 @@ internal static class Program
     private static DateTime _lastStatus = DateTime.MinValue;
     private static string _lastBody = "";
 
-    /// <summary>Writes the status file when something changed, and at least once a second so Aurora can tell the helper is alive.</summary>
+    /// <summary>Writes the status file when something changed, and at least once a second so Neon can tell the helper is alive.</summary>
     private static void WriteStatus(Status s)
     {
         try
@@ -110,7 +110,7 @@ internal static class Program
         }
         catch
         {
-            // Aurora may be reading the file right now; the next write will do
+            // Neon may be reading the file right now; the next write will do
         }
     }
 
@@ -351,7 +351,7 @@ internal static class Program
                 }
             }
 
-            // reset request from Aurora (its card, or the Space drag buttons in the Aurora SteamVR dashboard)
+            // reset request from Neon (its card, or the Space drag buttons in the Neon SteamVR dashboard)
             if (settings.ResetCounter != seenReset)
             {
                 seenReset = settings.ResetCounter;

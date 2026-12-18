@@ -73,7 +73,7 @@
     initChatbox();
     initUnmuteCounter();
     initModules();
-    // let the styles pause decorative animations while Aura is hidden or not the window in use
+    // let the styles pause decorative animations while Neon is hidden or not the window in use
     const markAway = () => document.documentElement.toggleAttribute('data-aura-away', document.hidden || !document.hasFocus());
     window.addEventListener('focus', markAway);
     window.addEventListener('blur', markAway);

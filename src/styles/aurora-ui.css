@@ -1,4 +1,4 @@
-/* Aurora UI layer: shapes, glow and motion shared by both Aurora themes (dark and light).
+/* Neon UI layer: shapes, glow and motion shared by both Neon themes (dark and light).
  * Colors come from the theme files (aurora.css, aurora-light.css) through the --primary / --border tokens,
  * so everything here follows the active theme automatically.
  */
@@ -120,7 +120,7 @@
     opacity: 0.3;
 }
 
-/* ---------- Aurora sidebar header (logo + wordmark) ---------- */
+/* ---------- Neon sidebar header (logo + wordmark) ---------- */
 .aurora-brand {
     display: flex;
     align-items: center;

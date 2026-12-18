@@ -357,7 +357,7 @@
             userDialog.value.isHideAvatar
     );
 
-    // Aurora's instance watch list
+    // Neon's instance watch list
     const watched = computed(() => instanceWatch.value.people.some((p) => p.id === userDialog.value?.ref?.id));
 
     function onCommand(command) {

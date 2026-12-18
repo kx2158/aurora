@@ -253,7 +253,7 @@
         appearanceSettingsStore
     });
 
-    // the colour dots in the theme menu are Aurora's own accent colours (plus grayscale)
+    // the colour dots in the theme menu are Neon's own accent colours (plus grayscale)
     const themeColors = computed(() => ACCENT_PRESETS.map((p) => ({ key: p.hex, label: p.name, swatch: p.hex })));
     const currentThemeColor = computed(() => accent.value);
     const themeColorDisplayName = (theme) => theme?.label || '';
@@ -283,7 +283,7 @@
         triggerTool
     });
 
-    // a small label above the first entry of each section (People, Worlds, Insights, Aurora)
+    // a small label above the first entry of each section (People, Worlds, Insights, Neon)
     const sectionLabels = computed(() => {
         const labels = {};
         let previous = '';

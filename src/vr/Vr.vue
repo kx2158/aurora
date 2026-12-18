@@ -1336,7 +1336,7 @@
                 <div class="vr-scanline"></div>
             </div>
         </div>
-        <!-- Aurora SteamVR dashboard: big buttons for the laser pointer -->
+        <!-- Neon SteamVR dashboard: big buttons for the laser pointer -->
         <div class="vr-dash">
             <div class="vr-dash-head">
                 <AuroraLogo :size="44" />
@@ -1627,7 +1627,7 @@
     });
 
 
-    // Aurora in the headset: a tiny synth blip for events, alarms and the quick controls.
+    // Neon in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
     const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true });

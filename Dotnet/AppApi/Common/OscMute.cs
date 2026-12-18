@@ -7,7 +7,7 @@ namespace VRCX;
 
 /// <summary>
 /// Optional, off by default: counts how many times you unmute in VRChat. It only reads the MuteSelf value VRChat sends on
-/// this PC (UDP port 9001) and keeps a number in memory. It runs only while it is switched on in Aura.
+/// this PC (UDP port 9001) and keeps a number in memory. It runs only while it is switched on in Neon.
 /// </summary>
 public partial class AppApi
 {

@@ -180,7 +180,7 @@
         try {
             stats.value = await loadStats();
         } catch (e) {
-            console.error('Aurora stats', e);
+            console.error('Neon stats', e);
         }
     }
     onMounted(() => {

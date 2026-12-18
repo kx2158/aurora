@@ -31,8 +31,8 @@ namespace VRCX
         ///     Light = 0
         ///     Dark = 1
         ///     Midnight = 2
-        ///     Aura = 3
-        ///     Aura Dark = 4
+        ///     Neon = 3
+        ///     Neon Dark = 4
         /// </summary>
         public static void SetGlobalTheme(int theme)
         {
@@ -108,7 +108,7 @@ namespace VRCX
             if (PInvoke.DwmSetWindowAttribute(handle, DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, ref isDark, sizeof(int)) != 0)
                 PInvoke.DwmSetWindowAttribute(handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref isDark, sizeof(int));
 
-            // Aura: square window, no frame line, and a title bar in the exact page colour so there is no band.
+            // Neon: square window, no frame line, and a title bar in the exact page colour so there is no band.
             // Colours are COLORREF (0x00BBGGRR). Older Windows ignores these calls.
             var squareCorners = 1; // DWMWCP_DONOTROUND
             var noBorder = unchecked((int)0xFFFFFFFE); // DWMWA_COLOR_NONE

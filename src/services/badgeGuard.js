@@ -1,6 +1,6 @@
 /**
  * Keeps your badges hidden. VRChat sometimes shows a badge again (a new one, or after an update),
- * so Aura looks at your badges when you log in, whenever your profile refreshes, and every few
+ * so Neon looks at your badges when you log in, whenever your profile refreshes, and every few
  * minutes, and hides any that are visible. Stealth mode turns this on too.
  */
 import { ref, watch } from 'vue';

@@ -8,7 +8,7 @@
       "is_dashboard_overlay": true,
       "strings": {
         "en_us": {
-          "name": "Aurora Space Drag",
+          "name": "Neon Space Drag",
           "description": "Drag the play space with a controller."
         }
       }

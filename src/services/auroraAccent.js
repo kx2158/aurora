@@ -1,5 +1,5 @@
 /**
- * Aurora accent colour. One colour drives the whole look: app theme, charts and the VR panels.
+ * Neon accent colour. One colour drives the whole look: app theme, charts and the VR panels.
  */
 import { ref, watch } from 'vue';
 
@@ -7,7 +7,7 @@ import configRepository from './config';
 
 export const DEFAULT_ACCENT = '#ff3d9a';
 export const GRAY_ACCENT = '#b4b4b4';
-/** Aurora's own default: plain gray. DEFAULT_ACCENT stays the Neon pink. */
+/** Neon's own default: plain gray. DEFAULT_ACCENT stays the Neon pink. */
 export const AURORA_ACCENT = GRAY_ACCENT;
 export const accent = ref(AURORA_ACCENT);
 export const ACCENT_PRESETS = [
@@ -77,7 +77,7 @@ function apply() {
     root.style.setProperty('--aurora-pink-soft', `rgba(${r}, ${g}, ${b}, 0.35)`);
     // 340 is where the original pink theme sits (hot pink is about 17 above that)
     root.style.setProperty('--ah', String(Math.round(oklchHue(hex) - 17)));
-    // Aurora themes read the hue directly
+    // Neon themes read the hue directly
     root.style.setProperty('--axh', String(Math.round(oklchHue(hex))));
     // how colourful the accent is: grayscale is 0, pale colours give a soft tint, vivid ones full colour
     const chroma = oklch(hex).c;

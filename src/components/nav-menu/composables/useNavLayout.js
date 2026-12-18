@@ -170,7 +170,7 @@ export function useNavLayout({ t, locale, router, dashboardStore, dashboards, di
         let layoutData = null;
         let hiddenKeysData = [];
         try {
-            // one time: move everyone to the Aurora sidebar (sections, Mic, Insights, no avatars)
+            // one time: move everyone to the Neon sidebar (sections, Mic, Insights, no avatars)
             if (!(await configRepository.getBool('Aurora_navV3', false))) {
                 await configRepository.setString(
                     NAV_CONFIG_KEY,

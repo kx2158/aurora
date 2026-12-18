@@ -1,5 +1,5 @@
 /**
- * Numbers for the Insights page. Everything is read from the local database that Aurora already keeps
+ * Numbers for the Insights page. Everything is read from the local database that Neon already keeps
  * (game log, friend feed, friend log), nothing is sent anywhere.
  */
 import { dbVars } from './database';

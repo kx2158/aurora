@@ -20,7 +20,7 @@
   "localization": [
     {
       "language_tag": "en_US",
-      "/actions/spacedrag": "Aurora Space Drag",
+      "/actions/spacedrag": "Neon Space Drag",
       "/actions/spacedrag/in/drag_left": "Drag space (left hand)",
       "/actions/spacedrag/in/drag_right": "Drag space (right hand)"
     }

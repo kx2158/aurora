@@ -1,5 +1,5 @@
 /**
- * Aurora data cleanup. Removes invite data and low-value log noise from the local database.
+ * Neon data cleanup. Removes invite data and low-value log noise from the local database.
  * Nothing here touches favorites, memos/notes, friend log, game log locations, joins and leaves,
  * or moderation data. Each category can be previewed (count) before anything is deleted.
  */
@@ -110,7 +110,7 @@ export async function runAutoCleanup() {
         const keepDays = await configRepository.getInt('Aurora_cleanupKeepDays', 90);
         return await cleanCategories(selected, keepDays);
     } catch (err) {
-        console.error('Aurora auto cleanup failed', err);
+        console.error('Neon auto cleanup failed', err);
         return 0;
     }
 }

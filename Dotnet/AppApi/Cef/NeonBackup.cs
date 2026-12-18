@@ -14,8 +14,20 @@ namespace VRCX
         {
             try
             {
-                var dir = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Neon-backups", "auto");
+                var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                var oldRoot = Path.Join(docs, "Aurora-backups");
+                var newRoot = Path.Join(docs, "Neon-backups");
+                // the app was called Aurora before: move its backups over once
+                if (Directory.Exists(oldRoot) && !Directory.Exists(newRoot))
+                {
+                    try { Directory.Move(oldRoot, newRoot); } catch { }
+                }
+                var dir = Path.Join(newRoot, "auto");
                 Directory.CreateDirectory(dir);
+                foreach (var oldFile in new DirectoryInfo(dir).GetFiles("Aurora-*.sqlite3"))
+                {
+                    try { oldFile.MoveTo(Path.Join(dir, "Neon-" + oldFile.Name.Substring(7))); } catch { }
+                }
                 var files = new DirectoryInfo(dir).GetFiles("Neon-*.sqlite3").OrderByDescending(f => f.Name).ToList();
                 foreach (var old in files.Skip(Math.Max(3, keep)))
                 {

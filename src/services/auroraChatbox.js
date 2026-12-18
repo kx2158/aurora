@@ -74,7 +74,7 @@ export const ANIM_MIN_MS = 1000;
 export const ANIM_MAX_MS = 5000;
 export const chatboxAnimMs = ref(1200);
 const MIN_GAP = () => chatboxAnimMs.value;
-// a message you send through Aurora stays up at least this long before anything else replaces it
+// a message you send through Neon stays up at least this long before anything else replaces it
 export const HOLD_MS = 7000;
 let holdUntil = 0;
 // the line a held message is showing, resent every couple of seconds so it does not fade while it is held

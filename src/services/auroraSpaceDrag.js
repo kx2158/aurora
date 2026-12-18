@@ -1,7 +1,7 @@
 /**
  * Space drag: grab the air with a controller and pull the whole play space around you, like OpenVR Advanced
- * Settings does, but built into Aurora. The work happens in a small helper (SpaceDrag\Aurora.SpaceDrag.exe) that
- * runs next to Aurora, see Dotnet/AppApi/Common/SpaceDrag.cs. This file keeps the settings, starts and stops
+ * Settings does, but built into Neon. The work happens in a small helper (SpaceDrag\Neon.SpaceDrag.exe) that
+ * runs next to Neon, see Dotnet/AppApi/Common/SpaceDrag.cs. This file keeps the settings, starts and stops
  * the helper and polls its status for the card.
  */
 import { ref, watch } from 'vue';

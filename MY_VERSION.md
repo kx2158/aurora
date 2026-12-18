@@ -72,8 +72,10 @@ Settings > Neon > Security sets a PIN (4 to 12 digits). Neon then starts locked 
 
 The mascot is named Neon. Voice lines are spoken by her (Settings > Neon). The mascot sprites (expression and mouth sheets) are not in the repo yet.
 
-## Update notes (Aura)
+## Update notes (Neon)
 
-The display name is now **Aura** (it was Aurora, and briefly Neon). Only what you see changed: `Aurora.exe`, the install folder, the data folder, the update repository and all existing settings keys are the same. New settings keys use the `Aura_` prefix.
+The app is now **Neon** everywhere (it was Aurora, and before that Aura): `Neon.exe`, install folder, installer `Neon_Setup_x64.exe`, GitHub repo `kx2158/neon`. The data folder was already `%APPDATA%\Neon`; old `Documents\Aurora-backups` is moved to `Documents\Neon-backups`. Settings keys keep the old `Aurora_*` and `Aura_*` prefixes so saved settings survive.
+
+Wrist: nine selectable wrist styles, FPS, Y on the left controller opens a clickable wrist menu, and a head-locked friend request HUD (3 layouts), all under Tools > Wrist. Upstream VRCX was updated to v2026.11.14.
 
 Recent additions: chatbox page hiding and a 2 second keep-alive, status page manager, speech to text with microphone choice, dialogue boost and numbered message splitting, friend request alerts with a VR corner panel, instance watch by name, space drag reset and base position fixes. See `README.md` for what each does and `docs/GUIDE.md` (sections 12 to 15) for where the code lives.

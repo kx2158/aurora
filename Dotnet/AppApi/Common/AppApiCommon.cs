@@ -19,7 +19,7 @@ namespace VRCX
         {
         }
 
-        // an earlier Aurora could download CIMA Box into its own folder; that feature is gone, so clear the copy
+        // an earlier Neon could download CIMA Box into its own folder; that feature is gone, so clear the copy
         public static void RemoveOldCimaBoxCopy()
         {
             try

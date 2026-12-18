@@ -7,15 +7,15 @@ using System.Text.Json.Nodes;
 namespace VRCX;
 
 /// <summary>
-/// Controls Aurora's space drag helper (SpaceDrag\Aurora.SpaceDrag.exe, built from the SpaceDrag folder of the source).
-/// The helper does the work inside SteamVR; Aurora only starts and stops it, writes spacedrag.json for it to read and
-/// reads spacedrag-status.json it writes back. Both files live in Aurora's data folder.
+/// Controls Neon's space drag helper (SpaceDrag\Neon.SpaceDrag.exe, built from the SpaceDrag folder of the source).
+/// The helper does the work inside SteamVR; Neon only starts and stops it, writes spacedrag.json for it to read and
+/// reads spacedrag-status.json it writes back. Both files live in Neon's data folder.
 /// </summary>
 public partial class AppApi
 {
-    private const string SpaceDragProcess = "Aurora.SpaceDrag";
+    private const string SpaceDragProcess = "Neon.SpaceDrag";
 
-    private static string SpaceDragExe() => Path.Join(Program.BaseDirectory, "SpaceDrag", "Aurora.SpaceDrag.exe");
+    private static string SpaceDragExe() => Path.Join(Program.BaseDirectory, "SpaceDrag", "Neon.SpaceDrag.exe");
     private static string SpaceDragSettingsFile() => Path.Join(Program.AppDataDirectory, "spacedrag.json");
     private static string SpaceDragStatusFile() => Path.Join(Program.AppDataDirectory, "spacedrag-status.json");
 
@@ -46,7 +46,7 @@ public partial class AppApi
 
     /// <summary>
     /// JSON: { installed, running, settings, steamVr, bound, dragging, hand, offset, error }.
-    /// installed: this Aurora build contains the helper. steamVr and bound come from the helper's own status file,
+    /// installed: this Neon build contains the helper. steamVr and bound come from the helper's own status file,
     /// and only count when the helper is running and wrote it in the last few seconds.
     /// </summary>
     public string GetSpaceDragStatus()

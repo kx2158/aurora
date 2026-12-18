@@ -1,5 +1,5 @@
 /**
- * One-time tidy up after the assistant (voice, mascots, boops, pranks) was taken out of Aurora:
+ * One-time tidy up after the assistant (voice, mascots, boops, pranks) was taken out of Neon:
  * forgets its settings and deletes the downloaded voice model and the recorded voice lines.
  * Friend history, notes and everything else stay untouched.
  */
@@ -62,6 +62,6 @@ export async function forgetOldAssistant() {
         }
         await configRepository.setBool('Aurora_assistantRemoved', true);
     } catch (e) {
-        console.warn('Aurora tidy up', e);
+        console.warn('Neon tidy up', e);
     }
 }

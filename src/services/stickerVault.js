@@ -1,5 +1,5 @@
 /**
- * Sticker vault: Aurora keeps its own copies of stickers on this computer, so VRChat's 18 slots only limit
+ * Sticker vault: Neon keeps its own copies of stickers on this computer, so VRChat's 18 slots only limit
  * what is live, not what you own. Stored stickers can be put on the account or swapped out, and ones marked
  * locked are put back automatically if they vanish from the account.
  */

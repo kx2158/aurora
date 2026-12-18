@@ -1,4 +1,4 @@
-/* Aura: pale cool grey paper, graphite ink, hairline rules. The concept's colours, as the app's tokens.
+/* Neon: pale cool grey paper, graphite ink, hairline rules. The concept's colours, as the app's tokens.
  * Everything is square (--radius 0). The shape of buttons, inputs and panels lives in styles/aura.css. */
 :root[data-theme='aura'] {
     --radius: 1rem;

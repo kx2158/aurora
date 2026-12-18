@@ -10,7 +10,7 @@ using Windows.Storage;
 namespace VRCX
 {
     /// <summary>
-    /// Video frames for the animated sticker maker, using Windows' own decoders (Media Foundation). Aurora's browser
+    /// Video frames for the animated sticker maker, using Windows' own decoders (Media Foundation). Neon's browser
     /// engine ships without H.264, so most MP4 and MOV files cannot be played or read there. The page sends the file
     /// over in chunks, opens it here, then asks for single frames as PNG.
     /// </summary>

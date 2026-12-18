@@ -8,8 +8,8 @@ import Chatbox from './../views/Chatbox/Chatbox.vue';
 import Mic from './../views/Mic/Mic.vue';
 import Automations from './../views/Automations/Automations.vue';
 import Stickers from './../views/Stickers/Stickers.vue';
-import AuraNow from './../views/Aura/AuraNow.vue';
-import AuraPeople from './../views/Aura/AuraPeople.vue';
+import AuraNow from './../views/Neon/AuraNow.vue';
+import AuraPeople from './../views/Neon/AuraPeople.vue';
 import Home from './../views/Home/Home.vue';
 import Feed from './../views/Feed/Feed.vue';
 import FriendList from './../views/FriendList/FriendList.vue';
@@ -104,7 +104,7 @@ const routes = [
                 name: 'moderation',
                 component: Moderation
             },
-            // avatars were taken out of Aurora; old links land on Home
+            // avatars were taken out of Neon; old links land on Home
             { path: 'my-avatars', name: 'my-avatars', redirect: { name: 'home' } },
             {
                 path: 'notification',

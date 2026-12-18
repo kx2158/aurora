@@ -14,7 +14,7 @@ namespace VRCX
 {
     /// <summary>
     /// Speech to text, fully on this PC. Uses NVIDIA's Parakeet TDT 0.6B v3 (25 languages, punctuation and capital letters)
-    /// through sherpa-onnx, on the CPU. The model (about 670 MB) is downloaded once, on request, into the Aurora data folder.
+    /// through sherpa-onnx, on the CPU. The model (about 670 MB) is downloaded once, on request, into the Neon data folder.
     /// The microphone is the Windows default recording device. Listening ends by itself after a pause in speech.
     /// </summary>
     public partial class AppApi

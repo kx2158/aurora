@@ -1,9 +1,9 @@
-name: Aura UI patch (fast, UI only)
+name: Neon UI patch (fast, UI only)
 
-# Run it by hand: Actions tab > "Aura UI patch (fast, UI only)" > Run workflow.
+# Run it by hand: Actions tab > "Neon UI patch (fast, UI only)" > Run workflow.
 # Publishes only the built UI (about a minute or two, no installer). Apps on the latest installer download it
 # in the background and use it from the next start. It is for UI-only changes: anything that needs new .NET code
-# still needs the full "Build Aura (Windows installer)" run.
+# still needs the full "Build Neon (Windows installer)" run.
 on:
   workflow_dispatch:
 

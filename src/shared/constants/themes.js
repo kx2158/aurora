@@ -5,22 +5,22 @@ export const THEME_CONFIG = {
     },
     aura: {
         isDark: false,
-        name: 'Aura',
+        name: 'Neon',
         file: 'aura.css'
     },
     auradark: {
         isDark: true,
-        name: 'Aura Dark',
+        name: 'Neon Dark',
         file: 'auradark.css'
     },
     xraydark: {
         isDark: true,
-        name: 'Aura Classic Dark',
+        name: 'Neon Classic Dark',
         file: 'xray-dark.css'
     },
     xray: {
         isDark: false,
-        name: 'Aura Classic Light',
+        name: 'Neon Classic Light',
         file: 'xray.css'
     },
     light: {
@@ -38,12 +38,12 @@ export const THEME_CONFIG = {
     },
     aurora: {
         isDark: true,
-        name: 'Neon',
+        name: 'Neon Pink',
         file: 'aurora.css'
     },
     auroralight: {
         isDark: false,
-        name: 'Neon Light',
+        name: 'Neon Pink Light',
         file: 'aurora-light.css'
     }
 };

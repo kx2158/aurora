@@ -51,8 +51,8 @@ export function dragState(status, settings) {
 }
 
 /**
- * The SteamVR dashboard switch flips "enabled" inside the helper. Returns the value Aurora should adopt, or null
- * when there is nothing to adopt: no live status, same value, or Aurora changed it itself a moment ago (the helper's
+ * The SteamVR dashboard switch flips "enabled" inside the helper. Returns the value Neon should adopt, or null
+ * when there is nothing to adopt: no live status, same value, or Neon changed it itself a moment ago (the helper's
  * status lags the settings file by about a second).
  */
 export function enabledFromStatus(status, settings, msSinceLocalChange) {

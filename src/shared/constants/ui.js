@@ -1,7 +1,7 @@
 import { toolNavDefinitions } from './tools';
 
 /**
- * Sidebar entries. icon 'a:<name>' uses Aurora's own icon set (shared/constants/auroraIcons.js).
+ * Sidebar entries. icon 'a:<name>' uses Neon's own icon set (shared/constants/auroraIcons.js).
  * section groups entries under a small label in the sidebar.
  */
 const navDefinitions = [

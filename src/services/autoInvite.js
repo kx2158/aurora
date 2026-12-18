@@ -1,6 +1,6 @@
 /**
  * Auto invite: pick friends, and the moment one of them comes online while you are in an instance,
- * Aurora sends them an invite to it. Each person has their own limit (how many invites at most),
+ * Neon sends them an invite to it. Each person has their own limit (how many invites at most),
  * so nobody gets pinged forever. Everything stays on this machine.
  */
 import { ref, watch } from 'vue';

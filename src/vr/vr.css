@@ -1,4 +1,4 @@
-/* accent colour, changed live from the Aurora settings */
+/* accent colour, changed live from the Neon settings */
 :root {
     --vr-accent: #b4b4b4;
     --vr-accent-light: color-mix(in srgb, var(--vr-accent) 60%, white);
@@ -604,7 +604,7 @@ i.x-user-status.busy {
 }
 
 
-/* ---- Aurora in-game look: quiet graphite panels, one accent colour, no glow ---- */
+/* ---- Neon in-game look: quiet graphite panels, one accent colour, no glow ---- */
 .wrist {
     width: 510px;
     height: 510px;
@@ -1707,7 +1707,7 @@ i.x-user-status.busy {
     color: var(--vr-text-muted);
 }
 
-/* ---------- Aura: the same dashboard, square and borderless. Dark paper, thin type, tone instead of lines. ---------- */
+/* ---------- Neon: the same dashboard, square and borderless. Dark paper, thin type, tone instead of lines. ---------- */
 :root {
     --vr-radius: 0px;
 }

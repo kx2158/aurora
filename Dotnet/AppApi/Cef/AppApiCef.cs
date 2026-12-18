@@ -100,7 +100,7 @@ namespace VRCX
             {
                 StartInfo = new ProcessStartInfo
                 {
-                    FileName = Path.Join(Program.BaseDirectory, "Aurora.exe"),
+                    FileName = Path.Join(Program.BaseDirectory, "Neon.exe"),
                     Arguments = string.Join(' ', args),
                     UseShellExecute = true,
                     WorkingDirectory = Program.BaseDirectory
@@ -167,12 +167,13 @@ namespace VRCX
                     var path = Application.ExecutablePath;
                     key.DeleteValue("VRCX", false);
                     key.DeleteValue("Neon", false);
-                    key.SetValue("Aurora", $"\"{path}\" --startup");
+                    key.DeleteValue("Aurora", false);
+                    key.SetValue("Neon", $"\"{path}\" --startup");
                 }
                 else
                 {
-                    key.DeleteValue("Aurora", false);
                     key.DeleteValue("Neon", false);
+                    key.DeleteValue("Aurora", false);
                     key.DeleteValue("VRCX", false);
                 }
             }

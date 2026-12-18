@@ -201,7 +201,7 @@ export function watchGameForMic(isRunning) {
             stopMusicMic();
         }
     }, 2000);
-    // VRChat was already running when Aurora opened
+    // VRChat was already running when Neon opened
     if (was) {
         setTimeout(() => {
             if (mm.value.autoStart && !mm.value.running) startMusicMic();

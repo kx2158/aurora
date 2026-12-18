@@ -196,7 +196,7 @@
                 >
             </p>
             <p>
-                Aura &copy; 2026
+                Neon &copy; 2026
                 <a
                     class="cursor-pointer text-foreground hover:underline"
                     @click="openExternalLink('https://github.com/kx2158')"

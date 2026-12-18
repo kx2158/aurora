@@ -1,5 +1,5 @@
 /**
- * App lock helpers for Aurora. The PIN is never stored. Only a salted PBKDF2 hash is.
+ * App lock helpers for Neon. The PIN is never stored. Only a salted PBKDF2 hash is.
  * This protects against someone casually opening the app on your PC. It does not
  * encrypt the database files on disk.
  */

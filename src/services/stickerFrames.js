@@ -1,7 +1,7 @@
 /**
  * Reads animated images and videos into frames and draws VRChat spritesheets from them (browser side).
  *
- * GIF, animated WebP and APNG go through the browser's ImageDecoder (Chromium, which Aurora runs in), so every
+ * GIF, animated WebP and APNG go through the browser's ImageDecoder (Chromium, which Neon runs in), so every
  * frame and its real duration come out without any extra library. Videos (mp4, webm, mov) are sampled by seeking
  * a hidden <video>. A still image becomes a single frame.
  */
@@ -116,7 +116,7 @@ async function decodeVideo(file) {
     video.preload = 'auto';
     video.src = url;
     try {
-        // Aurora's browser engine has no H.264, so most MP4 and MOV files fail here; the caller then tries Windows
+        // Neon's browser engine has no H.264, so most MP4 and MOV files fail here; the caller then tries Windows
         await waitFor(video, 'loadeddata', 8000);
     } catch (err) {
         video.removeAttribute('src');
@@ -204,7 +204,7 @@ async function decodeVideoNative(file) {
 export async function openSource(file) {
     const type = guessType(file.name, file.type);
     if (isVideoType(type)) {
-        // Aurora's browser engine has no H.264, so MP4 and MOV go straight to Windows instead of waiting for the browser to fail
+        // Neon's browser engine has no H.264, so MP4 and MOV go straight to Windows instead of waiting for the browser to fail
         const probe = document.createElement('video');
         const browserCanPlay = probe.canPlayType('video/mp4; codecs="avc1.42E01E"') !== '';
         const isMp4Family = /mp4|quicktime|x-m4v/.test(type);

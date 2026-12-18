@@ -299,7 +299,7 @@ export async function applySnapshot(sourceUserId, what, { onProgress, signal } =
 // #region accounts: main account and quick switching
 
 /**
- * @returns {Promise<string>} the id of the account Aura logs into when it starts ('' = last used)
+ * @returns {Promise<string>} the id of the account Neon logs into when it starts ('' = last used)
  */
 export async function getMainUserId() {
     return configRepository.getString(MAIN_KEY, '');
@@ -314,7 +314,7 @@ export async function setMainUserId(userId) {
 }
 
 /**
- * Accounts Aura has a saved login for (these can be switched to without typing anything).
+ * Accounts Neon has a saved login for (these can be switched to without typing anything).
  * @returns {Promise<Array<{id: string, displayName: string, isMain: boolean}>>}
  */
 export async function listSavedAccounts() {

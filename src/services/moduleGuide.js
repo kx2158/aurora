@@ -1,6 +1,6 @@
 /**
- * Aura modules: the connectors that are fixed (API version 1), the module example, and the starter prompt people give
- * to an AI so the module it writes plugs into Aura. Pure (no Vue, no app imports), so it can be tested on its own.
+ * Neon modules: the connectors that are fixed (API version 1), the module example, and the starter prompt people give
+ * to an AI so the module it writes plugs into Neon. Pure (no Vue, no app imports), so it can be tested on its own.
  */
 export const MODULE_API_VERSION = 1;
 
@@ -85,13 +85,13 @@ aura.panel({
 /** The prompt people paste into an AI, followed by their own idea. */
 export function buildStarterPrompt() {
     const connectors = CONNECTORS.map((c) => `- ${c.sig}\n  ${c.desc}`).join('\n');
-    return `You are writing a module for Aura, a VRChat companion app. A module is ONE plain JavaScript file that the user installs on the Modules page. Aura module API version ${MODULE_API_VERSION}.
+    return `You are writing a module for Neon, a VRChat companion app. A module is ONE plain JavaScript file that the user installs on the Modules page. Neon module API version ${MODULE_API_VERSION}.
 
 HOW IT RUNS
-- Aura runs your file as a function body with one variable, \`aura\`. There is no import, no export, no require, no build step and no framework.
+- Neon runs your file as a function body with one variable, \`aura\`. There is no import, no export, no require, no build step and no framework.
 - Write plain modern JavaScript. Use only \`aura\` and normal browser globals (Date, Math, JSON, document for your own panel element).
 - Do not use fetch or any network call unless my idea needs it, and then say so in a comment at the top.
-- Never touch anything outside your own panel element. Never read or change Aura itself.
+- Never touch anything outside your own panel element. Never read or change Neon itself.
 - The ONLY connectors you may use are the ones below. Do not invent any other aura.* function.
 
 CONNECTORS (these are fixed)

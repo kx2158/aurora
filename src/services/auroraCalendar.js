@@ -1,7 +1,7 @@
 import sqliteService from './sqlite.js';
 
 // Where you were on which day, read straight from the existing game log, so every
-// day VRCX or Aura ever recorded shows up (nothing has to be collected first).
+// day VRCX or Neon ever recorded shows up (nothing has to be collected first).
 // gamelog_location.created_at is when you joined an instance, `time` is how long you stayed (ms).
 
 export function dayKey(date) {

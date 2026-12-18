@@ -2,7 +2,7 @@
  * How the SteamVR wrist and the request HUD look and behave:
  *  - wristStyle: which watch and menu face is drawn on the left wrist
  *  - hudLayout: how the friend request HUD looks in the corner of your view
- *  - wristMenu: Y on the left controller opens the Aura menu on the wrist, and you click it with the other hand's laser
+ *  - wristMenu: Y on the left controller opens the Neon menu on the wrist, and you click it with the other hand's laser
  */
 import { ref } from 'vue';
 

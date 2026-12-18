@@ -137,7 +137,7 @@ namespace VRCX
             _neonMusicMic?.SetNoise((float)amount);
         }
 
-        /// <summary>Aurora voice effects: effect (none, robot, radio, echo, reverb, ghost), amount 0-1, pitch in semitones.</summary>
+        /// <summary>Neon voice effects: effect (none, robot, radio, echo, reverb, ghost), amount 0-1, pitch in semitones.</summary>
         public void NeonMusicMicFx(string effect, double amount, double pitch)
         {
             _neonMusicMic?.SetFx(effect, (float)amount, (float)pitch);

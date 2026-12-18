@@ -1,7 +1,7 @@
 /**
  * Switches for this personal fork. Change them here.
  *
- * updaterEnabled: Aurora checks ITS OWN GitHub releases (kx2158/aurora, see
+ * updaterEnabled: Neon checks ITS OWN GitHub releases (kx2158/neon, see
  *   src/shared/constants/settings.js) for new versions. It never contacts the original
  *   VRCX servers. Set to false to turn the updater off completely.
  * telemetryEnabled: when false the crash reporter (Sentry) is never started,

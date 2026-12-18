@@ -346,7 +346,7 @@
 
     const MAX_LABEL_NAME_LENGTH = 20;
 
-    // Aurora palette: soft borealis tones that stay apart from each other on dark and light
+    // Neon palette: soft borealis tones that stay apart from each other on dark and light
     const COLORS_PALETTE = ['#ffffff', '#cfe0ff', '#ffe9c7', '#d8ccff', '#bfeaff', '#ffd6e8', '#e8f0ff'];
 
     // a thin ring in the background colour keeps overlapping nodes readable

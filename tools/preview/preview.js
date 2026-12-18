@@ -1,4 +1,4 @@
-// Aurora preview harness: fake native bridge + in-memory SQLite (sql.js) + a fake logged-in user.
+// Neon preview harness: fake native bridge + in-memory SQLite (sql.js) + a fake logged-in user.
 import initSqlJs from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 
@@ -78,7 +78,7 @@ function native(cls, method, args) {
                     ]
                 });
             case 'GetVersion':
-                return 'Aurora 2026.11.08';
+                return 'Neon 2026.11.08';
             case 'CurrentCulture':
                 return 'en-US';
             case 'CurrentLanguage':

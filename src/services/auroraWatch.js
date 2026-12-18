@@ -1,13 +1,13 @@
 /**
  * Instance watch: a quiet helper for hosts and group staff.
  *
- * When someone joins the instance you are in, Aurora looks at who they are and flags:
+ * When someone joins the instance you are in, Neon looks at who they are and flags:
  *   - people you have blocked or muted yourself
  *   - people on your watch list (with the note you wrote for them)
  *   - brand new accounts (younger than N days, when VRChat shares the join date)
  *   - visitors (the lowest trust rank)
  * Flagged joins show a notice in the app, on the VR wrist and in the desktop overlay, with a
- * shortcut to their profile. Aurora never moderates anyone by itself: what to do stays your call.
+ * shortcut to their profile. Neon never moderates anyone by itself: what to do stays your call.
  * Everything stays on this machine.
  */
 import { ref, watch } from 'vue';

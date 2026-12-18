@@ -523,7 +523,7 @@ namespace VRCX
                                 var gotState = system.GetControllerState(i, ref state, (uint)Marshal.SizeOf(state));
                                 var pressed = gotState ? state.ulButtonPressed : 0UL;
 
-                                // Neon: Y (B/menu) on the left controller opens and closes the Aura menu on the wrist
+                                // Neon: Y (B/menu) on the left controller opens and closes the Neon menu on the wrist
                                 if (_wristToggle && role == ETrackedControllerRole.LeftHand)
                                 {
                                     var menuDown = (pressed & 2UL) != 0;
@@ -636,7 +636,7 @@ namespace VRCX
                     }
 
                     ulong thumbnailHandle = 0;
-                    err = overlay.CreateDashboardOverlay("neon.dashboard", "Aura", ref dashboardHandle, ref thumbnailHandle);
+                    err = overlay.CreateDashboardOverlay("neon.dashboard", "Neon", ref dashboardHandle, ref thumbnailHandle);
                     if (err != EVROverlayError.None)
                     {
                         return err;
@@ -791,7 +791,7 @@ namespace VRCX
                 ExecuteVrOverlayFunction("wristFace", "\"" + face + "\"");
             }
 
-            // Aurora: when the wrist should go away it first plays its closing animation, then hides
+            // Neon: when the wrist should go away it first plays its closing animation, then hides
             var now = DateTime.UtcNow;
             var wantWrist = !dashboardVisible && now.CompareTo(_nextOverlayUpdate) <= 0;
             var animateClose = !wantWrist && overlayVisible && !dashboardVisible;
@@ -833,7 +833,7 @@ namespace VRCX
                 {
                     err = overlay.ShowOverlay(overlayHandle);
                     overlayVisible = true;
-                    // Aurora: play the wrist opening animation
+                    // Neon: play the wrist opening animation
                     ExecuteVrOverlayFunction("wristShown", "{}");
                 }
             }
@@ -847,7 +847,7 @@ namespace VRCX
 
                 overlayVisible = false;
                 _wristClosing = false;
-                // Aurora: reset to the first frame so the next opening starts clean
+                // Neon: reset to the first frame so the next opening starts clean
                 ExecuteVrOverlayFunction("wristHidden", "{}");
             }
 

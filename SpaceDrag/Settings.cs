@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace AuroraSpaceDrag;
 
 /// <summary>
-/// What Aurora's card controls. Aurora writes this file, the helper reads it (and re-reads it whenever it changes),
+/// What Neon's card controls. Neon writes this file, the helper reads it (and re-reads it whenever it changes),
 /// so there is no network port or pipe to set up. Every value is clamped on read, so a hand edited or half written
 /// file can never put the helper in a bad state.
 /// </summary>
@@ -50,7 +50,7 @@ public sealed class DragSettings
         };
     }
 
-    /// <summary>Writes the file the way Aurora does (whole file, then rename), used when the SteamVR switch flips "enabled".</summary>
+    /// <summary>Writes the file the way Neon does (whole file, then rename), used when the SteamVR switch flips "enabled".</summary>
     public void Save(string path)
     {
         try
@@ -61,7 +61,7 @@ public sealed class DragSettings
         }
         catch
         {
-            // Aurora may be reading it right now; the switch still works for this session
+            // Neon may be reading it right now; the switch still works for this session
         }
     }
 

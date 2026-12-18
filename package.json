@@ -6,15 +6,15 @@
     "keywords": [
         "vrchat"
     ],
-    "homepage": "https://github.com/kx2158/aurora#readme",
+    "homepage": "https://github.com/kx2158/neon#readme",
     "bugs": {
-        "url": "https://github.com/kx2158/aurora/issues"
+        "url": "https://github.com/kx2158/neon/issues"
     },
     "license": "MIT",
-    "author": "Aurora",
+    "author": "Neon",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/kx2158/aurora.git"
+        "url": "git+https://github.com/kx2158/neon.git"
     },
     "main": "src-electron/main.js",
     "scripts": {
@@ -137,5 +137,5 @@
         "vue-demi": true,
         "electron": true
     },
-    "desktopName": "Aurora"
+    "desktopName": "Neon"
 }

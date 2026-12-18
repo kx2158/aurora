@@ -2,7 +2,7 @@
 name = "aurora-audio-capture"
 version = "0.1.0"
 edition = "2021"
-description = "Aura microphone capture: reads the mic at its own sample rate and sends 16 kHz mono 16-bit audio to Aura"
+description = "Neon microphone capture: reads the mic at its own sample rate and sends 16 kHz mono 16-bit audio to Neon"
 
 [[bin]]
 name = "aurora-audio-capture"

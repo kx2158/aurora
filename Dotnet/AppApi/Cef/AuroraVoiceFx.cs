@@ -4,7 +4,7 @@ using NAudio.Wave;
 namespace VRCX
 {
     /// <summary>
-    /// Aurora's built-in voice effects for the microphone (runs right after noise suppression).
+    /// Neon's built-in voice effects for the microphone (runs right after noise suppression).
     /// Works on 48 kHz stereo float; the voice is treated as mono and written to both channels.
     /// Pitch is its own control and stacks with the chosen effect.
     /// Effects: none, robot, radio, echo, reverb, ghost (a live port of GhostVerb, kx2158/ghostverb).

@@ -1,12 +1,12 @@
-# Aurora developer guide
+# Neon developer guide
 
-This is for anyone who forks Aurora and wants to add features or restyle it. Aurora is a fork of VRCX (MIT), so everything in VRCX still works the same way. This guide covers what Aurora added on top.
+This is for anyone who forks Neon and wants to add features or restyle it. Neon is a fork of VRCX (MIT), so everything in VRCX still works the same way. This guide covers what Neon added on top.
 
 ## 1. Get it running
 
 - Front end: Vue 3, Pinia, Tailwind 4, shadcn-vue, vue-i18n. `npm install`, then `npm run dev` for a browser preview (the C# side is missing there, so anything that calls `AppApi.*` does nothing).
 - Windows app: C# with CefSharp (`Dotnet/VRCX-Cef.csproj`). Electron shell: `src-electron/` plus `Dotnet/VRCX-Electron.csproj`. Both share the `Dotnet/AppApi` folder.
-- Real builds happen in GitHub Actions: `.github/workflows/aurora-windows.yml` (manual run, "Run workflow"). It builds the UI, the app and the NSIS installer `Aurora_Setup_x64.exe` and publishes a release. The in-app updater reads that release.
+- Real builds happen in GitHub Actions: `.github/workflows/neon-windows.yml` (manual run, "Run workflow"). It builds the UI, the app and the NSIS installer `Neon_Setup_x64.exe` and publishes a release. The in-app updater reads that release.
 - The app only runs on Windows. A green build proves it compiles, not that it works, so test on a PC.
 
 ## 2. Where things live
@@ -14,16 +14,16 @@ This is for anyone who forks Aurora and wants to add features or restyle it. Aur
 | What | Where |
 | --- | --- |
 | Sidebar entries, icons and sections | `src/shared/constants/ui.js` (`navDefinitions`, `navSections`), order in `src/components/nav-menu/navLayoutDefaults.js` |
-| Aurora's icon set | `src/shared/constants/auroraIcons.js`, drawn by `src/components/AuroraIcon.vue` |
+| Neon's icon set | `src/shared/constants/auroraIcons.js`, drawn by `src/components/AuroraIcon.vue` |
 | Logo | `src/components/AuroraLogo.vue`, `images/aurora/logo.svg`, app icons `images/Neon.ico` / `Neon.png` |
-| Aurora pages | `src/views/Home`, `Mic`, `Insights`, `Automations`, `Chatbox` |
+| Neon pages | `src/views/Home`, `Mic`, `Insights`, `Automations`, `Chatbox` |
 | Page building blocks (cards, rows, sliders, toggles) | `src/styles/aurora-pages.css` (`a-page`, `a-card`, `a-field`, `a-btn`...) |
-| Aurora services (logic, no UI) | `src/services/aurora*.js` |
-| Aurora settings (accent, PIN, cleanup) | `src/views/Settings/components/Tabs/AuroraTab.vue`, store `src/stores/settings/aurora.js` |
+| Neon services (logic, no UI) | `src/services/aurora*.js` |
+| Neon settings (accent, PIN, cleanup) | `src/views/Settings/components/Tabs/AuroraTab.vue`, store `src/stores/settings/aurora.js` |
 | VR wrist panel and SteamVR dashboard | `src/vr/` (UI) and `Dotnet/Overlay/` (native) |
 | Windows only C# features | `Dotnet/AppApi/Cef/*.cs` (stubs for Electron in `Dotnet/AppApi/Electron/`) |
 | Themes | `src/styles/themes/*.css`, registry `src/shared/constants/themes.js` |
-| Shared look layers | `src/styles/xray.css` (Aurora) and `src/styles/aurora-ui.css` (Neon) |
+| Shared look layers | `src/styles/xray.css` (Neon) and `src/styles/aurora-ui.css` (Neon) |
 | Browser preview with fake data | `tools/preview/` (used by `.github/workflows/check.yml` for screenshots) |
 | Installer | `Installer/installer.nsi` |
 | Texts and translations | `src/localization/en.json` (other locales fall back to English) |
@@ -61,10 +61,10 @@ React to VRChat events from the coordinators in `src/coordinators/` (for example
 
 ## 7. Themes and colour
 
-- Aurora Light, Aurora Dark: ids `xray` and `xraydark`. Colours are tokens in `src/styles/themes/xray.css` and `xray-dark.css`; the shared look (flat sheet, sidebar, controls, notices) is `src/styles/xray.css`.
+- Neon Light, Neon Dark: ids `xray` and `xraydark`. Colours are tokens in `src/styles/themes/xray.css` and `xray-dark.css`; the shared look (flat sheet, sidebar, controls, notices) is `src/styles/xray.css`.
 - Neon, Neon Light: ids `aurora` and `auroralight`, the old pink cyberpunk look, in `aurora.css`, `aurora-light.css` and `aurora-ui.css`.
 - Add a theme: write `src/styles/themes/yours.css` scoped to `:root[data-theme='yours']`, then register it in `THEME_CONFIG` in `src/shared/constants/themes.js` and add a `theme_mode_yours` label in `en.json`.
-- The accent colour is one value (`src/services/auroraAccent.js`). It sets `--axh` (hue) and `--axk` (0 for grayscale) for Aurora themes, `--aurora-pink` for Neon, and colours the VR panels. Edit `ACCENT_PRESETS` to change the swatches.
+- The accent colour is one value (`src/services/auroraAccent.js`). It sets `--axh` (hue) and `--axk` (0 for grayscale) for Neon themes, `--aurora-pink` for Neon, and colours the VR panels. Edit `ACCENT_PRESETS` to change the swatches.
 - Charts read their colours from the theme at runtime (`readColors()` in `src/views/Insights/Insights.vue`), so they follow light, dark and the accent.
 
 ## 8. Icons and logo
@@ -93,11 +93,11 @@ Mixes one app's sound with your microphone into a virtual cable (VB-Cable or sim
 
 ## 13. Speech to text
 
-C#: `Dotnet/AppApi/Cef/AuraSpeech.cs` (sherpa-onnx). The microphone is read by the Rust helper `AuraAudio/` (`aurora-audio-capture.exe`, installed to `AuraAudio\` next to the app): it opens the device through WASAPI at its own rate, downmixes, resamples to 16 kHz with a windowed-sinc low-pass (`src/resample.rs`, unit tested) and writes 40 ms pieces of 16-bit mono to stdout, plus one `INFO device|rate|channels|format` line on stderr. `SttStartHelper` starts it and `SttFeed` takes the audio; if the helper is missing, does not start within 3 s or stops while listening, NAudio `WaveInEvent` at 16 kHz takes over (`SttStartBuiltin`). The switch is `Aura_sttCapture` (`rust` or `builtin`). The helper ends by itself when its stdin closes (Aura closed or crashed). The microphone stays open until `SttStop`. Pauses cut sentences (0.6 s), each one is prepared (hum filter, level lift, padding) and decoded on a queue, and the result goes to `SttStatus`. The model is downloaded once to `%APPDATA%\VRCX\stt`. JS: `src/services/auraSpeech.js` polls the status and sends results to the chatbox, `auraSpeechCore.js` has the pure helpers (splitting long text into `1/3` messages, hold time from length) with tests. Add a stub in `AuraSpeechElectron.cs` for every new method.
+C#: `Dotnet/AppApi/Cef/AuraSpeech.cs` (sherpa-onnx). The microphone is read by the Rust helper `AuraAudio/` (`aurora-audio-capture.exe`, installed to `AuraAudio\` next to the app): it opens the device through WASAPI at its own rate, downmixes, resamples to 16 kHz with a windowed-sinc low-pass (`src/resample.rs`, unit tested) and writes 40 ms pieces of 16-bit mono to stdout, plus one `INFO device|rate|channels|format` line on stderr. `SttStartHelper` starts it and `SttFeed` takes the audio; if the helper is missing, does not start within 3 s or stops while listening, NAudio `WaveInEvent` at 16 kHz takes over (`SttStartBuiltin`). The switch is `Aura_sttCapture` (`rust` or `builtin`). The helper ends by itself when its stdin closes (Neon closed or crashed). The microphone stays open until `SttStop`. Pauses cut sentences (0.6 s), each one is prepared (hum filter, level lift, padding) and decoded on a queue, and the result goes to `SttStatus`. The model is downloaded once to `%APPDATA%\VRCX\stt`. JS: `src/services/auraSpeech.js` polls the status and sends results to the chatbox, `auraSpeechCore.js` has the pure helpers (splitting long text into `1/3` messages, hold time from length) with tests. Add a stub in `AuraSpeechElectron.cs` for every new method.
 
 ## 14. Space drag and SteamVR
 
-`SpaceDrag/` is a small overlay program (`Aurora.SpaceDrag.exe`) that moves the play space with OpenVR's chaperone setup. The app talks to it through `spacedrag.json` (settings and counters for reset, set base and forget base) and reads `spacedrag-status.json`. The saved base position is in `spacedrag-base.json`. `DragMath.cs` holds the maths and `tests/drag_math_check.py` mirrors it. The SteamVR dashboard is `src/vr/Vr.vue` with `src/services/auroraVrBridge.js`.
+`SpaceDrag/` is a small overlay program (`Neon.SpaceDrag.exe`) that moves the play space with OpenVR's chaperone setup. The app talks to it through `spacedrag.json` (settings and counters for reset, set base and forget base) and reads `spacedrag-status.json`. The saved base position is in `spacedrag-base.json`. `DragMath.cs` holds the maths and `tests/drag_math_check.py` mirrors it. The SteamVR dashboard is `src/vr/Vr.vue` with `src/services/auroraVrBridge.js`.
 
 ## 15. Friend request alerts and instance watch
 

@@ -2,7 +2,7 @@
  * Animated sticker spritesheets, the pure part (no DOM, so it can be tested).
  *
  * VRChat plays animated stickers and emoji from one 1024x1024 sheet: frames left to right, top to bottom, on a
- * 2x2 grid for up to 4 frames, 4x4 for up to 16 and 8x8 for up to 64 (the same layout Aurora's emoji preview uses).
+ * 2x2 grid for up to 4 frames, 4x4 for up to 16 and 8x8 for up to 64 (the same layout Neon's emoji preview uses).
  * The file carries frames, framesOverTime (fps) and optionally loopStyle 'pingpong'.
  */
 
@@ -132,7 +132,7 @@ export function keptAnimation(file, params) {
     return Number(file?.frames) === params.frames && Number(file?.framesOverTime) > 0;
 }
 
-/** Name for a saved sheet, in the naming scheme Aurora's emoji upload already reads back. */
+/** Name for a saved sheet, in the naming scheme Neon's emoji upload already reads back. */
 export function sheetFileName(name, frames, fps, pingpong) {
     const base = (name || 'sticker').replace(/\.[^/.]+$/, '').replace(/[^\w-]+/g, '-').slice(0, 40) || 'sticker';
     return `${base}_${frames}frames_${fps}fps_${pingpong ? 'pingpong' : 'linear'}loopStyle.png`;

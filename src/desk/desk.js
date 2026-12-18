@@ -1,4 +1,4 @@
-// Aurora's desktop overlay page: a small panel shown over VRChat with a hotkey.
+// Neon's desktop overlay page: a small panel shown over VRChat with a hotkey.
 // It only draws what the main app sends (window.deskState) and sends clicks back (DeskApi.Command).
 import { createApp } from 'vue';
 

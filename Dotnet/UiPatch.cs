@@ -9,7 +9,7 @@ using NLog;
 namespace VRCX
 {
     /// <summary>
-    /// Quick UI-only updates. The "Aura UI patch" GitHub workflow publishes the built UI as a small zip on the
+    /// Quick UI-only updates. The "Neon UI patch" GitHub workflow publishes the built UI as a small zip on the
     /// "ui-latest" release. At startup the app downloads it in the background and, on the next launch, serves the UI
     /// from that folder instead of the installed one. A patch only applies to the exact installer version it was
     /// built on top of, so a newer installer always wins. Anything that goes wrong falls back to the installed UI.
@@ -17,7 +17,7 @@ namespace VRCX
     internal static class UiPatch
     {
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
-        private const string ReleaseApi = "https://api.github.com/repos/kx2158/aurora/releases/tags/ui-latest";
+        private const string ReleaseApi = "https://api.github.com/repos/kx2158/neon/releases/tags/ui-latest";
 
         private static string PatchRoot => Path.Join(Program.AppDataDirectory, "ui-patch");
         private static string ActiveDir => Path.Join(PatchRoot, "html");

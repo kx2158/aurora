@@ -1,5 +1,5 @@
 /**
- * Aurora's own icon set: thin line icons on a 24 x 24 grid, drawn with a 1.6 stroke and round ends.
+ * Neon's own icon set: thin line icons on a 24 x 24 grid, drawn with a 1.6 stroke and round ends.
  * Each icon is a list of SVG paths, circles ([cx, cy, r]) and filled dots ([cx, cy, r]).
  * Use them with <AuroraIcon name="..." />, or in the sidebar with icon: 'a:<name>'.
  */
@@ -77,7 +77,7 @@ export const AURORA_ICONS = {
         paths: ['M12 21c3.6 0 6-2.4 6-5.8 0-4.4-3.8-6.3-4.6-11.2-2.9 2-4.1 4.4-4.2 6.8-1-.6-1.6-1.6-1.8-2.8C6.2 9.6 6 11.4 6 13.2 6 17.8 8.4 21 12 21Z']
     },
 
-    // Aurora tools
+    // Neon tools
     mic: {
         paths: ['M9 6.5a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0Z', 'M5.5 11a6.5 6.5 0 0 0 13 0', 'M12 17.5v3']
     },

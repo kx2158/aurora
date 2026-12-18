@@ -1,6 +1,6 @@
 /**
- * Aura modules runtime. A module is one JavaScript file the user installs; it gets the fixed `aura` connectors from
- * moduleGuide.js and nothing else. Modules run natively inside Aura, so only install ones you trust.
+ * Neon modules runtime. A module is one JavaScript file the user installs; it gets the fixed `aura` connectors from
+ * moduleGuide.js and nothing else. Modules run natively inside Neon, so only install ones you trust.
  */
 import { reactive, ref } from 'vue';
 import { toast } from 'vue-sonner';

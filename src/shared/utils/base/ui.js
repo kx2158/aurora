@@ -79,7 +79,7 @@ async function applyThemeColor(themeKey, { persist = true } = {}) {
 
 async function initThemeColor() {
     const storedKey = await configRepository.getString(THEME_COLOR_STORAGE_KEY);
-    void storedKey; // Aurora uses its own accent colour, the old colour packs would fight it
+    void storedKey; // Neon uses its own accent colour, the old colour packs would fight it
     const resolved = resolveThemeColor(DEFAULT_THEME_COLOR_KEY);
     applyThemeColorStyle(resolved);
     currentThemeColor.value = resolved.key;
@@ -247,7 +247,7 @@ function applyAppCjkFontPack(packKey) {
 function changeAppThemeStyle(themeMode) {
     let isSystemMode = themeMode === 'system';
     if (isSystemMode) {
-        // follow Windows: Aura Dark at night, Aura by day
+        // follow Windows: Neon Dark at night, Neon by day
         themeMode = systemIsDarkMode() ? 'auradark' : 'aura';
     }
 
@@ -479,7 +479,7 @@ function changeHtmlLangAttribute(language) {
 }
 
 async function getThemeMode(configRepository) {
-    // Existing VRCX settings carry over, so switch an old install to the Aurora theme once.
+    // Existing VRCX settings carry over, so switch an old install to the Neon theme once.
     // After that the theme is yours to change in Settings.
     let initThemeMode;
     if (await configRepository.getBool('Aurora_themeApplied', false)) {
@@ -489,20 +489,20 @@ async function getThemeMode(configRepository) {
         await configRepository.setString('VRCX_ThemeMode', 'system');
         await configRepository.setBool('Aurora_themeApplied', true);
     }
-    // the app became Aurora: move everyone to the new x-ray look once (Neon stays in the theme list)
+    // the app became Neon: move everyone to the new x-ray look once (Neon stays in the theme list)
     if (!(await configRepository.getBool('Aurora_xrayApplied', false))) {
         initThemeMode = 'system';
         await configRepository.setString('VRCX_ThemeMode', 'system');
         await configRepository.setBool('Aurora_xrayApplied', true);
     }
-    // the minimal redesign: everyone starts on Aurora Dark once (any theme can still be picked after)
+    // the minimal redesign: everyone starts on Neon Dark once (any theme can still be picked after)
     if (!(await configRepository.getBool('Aurora_minimalApplied', false))) {
         initThemeMode = 'xraydark';
         await configRepository.setString('VRCX_ThemeMode', 'xraydark');
         await configRepository.setBool('Aurora_minimalApplied', true);
     }
 
-    // the Aura redesign: everyone moves to Aura once (the old themes stay in the list)
+    // the Neon redesign: everyone moves to Neon once (the old themes stay in the list)
     if (!(await configRepository.getBool('Aura_applied', false))) {
         initThemeMode = 'system';
         await configRepository.setString('VRCX_ThemeMode', 'system');

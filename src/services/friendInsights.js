@@ -1,5 +1,5 @@
 /**
- * Friends manager: turns Aurora's raw friend data into rows, groups and an unfriend score.
+ * Friends manager: turns Neon's raw friend data into rows, groups and an unfriend score.
  * Pure functions only, so it can be tested without the app.
  */
 

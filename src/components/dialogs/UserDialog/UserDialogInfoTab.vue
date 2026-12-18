@@ -134,7 +134,7 @@
     </template>
 
     <div class="@container">
-        <!-- Aura: mark this friend for alerts (online, joins me, boops...) -->
+        <!-- Neon: mark this friend for alerts (online, joins me, boops...) -->
         <div v-if="userDialog.isFriend && currentUser.id !== userDialog.id" class="rounded-xl bg-(--profile-card) p-3 mb-2.5">
             <div class="mb-2 text-[10px] font-bold uppercase tracking-wide">{{ t('view.friends_manager.alerts.title') }}</div>
             <FriendAlertToggles :user-id="userDialog.id" />

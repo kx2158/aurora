@@ -51,10 +51,10 @@ for (const [name, path] of Object.entries(routes)) {
     logs.push(`--- after ${name}: ${page.url()}`);
     fs.writeFileSync(`${out}/console.txt`, logs.join('\n') + '\n');
 }
-// Settings > Aurora (accent and colour wheel)
+// Settings > Neon (accent and colour wheel)
 await page.evaluate(() => (window.location.hash = '#/settings'));
 await page.waitForTimeout(1500);
-await page.getByRole('tab', { name: 'Aurora' }).first().click().catch(() => {});
+await page.getByRole('tab', { name: 'Neon' }).first().click().catch(() => {});
 await page.waitForTimeout(1200);
 await page.screenshot({ path: `${out}/settings-aurora.jpg`, type: 'jpeg', quality: 80 });
 // the lower half of Automations

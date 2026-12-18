@@ -11,22 +11,22 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationRevision>0</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
-    <AssemblyTitle>Aura</AssemblyTitle>
-    <Product>Aura</Product>
-    <Copyright>Aura (MIT licensed, see LICENSE)</Copyright>
+    <AssemblyTitle>Neon</AssemblyTitle>
+    <Product>Neon</Product>
+    <Copyright>Neon (MIT licensed, see LICENSE)</Copyright>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-    <Title>Aura</Title>
-    <Description>Aura</Description>
+    <Title>Neon</Title>
+    <Description>Neon</Description>
     <PackageIcon>..\images\Neon.png</PackageIcon>
-    <RepositoryUrl>https://github.com/kx2158/aurora</RepositoryUrl>
+    <RepositoryUrl>https://github.com/kx2158/neon</RepositoryUrl>
     <ResourceLanguages>en</ResourceLanguages>
     <SatelliteResourceLanguages>en-US;en</SatelliteResourceLanguages>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <AssemblyName>Aurora</AssemblyName>
+    <AssemblyName>Neon</AssemblyName>
     <RootNamespace>VRCX</RootNamespace>
-    <PackageId>Aurora</PackageId>
-    <Company>Aura</Company>
+    <PackageId>Neon</PackageId>
+    <Company>Neon</Company>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
     <!-- Fix fail fast exception -->
@@ -118,7 +118,7 @@
   </Target>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="$(IsWindows)">
-    <Exec Command="&quot;$(ProjectDir)..\Dotnet\build-tools\Topten.nvpatch.exe&quot; --enable &quot;$(ProjectDir)..\build\Cef\Aurora.exe&quot;" />
+    <Exec Command="&quot;$(ProjectDir)..\Dotnet\build-tools\Topten.nvpatch.exe&quot; --enable &quot;$(ProjectDir)..\build\Cef\Neon.exe&quot;" />
   </Target>
 
   <ItemGroup>

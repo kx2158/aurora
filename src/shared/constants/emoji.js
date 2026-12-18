@@ -1,7 +1,7 @@
 const emojiAnimationStyleUrl = 'https://assets.vrchat.com/www/images/emoji-previews/';
 
 const emojiAnimationStyleList = {
-    Aura: 'Preview_B2-Aura.gif',
+    Neon: 'Preview_B2-Neon.gif',
     Bats: 'Preview_B2-Fall_Bats.gif',
     Bees: 'Preview_B2-Bees.gif',
     Bounce: 'Preview_B2-Bounce.gif',

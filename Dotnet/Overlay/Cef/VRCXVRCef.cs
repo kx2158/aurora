@@ -275,6 +275,8 @@ namespace VRCX
                             nextDeviceUpdate = DateTime.UtcNow.AddSeconds(0.1);
                         }
 
+                        PollWristToggle(system);
+
                         var overlay = OpenVR.Overlay;
                         if (overlay != null && heavy)
                         {
@@ -523,26 +525,6 @@ namespace VRCX
                                 var gotState = system.GetControllerState(i, ref state, (uint)Marshal.SizeOf(state));
                                 var pressed = gotState ? state.ulButtonPressed : 0UL;
 
-                                // Neon: Y (B/menu) on the left controller opens and closes the Neon menu on the wrist
-                                if (_wristToggle && role == ETrackedControllerRole.LeftHand)
-                                {
-                                    var menuDown = (pressed & 2UL) != 0;
-                                    if (menuDown && !_buttonDown[i])
-                                    {
-                                        if (_wristPinned && _wristPinnedIndex == i)
-                                        {
-                                            _wristPinned = false;
-                                        }
-                                        else
-                                        {
-                                            _wristPinned = true;
-                                            _wristPinnedIndex = i;
-                                        }
-                                    }
-
-                                    _buttonDown[i] = menuDown;
-                                }
-
                                 if (_overlayHand == 0 ||
                                     (_overlayHand == 1 && role == ETrackedControllerRole.LeftHand) ||
                                     (_overlayHand == 2 && role == ETrackedControllerRole.RightHand))
@@ -747,7 +729,8 @@ namespace VRCX
             overlay.SetOverlayInputMethod(overlayHandle, _wristInteractive ? VROverlayInputMethod.Mouse : VROverlayInputMethod.None);
             if (_wristInteractive)
             {
-                PumpMouse(overlay, overlayHandle);
+                // the pointer covers the wrist square itself (the quad), which sits at the page's upper left corner
+                PumpMouse(overlay, overlayHandle, WRIST_SIZE, WRIST_SIZE, 0, 0);
             }
 
             if (overlayIndex != OpenVR.k_unTrackedDeviceIndexInvalid)
@@ -854,12 +837,41 @@ namespace VRCX
             return err;
         }
 
-        /// <summary>Laser pointer on an overlay -> mouse events for the shared page.</summary>
-        private void PumpMouse(CVROverlay overlay, ulong handle)
+        /// <summary>Y (B/menu) on the left controller opens and closes the Neon menu on the wrist. Checked every loop, so short presses are not missed.</summary>
+        private void PollWristToggle(CVRSystem system)
         {
-            // OpenVR reports pointer positions over the WHOLE texture (not just the part we show),
-            // so the scale is the full texture size and the page position is used as is.
-            var mouseScale = new HmdVector2_t { v0 = TOTAL_WIDTH, v1 = TOTAL_HEIGHT };
+            if (!_wristToggle)
+                return;
+            var left = system.GetTrackedDeviceIndexForControllerRole(ETrackedControllerRole.LeftHand);
+            if (left == OpenVR.k_unTrackedDeviceIndexInvalid)
+                return;
+            var state = new VRControllerState_t();
+            if (!system.GetControllerState(left, ref state, (uint)Marshal.SizeOf(state)))
+                return;
+            var menuDown = (state.ulButtonPressed & 2UL) != 0;
+            if (menuDown && !_buttonDown[left])
+            {
+                if (_wristPinned && _wristPinnedIndex == left)
+                {
+                    _wristPinned = false;
+                }
+                else
+                {
+                    _wristPinned = true;
+                    _wristPinnedIndex = left;
+                    _nextOverlayUpdate = DateTime.MinValue;
+                }
+            }
+
+            _buttonDown[left] = menuDown;
+        }
+
+        /// <summary>Laser pointer on an overlay -> mouse events for the shared page.</summary>
+        private void PumpMouse(CVROverlay overlay, ulong handle, int scaleW = TOTAL_WIDTH, int scaleH = TOTAL_HEIGHT, int offX = 0, int offY = 0)
+        {
+            // scaleW/scaleH is the size of the area the pointer coordinates cover, offX/offY is where that area
+            // starts on the shared page (upper left origin).
+            var mouseScale = new HmdVector2_t { v0 = scaleW, v1 = scaleH };
             overlay.SetOverlayMouseScale(handle, ref mouseScale);
 
             var e = new VREvent_t();
@@ -871,8 +883,8 @@ namespace VRCX
 
                 var type = (EVREventType)e.eventType;
                 // OpenVR mouse origin is the lower left, the page origin is the upper left
-                var px = (int)e.data.mouse.x;
-                var py = TOTAL_HEIGHT - (int)e.data.mouse.y;
+                var px = offX + (int)e.data.mouse.x;
+                var py = offY + scaleH - (int)e.data.mouse.y;
                 var mouse = new MouseEvent(px, py, CefEventFlags.None);
                 switch (type)
                 {

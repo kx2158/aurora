@@ -46,6 +46,7 @@ namespace VRCX
 
         // Neon: the extra wrist/HUD settings travel in the bits above the hand number (see SetActive)
         private bool _wristToggle;       // the button opens and closes the wrist instead of holding it
+        private bool _pointerLogged;
         private bool _wristInteractive;  // the wrist takes the laser pointer
         private bool _hudActive;         // the head-locked requests HUD
         private bool _hudWasActive;
@@ -727,6 +728,8 @@ namespace VRCX
 
             // Neon: the wrist takes the laser pointer when it is set to be interactive
             overlay.SetOverlayInputMethod(overlayHandle, _wristInteractive ? VROverlayInputMethod.Mouse : VROverlayInputMethod.None);
+            // without this flag SteamVR only lets the laser hit world overlays while its dashboard is open
+            overlay.SetOverlayFlag(overlayHandle, VROverlayFlags.MakeOverlaysInteractiveIfVisible, _wristInteractive);
             if (_wristInteractive)
             {
                 // the pointer covers the wrist square itself (the quad), which sits at the page's upper left corner
@@ -882,6 +885,11 @@ namespace VRCX
                     continue;
 
                 var type = (EVREventType)e.eventType;
+                if (!_pointerLogged && type == EVREventType.VREvent_MouseButtonDown)
+                {
+                    _pointerLogged = true;
+                    logger.Info("VR pointer click received at {0},{1} (scale {2}x{3})", e.data.mouse.x, e.data.mouse.y, scaleW, scaleH);
+                }
                 // OpenVR mouse origin is the lower left, the page origin is the upper left
                 var px = offX + (int)e.data.mouse.x;
                 var py = offY + scaleH - (int)e.data.mouse.y;

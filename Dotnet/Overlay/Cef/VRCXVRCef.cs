@@ -51,6 +51,7 @@ namespace VRCX
         // 0 quad lower-left (default), 1 quad upper-left, 2 whole texture lower-left, 3 whole texture upper-left
         private int _pointerMode;
         private int _pointerMoveLogs;
+        private readonly HashSet<ulong> _pointerScaled = new HashSet<ulong>();
         private DateTime _pointerHoldUntil = DateTime.MinValue;
         private DateTime _wristLastActivity = DateTime.MinValue;
         private bool _watchOn = true;
@@ -1213,23 +1214,38 @@ namespace VRCX
                     logger.Info("VR pointer click received at {0},{1} (scale {2}x{3})", e.data.mouse.x, e.data.mouse.y, scaleW, scaleH);
                 }
                 // OpenVR mouse origin is the lower left, the page origin is the upper left
+                // some SteamVR overlays hand out 0..1 positions and ignore the mouse scale: until a value above 1 shows up,
+                // a position inside 0..1 is treated as such a fraction and stretched over the area by hand
+                var rawX = e.data.mouse.x;
+                var rawY = e.data.mouse.y;
+                if (rawX > 1.5f || rawY > 1.5f)
+                {
+                    _pointerScaled.Add(handle);
+                }
+
+                if (!_pointerScaled.Contains(handle) && rawX <= 1f && rawY <= 1f)
+                {
+                    rawX *= mouseScale.v0;
+                    rawY *= mouseScale.v1;
+                }
+
                 int px, py;
                 var lowerLeft = (_pointerMode & 1) == 0;
                 if (wholeTexture)
                 {
-                    px = (int)e.data.mouse.x;
-                    py = lowerLeft ? TOTAL_HEIGHT - (int)e.data.mouse.y : (int)e.data.mouse.y;
+                    px = (int)rawX;
+                    py = lowerLeft ? TOTAL_HEIGHT - (int)rawY : (int)rawY;
                 }
                 else
                 {
-                    px = offX + (int)e.data.mouse.x;
-                    py = offY + (lowerLeft ? scaleH - (int)e.data.mouse.y : (int)e.data.mouse.y);
+                    px = offX + (int)rawX;
+                    py = offY + (lowerLeft ? scaleH - (int)rawY : (int)rawY);
                 }
 
                 if (type == EVREventType.VREvent_MouseMove && _pointerMoveLogs < 8)
                 {
                     _pointerMoveLogs++;
-                    logger.Info("VR pointer mode {0}: raw {1},{2} -> page {3},{4} (slot {5},{6} {7}x{8})", _pointerMode, e.data.mouse.x, e.data.mouse.y, px, py, offX, offY, scaleW, scaleH);
+                    logger.Info("VR pointer mode {0}: raw {1},{2} (used {9},{10}, scale seen {11}) -> page {3},{4} (slot {5},{6} {7}x{8})", _pointerMode, e.data.mouse.x, e.data.mouse.y, px, py, offX, offY, scaleW, scaleH, rawX, rawY, _pointerScaled.Contains(handle));
                 }
                 var mouse = new MouseEvent(px, py, CefEventFlags.None);
                 switch (type)

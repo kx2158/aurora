@@ -12,6 +12,7 @@
                 class="a-chip wrist-pick"
                 :class="{ on: wristStyle === s.id }"
                 @click="setWristStyle(s.id)">
+                <NeonWristPreview :variant="s.id" :size="150" />
                 <strong>{{ s.name }}</strong>
                 <small>{{ s.note }}</small>
             </button>
@@ -44,6 +45,22 @@
             <span>{{ t('view.wrist.menu') }}</span>
         </label>
         <p class="a-note mt-1">{{ t('view.wrist.menu_note') }}</p>
+
+        <details class="mt-4">
+            <summary class="a-label cursor-pointer">{{ t('view.wrist.pointer') }}</summary>
+            <p class="a-note mb-2">{{ t('view.wrist.pointer_note') }}</p>
+            <div class="wrist-grid">
+                <button
+                    v-for="p in POINTER_MODES"
+                    :key="p.id"
+                    type="button"
+                    class="a-chip wrist-pick"
+                    :class="{ on: pointerMode === p.id }"
+                    @click="setPointerMode(p.id)">
+                    <strong>{{ p.name }}</strong>
+                </button>
+            </div>
+        </details>
     </section>
 </template>
 
@@ -51,13 +68,17 @@
     import { useI18n } from 'vue-i18n';
 
     import AuroraIcon from './AuroraIcon.vue';
+    import NeonWristPreview from './NeonWristPreview.vue';
     import {
         HUD_LAYOUTS,
+        POINTER_MODES,
         WRIST_STYLES,
         hudLayout,
         loadVrStyle,
+        pointerMode,
         rightWatch,
         setHudLayout,
+        setPointerMode,
         setRightWatch,
         setWristMenu,
         setWristStyle,
@@ -74,7 +95,7 @@
 <style scoped>
     .wrist-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
         gap: 8px;
     }
     .wrist-pick {

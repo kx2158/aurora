@@ -48,6 +48,9 @@ namespace VRCX
         private bool _wristToggle;       // the button opens and closes the wrist instead of holding it
         private bool _pointerLogged;
         private bool _pointerActive;
+        // 0 quad lower-left (default), 1 quad upper-left, 2 whole texture lower-left, 3 whole texture upper-left
+        private int _pointerMode;
+        private int _pointerMoveLogs;
         private DateTime _pointerHoldUntil = DateTime.MinValue;
         private DateTime _wristLastActivity = DateTime.MinValue;
         private bool _watchOn = true;
@@ -76,7 +79,7 @@ namespace VRCX
         private const int TOTAL_HEIGHT = HMD_HEIGHT + WRIST_SIZE + 512; // 1024 + 512 + one more row of 512 for the pop-out layers = 2048
         // slots (upper left corner, 512 x 512) on the shared page: wrist menu base (0,0), HUD (512,0), right watch base (1024,1024),
         // menu buttons layer (1536,1024), right watch pop-out layer (0,1536)
-        private const float LAYER_LIFT_MENU = 0.009f;
+        private const float LAYER_LIFT_MENU = 0.006f;
         private const float LAYER_LIFT_WATCH = 0.006f;
         private float _menuSign = 1f;
         private float _watchSign = 1f;
@@ -444,6 +447,7 @@ namespace VRCX
             _wristInteractive = (overlayHand & 8) != 0;
             _hudActive = (overlayHand & 16) != 0;
             _watchOn = (overlayHand & 32) == 0;
+            _pointerMode = (overlayHand >> 6) & 3;
             if (!_wristToggle)
                 _wristPinned = false;
 
@@ -1188,7 +1192,10 @@ namespace VRCX
         {
             // scaleW/scaleH is the size of the area the pointer coordinates cover, offX/offY is where that area
             // starts on the shared page (upper left origin).
-            var mouseScale = new HmdVector2_t { v0 = scaleW, v1 = scaleH };
+            var wholeTexture = _pointerMode >= 2;
+            var mouseScale = wholeTexture
+                ? new HmdVector2_t { v0 = TOTAL_WIDTH, v1 = TOTAL_HEIGHT }
+                : new HmdVector2_t { v0 = scaleW, v1 = scaleH };
             overlay.SetOverlayMouseScale(handle, ref mouseScale);
 
             var e = new VREvent_t();
@@ -1206,8 +1213,24 @@ namespace VRCX
                     logger.Info("VR pointer click received at {0},{1} (scale {2}x{3})", e.data.mouse.x, e.data.mouse.y, scaleW, scaleH);
                 }
                 // OpenVR mouse origin is the lower left, the page origin is the upper left
-                var px = offX + (int)e.data.mouse.x;
-                var py = offY + scaleH - (int)e.data.mouse.y;
+                int px, py;
+                var lowerLeft = (_pointerMode & 1) == 0;
+                if (wholeTexture)
+                {
+                    px = (int)e.data.mouse.x;
+                    py = lowerLeft ? TOTAL_HEIGHT - (int)e.data.mouse.y : (int)e.data.mouse.y;
+                }
+                else
+                {
+                    px = offX + (int)e.data.mouse.x;
+                    py = offY + (lowerLeft ? scaleH - (int)e.data.mouse.y : (int)e.data.mouse.y);
+                }
+
+                if (type == EVREventType.VREvent_MouseMove && _pointerMoveLogs < 8)
+                {
+                    _pointerMoveLogs++;
+                    logger.Info("VR pointer mode {0}: raw {1},{2} -> page {3},{4} (slot {5},{6} {7}x{8})", _pointerMode, e.data.mouse.x, e.data.mouse.y, px, py, offX, offY, scaleW, scaleH);
+                }
                 var mouse = new MouseEvent(px, py, CefEventFlags.None);
                 switch (type)
                 {

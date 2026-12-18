@@ -1,5 +1,8 @@
 <template>
     <div class="flex flex-col gap-10 py-2">
+        <!-- Neon: how the wrist, the watch and the request HUD look -->
+        <NeonWristCard />
+
         <!-- VR Core -->
         <SettingsGroup :title="t('view.settings.vr.vr_core.header')">
             <SettingsItem
@@ -29,81 +32,6 @@
                     </SelectContent>
                 </Select>
             </SettingsItem>
-
-            <template v-if="!isLinux">
-                <SettingsItem
-                    :label="
-                        t('view.settings.notifications.notifications.steamvr_notifications.xsoverlay_notifications')
-                    "
-                    toggle>
-                    <Switch
-                        :model-value="xsNotifications"
-                        :ariaLabel="
-                            t('view.settings.notifications.notifications.steamvr_notifications.xsoverlay_notifications')
-                        "
-                        @update:modelValue="
-                            setXsNotifications();
-                            saveOpenVROption();
-                        " />
-                </SettingsItem>
-            </template>
-            <template v-else>
-                <SettingsItem
-                    :label="t('view.settings.notifications.notifications.steamvr_notifications.wayvr_notifications')"
-                    toggle>
-                    <Switch
-                        :model-value="xsNotifications"
-                        :ariaLabel="
-                            t('view.settings.notifications.notifications.steamvr_notifications.wayvr_notifications')
-                        "
-                        @update:modelValue="
-                            setXsNotifications();
-                            saveOpenVROption();
-                        " />
-                </SettingsItem>
-            </template>
-
-            <template v-if="!isLinux">
-                <SettingsItem
-                    :label="
-                        t(
-                            'view.settings.notifications.notifications.steamvr_notifications.ovrtoolkit_hud_notifications'
-                        )
-                    "
-                    toggle>
-                    <Switch
-                        :model-value="ovrtHudNotifications"
-                        :ariaLabel="
-                            t(
-                                'view.settings.notifications.notifications.steamvr_notifications.ovrtoolkit_hud_notifications'
-                            )
-                        "
-                        @update:modelValue="
-                            setOvrtHudNotifications();
-                            saveOpenVROption();
-                        " />
-                </SettingsItem>
-
-                <SettingsItem
-                    :label="
-                        t(
-                            'view.settings.notifications.notifications.steamvr_notifications.ovrtoolkit_wrist_notifications'
-                        )
-                    "
-                    toggle>
-                    <Switch
-                        :model-value="ovrtWristNotifications"
-                        :ariaLabel="
-                            t(
-                                'view.settings.notifications.notifications.steamvr_notifications.ovrtoolkit_wrist_notifications'
-                            )
-                        "
-                        @update:modelValue="
-                            setOvrtWristNotifications();
-                            saveOpenVROption();
-                        " />
-                </SettingsItem>
-            </template>
         </SettingsGroup>
 
         <!-- VR Notifications -->
@@ -112,12 +40,7 @@
                 :label="t('view.settings.notifications.notifications.desktop_notifications.when_to_display_vr')">
                 <Select
                     :model-value="overlayToast"
-                    :disabled="
-                        (!overlayNotifications || !openVR) &&
-                        !xsNotifications &&
-                        !ovrtHudNotifications &&
-                        !ovrtWristNotifications
-                    "
+                    :disabled="!overlayNotifications || !openVR"
                     @update:model-value="
                         setOverlayToast($event);
                         saveOpenVROption();
@@ -184,7 +107,7 @@
                     :min="0"
                     :step="1"
                     :format-options="{ maximumFractionDigits: 0 }"
-                    :disabled="(!overlayNotifications || !openVR) && !xsNotifications"
+                    :disabled="!overlayNotifications || !openVR"
                     class="w-32"
                     @update:modelValue="setNotificationTimeout">
                     <NumberFieldContent>
@@ -264,6 +187,7 @@
         useWristOverlaySettingsStore
     } from '@/stores';
 
+    import NeonWristCard from '@/components/NeonWristCard.vue';
     import FeedFiltersDialog from '../../dialogs/FeedFiltersDialog.vue';
     import NotificationPositionDialog from '../../dialogs/NotificationPositionDialog.vue';
     import WristOverlaySettings from '../WristOverlaySettings.vue';
@@ -282,9 +206,6 @@
         overlayToast,
         openVR,
         overlayNotifications,
-        xsNotifications,
-        ovrtHudNotifications,
-        ovrtWristNotifications,
         imageNotifications,
         notificationTimeout
     } = storeToRefs(notificationsSettingsStore);
@@ -300,9 +221,6 @@
         setOverlayToast,
         setOpenVR,
         setOverlayNotifications,
-        setXsNotifications,
-        setOvrtHudNotifications,
-        setOvrtWristNotifications,
         setImageNotifications,
         setNotificationTimeout
     } = notificationsSettingsStore;
@@ -313,7 +231,6 @@
 
     const isNotificationPositionDialogVisible = ref(false);
     const feedFiltersDialogMode = ref('');
-    const isLinux = computed(() => LINUX);
 
     const notificationOpacityValue = computed({
         get: () => [notificationOpacity.value],

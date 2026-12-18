@@ -1887,7 +1887,7 @@
         wristDual.value = JSON.parse(json) === true;
     }
     const newWrist = computed(() => wristDual.value || neonState.wristStyle !== 'round' || wristFaceName.value === 'menu');
-    const menuStyleId = computed(() => (['round', 'bubble', 'sticker', 'pet', 'petal', 'cloud', 'charm'].includes(neonState.wristStyle) ? 'glass' : neonState.wristStyle));
+    const menuStyleId = computed(() => (['round', 'pet', 'cloud', 'charm'].includes(neonState.wristStyle) ? 'glass' : neonState.wristStyle));
     const wristItems = computed(() => {
         const mk = (cmd, icon, label, on, warn) => ({ cmd, icon, label, on: !!on, warn: !!warn, hasState: on !== undefined });
         return {

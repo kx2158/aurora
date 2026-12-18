@@ -39,7 +39,7 @@
                     " />
             </SettingsItem>
 
-            <SettingsItem :label="t('view.settings.wrist_overlay.steamvr_wrist_overlay.overlay_button')">
+            <SettingsItem v-if="!wristMenu" :label="t('view.settings.wrist_overlay.steamvr_wrist_overlay.overlay_button')">
                 <Select
                     :model-value="overlaybutton ? 'true' : 'false'"
                     :disabled="!openVR || !overlayWrist"
@@ -58,7 +58,7 @@
                 </Select>
             </SettingsItem>
 
-            <SettingsItem :label="t('view.settings.wrist_overlay.steamvr_wrist_overlay.display_overlay_on')">
+            <SettingsItem v-if="!wristMenu" :label="t('view.settings.wrist_overlay.steamvr_wrist_overlay.display_overlay_on')">
                 <Select
                     :model-value="overlayHand"
                     @update:model-value="
@@ -80,28 +80,6 @@
                         }}</SelectItem>
                     </SelectContent>
                 </Select>
-            </SettingsItem>
-
-            <SettingsItem :label="t('view.settings.wrist_overlay.steamvr_wrist_overlay.grey_background')" toggle>
-                <Switch
-                    :model-value="vrBackgroundEnabled"
-                    :disabled="!openVR || !overlayWrist"
-                    :ariaLabel="t('view.settings.wrist_overlay.steamvr_wrist_overlay.grey_background')"
-                    @update:modelValue="
-                        setVrBackgroundEnabled();
-                        saveOpenVROption();
-                    " />
-            </SettingsItem>
-
-            <SettingsItem :label="t('view.settings.wrist_overlay.steamvr_wrist_overlay.minimal_feed_icons')" toggle>
-                <Switch
-                    :model-value="minimalFeed"
-                    :disabled="!openVR || !overlayWrist"
-                    :ariaLabel="t('view.settings.wrist_overlay.steamvr_wrist_overlay.minimal_feed_icons')"
-                    @update:modelValue="
-                        setMinimalFeed();
-                        saveOpenVROption();
-                    " />
             </SettingsItem>
 
             <SettingsItem :label="t('view.settings.wrist_overlay.steamvr_wrist_overlay.show_vr_devices')" toggle>
@@ -159,6 +137,7 @@
     import { useI18n } from 'vue-i18n';
 
     import { useNotificationsSettingsStore, useVrStore, useWristOverlaySettingsStore } from '@/stores';
+    import { loadVrStyle, wristMenu } from '@/services/neonVrStyle';
 
     import SettingsGroup from './SettingsGroup.vue';
     import SettingsItem from './SettingsItem.vue';
@@ -198,6 +177,7 @@
     } = wristOverlaySettingsStore;
 
     const { saveOpenVROption } = useVrStore();
+    loadVrStyle();
 
     /**
      * @param value

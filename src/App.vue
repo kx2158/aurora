@@ -17,6 +17,7 @@
 
             <VRCXUpdateDialog></VRCXUpdateDialog>
             <AuroraLockScreen></AuroraLockScreen>
+            <NeonSplash></NeonSplash>
         </div>
         <div id="x-dialog-portal" class="x-dialog-portal"></div>
     </TooltipProvider>
@@ -51,6 +52,7 @@
     import { initIntegrations } from './services/auroraIntegrations';
 
     import AuroraLockScreen from './components/AuroraLockScreen.vue';
+    import NeonSplash from './components/NeonSplash.vue';
     import AlertDialogModal from './components/ui/alert-dialog/AlertDialogModal.vue';
     import DatabaseUpgradeDialog from './components/dialogs/DatabaseUpgradeDialog.vue';
     import MacOSTitleBar from './components/MacOSTitleBar.vue';

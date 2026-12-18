@@ -636,3 +636,86 @@
 .nw-wbase .t * {
     visibility: hidden;
 }
+
+/* ---------- Neon: small animations on the watches. Stepped on purpose: the page is repainted into a shared texture, so
+   a few steps a second look alive without keeping the GPU busy. ---------- */
+@keyframes nw-drift-a {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(46px, 30px) scale(1.12); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes nw-drift-b {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-40px, -34px) scale(1.1); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes nw-glint {
+    0%, 55% { transform: translateX(-130%); opacity: 0; }
+    62% { opacity: 1; }
+    100% { transform: translateX(130%); opacity: 0; }
+}
+@keyframes nw-beat {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+}
+@keyframes nw-scanline {
+    0% { transform: translateY(-20%); }
+    100% { transform: translateY(520%); }
+}
+@keyframes nw-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+}
+@keyframes nw-blink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    94% { transform: scaleY(0.12); }
+}
+@keyframes nw-spin {
+    to { transform: rotate(360deg); }
+}
+@keyframes nw-twinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.82); }
+}
+@keyframes nw-rain {
+    0% { transform: translateY(-14px); opacity: 0; }
+    30% { opacity: 0.9; }
+    100% { transform: translateY(26px); opacity: 0; }
+}
+
+.nw-glow.g1 { animation: nw-drift-a 9s steps(54) infinite; }
+.nw-glow.g2 { animation: nw-drift-b 11s steps(66) infinite; }
+.nw-sheen { overflow: hidden; }
+.nw-sheen::after {
+    content: '';
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: 0;
+    width: 38%;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+    animation: nw-glint 6s steps(48) infinite;
+}
+.nw-dot.live { animation: nw-beat 1.6s steps(8) infinite; }
+.nw-pulse-shell svg path { animation: nw-beat 2.4s steps(12) infinite; }
+.nw-scan { overflow: hidden; }
+.nw-scan::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 14%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0));
+    animation: nw-scanline 5s steps(40) infinite;
+}
+
+.nw-bob { animation: nw-bob 2.8s steps(28) infinite; }
+.nw-pet-face { transform-origin: 50% 55%; animation: nw-blink 4.5s steps(1, end) infinite; }
+.nw-float { animation: nw-bob 5s steps(30) infinite; }
+.nw-float circle[fill='#9ad6ff'] { animation: nw-rain 2.2s steps(11) infinite; }
+.nw-float circle[fill='#9ad6ff']:nth-of-type(4) { animation-delay: 0.7s; }
+.nw-float circle[fill='#9ad6ff']:nth-of-type(5) { animation-delay: 1.4s; }
+.nw-float circle[fill='#ffd98a'] { transform-box: fill-box; transform-origin: center; animation: nw-twinkle 3.2s steps(16) infinite; }
+.nw-sway circle[stroke-dasharray='2 9'] { transform-box: fill-box; transform-origin: center; animation: nw-spin 40s steps(160) infinite; }
+.nw-sway path[fill='#ffe29a'] { transform-box: fill-box; transform-origin: center; animation: nw-twinkle 2.6s steps(13) infinite; }

@@ -17,10 +17,7 @@ export const WRIST_STYLES = [
     { id: 'strip', name: 'Strip', note: 'A small glance bar with quick buttons' },
     { id: 'readout', name: 'Readout', note: 'Monospace data with a frame graph' },
     { id: 'orbit', name: 'Orbit', note: 'Round, with FPS as a ring' },
-    { id: 'bubble', name: 'Bubble', note: 'A glass bubble with a face, smiles when your FPS is good' },
-    { id: 'sticker', name: 'Sticker', note: 'A puffy sticker with stars and hearts' },
     { id: 'pet', name: 'Pet', note: 'A little handheld egg with a pixel pet' },
-    { id: 'petal', name: 'Petal', note: 'Four glass petals: FPS, people, requests, mic' },
     { id: 'cloud', name: 'Cloud', note: 'A soft glass cloud with a sun' },
     { id: 'charm', name: 'Charm', note: 'A round charm with two small charms' },
     { id: 'round', name: 'Round (old)', note: 'The original round watch, no FPS' }
@@ -35,14 +32,23 @@ const K_STYLE = 'Neon_wristStyle';
 const K_HUD = 'Neon_hudLayout';
 const K_MENU = 'Neon_wristMenu';
 const K_WATCH = 'Neon_rightWatch';
+const K_POINTER = 'Neon_pointerMode';
 
 export const wristStyle = ref('glass');
 export const hudLayout = ref('pill');
 export const wristMenu = ref(true);
 /** The small watch that stays on the right wrist while the menu lives on the left. */
 export const rightWatch = ref(true);
+/** How the laser position is mapped onto the overlay page (0 is right for most; 1-3 only if clicks land off target). */
+export const pointerMode = ref(0);
+export const POINTER_MODES = [
+    { id: 0, name: 'Standard' },
+    { id: 1, name: 'Flip up/down' },
+    { id: 2, name: 'Whole page' },
+    { id: 3, name: 'Whole page, flipped' }
+];
 /** These watch faces are watch only, the menu on the left wrist keeps the glass look. */
-export const WATCH_ONLY = ['bubble', 'sticker', 'pet', 'petal', 'cloud', 'charm', 'round'];
+export const WATCH_ONLY = ['pet', 'cloud', 'charm', 'round'];
 
 let loaded = null;
 /** Reads the three settings once. */
@@ -52,13 +58,15 @@ export function loadVrStyle() {
             configRepository.getString(K_STYLE, 'glass'),
             configRepository.getString(K_HUD, 'pill'),
             configRepository.getBool(K_MENU, true),
-            configRepository.getBool(K_WATCH, true)
+            configRepository.getBool(K_WATCH, true),
+            configRepository.getString(K_POINTER, '0')
         ])
-            .then(([s, h, m, rw]) => {
+            .then(([s, h, m, rw, pm]) => {
                 wristStyle.value = WRIST_STYLES.some((x) => x.id === s) ? s : 'glass';
                 hudLayout.value = HUD_LAYOUTS.some((x) => x.id === h) ? h : 'pill';
                 wristMenu.value = !!m;
                 rightWatch.value = !!rw;
+                pointerMode.value = POINTER_MODES.some((x) => String(x.id) === String(pm)) ? Number(pm) : 0;
             })
             .catch(() => {});
     }
@@ -82,4 +90,10 @@ export function setWristMenu(on) {
 export function setRightWatch(on) {
     rightWatch.value = !!on;
     configRepository.setBool(K_WATCH, rightWatch.value);
+}
+export function setPointerMode(id) {
+    const n = Number(id);
+    if (!POINTER_MODES.some((x) => x.id === n)) return;
+    pointerMode.value = n;
+    configRepository.setString(K_POINTER, String(n));
 }

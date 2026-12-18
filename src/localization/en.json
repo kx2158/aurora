@@ -2185,6 +2185,8 @@
             "hud_on": "Show the friend request HUD (also in the wrist menu as Req. HUD)",
             "watch": "Show the small watch on the right wrist",
             "menu": "Open the Neon menu on the left wrist with Y",
+            "pointer": "Pointer calibration (only if clicks land in the wrong place)",
+            "pointer_note": "Click a button in VR and see where it lands. If it is off, try the other options one by one. The log shows the raw pointer numbers.",
             "menu_note": "Press Y on the left controller to open or close the menu, then click it with the laser of your other hand. The watch still shows while you hold the A/X button (or grip on Vive)."
         }
     },

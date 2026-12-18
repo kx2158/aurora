@@ -2,12 +2,28 @@
     <div id="x-app" class="flex w-screen h-screen overflow-hidden cursor-default x-app-type">
         <!-- Neon wrist styles: the watch face, or the menu on the left wrist -->
         <div
-            v-if="newWrist"
+            v-if="newWrist && (!wristDual || wristFaceName === 'menu')"
             class="nw-root"
-            :class="{ 'nw-opening': wristPhase === 'opening', 'nw-closing': wristPhase === 'closing', 'nw-closed': wristPhase === 'closed' }"
+            :class="{ 'nw-layer-base': wristDual, 'nw-opening': wristPhase === 'opening', 'nw-closing': wristPhase === 'closing', 'nw-closed': wristPhase === 'closed' }"
             :style="{ '--nw-fps': wristData.tone }">
             <WristMenu v-if="wristFaceName === 'menu'" :menu-style="menuStyleId" :w="wristData" @press="dashPress" />
             <WristWatch v-else :variant="neonState.wristStyle" :w="wristData" />
+        </div>
+        <!-- the buttons of the menu, drawn again on their own so they can float in front of the menu -->
+        <div
+            v-if="wristDual && wristFaceName === 'menu'"
+            class="nw-root nw-layer-top"
+            :class="{ 'nw-opening': wristPhase === 'opening', 'nw-closing': wristPhase === 'closing', 'nw-closed': wristPhase === 'closed' }"
+            :style="{ '--nw-fps': wristData.tone }">
+            <WristMenu :menu-style="menuStyleId" :w="wristData" @press="dashPress" />
+            <button type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')">&times;</button>
+        </div>
+        <!-- the small watch that stays on the right wrist while the menu lives on the left (base, and its text floating in front) -->
+        <div v-if="wristDual" class="nw-root nw-watch nw-wbase" :style="{ '--nw-fps': wristData.tone }">
+            <WristWatch :variant="neonState.wristStyle === 'round' ? 'glass' : neonState.wristStyle" :w="wristData" />
+        </div>
+        <div v-if="wristDual" class="nw-root nw-wtop" :style="{ '--nw-fps': wristData.tone }">
+            <WristWatch :variant="neonState.wristStyle === 'round' ? 'glass' : neonState.wristStyle" :w="wristData" />
         </div>
         <!-- the friend request HUD: locked to the upper left of your view, in both eyes -->
         <WristHud :layout="neonState.hudLayout" :requests="neonState.requestsOn ? neonState.requests : []" />
@@ -1865,7 +1881,11 @@
         wristFaceName.value = JSON.parse(json) === 'menu' ? 'menu' : 'watch';
     }
     // the old round wrist stays as the "round" style; the menu always uses a new face
-    const newWrist = computed(() => neonState.wristStyle !== 'round' || wristFaceName.value === 'menu');
+    const wristDual = ref(false);
+    function setWristDual(json) {
+        wristDual.value = JSON.parse(json) === true;
+    }
+    const newWrist = computed(() => wristDual.value || neonState.wristStyle !== 'round' || wristFaceName.value === 'menu');
     const menuStyleId = computed(() => (neonState.wristStyle === 'round' ? 'glass' : neonState.wristStyle));
     const wristItems = computed(() => {
         const mk = (cmd, icon, label, on, warn) => ({ cmd, icon, label, on: !!on, warn: !!warn, hasState: on !== undefined });
@@ -2112,6 +2132,7 @@
         window.$vr.neonState = neonStateUpdate;
         window.$vr.wristShown = wristShown;
         window.$vr.wristFace = wristFace;
+        window.$vr.wristDual = setWristDual;
         window.$vr.fpsUpdate = fpsUpdate;
         window.$vr.wristHidden = wristHidden;
         window.$vr.wristClosing = wristClosing;

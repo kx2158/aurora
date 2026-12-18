@@ -30,6 +30,12 @@ namespace VRCX
 
         public override void NeonCommand(string command)
         {
+            if (command == "wristClose")
+            {
+                (OverlayProgram.VRCXVRInstance as VRCXVRCef)?.CloseWrist();
+                return;
+            }
+
             OverlayClient.SendMessage(new OverlayMessage
             {
                 Type = OverlayMessageType.NeonCommand,

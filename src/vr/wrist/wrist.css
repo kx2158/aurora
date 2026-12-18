@@ -549,3 +549,90 @@
 .nw-hud .m {
     font-family: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
 }
+
+/* the small right-wrist watch lives in the bottom right part of the shared page */
+.nw-root.nw-watch {
+    left: 1024px;
+    top: 1024px;
+}
+.nw-root.nw-wtop {
+    left: 0;
+    top: 1536px;
+}
+.nw-root.nw-layer-top {
+    left: 1536px;
+    top: 1024px;
+}
+/* close button on the left wrist menu */
+.nw-x {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 46px;
+    height: 46px;
+    border-radius: 23px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(20, 20, 24, 0.8);
+    color: #eceef2;
+    font-size: 30px;
+    line-height: 40px;
+    z-index: 60;
+}
+
+/* ---- layers: the menu base keeps the plate and the wells, the buttons float in front on their own overlay ---- */
+.nw-layer-top * {
+    visibility: hidden;
+}
+.nw-layer-top button,
+.nw-layer-top button * {
+    visibility: visible;
+}
+.nw-layer-base button {
+    background: rgba(6, 8, 12, 0.55) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.7) !important;
+    color: transparent !important;
+}
+.nw-layer-base button * {
+    opacity: 0 !important;
+    color: transparent !important;
+}
+/* liquid glass: a clear plate with a bright rim and a soft inner glow */
+.nw-layer-base::before,
+.nw-wbase::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 48px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0.11));
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.65), inset 0 -2px 3px rgba(255, 255, 255, 0.22), inset 0 0 44px rgba(255, 255, 255, 0.08);
+    z-index: -1;
+}
+.nw-layer-top button {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.12) 46%, rgba(255, 255, 255, 0.05)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.8), inset 0 -12px 18px rgba(255, 255, 255, 0.07), inset 10px 0 18px rgba(255, 255, 255, 0.05), 0 12px 24px rgba(0, 0, 0, 0.5) !important;
+    color: #fff !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+.nw-layer-top button.on,
+.nw-layer-top button.fill {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08)) !important;
+    box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.9), inset 0 0 0 2px var(--vr-accent, #b4b4b4), 0 12px 24px rgba(0, 0, 0, 0.5) !important;
+}
+.nw-layer-top button.warn {
+    box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.8), inset 0 0 0 2px #ff7a7a, 0 12px 24px rgba(0, 0, 0, 0.5) !important;
+}
+/* the watch: its text floats in front of the face */
+.nw-wtop * {
+    visibility: hidden;
+}
+.nw-wtop .t,
+.nw-wtop .t * {
+    visibility: visible;
+}
+.nw-wbase .t,
+.nw-wbase .t * {
+    visibility: hidden;
+}

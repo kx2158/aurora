@@ -39,13 +39,13 @@ export const hudLayout = ref('pill');
 export const wristMenu = ref(true);
 /** The small watch that stays on the right wrist while the menu lives on the left. */
 export const rightWatch = ref(true);
-/** How the laser position is mapped onto the overlay page (0 is right for most; 1-3 only if clicks land off target). */
-export const pointerMode = ref(0);
+/** How the laser position is mapped onto the overlay page (Standard is right for most; the others only if clicks land off target). */
+export const pointerMode = ref(2);
 export const POINTER_MODES = [
-    { id: 0, name: 'Standard' },
-    { id: 1, name: 'Flip up/down' },
-    { id: 2, name: 'Whole page' },
-    { id: 3, name: 'Whole page, flipped' }
+    { id: 2, name: 'Standard' },
+    { id: 3, name: 'Standard, flipped' },
+    { id: 0, name: 'Per panel' },
+    { id: 1, name: 'Per panel, flipped' }
 ];
 /** These watch faces are watch only, the menu on the left wrist keeps the glass look. */
 export const WATCH_ONLY = ['pet', 'cloud', 'charm', 'round'];
@@ -59,14 +59,14 @@ export function loadVrStyle() {
             configRepository.getString(K_HUD, 'pill'),
             configRepository.getBool(K_MENU, true),
             configRepository.getBool(K_WATCH, true),
-            configRepository.getString(K_POINTER, '0')
+            configRepository.getString(K_POINTER, '2')
         ])
             .then(([s, h, m, rw, pm]) => {
                 wristStyle.value = WRIST_STYLES.some((x) => x.id === s) ? s : 'glass';
                 hudLayout.value = HUD_LAYOUTS.some((x) => x.id === h) ? h : 'pill';
                 wristMenu.value = !!m;
                 rightWatch.value = !!rw;
-                pointerMode.value = POINTER_MODES.some((x) => String(x.id) === String(pm)) ? Number(pm) : 0;
+                pointerMode.value = POINTER_MODES.some((x) => String(x.id) === String(pm)) ? Number(pm) : 2;
             })
             .catch(() => {});
     }

@@ -566,17 +566,23 @@
 /* close button on the left wrist menu */
 .nw-x {
     position: absolute;
-    right: 10px;
-    top: 10px;
-    width: 46px;
-    height: 46px;
-    border-radius: 23px;
+    right: 8px;
+    top: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.25);
     background: rgba(20, 20, 24, 0.8);
     color: #eceef2;
-    font-size: 30px;
-    line-height: 40px;
+    font-size: 26px;
+    line-height: 34px;
     z-index: 60;
+}
+/* the x lives on both layers: only the floating one is drawn, the base one just catches the laser */
+.nw-layer-base button.nw-x {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
 }
 
 /* ---- layers: the menu base keeps the plate and the wells, the buttons float in front on their own overlay ---- */

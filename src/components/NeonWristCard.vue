@@ -1,0 +1,88 @@
+<template>
+    <section class="a-card">
+        <h2 class="a-h2"><AuroraIcon name="heart" :size="15" /> {{ t('view.wrist.title') }}</h2>
+        <p class="a-note mb-3">{{ t('view.wrist.desc') }}</p>
+
+        <div class="a-label">{{ t('view.wrist.style') }}</div>
+        <div class="wrist-grid">
+            <button
+                v-for="s in WRIST_STYLES"
+                :key="s.id"
+                type="button"
+                class="a-chip wrist-pick"
+                :class="{ on: wristStyle === s.id }"
+                @click="setWristStyle(s.id)">
+                <strong>{{ s.name }}</strong>
+                <small>{{ s.note }}</small>
+            </button>
+        </div>
+
+        <div class="a-label mt-4">{{ t('view.wrist.hud') }}</div>
+        <div class="wrist-grid">
+            <button
+                v-for="h in HUD_LAYOUTS"
+                :key="h.id"
+                type="button"
+                class="a-chip wrist-pick"
+                :class="{ on: hudLayout === h.id }"
+                @click="setHudLayout(h.id)">
+                <strong>{{ h.name }}</strong>
+                <small>{{ h.note }}</small>
+            </button>
+        </div>
+        <label class="a-row mt-3">
+            <input type="checkbox" :checked="pendingRequestPanel" @change="(e) => setPendingRequestPanel(e.target.checked)" />
+            <span>{{ t('view.wrist.hud_on') }}</span>
+        </label>
+
+        <label class="a-row mt-3">
+            <input type="checkbox" :checked="wristMenu" @change="(e) => setWristMenu(e.target.checked)" />
+            <span>{{ t('view.wrist.menu') }}</span>
+        </label>
+        <p class="a-note mt-1">{{ t('view.wrist.menu_note') }}</p>
+    </section>
+</template>
+
+<script setup>
+    import { useI18n } from 'vue-i18n';
+
+    import AuroraIcon from './AuroraIcon.vue';
+    import {
+        HUD_LAYOUTS,
+        WRIST_STYLES,
+        hudLayout,
+        loadVrStyle,
+        setHudLayout,
+        setWristMenu,
+        setWristStyle,
+        wristMenu,
+        wristStyle
+    } from '../services/neonVrStyle';
+    import { loadPendingRequestPanel, pendingRequestPanel, setPendingRequestPanel } from '../services/pendingRequests';
+
+    const { t } = useI18n();
+    loadVrStyle();
+    loadPendingRequestPanel();
+</script>
+
+<style scoped>
+    .wrist-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 8px;
+    }
+    .wrist-pick {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        height: auto;
+        padding: 10px 12px;
+        text-align: left;
+    }
+    .wrist-pick small {
+        opacity: 0.65;
+        font-size: 11px;
+        white-space: normal;
+    }
+</style>

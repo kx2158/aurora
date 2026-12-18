@@ -2172,6 +2172,15 @@
             "state_no_model": "No model",
             "state_downloading_badge": "Downloading",
             "state_off": "Off"
+        },
+        "wrist": {
+            "title": "SteamVR wrist and request HUD",
+            "desc": "Pick how the wrist watch looks, how the friend request HUD looks in the corner of your view, and whether the Aura menu opens on your left wrist.",
+            "style": "Wrist style",
+            "hud": "Request HUD layout",
+            "hud_on": "Show the friend request HUD (also in the wrist menu as Req. HUD)",
+            "menu": "Open the Aura menu on the left wrist with Y",
+            "menu_note": "Press Y on the left controller to open or close the menu, then click it with the laser of your other hand. The watch still shows while you hold the A/X button (or grip on Vive)."
         }
     },
     "dialog": {

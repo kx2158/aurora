@@ -26,6 +26,7 @@ import { herePeople, instanceWatch, openProfile, toggleWatched, watchAlert } fro
 import { backToNormal, height, initHeight, normalHeight, setHeight, setNormalHeight, stepHeight } from './auroraHeight';
 import { dragSettings, dragUiState, initSpaceDrag, resetDragSpace, setDragBase, updateDragSettings } from './auroraSpaceDrag';
 import { initSpeech, sttPhaseNow, toggleStt, sttStatus } from './auraSpeech';
+import { hudLayout, loadVrStyle, wristMenu, wristStyle } from './neonVrStyle';
 import { requestersHere, pendingRequestPanel, setPendingRequestPanel, loadPendingRequestPanel } from './pendingRequests';
 import { useLocationStore } from '../stores/location';
 import { useNotificationStore } from '../stores/notification';
@@ -252,6 +253,9 @@ function pushState() {
                 statusHidden: chatboxStatusHidden.value,
                 stt: sttPhaseNow(),
                 requestsOn: pendingRequestPanel.value,
+                wristStyle: wristStyle.value,
+                hudLayout: hudLayout.value,
+                wristMenu: wristMenu.value,
                 requests: pendingRequestPanel.value ? requestersNow() : []
             })
         );
@@ -389,6 +393,8 @@ export async function initVrBridge() {
     initSpeech();
     watch(sttStatus, pushState);
     loadPendingRequestPanel().then(pushState);
+    loadVrStyle().then(pushState);
+    watch([wristStyle, hudLayout, wristMenu], pushState);
     watch(pendingRequestPanel, pushState);
     watch([dragSettings, dragUiState], pushState, { deep: true });
     watch([accent, mm, chatboxEnabled, chatboxStatusHidden, chatboxPreview, alarms, audioApps, instanceWatch, watchAlert, height, normalHeight], pushState, { deep: true });

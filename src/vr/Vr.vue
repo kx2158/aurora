@@ -1,6 +1,17 @@
 <template>
     <div id="x-app" class="flex w-screen h-screen overflow-hidden cursor-default x-app-type">
-        <div class="wrist" :class="{ background: config && config.backgroundEnabled }">
+        <!-- Neon wrist styles: the watch face, or the menu on the left wrist -->
+        <div
+            v-if="newWrist"
+            class="nw-root"
+            :class="{ 'nw-opening': wristPhase === 'opening', 'nw-closing': wristPhase === 'closing', 'nw-closed': wristPhase === 'closed' }"
+            :style="{ '--nw-fps': wristData.tone }">
+            <WristMenu v-if="wristFaceName === 'menu'" :menu-style="menuStyleId" :w="wristData" @press="dashPress" />
+            <WristWatch v-else :variant="neonState.wristStyle" :w="wristData" />
+        </div>
+        <!-- the friend request HUD: locked to the upper left of your view, in both eyes -->
+        <WristHud :layout="neonState.hudLayout" :requests="neonState.requestsOn ? neonState.requests : []" />
+        <div v-show="!newWrist" class="wrist" :class="{ background: config && config.backgroundEnabled }">
             <!-- the round wrist: stacked layers at different depths, tilted, with bloom on the bright parts -->
             <div
                 ref="wristStage"
@@ -1324,14 +1335,6 @@
                 <div class="vr-glass"></div>
                 <div class="vr-scanline"></div>
             </div>
-            <!-- people here who sent you a friend request, in the corner -->
-            <div v-if="neonState.requestsOn && neonState.requests.length" class="vr-req">
-                <div class="vr-req-head">friend requests here</div>
-                <div v-for="r in neonState.requests" :key="r.id" class="vr-req-row">
-                    <span class="vr-req-name">{{ r.name }}</span>
-                    <span class="vr-req-ago">{{ r.ago }}</span>
-                </div>
-            </div>
         </div>
         <!-- Aurora SteamVR dashboard: big buttons for the laser pointer -->
         <div class="vr-dash">
@@ -1610,10 +1613,14 @@
     import AuroraIcon from '../components/AuroraIcon.vue';
     import AuroraLogo from '../components/AuroraLogo.vue';
     import VrLocation from './components/VrLocation.vue';
+    import WristHud from './wrist/WristHud.vue';
+    import WristMenu from './wrist/WristMenu.vue';
+    import WristWatch from './wrist/WristWatch.vue';
 
     import * as workerTimers from 'worker-timers';
 
     import './vr.css';
+    import './wrist/wrist.css';
 
     defineOptions({
         name: 'vr'
@@ -1623,7 +1630,7 @@
     // Aurora in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable' });
+    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1840,6 +1847,95 @@
     const musicLine = computed(() =>
         neonState.song ? `${neonState.artist ? neonState.artist + ' - ' : ''}${neonState.song}` : 'nothing playing'
     );
+    // ---- Neon wrist: styles, the Y menu on the left wrist, and the game's frame rate ----
+    const fpsState = reactive({ fps: 0, ms: 0, hz: 0 });
+    const fpsHist = ref(Array.from({ length: 32 }, () => 0.5));
+    function fpsUpdate(json) {
+        const d = JSON.parse(json);
+        fpsState.fps = Number(d.fps) || 0;
+        fpsState.ms = Number(d.ms) || 0;
+        fpsState.hz = Number(d.hz) || 0;
+        const hz = fpsState.hz || 90;
+        const frame = fpsState.fps > 0 ? 1000 / fpsState.fps : 0;
+        const v = Math.max(0.04, Math.min(1, frame / (1000 / hz) / 2));
+        fpsHist.value = [...fpsHist.value.slice(1), v];
+    }
+    const wristFaceName = ref('watch');
+    function wristFace(json) {
+        wristFaceName.value = JSON.parse(json) === 'menu' ? 'menu' : 'watch';
+    }
+    // the old round wrist stays as the "round" style; the menu always uses a new face
+    const newWrist = computed(() => neonState.wristStyle !== 'round' || wristFaceName.value === 'menu');
+    const menuStyleId = computed(() => (neonState.wristStyle === 'round' ? 'glass' : neonState.wristStyle));
+    const wristItems = computed(() => {
+        const mk = (cmd, icon, label, on, warn) => ({ cmd, icon, label, on: !!on, warn: !!warn, hasState: on !== undefined });
+        return {
+            stt: mk('stt', 'mic', 'Speech', neonState.stt === 'listening'),
+            mute: mk('mmMute', neonState.mmMuted ? 'mute' : 'mic', 'Mute', neonState.mmMuted, neonState.mmMuted),
+            music: mk('mmToggle', 'music', 'Music mic', neonState.mm),
+            chat: mk('chatbox', 'chat', 'Chatbox', neonState.chatbox),
+            req: mk('requests', 'heart', 'Req. HUD', neonState.requestsOn),
+            afk: mk('afk', 'moon', 'AFK', neonState.afk),
+            drag: mk('dragToggle', 'arrow', 'Space drag', neonState.drag),
+            reset: mk('dragReset', 'refresh', 'Reset space'),
+            brb: mk('brb', 'chat', 'BRB'),
+            timer: mk('timer15', 'alarm', 'Timer 15m')
+        };
+    });
+    const feedLine = (f) => {
+        const time = f.created_at ? new Date(f.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+        const who = f.displayName || '';
+        if (f.type === 'GPS') return `${time} ${who} > ${f.worldName || ''}`.trim();
+        if (f.type === 'Online') return `${time} ${who} online`;
+        if (f.type === 'Offline') return `${time} ${who} offline`;
+        if (f.type === 'OnPlayerJoined') return `${time} ${who} joined`;
+        return `${time} ${who} ${f.type || ''}`.trim();
+    };
+    const wristData = computed(() => {
+        const hz = fpsState.hz || 90;
+        const fps = fpsState.fps;
+        const pct = fps > 0 ? Math.max(0, Math.min(100, (fps / hz) * 100)) : 0;
+        const tone = fps <= 0 ? '#9aa0aa' : fps >= hz * 0.92 ? '#4fe3a0' : fps >= hz * 0.7 ? '#f5c451' : '#ff6b6b';
+        const hist = fpsHist.value;
+        const it = wristItems.value;
+        const loc = vrState.lastLocation || {};
+        return {
+            hm: clock.hm,
+            sec: clock.sec,
+            sec2: clock.sec.slice(1),
+            dateShort: clock.short,
+            dayLong: clock.long,
+            place: loc.name || '',
+            here: loc.playerList ? loc.playerList.length : 0,
+            fps: fps > 0 ? Math.round(fps) : '--',
+            fpsPct: pct.toFixed(1),
+            ms: fpsState.ms.toFixed(1),
+            frameMs: fps > 0 ? (1000 / fps).toFixed(1) : '--',
+            hz: Math.round(hz),
+            tone,
+            bars: hist,
+            segs: Math.round((pct / 100) * 22),
+            line: (width, top, bottom) =>
+                hist.map((v, i) => `${((i * width) / (hist.length - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`).join(' '),
+            micLive: neonState.mm && !neonState.mmMuted,
+            micWord: neonState.mm ? (neonState.mmMuted ? 'muted' : 'live') : 'off',
+            req: neonState.requests.length,
+            song: musicLine.value,
+            playing: neonState.playing,
+            afk: neonState.afk,
+            hudOn: neonState.requestsOn,
+            height: vrHeight.value || '--',
+            sttWord: sttWord(neonState.stt),
+            items: [it.stt, it.mute, it.music, it.chat, it.req, it.afk, it.drag, it.reset, it.brb],
+            items10: [it.stt, it.mute, it.music, it.chat, it.req, it.afk, it.drag, it.reset, it.brb, it.timer],
+            items8: [it.stt, it.mute, it.music, it.chat, it.req, it.afk, it.drag, it.reset],
+            items8i: [it.stt, it.mute, it.music, it.chat, it.afk, it.drag, it.reset, it.brb],
+            items7: [it.stt, it.mute, it.chat, it.req, it.afk, it.drag, it.timer],
+            quick: [it.stt, it.mute, it.music, it.chat, it.drag],
+            feed: (vrState.wristFeed || []).slice(0, 3).map(feedLine)
+        };
+    });
+
     function neonAlarmStop() {
         alarmBanner.value = null;
         clearTimeout(alarmTimer);
@@ -1901,12 +1997,16 @@
         blip(r.notes);
     }
 
-    const clock = reactive({ day: '', date: '', hm: '', sec: '', ha: 0, ma: 0, sa: 0, layer: '01' });
+    const clock = reactive({ day: '', date: '', short: '', long: '', hm: '', sec: '', ha: 0, ma: 0, sa: 0, layer: '01' });
     let clockTimer = null;
     function tickClock() {
         const now = new Date();
         clock.day = now.toLocaleDateString(undefined, { weekday: 'long' });
         clock.date = now.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
+        clock.short = `${now.toLocaleDateString(undefined, { weekday: 'short' })} ${now.toLocaleDateString(undefined, { day: '2-digit' })} ${now.toLocaleDateString(undefined, { month: 'short' })}`
+            .replace(/\./g, '')
+            .toUpperCase();
+        clock.long = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
         clock.hm = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
         clock.sec = ':' + String(now.getSeconds()).padStart(2, '0');
         // angles for the round clock
@@ -2011,6 +2111,8 @@
         window.$vr.neonAlarm = neonAlarm;
         window.$vr.neonState = neonStateUpdate;
         window.$vr.wristShown = wristShown;
+        window.$vr.wristFace = wristFace;
+        window.$vr.fpsUpdate = fpsUpdate;
         window.$vr.wristHidden = wristHidden;
         window.$vr.wristClosing = wristClosing;
         window.$vr.wristGlitch = wristGlitch;

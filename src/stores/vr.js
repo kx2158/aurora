@@ -13,6 +13,8 @@ import { usePhotonStore } from './photon';
 import { useSharedFeedStore } from './sharedFeed';
 import { useUserStore } from './user';
 import { useWristOverlaySettingsStore } from './settings/wristOverlay';
+import { loadVrStyle, wristMenu } from '../services/neonVrStyle';
+import { loadPendingRequestPanel, pendingRequestPanel } from '../services/pendingRequests';
 import { watchState } from '../services/watchState';
 
 export const useVrStore = defineStore('Vr', () => {
@@ -159,10 +161,18 @@ export const useVrStore = defineStore('Vr', () => {
             newState = {
                 active: true,
                 hmdOverlay,
-                wristOverlay: wristOverlaySettingsStore.overlayWrist,
+                // the Y menu needs the wrist overlay even when the feed wrist is switched off
+                wristOverlay: wristOverlaySettingsStore.overlayWrist || wristMenu.value,
                 menuButton: wristOverlaySettingsStore.overlaybutton,
                 overlayHand: parseInt(wristOverlaySettingsStore.overlayHand, 10)
             };
+            if (!LINUX) {
+                // Neon: the extra bits ride along with the hand number (1-2 hand, 4 Y menu, 8 clickable wrist, 16 request HUD)
+                let flags = newState.overlayHand & 3;
+                if (wristMenu.value) flags |= 4 | 8;
+                if (pendingRequestPanel.value) flags |= 16;
+                newState.overlayHand = flags;
+            }
         }
 
         AppApi.SetVR(
@@ -188,6 +198,17 @@ export const useVrStore = defineStore('Vr', () => {
             vrInit(); // sometimes this runs before the overlay is ready
         }
     }
+
+    // the Neon wrist and HUD switches change what the overlay host runs
+    const syncOpenVR = () => {
+        try {
+            updateOpenVR();
+        } catch {
+            // the overlay host is not there (browser preview)
+        }
+    };
+    Promise.all([loadVrStyle(), loadPendingRequestPanel()]).then(syncOpenVR);
+    watch([wristMenu, pendingRequestPanel], syncOpenVR);
 
     return {
         vrInit,

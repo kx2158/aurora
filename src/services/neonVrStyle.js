@@ -1,0 +1,68 @@
+/**
+ * How the SteamVR wrist and the request HUD look and behave:
+ *  - wristStyle: which watch and menu face is drawn on the left wrist
+ *  - hudLayout: how the friend request HUD looks in the corner of your view
+ *  - wristMenu: Y on the left controller opens the Aura menu on the wrist, and you click it with the other hand's laser
+ */
+import { ref } from 'vue';
+
+import configRepository from './config';
+
+export const WRIST_STYLES = [
+    { id: 'glass', name: 'Glass', note: 'Frosted glass, a colour glow and an FPS arc' },
+    { id: 'slab', name: 'Slab', note: 'A rounded square with big cards' },
+    { id: 'pulse', name: 'Pulse', note: 'A live frame-time graph behind the time' },
+    { id: 'islands', name: 'Islands', note: 'Floating pieces you read one at a time' },
+    { id: 'cyber', name: 'Cyber', note: 'Cut corners and a segmented FPS bar' },
+    { id: 'strip', name: 'Strip', note: 'A small glance bar with quick buttons' },
+    { id: 'readout', name: 'Readout', note: 'Monospace data with a frame graph' },
+    { id: 'orbit', name: 'Orbit', note: 'Round, with FPS as a ring' },
+    { id: 'round', name: 'Round (old)', note: 'The original round watch, no FPS' }
+];
+export const HUD_LAYOUTS = [
+    { id: 'toast', name: 'Toast stack', note: 'Every request as its own card' },
+    { id: 'pill', name: 'Pill', note: 'A count with faces, the newest slides in' },
+    { id: 'edge', name: 'Edge tab', note: 'A thin tab on the left edge' }
+];
+
+const K_STYLE = 'Neon_wristStyle';
+const K_HUD = 'Neon_hudLayout';
+const K_MENU = 'Neon_wristMenu';
+
+export const wristStyle = ref('glass');
+export const hudLayout = ref('pill');
+export const wristMenu = ref(true);
+
+let loaded = null;
+/** Reads the three settings once. */
+export function loadVrStyle() {
+    if (!loaded) {
+        loaded = Promise.all([
+            configRepository.getString(K_STYLE, 'glass'),
+            configRepository.getString(K_HUD, 'pill'),
+            configRepository.getBool(K_MENU, true)
+        ])
+            .then(([s, h, m]) => {
+                wristStyle.value = WRIST_STYLES.some((x) => x.id === s) ? s : 'glass';
+                hudLayout.value = HUD_LAYOUTS.some((x) => x.id === h) ? h : 'pill';
+                wristMenu.value = !!m;
+            })
+            .catch(() => {});
+    }
+    return loaded;
+}
+
+export function setWristStyle(id) {
+    if (!WRIST_STYLES.some((x) => x.id === id)) return;
+    wristStyle.value = id;
+    configRepository.setString(K_STYLE, id);
+}
+export function setHudLayout(id) {
+    if (!HUD_LAYOUTS.some((x) => x.id === id)) return;
+    hudLayout.value = id;
+    configRepository.setString(K_HUD, id);
+}
+export function setWristMenu(on) {
+    wristMenu.value = !!on;
+    configRepository.setBool(K_MENU, wristMenu.value);
+}

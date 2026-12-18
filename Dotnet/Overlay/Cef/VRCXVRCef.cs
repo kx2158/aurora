@@ -44,6 +44,22 @@ namespace VRCX
         private bool _wristOverlayActive;
         private bool _wristOverlayWasActive;
 
+        // Neon: the extra wrist/HUD settings travel in the bits above the hand number (see SetActive)
+        private bool _wristToggle;       // the button opens and closes the wrist instead of holding it
+        private bool _wristInteractive;  // the wrist takes the laser pointer
+        private bool _hudActive;         // the head-locked requests HUD
+        private bool _hudWasActive;
+        private ulong _hudOverlayHandle;
+        private bool _hudOverlayVisible;
+        private bool _dashboardVisibleNow;
+        private bool _wristPinned;
+        private uint _wristPinnedIndex = OpenVR.k_unTrackedDeviceIndexInvalid;
+        private readonly bool[] _buttonDown = new bool[OpenVR.k_unMaxTrackedDeviceCount];
+        private DateTime _nextFrameStats = DateTime.MinValue;
+        private float _fpsSmooth;
+        private float _gpuMsSmooth;
+        private DateTime _nextFpsPush = DateTime.MinValue;
+
         private const int HMD_HEIGHT = 1024;
         private const int WRIST_SIZE = 512;
         private const int DASH_SIZE = 1024; // Neon dashboard panel sits to the right of the HMD/wrist column
@@ -188,7 +204,7 @@ namespace VRCX
                 var heavy = DateTime.UtcNow.CompareTo(nextHeavy) >= 0;
                 if (heavy)
                     nextHeavy = DateTime.UtcNow.AddMilliseconds(30);
-                if (heavy && _isLegacy && (_wristOverlayActive || _hmdOverlayActive))
+                if (heavy && _isLegacy && (_wristOverlayActive || _hmdOverlayActive || _hudActive || _dashboardVisibleNow))
                     _sharedOverlay.RenderToTexture(_deviceContext, _sharedTexture);
                 try
                 {
@@ -233,6 +249,8 @@ namespace VRCX
 
                             _wristOverlayHandle = 0;
                             _hmdOverlayHandle = 0;
+                            _hudOverlayHandle = 0;
+                            _wristPinned = false;
                             break;
                         }
                     }
@@ -243,6 +261,12 @@ namespace VRCX
                         {
                             overlayIndex = OpenVR.k_unTrackedDeviceIndexInvalid;
                             UpdateDevices(system, ref overlayIndex);
+                            if (_wristToggle && _wristPinned)
+                            {
+                                overlayIndex = _wristPinnedIndex;
+                                Array.Copy(_translationLeft, _translation, 3);
+                                Array.Copy(_rotationLeft, _rotation, 3);
+                            }
                             if (overlayIndex != OpenVR.k_unTrackedDeviceIndexInvalid)
                             {
                                 _nextOverlayUpdate = DateTime.UtcNow.AddSeconds(10);
@@ -255,6 +279,8 @@ namespace VRCX
                         if (overlay != null && heavy)
                         {
                             var dashboardVisible = overlay.IsDashboardVisible();
+                            _dashboardVisibleNow = dashboardVisible;
+                            PushFrameStats(system);
                             var dashErr = ProcessDashboard(overlay, ref dashboardHandle, dashboardVisible);
                             if (dashErr != EVROverlayError.None &&
                                 dashboardHandle != 0)
@@ -273,6 +299,18 @@ namespace VRCX
                                 {
                                     overlay.DestroyOverlay(_wristOverlayHandle);
                                     _wristOverlayHandle = 0;
+                                    logger.Error(err);
+                                }
+                            }
+
+                            if (_hudActive)
+                            {
+                                var err = ProcessHud(overlay, ref _hudOverlayHandle, ref _hudOverlayVisible, dashboardVisible);
+                                if (err != EVROverlayError.None &&
+                                    _hudOverlayHandle != 0)
+                                {
+                                    overlay.DestroyOverlay(_hudOverlayHandle);
+                                    _hudOverlayHandle = 0;
                                     logger.Error(err);
                                 }
                             }
@@ -329,7 +367,21 @@ namespace VRCX
             _hmdOverlayActive = hmdOverlay;
             _wristOverlayActive = wristOverlay;
             _menuButton = menuButton;
-            _overlayHand = overlayHand;
+            // bits 0-1 hand, bit 2 toggle, bit 3 interactive wrist, bit 4 requests HUD
+            _overlayHand = overlayHand & 3;
+            _wristToggle = (overlayHand & 4) != 0;
+            _wristInteractive = (overlayHand & 8) != 0;
+            _hudActive = (overlayHand & 16) != 0;
+            if (!_wristToggle)
+                _wristPinned = false;
+
+            if (_hudActive != _hudWasActive && _hudOverlayHandle != 0)
+            {
+                OpenVR.Overlay.DestroyOverlay(_hudOverlayHandle);
+                _hudOverlayHandle = 0;
+            }
+
+            _hudWasActive = _hudActive;
 
             if (_hmdOverlayActive != _hmdOverlayWasActive && _hmdOverlayHandle != 0)
             {
@@ -468,12 +520,36 @@ namespace VRCX
                             var role = system.GetControllerRoleForTrackedDeviceIndex(i);
                             if (role == ETrackedControllerRole.LeftHand || role == ETrackedControllerRole.RightHand)
                             {
+                                var gotState = system.GetControllerState(i, ref state, (uint)Marshal.SizeOf(state));
+                                var pressed = gotState ? state.ulButtonPressed : 0UL;
+
+                                // Neon: Y (B/menu) on the left controller opens and closes the Aura menu on the wrist
+                                if (_wristToggle && role == ETrackedControllerRole.LeftHand)
+                                {
+                                    var menuDown = (pressed & 2UL) != 0;
+                                    if (menuDown && !_buttonDown[i])
+                                    {
+                                        if (_wristPinned && _wristPinnedIndex == i)
+                                        {
+                                            _wristPinned = false;
+                                        }
+                                        else
+                                        {
+                                            _wristPinned = true;
+                                            _wristPinnedIndex = i;
+                                        }
+                                    }
+
+                                    _buttonDown[i] = menuDown;
+                                }
+
                                 if (_overlayHand == 0 ||
                                     (_overlayHand == 1 && role == ETrackedControllerRole.LeftHand) ||
                                     (_overlayHand == 2 && role == ETrackedControllerRole.RightHand))
                                 {
-                                    if (system.GetControllerState(i, ref state, (uint)Marshal.SizeOf(state)) &&
-                                        (state.ulButtonPressed & (_menuButton ? 2u : isOculus ? 128u : 4u)) != 0)
+                                    // with the Y menu on, the watch button is the A/X or grip one
+                                    var watchMask = _wristToggle ? (isOculus ? 128UL : 4UL) : (_menuButton ? 2UL : isOculus ? 128UL : 4UL);
+                                    if ((pressed & watchMask) != 0)
                                     {
                                         _nextOverlayUpdate = DateTime.MinValue;
                                         if (role == ETrackedControllerRole.LeftHand)
@@ -592,33 +668,7 @@ namespace VRCX
             var mouseScale = new HmdVector2_t { v0 = TOTAL_WIDTH, v1 = TOTAL_HEIGHT };
             overlay.SetOverlayMouseScale(dashboardHandle, ref mouseScale);
 
-            // controller pointer -> mouse events for the Neon page
-            var e = new VREvent_t();
-            var host = _sharedOverlay?.GetBrowserHost();
-            while (overlay.PollNextOverlayEvent(dashboardHandle, ref e, (uint)Marshal.SizeOf(e)))
-            {
-                if (host == null)
-                    continue;
-
-                var type = (EVREventType)e.eventType;
-                // OpenVR mouse origin is the lower left, the page origin is the upper left
-                var px = (int)e.data.mouse.x;
-                var py = TOTAL_HEIGHT - (int)e.data.mouse.y;
-                var mouse = new MouseEvent(px, py, CefEventFlags.None);
-                switch (type)
-                {
-                    case EVREventType.VREvent_MouseMove:
-                        host.SendMouseMoveEvent(mouse, false);
-                        break;
-                    case EVREventType.VREvent_MouseButtonDown:
-                        host.SendMouseMoveEvent(mouse, false);
-                        host.SendMouseClickEvent(mouse, MouseButtonType.Left, false, 1);
-                        break;
-                    case EVREventType.VREvent_MouseButtonUp:
-                        host.SendMouseClickEvent(mouse, MouseButtonType.Left, true, 1);
-                        break;
-                }
-            }
+            PumpMouse(overlay, dashboardHandle);
 
             if (dashboardVisible)
             {
@@ -648,6 +698,8 @@ namespace VRCX
         }
 
         private bool _wristClosing;
+        private string _wristFaceSent = "";
+        private DateTime _nextFaceSend = DateTime.MinValue;
         private DateTime _wristClosingUntil = DateTime.MinValue;
 
         internal EVROverlayError ProcessOverlay1(CVROverlay overlay, ref ulong overlayHandle, ref bool overlayVisible, bool dashboardVisible, uint overlayIndex)
@@ -691,6 +743,13 @@ namespace VRCX
                 }
             }
 
+            // Neon: the wrist takes the laser pointer when it is set to be interactive
+            overlay.SetOverlayInputMethod(overlayHandle, _wristInteractive ? VROverlayInputMethod.Mouse : VROverlayInputMethod.None);
+            if (_wristInteractive)
+            {
+                PumpMouse(overlay, overlayHandle);
+            }
+
             if (overlayIndex != OpenVR.k_unTrackedDeviceIndexInvalid)
             {
                 // http://www.opengl-tutorial.org/beginners-tutorials/tutorial-3-matrices
@@ -720,6 +779,16 @@ namespace VRCX
                 {
                     return err;
                 }
+            }
+
+            // Neon: tell the page whether to show the watch or the menu
+            var face = _wristToggle && _wristPinned ? "menu" : "watch";
+            var faceNow = DateTime.UtcNow;
+            if (face != _wristFaceSent || faceNow >= _nextFaceSend)
+            {
+                _wristFaceSent = face;
+                _nextFaceSend = faceNow.AddSeconds(2);
+                ExecuteVrOverlayFunction("wristFace", "\"" + face + "\"");
             }
 
             // Aurora: when the wrist should go away it first plays its closing animation, then hides
@@ -780,6 +849,197 @@ namespace VRCX
                 _wristClosing = false;
                 // Aurora: reset to the first frame so the next opening starts clean
                 ExecuteVrOverlayFunction("wristHidden", "{}");
+            }
+
+            return err;
+        }
+
+        /// <summary>Laser pointer on an overlay -> mouse events for the shared page.</summary>
+        private void PumpMouse(CVROverlay overlay, ulong handle)
+        {
+            // OpenVR reports pointer positions over the WHOLE texture (not just the part we show),
+            // so the scale is the full texture size and the page position is used as is.
+            var mouseScale = new HmdVector2_t { v0 = TOTAL_WIDTH, v1 = TOTAL_HEIGHT };
+            overlay.SetOverlayMouseScale(handle, ref mouseScale);
+
+            var e = new VREvent_t();
+            var host = _sharedOverlay?.GetBrowserHost();
+            while (overlay.PollNextOverlayEvent(handle, ref e, (uint)Marshal.SizeOf(e)))
+            {
+                if (host == null)
+                    continue;
+
+                var type = (EVREventType)e.eventType;
+                // OpenVR mouse origin is the lower left, the page origin is the upper left
+                var px = (int)e.data.mouse.x;
+                var py = TOTAL_HEIGHT - (int)e.data.mouse.y;
+                var mouse = new MouseEvent(px, py, CefEventFlags.None);
+                switch (type)
+                {
+                    case EVREventType.VREvent_MouseMove:
+                        host.SendMouseMoveEvent(mouse, false);
+                        break;
+                    case EVREventType.VREvent_MouseButtonDown:
+                        // the page has to have focus or it ignores the click
+                        host.SetFocus(true);
+                        host.SendMouseMoveEvent(mouse, false);
+                        host.SendMouseClickEvent(mouse, MouseButtonType.Left, false, 1);
+                        break;
+                    case EVREventType.VREvent_MouseButtonUp:
+                        host.SendMouseClickEvent(mouse, MouseButtonType.Left, true, 1);
+                        break;
+                }
+            }
+        }
+
+        /// <summary>The game's frame rate from the SteamVR compositor, pushed to the wrist page about 4 times a second.</summary>
+        private void PushFrameStats(CVRSystem system)
+        {
+            var now = DateTime.UtcNow;
+            if (now < _nextFrameStats)
+                return;
+            _nextFrameStats = now.AddMilliseconds(100);
+            var compositor = OpenVR.Compositor;
+            if (compositor == null)
+                return;
+            try
+            {
+                var timings = new Compositor_FrameTiming[16];
+                timings[0].m_nSize = (uint)Marshal.SizeOf(typeof(Compositor_FrameTiming));
+                var count = (int)compositor.GetFrameTimings(timings);
+                float interval = 0, gpu = 0;
+                var used = 0;
+                var dropped = 0u;
+                for (var i = 0; i < count && i < timings.Length; i++)
+                {
+                    if (timings[i].m_flClientFrameIntervalMs <= 0.1f)
+                        continue;
+                    interval += timings[i].m_flClientFrameIntervalMs;
+                    gpu += timings[i].m_flTotalRenderGpuMs;
+                    dropped += timings[i].m_nNumDroppedFrames;
+                    used++;
+                }
+
+                if (used == 0)
+                    return;
+                var fps = 1000f / (interval / used);
+                var gpuMs = gpu / used;
+                _fpsSmooth = _fpsSmooth <= 0f ? fps : _fpsSmooth * 0.7f + fps * 0.3f;
+                _gpuMsSmooth = _gpuMsSmooth <= 0f ? gpuMs : _gpuMsSmooth * 0.7f + gpuMs * 0.3f;
+                if (now < _nextFpsPush)
+                    return;
+                _nextFpsPush = now.AddMilliseconds(250);
+                var err = ETrackedPropertyError.TrackedProp_Success;
+                var hz = system.GetFloatTrackedDeviceProperty(OpenVR.k_unTrackedDeviceIndex_Hmd,
+                    ETrackedDeviceProperty.Prop_DisplayFrequency_Float, ref err);
+                if (err != ETrackedPropertyError.TrackedProp_Success)
+                    hz = 0f;
+                var json = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "{{\"fps\":{0:0.0},\"ms\":{1:0.0},\"hz\":{2:0},\"drop\":{3}}}", _fpsSmooth, _gpuMsSmooth, hz, dropped);
+                ExecuteVrOverlayFunction("fpsUpdate", json);
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "Frame stats failed");
+            }
+        }
+
+        /// <summary>Neon: the friend request HUD, locked to your head in the upper left of the view.</summary>
+        internal EVROverlayError ProcessHud(CVROverlay overlay, ref ulong overlayHandle, ref bool overlayVisible, bool dashboardVisible)
+        {
+            var err = EVROverlayError.None;
+
+            if (overlayHandle == 0)
+            {
+                err = overlay.FindOverlay("neon.hud", ref overlayHandle);
+                if (err != EVROverlayError.None)
+                {
+                    if (err != EVROverlayError.UnknownOverlay)
+                    {
+                        return err;
+                    }
+
+                    overlayVisible = false;
+                    err = overlay.CreateOverlay("neon.hud", "Neon HUD", ref overlayHandle);
+                    if (err != EVROverlayError.None)
+                    {
+                        return err;
+                    }
+
+                    err = overlay.SetOverlayWidthInMeters(overlayHandle, 0.34f);
+                    if (err != EVROverlayError.None)
+                    {
+                        return err;
+                    }
+
+                    err = overlay.SetOverlayInputMethod(overlayHandle, VROverlayInputMethod.None);
+                    if (err != EVROverlayError.None)
+                    {
+                        return err;
+                    }
+
+                    // up and to the left of the view, a metre out, turned a touch towards you
+                    var m = Matrix4x4.CreateRotationY(0.28f);
+                    m *= Matrix4x4.CreateTranslation(-0.36f, 0.2f, -1.0f);
+                    var hm34 = new HmdMatrix34_t
+                    {
+                        m0 = m.M11,
+                        m1 = m.M21,
+                        m2 = m.M31,
+                        m3 = m.M41,
+                        m4 = m.M12,
+                        m5 = m.M22,
+                        m6 = m.M32,
+                        m7 = m.M42,
+                        m8 = m.M13,
+                        m9 = m.M23,
+                        m10 = m.M33,
+                        m11 = m.M43
+                    };
+                    err = overlay.SetOverlayTransformTrackedDeviceRelative(overlayHandle, OpenVR.k_unTrackedDeviceIndex_Hmd, ref hm34);
+                    if (err != EVROverlayError.None)
+                    {
+                        return err;
+                    }
+                }
+            }
+
+            if (!dashboardVisible)
+            {
+                unsafe
+                {
+                    var texture = new Texture_t
+                    {
+                        handle = (IntPtr)_sharedTexture.Handle
+                    };
+                    err = overlay.SetOverlayTexture(overlayHandle, ref texture);
+                }
+
+                // the HUD square sits next to the wrist at the top of the page
+                var bounds = new VRTextureBounds_t
+                {
+                    uMin = 512f / TOTAL_WIDTH,
+                    uMax = 1024f / TOTAL_WIDTH,
+                    vMin = 0f,
+                    vMax = 512f / TOTAL_HEIGHT
+                };
+                overlay.SetOverlayTextureBounds(overlayHandle, ref bounds);
+
+                if (!overlayVisible)
+                {
+                    err = overlay.ShowOverlay(overlayHandle);
+                    overlayVisible = true;
+                }
+            }
+            else if (overlayVisible)
+            {
+                err = overlay.HideOverlay(overlayHandle);
+                if (err != EVROverlayError.None)
+                {
+                    return err;
+                }
+
+                overlayVisible = false;
             }
 
             return err;

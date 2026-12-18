@@ -48,6 +48,7 @@ namespace VRCX
         private bool _wristToggle;       // the button opens and closes the wrist instead of holding it
         private bool _pointerLogged;
         private bool _pointerActive;
+        private DateTime _pointerHoldUntil = DateTime.MinValue;
         private DateTime _wristLastActivity = DateTime.MinValue;
         private bool _watchOn = true;
         private ulong _watchHandle;
@@ -796,7 +797,7 @@ namespace VRCX
             var interactNow = _wristInteractive && (!_wristToggle || (_wristPinned && !dashboardVisible));
             overlay.SetOverlayInputMethod(overlayHandle, interactNow ? VROverlayInputMethod.Mouse : VROverlayInputMethod.None);
             // without this flag SteamVR only lets the laser hit world overlays while its dashboard is open
-            overlay.SetOverlayFlag(overlayHandle, VROverlayFlags.MakeOverlaysInteractiveIfVisible, interactNow);
+            overlay.SetOverlayFlag(overlayHandle, VROverlayFlags.MakeOverlaysInteractiveIfVisible, interactNow && PointerOnWrist(overlay, overlayHandle));
             if (interactNow)
             {
                 // the pointer covers the wrist square itself (the quad), which sits at the page's upper left corner
@@ -1027,6 +1028,45 @@ namespace VRCX
         }
 
         /// <summary>+1 when the front of a wrist overlay faces you, -1 when it faces away, so the lifted layer always comes towards your eyes.</summary>
+        /// <summary>
+        /// True while one of the controllers points at the wrist menu (and for a moment after). The interactive flag
+        /// makes SteamVR hand the controller buttons to the overlay, so it is only switched on while you aim at the
+        /// menu - otherwise the game would stay locked out for as long as the menu is open.
+        /// </summary>
+        private bool PointerOnWrist(CVROverlay overlay, ulong handle)
+        {
+            if (!_wristToggle)
+                return true;
+            var now = DateTime.UtcNow;
+            var system = OpenVR.System;
+            if (system != null && handle != 0)
+            {
+                var poses = new TrackedDevicePose_t[OpenVR.k_unMaxTrackedDeviceCount];
+                system.GetDeviceToAbsoluteTrackingPose(ETrackingUniverseOrigin.TrackingUniverseStanding, 0, poses);
+                foreach (var role in new[] { ETrackedControllerRole.RightHand, ETrackedControllerRole.LeftHand })
+                {
+                    var idx = system.GetTrackedDeviceIndexForControllerRole(role);
+                    if (idx == OpenVR.k_unTrackedDeviceIndexInvalid || !poses[idx].bPoseIsValid)
+                        continue;
+                    var d = poses[idx].mDeviceToAbsoluteTracking;
+                    var prm = new VROverlayIntersectionParams_t
+                    {
+                        eOrigin = ETrackingUniverseOrigin.TrackingUniverseStanding,
+                        vSource = new HmdVector3_t { v0 = d.m3, v1 = d.m7, v2 = d.m11 },
+                        vDirection = new HmdVector3_t { v0 = -d.m2, v1 = -d.m6, v2 = -d.m10 }
+                    };
+                    var res = new VROverlayIntersectionResults_t();
+                    if (overlay.ComputeOverlayIntersection(handle, ref prm, ref res))
+                    {
+                        _pointerHoldUntil = now.AddMilliseconds(500);
+                        break;
+                    }
+                }
+            }
+
+            return now < _pointerHoldUntil;
+        }
+
         private float LiftSign(CVRSystem system, uint device, float[] rot, float previous)
         {
             if (device == OpenVR.k_unTrackedDeviceIndexInvalid)

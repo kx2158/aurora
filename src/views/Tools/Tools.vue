@@ -168,6 +168,7 @@
         shortcuts: true,
         system: true,
         user: true,
+        marketplace: true,
         other: false
     });
 

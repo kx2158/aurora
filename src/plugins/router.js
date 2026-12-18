@@ -31,6 +31,7 @@ import People from './../views/Tools/People.vue';
 import Search from './../views/Search/Search.vue';
 import Settings from './../views/Settings/Settings.vue';
 import Tools from './../views/Tools/Tools.vue';
+import VRChatStore from './../views/Tools/VRChatStore.vue';
 
 const routes = [
     {
@@ -171,6 +172,12 @@ const routes = [
                 name: 'people-search',
                 component: People,
                 meta: { navKeys: ['tool-people-search', 'tools'] }
+            },
+            {
+                path: 'tools/vrchat-store',
+                name: 'vrchat-store',
+                component: VRChatStore,
+                meta: { navKeys: ['tool-vrchat-store', 'tools'] }
             },
             {
                 path: 'settings',

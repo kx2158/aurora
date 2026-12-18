@@ -13,7 +13,7 @@ import { usePhotonStore } from './photon';
 import { useSharedFeedStore } from './sharedFeed';
 import { useUserStore } from './user';
 import { useWristOverlaySettingsStore } from './settings/wristOverlay';
-import { loadVrStyle, wristMenu } from '../services/neonVrStyle';
+import { loadVrStyle, rightWatch, wristMenu } from '../services/neonVrStyle';
 import { loadPendingRequestPanel, pendingRequestPanel } from '../services/pendingRequests';
 import { watchState } from '../services/watchState';
 
@@ -171,6 +171,7 @@ export const useVrStore = defineStore('Vr', () => {
                 let flags = newState.overlayHand & 3;
                 if (wristMenu.value) flags |= 4 | 8;
                 if (pendingRequestPanel.value) flags |= 16;
+                if (!rightWatch.value) flags |= 32;
                 newState.overlayHand = flags;
             }
         }
@@ -208,7 +209,7 @@ export const useVrStore = defineStore('Vr', () => {
         }
     };
     Promise.all([loadVrStyle(), loadPendingRequestPanel()]).then(syncOpenVR);
-    watch([wristMenu, pendingRequestPanel], syncOpenVR);
+    watch([wristMenu, pendingRequestPanel, rightWatch], syncOpenVR);
 
     return {
         vrInit,

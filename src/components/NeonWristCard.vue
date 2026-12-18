@@ -36,6 +36,10 @@
         </label>
 
         <label class="a-row mt-3">
+            <input type="checkbox" :checked="rightWatch" @change="(e) => setRightWatch(e.target.checked)" />
+            <span>{{ t('view.wrist.watch') }}</span>
+        </label>
+        <label class="a-row mt-3">
             <input type="checkbox" :checked="wristMenu" @change="(e) => setWristMenu(e.target.checked)" />
             <span>{{ t('view.wrist.menu') }}</span>
         </label>
@@ -52,7 +56,9 @@
         WRIST_STYLES,
         hudLayout,
         loadVrStyle,
+        rightWatch,
         setHudLayout,
+        setRightWatch,
         setWristMenu,
         setWristStyle,
         wristMenu,

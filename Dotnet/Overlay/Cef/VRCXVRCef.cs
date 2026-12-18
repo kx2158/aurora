@@ -47,6 +47,7 @@ namespace VRCX
         // Neon: the extra wrist/HUD settings travel in the bits above the hand number (see SetActive)
         private bool _wristToggle;       // the button opens and closes the wrist instead of holding it
         private bool _pointerLogged;
+        private bool _watchOn = true;
         private ulong _watchHandle;
         private bool _watchVisible;
         private DateTime _lastPinToggle = DateTime.MinValue;
@@ -335,7 +336,7 @@ namespace VRCX
                                 }
                             }
 
-                            if (_wristToggle && _wristOverlayActive)
+                            if (_wristToggle && _wristOverlayActive && _watchOn)
                             {
                                 var rightIndex = system.GetTrackedDeviceIndexForControllerRole(ETrackedControllerRole.RightHand);
                                 var werr = ProcessWatch(overlay, dashboardVisible, rightIndex);
@@ -353,9 +354,9 @@ namespace VRCX
                                 _watchVisible = false;
                             }
 
-                            if (!_wristToggle)
+                            if (!_wristToggle || !_watchOn)
                             {
-                                if (_menuTopHandle != 0)
+                                if (!_wristToggle && _menuTopHandle != 0)
                                 {
                                     overlay.DestroyOverlay(_menuTopHandle);
                                     _menuTopHandle = 0;
@@ -439,6 +440,7 @@ namespace VRCX
             _wristToggle = (overlayHand & 4) != 0;
             _wristInteractive = (overlayHand & 8) != 0;
             _hudActive = (overlayHand & 16) != 0;
+            _watchOn = (overlayHand & 32) == 0;
             if (!_wristToggle)
                 _wristPinned = false;
 

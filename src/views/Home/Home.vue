@@ -168,7 +168,7 @@
     }
     function runSearch() {
         quickSearchStore.open();
-        if (searchText.value) quickSearchStore.query = searchText.value;
+        if (searchText.value) quickSearchStore.setQuery(searchText.value);
         searchText.value = '';
     }
 

@@ -1647,7 +1647,7 @@
     // Neon in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmMusicMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
+    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1889,6 +1889,18 @@
     }
     const newWrist = computed(() => wristDual.value || neonState.wristStyle !== 'round' || wristFaceName.value === 'menu');
     const menuStyleId = computed(() => (['round', 'pet', 'cloud', 'charm'].includes(neonState.wristStyle) ? 'glass' : neonState.wristStyle));
+    const micInfo = computed(() => {
+        const n = neonState;
+        if (n.mm) {
+            if (n.vrcMute === 1) return { live: false, word: 'game muted' };
+            if (n.mmMuted) return { live: false, word: 'mic muted' };
+            return { live: true, word: n.mmSpeak ? 'talking' : 'quiet' };
+        }
+        if (n.vrcMute >= 0) {
+            return n.vrcMute === 1 ? { live: false, word: 'muted' } : { live: true, word: n.vrcVoice >= 200 ? 'talking' : 'quiet' };
+        }
+        return { live: false, word: 'off' };
+    });
     const wristItems = computed(() => {
         const mk = (cmd, icon, label, on, warn) => ({ cmd, icon, label, on: !!on, warn: !!warn, hasState: on !== undefined });
         return {
@@ -1939,19 +1951,11 @@
             segs: Math.round((pct / 100) * 22),
             line: (width, top, bottom) =>
                 hist.map((v, i) => `${((i * width) / (hist.length - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`).join(' '),
-            // VRChat's real mic (OSC) when it reports one, otherwise the music mic; the music mix is added when it is on
-            micLive: neonState.vrcMute >= 0 ? neonState.vrcMute === 0 : neonState.mm && !neonState.mmMuted,
-            micTone: (neonState.vrcMute >= 0 ? neonState.vrcMute === 0 : neonState.mm && !neonState.mmMuted) ? '#4fe3a0' : '#ff6b6b',
-            micWord:
-                neonState.vrcMute >= 0
-                    ? (neonState.vrcMute === 1
-                          ? 'muted'
-                          : (neonState.vrcVoice >= 200 ? 'talking' : 'mic open') + (neonState.mm && !neonState.mmMusicMuted ? ' + music' : ''))
-                    : neonState.mm
-                      ? neonState.mmMuted
-                          ? 'muted'
-                          : 'live'
-                      : 'off',
+            // which mic is in use decides what counts: with Neon's music mix running, VRChat hears the mix, so Neon's own
+            // mute matters as well as VRChat's; without the mix it is VRChat's own mic state
+            micLive: micInfo.value.live,
+            micTone: micInfo.value.live ? '#4fe3a0' : '#ff6b6b',
+            micWord: micInfo.value.word,
             req: neonState.requests.length,
             song: musicLine.value,
             playing: neonState.playing,

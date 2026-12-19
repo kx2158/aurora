@@ -424,10 +424,15 @@ export async function initVrBridge() {
                 const [m, vo] = String(v).split(',').map(Number);
                 const state = Number.isFinite(m) ? m : -1;
                 const voice = Math.round((Number.isFinite(vo) ? vo : 0) / 100) * 100;
-                const key = state + ',' + voice;
+                // your voice level in Neon's own mix (before its mute), so "talking" works with the cable mic too
+                const speak = !!mm.value.running && mm.value.micPeak > 0.04;
+                const key = [state, voice, speak, mm.value.running, mm.value.micMuted].join(',');
                 if (key === lastMic) return;
                 lastMic = key;
-                AppApi.ExecuteVrOverlayFunction('neonMic', JSON.stringify({ vrcMute: state, vrcVoice: voice }));
+                AppApi.ExecuteVrOverlayFunction(
+                    'neonMic',
+                    JSON.stringify({ vrcMute: state, vrcVoice: voice, mmSpeak: speak, mm: !!mm.value.running, mmMuted: !!mm.value.micMuted })
+                );
             })
             .catch(() => {});
     }, 400);

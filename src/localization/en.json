@@ -2191,6 +2191,25 @@
             "pointer": "Pointer calibration (only if clicks land in the wrong place)",
             "pointer_note": "Click a button in VR and see where it lands. If it is off, try the other options one by one. The log shows the raw pointer numbers.",
             "menu_note": "Press Y on the left controller to open or close the menu, then click it with the laser of your other hand. The watch still shows while you hold the A/X button (or grip on Vive)."
+        },
+        "week": {
+            "title": "VRChat time on your phone",
+            "desc": "Neon adds up your VRChat time per day and keeps this week's total in a private link, so a phone widget can show it.",
+            "on": "Publish my weekly time",
+            "token": "GitHub token",
+            "token_saved": "A token is saved",
+            "save": "Save token",
+            "token_note": "Make a token on GitHub (Settings, Developer settings, Personal access tokens) that can only create and edit gists, nothing else. It stays on this PC and is only sent to github.com.",
+            "link": "Your private link",
+            "link_note": "Anyone with this link can see your weekly hours, so share it only with the widget.",
+            "copy": "Copy",
+            "copied": "Copied",
+            "ok": "Published: {hours} h this week, at {time}.",
+            "s_off": "Off.",
+            "s_starting": "Starting...",
+            "s_no_token": "Add a GitHub token to start.",
+            "s_bad_token": "GitHub did not accept the token. Check that it can edit gists.",
+            "s_error": "Could not publish. Neon will try again in a few minutes."
         }
     },
     "dialog": {

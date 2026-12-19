@@ -3,6 +3,9 @@
         <!-- Neon: how the wrist, the watch and the request HUD look -->
         <NeonWristCard />
 
+        <!-- Neon: this week's VRChat time, for a phone widget -->
+        <NeonWeekCard />
+
         <!-- VR Core -->
         <SettingsGroup :title="t('view.settings.vr.vr_core.header')">
             <SettingsItem
@@ -187,6 +190,7 @@
         useWristOverlaySettingsStore
     } from '@/stores';
 
+    import NeonWeekCard from '@/components/NeonWeekCard.vue';
     import NeonWristCard from '@/components/NeonWristCard.vue';
     import FeedFiltersDialog from '../../dialogs/FeedFiltersDialog.vue';
     import NotificationPositionDialog from '../../dialogs/NotificationPositionDialog.vue';

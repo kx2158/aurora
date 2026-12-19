@@ -44,6 +44,7 @@
     import { initModules } from './services/auroraModules';
     import { backupDatabase } from './services/auroraBackup';
     import { initMusicMic, watchGameForMic } from './services/auroraMusicMic';
+    import { initWeekPublish } from './services/auroraWeekPublish';
     import { initAccent } from './services/auroraAccent';
     import { forgetOldAssistant } from './services/auroraLegacy';
     import { initAlarms } from './services/auroraAlarms';
@@ -91,6 +92,7 @@
     setTimeout(forgetOldAssistant, 20000);
     initAlarms();
     initVrBridge();
+    initWeekPublish();
     initInstanceWatch();
 
     const store = createGlobalStores();

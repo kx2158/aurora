@@ -43,7 +43,9 @@ namespace VRCX
         private static double _sttPause = 0.7; // a pause this long after speech ends the sentence
         private const double SttMaxSeconds = 28.0;
         private const double SttMinSpeechSeconds = 0.12;
-        private const double SttMinVoicedSeconds = 0.3; // less voiced time than this is thrown away
+        private const double SttMinVoicedSeconds = 0.3; // a clip with less voiced time than this needs to be clearly louder than the room
+        private const double SttShortVoicedSeconds = 0.1; // below this nothing is kept, whatever the level
+        private const double SttShortClearRatio = 5.0; // a short word ("yes", "no") must peak at this many times the room level
         private static readonly TimeSpan SttIdleUnload = TimeSpan.FromMinutes(5);
 
         private static readonly object SttLock = new();
@@ -67,6 +69,7 @@ namespace VRCX
         private static double _sttNoise = 0.004;
         private static bool _sttHeardSpeech;
         private static double _sttSpeechSeconds, _sttQuietSeconds, _sttTotalSeconds;
+        private static double _sttPeakRatio; // loudest moment of this clip compared to the room level
         private static Timer _sttIdleTimer;
         private static bool _sttBoost = false; // the model normalises loudness itself, so lifting the level only adds distortion
         private static string _sttDeviceName = ""; // empty = Windows default
@@ -416,7 +419,7 @@ namespace VRCX
             peaks.Sort();
             var loud = peaks.Count > 0 ? peaks[Math.Min(peaks.Count - 1, (int)(peaks.Count * 0.95))] : 0f;
             // no lift for something that is barely louder than the room: lifting noise is what makes a model hear words
-            var gain = loud > 0.0005f && loud > _sttFloor * 4 ? Math.Clamp(0.6f / loud, 1f, 8f) : 1f;
+            var gain = loud > 0.0005f && loud > _sttFloor * 6 ? Math.Clamp(0.6f / loud, 1f, 4f) : 1f;
             for (var i = 0; i < n; i++)
             {
                 var v = filtered[i] * gain;
@@ -661,7 +664,7 @@ namespace VRCX
                 _sttError = "";
                 _sttSamples = new List<float>(SttRate * 10);
                 _sttHeardSpeech = false;
-                _sttSpeechSeconds = _sttQuietSeconds = _sttTotalSeconds = 0;
+                _sttSpeechSeconds = _sttQuietSeconds = _sttTotalSeconds = _sttPeakRatio = 0;
                 _sttNoise = 0.004;
                 try
                 {
@@ -795,20 +798,21 @@ namespace VRCX
                 {
                     _sttSpeechSeconds += seconds;
                     _sttQuietSeconds = 0;
+                    _sttPeakRatio = Math.Max(_sttPeakRatio, rms / Math.Max(0.0005, _sttFloor));
                     if (_sttSpeechSeconds >= SttMinSpeechSeconds) _sttHeardSpeech = true;
                 }
                 else
                 {
                     _sttQuietSeconds += seconds;
                     // a short dip between two syllables does not throw the start of a word away
-                    if (!_sttHeardSpeech && _sttQuietSeconds >= 0.35) _sttSpeechSeconds = 0;
+                    if (!_sttHeardSpeech && _sttQuietSeconds >= 0.5) _sttSpeechSeconds = 0;
                 }
 
                 // it keeps listening until the button is pressed: every sentence is cut out and
                 // transcribed while the microphone stays open
                 if (_sttHeardSpeech && _sttQuietSeconds >= _sttPause) SttCutSegment(true);
                 else if (_sttTotalSeconds >= SttMaxSeconds) SttCutSegment(_sttHeardSpeech);
-                else if (!_sttHeardSpeech && _sttSpeechSeconds == 0 && _sttQuietSeconds >= 0.35)
+                else if (!_sttHeardSpeech && _sttSpeechSeconds == 0 && _sttQuietSeconds >= 0.5)
                 {
                     // nothing said yet: keep only half a second before the next word
                     var keep = SttRate;
@@ -823,18 +827,43 @@ namespace VRCX
         {
             var samples = _sttSamples;
             var speech = _sttSpeechSeconds;
+            var peak = _sttPeakRatio;
             _sttSamples = new List<float>(SttRate * 10);
             _sttHeardSpeech = false;
-            _sttSpeechSeconds = _sttQuietSeconds = _sttTotalSeconds = 0;
-            // noise, a cough or a keyboard click is not a sentence: it needs real voiced time, or the model makes words up
-            if (transcribe && samples.Count >= SttRate / 4 && speech >= SttMinVoicedSeconds) SttDecodeAsync(samples);
+            _sttSpeechSeconds = _sttQuietSeconds = _sttTotalSeconds = _sttPeakRatio = 0;
+            if (transcribe && samples.Count >= SttRate / 4 && SttWorthDecoding(speech, peak)) SttDecodeAsync(samples, speech, peak);
+        }
+
+        // noise, a cough or a click is not a sentence, but a short clear "yes" or "no" is: a clip with little voiced time
+        // is kept only when it is clearly louder than the room
+        private static bool SttWorthDecoding(double voicedSeconds, double peakRatio)
+        {
+            if (voicedSeconds >= SttMinVoicedSeconds) return true;
+            return voicedSeconds >= SttShortVoicedSeconds && peakRatio >= SttShortClearRatio;
+        }
+
+        // words the model makes up from near-silence, and text that cannot fit into the time that was spoken
+        private static bool SttLooksInvented(string text, double voicedSeconds, double peakRatio)
+        {
+            if (text.Length == 0) return false;
+            var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var clean = text.Trim().Trim('.', ',', '!', '?', ' ').ToLowerInvariant();
+            // voiced time undercounts a little, so the limit is generous (normal speech is 3-5 words a second); faster means words were added
+            if (words.Length >= 3 && words.Length / Math.Max(0.4, voicedSeconds + 0.3) > 8) return true;
+            // on a quiet or very short clip these are the things the model says when there is only noise
+            if (peakRatio < 4 || voicedSeconds < 0.2)
+            {
+                if (clean is "you" or "thank you" or "thanks for watching" or "thanks" or "bye" or "the" or "uh" or "um" or "hmm") return true;
+            }
+
+            return false;
         }
 
         private static readonly object SttDecodeLock = new();
         private static int _sttDecoding;
 
         // call with SttLock held
-        private static void SttDecodeAsync(List<float> samples)
+        private static void SttDecodeAsync(List<float> samples, double voicedSeconds = 1, double peakRatio = 99)
         {
             _sttDecoding++;
             var boost = _sttBoost;
@@ -854,6 +883,7 @@ namespace VRCX
                         recognizer.Decode(stream);
                         text = (stream.Result.Text ?? "").Trim();
                         ms = clock.ElapsedMilliseconds;
+                        if (SttLooksInvented(text, voicedSeconds, peakRatio)) text = "";
                         SttSaveRecording(samples.ToArray(), used, text, ms);
                     }
                 }
@@ -881,12 +911,14 @@ namespace VRCX
         private static void SttFinish(bool transcribe)
         {
             var samples = _sttSamples;
-            var heard = _sttHeardSpeech && _sttSpeechSeconds >= SttMinVoicedSeconds;
+            var heard = _sttHeardSpeech && SttWorthDecoding(_sttSpeechSeconds, _sttPeakRatio);
+            var voiced = _sttSpeechSeconds;
+            var peakNow = _sttPeakRatio;
             _sttSamples = new List<float>();
             _sttLevel = 0;
             SttCloseMic();
             _sttState = "idle";
-            if (transcribe && heard && samples.Count >= SttRate / 4) SttDecodeAsync(samples);
+            if (transcribe && heard && samples.Count >= SttRate / 4) SttDecodeAsync(samples, voiced, peakNow);
             else SttTouchIdle();
         }
     }

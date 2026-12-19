@@ -717,6 +717,8 @@ namespace VRCX
                         return err;
                     }
 
+                    // a slight bend toward you, so the panel reads as a curved screen instead of a flat card
+                    overlay.SetOverlayCurvature(dashboardHandle, 0.12f);
                 }
             }
 

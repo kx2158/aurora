@@ -1357,7 +1357,7 @@
         <div class="vr-dash">
             <div class="vr-dash-head">
                 <AuroraLogo :size="44" />
-                <span class="vr-dash-name">aura</span>
+                <span class="vr-dash-name">neon</span>
                 <span class="vr-dash-clock">{{ clock.hm }}</span>
             </div>
             <div class="vr-dash-sub">
@@ -1944,8 +1944,9 @@
             micTone: (neonState.vrcMute >= 0 ? neonState.vrcMute === 0 : neonState.mm && !neonState.mmMuted) ? '#4fe3a0' : '#ff6b6b',
             micWord:
                 neonState.vrcMute >= 0
-                    ? (neonState.vrcMute === 1 ? 'muted' : neonState.vrcVoice >= 200 ? 'talking' : 'mic open') +
-                      (neonState.mm && !neonState.mmMusicMuted ? ' + music' : '')
+                    ? (neonState.vrcMute === 1
+                          ? 'muted'
+                          : (neonState.vrcVoice >= 200 ? 'talking' : 'mic open') + (neonState.mm && !neonState.mmMusicMuted ? ' + music' : ''))
                     : neonState.mm
                       ? neonState.mmMuted
                           ? 'muted'

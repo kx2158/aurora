@@ -13,6 +13,10 @@
                 </button>
                 <p class="a-note">{{ t('view.speech.download_note') }}</p>
                 <label class="stt-mic">
+                    <span class="a-note">{{ t('view.speech.silero') }}</span>
+                    <input type="checkbox" :checked="sttSilero" @change="(e) => setSttSilero(e.target.checked)" />
+                </label>
+                <label class="stt-mic">
                     <span class="a-note">{{ t('view.speech.model') }}</span>
                     <select class="a-input" :value="sttModelId" :disabled="phase === 'downloading'" @change="(e) => setSttModel(e.target.value)">
                         <option value="ultra">{{ t('view.speech.model_ultra') }}</option>
@@ -160,8 +164,10 @@
         sttHoldScale,
         setSttModel,
         setSttSensitivity,
+        setSttSilero,
         sttModelId,
         sttSensitivity,
+        sttSilero,
         setSttDevice,
         sttBoost,
         sttCapture,

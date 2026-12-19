@@ -2155,6 +2155,7 @@
             "hold": "How long a line stays up: {n}x (lower is quicker)",
             "sensitivity": "Pickup sensitivity",
             "sens_high": "High (picks up quiet speech)",
+            "silero": "Silero voice detection (tells speech from noise and music)",
             "sens_normal": "Normal",
             "sens_low": "Low (only clear, loud speech)",
             "model": "Language",

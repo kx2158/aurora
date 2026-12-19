@@ -26,6 +26,16 @@ namespace VRCX
         private static string SttModelBase => "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-" + SttModelName + "/resolve/main/";
         private static string _sttSensitivity = "high"; // low, normal, high
         private static double _sttFloor = 0.003;
+
+        // Silero (a small neural voice detector, run through sherpa-onnx) tells speech from noise, music and clicks far better
+        // than a loudness bar. It is one small file (about 2 MB) fetched once; without it the loudness detector is used.
+        private const string SttVadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx";
+        private static bool _sttUseSilero = true;
+        private static bool _sttVadFailed;
+        private static bool _sttVadDownloading;
+        private static VoiceActivityDetector _sttVad;
+        private static string _sttVadLevel = "";
+        private static string SttVadPath() => Path.Join(Program.AppDataDirectory, "stt", "silero_vad.onnx");
         private static readonly string[] SttFiles = { "tokens.txt", "decoder.int8.onnx", "joiner.int8.onnx", "encoder.int8.onnx" };
 
         private const int SttRate = 16000;
@@ -87,6 +97,7 @@ namespace VRCX
                     ["boost"] = _sttBoost,
                     ["modelId"] = _sttModelId,
                     ["sensitivity"] = _sttSensitivity,
+                    ["detector"] = _sttUseSilero && _sttVad != null ? "silero" : "loudness",
                     ["pause"] = _sttPause,
                     ["device"] = _sttDeviceName,
                     ["deviceUsed"] = _sttDeviceUsed,
@@ -245,6 +256,77 @@ namespace VRCX
             lock (SttLock)
             {
                 _sttSensitivity = level == "low" || level == "normal" ? level : "high";
+            }
+        }
+
+        /// <summary>Turns the Silero voice detector on or off (on by default; it needs its small file, which is fetched once).</summary>
+        public void SttSetSilero(bool on)
+        {
+            lock (SttLock)
+            {
+                _sttUseSilero = on;
+                _sttVadFailed = false;
+                if (!on)
+                {
+                    try { _sttVad?.Dispose(); } catch { }
+                    _sttVad = null;
+                }
+            }
+        }
+
+        private static void SttEnsureVad()
+        {
+            if (!_sttUseSilero || _sttVadDownloading || File.Exists(SttVadPath())) return;
+            _sttVadDownloading = true;
+            Task.Run(async () =>
+            {
+                try
+                {
+                    var target = SttVadPath();
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    var part = target + ".part";
+                    using var response = await SttHttp.GetAsync(SttVadUrl);
+                    response.EnsureSuccessStatusCode();
+                    await File.WriteAllBytesAsync(part, await response.Content.ReadAsByteArrayAsync());
+                    File.Move(part, target, true);
+                }
+                catch
+                {
+                    // no file, no Silero: the loudness detector keeps working
+                }
+                finally
+                {
+                    _sttVadDownloading = false;
+                }
+            });
+        }
+
+        // call with SttLock held
+        private static VoiceActivityDetector SttGetVad()
+        {
+            if (!_sttUseSilero || _sttVadFailed) return null;
+            var path = SttVadPath();
+            if (!File.Exists(path)) return null;
+            if (_sttVad != null && _sttVadLevel == _sttSensitivity) return _sttVad;
+            try
+            {
+                try { _sttVad?.Dispose(); } catch { }
+                var config = new VadModelConfig();
+                config.SileroVad.Model = path;
+                config.SileroVad.Threshold = _sttSensitivity == "low" ? 0.65f : _sttSensitivity == "normal" ? 0.5f : 0.35f;
+                config.SileroVad.MinSilenceDuration = 0.1f;
+                config.SileroVad.MinSpeechDuration = 0.05f;
+                config.SileroVad.WindowSize = 512;
+                config.SampleRate = SttRate;
+                _sttVad = new VoiceActivityDetector(config, 30f);
+                _sttVadLevel = _sttSensitivity;
+                return _sttVad;
+            }
+            catch
+            {
+                _sttVadFailed = true;
+                _sttVad = null;
+                return null;
             }
         }
 
@@ -574,6 +656,9 @@ namespace VRCX
                     }
 
                     _sttState = "listening";
+                    try { _sttVad?.Dispose(); } catch { }
+                    _sttVad = null;
+                    SttEnsureVad();
                 }
                 catch (Exception e)
                 {
@@ -650,10 +735,12 @@ namespace VRCX
                 var count = bytes / 2;
                 if (count == 0) return;
                 double sum = 0;
+                var chunk = new float[count];
                 for (var i = 0; i < count; i++)
                 {
                     var s = BitConverter.ToInt16(buffer, i * 2) / 32768f;
                     _sttSamples.Add(s);
+                    chunk[i] = s;
                     sum += s * s;
                 }
 
@@ -671,7 +758,18 @@ namespace VRCX
                 var start = Math.Max(0.0035, _sttFloor * factor);
                 var end = start * 0.6; // a lower bar to stay in speech, so soft word endings are not cut
 
-                var inSpeech = _sttHeardSpeech ? rms > end : rms > start;
+                bool inSpeech;
+                var vad = SttGetVad();
+                if (vad != null)
+                {
+                    vad.AcceptWaveform(chunk);
+                    while (!vad.IsEmpty()) vad.Pop(); // only the live "is someone speaking" state is used
+                    inSpeech = vad.IsSpeechDetected();
+                }
+                else
+                {
+                    inSpeech = _sttHeardSpeech ? rms > end : rms > start;
+                }
                 if (inSpeech)
                 {
                     _sttSpeechSeconds += seconds;

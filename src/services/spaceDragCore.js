@@ -11,7 +11,9 @@ export const defaultDragSettings = () => ({
     multiplier: 1,
     allowVertical: true,
     comfort: false,
-    keepBase: true
+    keepBase: true,
+    // a drag starts only after a double press of the grab button (off unless you turn it on)
+    doubleGrab: false
 });
 
 const num = (v, fallback) => {
@@ -29,7 +31,8 @@ export function sanitizeDragSettings(input) {
         multiplier: Math.min(hi, Math.max(lo, num(s.multiplier, d.multiplier))),
         allowVertical: s.allowVertical === undefined ? d.allowVertical : s.allowVertical === true,
         comfort: s.comfort === true,
-        keepBase: s.keepBase === undefined ? d.keepBase : s.keepBase === true
+        keepBase: s.keepBase === undefined ? d.keepBase : s.keepBase === true,
+        doubleGrab: s.doubleGrab === true
     };
 }
 

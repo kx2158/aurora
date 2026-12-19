@@ -15,6 +15,36 @@ namespace AuroraSpaceDrag;
 ///
 /// With k = 1 the hand's standing position is exactly where it was at the grab, whatever R is.
 /// </summary>
+/// <summary>
+/// The "double click to grab" gate for one hand. Feed it the raw button state on every poll: it reports true only
+/// for a press that came shortly after an earlier press that was already let go, and keeps reporting true until
+/// that second press is released. A single press never passes.
+/// </summary>
+public sealed class DoubleGrabGate
+{
+    public const double WindowSeconds = 0.45;
+    private bool _wasDown;
+    private bool _armed;
+    private double _lastPress = double.NegativeInfinity;
+
+    public bool Update(bool down, double nowSeconds)
+    {
+        if (down && !_wasDown)
+        {
+            // a new press: it counts as the second one when the first was let go a moment ago
+            _armed = nowSeconds - _lastPress <= WindowSeconds;
+            _lastPress = nowSeconds;
+        }
+        else if (!down)
+        {
+            _armed = false;
+        }
+
+        _wasDown = down;
+        return down && _armed;
+    }
+}
+
 public static class DragMath
 {
     /// <summary>The play space offset to use while a hand is held.</summary>

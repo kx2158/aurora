@@ -94,7 +94,7 @@ public partial class AppApi
         {
             if (JsonNode.Parse(json) is JsonObject incoming)
             {
-                foreach (var key in new[] { "enabled", "hand", "multiplier", "allowVertical", "comfort", "keepBase" })
+                foreach (var key in new[] { "enabled", "hand", "multiplier", "allowVertical", "comfort", "keepBase", "doubleGrab" })
                     if (incoming[key] != null) saved[key] = incoming[key].DeepClone();
                 WriteSpaceDragSettings(saved);
             }

@@ -55,6 +55,12 @@
                 <span class="a-switch-track"><span class="a-switch-knob"></span></span>
                 <span class="flex-1">{{ t('view.space_drag.comfort') }}</span>
             </label>
+            <label class="a-switch">
+                <input type="checkbox" :checked="dragSettings.doubleGrab" @change="(e) => updateDragSettings({ doubleGrab: e.target.checked })" />
+                <span class="a-switch-track"><span class="a-switch-knob"></span></span>
+                <span class="flex-1">{{ t('view.space_drag.double_grab') }}</span>
+            </label>
+            <p v-if="dragSettings.doubleGrab" class="a-note drag-hint">{{ t('view.space_drag.double_grab_hint') }}</p>
 
             <div class="drag-section">
                 <h3 class="drag-sub">{{ t('view.space_drag.base_title') }}</h3>

@@ -175,6 +175,8 @@ internal static class Program
         var settings = DragSettings.Load(_settingsPath);
         var settingsStamp = File.Exists(_settingsPath) ? File.GetLastWriteTimeUtc(_settingsPath) : DateTime.MinValue;
         var nextSettingsCheck = DateTime.MinValue;
+        var gateLeft = new DoubleGrabGate();
+        var gateRight = new DoubleGrabGate();
         var seenReset = settings.ResetCounter;
         var seenSetBase = settings.SetBaseCounter;
         var seenClearBase = settings.ClearBaseCounter;
@@ -410,6 +412,16 @@ internal static class Program
                     left = l.bActive && l.bState;
                     right = r.bActive && r.bState;
                 }
+            }
+
+            // optional: a drag starts only after a double press of the grab button (press, let go, press again and hold)
+            var clock = (now - DateTime.UnixEpoch).TotalSeconds;
+            var gatedLeft = gateLeft.Update(left, clock);
+            var gatedRight = gateRight.Update(right, clock);
+            if (settings.DoubleGrab)
+            {
+                left = gatedLeft;
+                right = gatedRight;
             }
 
             status.Bound = now < boundUntil;

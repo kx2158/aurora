@@ -12,6 +12,12 @@ describe('space drag settings', () => {
         expect(sanitizeDragSettings({ multiplier: 0 }).multiplier).toBe(DRAG_LIMITS.multiplier[0]);
         expect(sanitizeDragSettings({ multiplier: NaN }).multiplier).toBe(1);
     });
+    it('double press to grab is off unless it is turned on', () => {
+        expect(defaultDragSettings().doubleGrab).toBe(false);
+        expect(sanitizeDragSettings({}).doubleGrab).toBe(false);
+        expect(sanitizeDragSettings({ doubleGrab: 'yes' }).doubleGrab).toBe(false);
+        expect(sanitizeDragSettings({ doubleGrab: true }).doubleGrab).toBe(true);
+    });
     it('keeps valid values', () => {
         const s = sanitizeDragSettings({ enabled: true, hand: 'left', multiplier: 2.5, allowVertical: false, comfort: true });
         expect(s).toEqual({ ...defaultDragSettings(), enabled: true, hand: 'left', multiplier: 2.5, allowVertical: false, comfort: true });

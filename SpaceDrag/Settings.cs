@@ -23,6 +23,8 @@ public sealed class DragSettings
     [JsonPropertyName("comfort")] public bool Comfort { get; set; } = false;
     /// <summary>When on and a base position is saved, a reset (and SteamVR resetting the play space) goes back to the base.</summary>
     [JsonPropertyName("keepBase")] public bool KeepBase { get; set; } = true;
+    /// <summary>When on, a drag starts only after a double press of the grab button: press, let go, press again and hold. Off by default.</summary>
+    [JsonPropertyName("doubleGrab")] public bool DoubleGrab { get; set; } = false;
     /// <summary>Each increase saves the current play space position as the base.</summary>
     [JsonPropertyName("setBaseCounter")] public int SetBaseCounter { get; set; } = 0;
     /// <summary>Each increase forgets the saved base.</summary>
@@ -44,6 +46,7 @@ public sealed class DragSettings
             AllowVertical = AllowVertical,
             Comfort = Comfort,
             KeepBase = KeepBase,
+            DoubleGrab = DoubleGrab,
             SetBaseCounter = SetBaseCounter,
             ClearBaseCounter = ClearBaseCounter,
             ResetCounter = ResetCounter

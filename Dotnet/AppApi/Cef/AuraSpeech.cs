@@ -30,7 +30,7 @@ namespace VRCX
         // Silero (a small neural voice detector, run through sherpa-onnx) tells speech from noise, music and clicks far better
         // than a loudness bar. It is one small file (about 2 MB) fetched once; without it the loudness detector is used.
         private const string SttVadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx";
-        private static bool _sttUseSilero = true;
+        private static bool _sttUseSilero = false;
         private static bool _sttVadFailed;
         private static bool _sttVadDownloading;
         private static bool _sttVadWarming;

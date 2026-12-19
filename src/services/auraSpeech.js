@@ -28,7 +28,7 @@ export const sttSensitivity = ref('normal');
 /** How long spoken lines stay up, as a multiplier of the automatic time (0.5 = half as long). */
 export const sttHoldScale = ref(1);
 /** Tells speech from noise with Silero, a small neural voice detector (falls back to a loudness bar without it). */
-export const sttSilero = ref(true);
+export const sttSilero = ref(false);
 /** The pause that ends a sentence, in seconds. Shorter is quicker but may cut you off. */
 export const sttPause = ref(0.7);
 /** Shows VRChat's typing bubble while you speak and while the sentence is being read. */
@@ -54,7 +54,7 @@ export async function initSpeech() {
             sttTyping.value = await configRepository.getBool('Aura_sttTyping', true);
             sttFillers.value = await configRepository.getBool('Aura_sttFillers', true);
             sttPause.value = Math.min(1.5, Math.max(0.1, Number(await configRepository.getString('Aura_sttPause', '0.7')) || 0.7));
-            sttSilero.value = await configRepository.getBool('Neon_sttSilero', true);
+            sttSilero.value = await configRepository.getBool('Neon_sttSilero', false);
             sttHoldScale.value = Math.min(3, Math.max(0.3, Number(await configRepository.getString('Aura_sttHoldScale', '1')) || 1));
         } catch {
             // keep the default

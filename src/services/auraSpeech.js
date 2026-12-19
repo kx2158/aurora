@@ -22,9 +22,9 @@ export const sttBoost = ref(false);
 /** How the microphone is read: 'rust' (the capture helper, at the device's own sample rate) or 'builtin' (Windows legacy capture). */
 export const sttCapture = ref('rust');
 /** 'ultra' (Moondream's retrained v3), 'v3' or 'v2' (English only). */
-export const sttModelId = ref('v2');
+export const sttModelId = ref('ultra');
 /** How easily speech is picked up: 'low', 'normal' or 'high'. */
-export const sttSensitivity = ref('high');
+export const sttSensitivity = ref('normal');
 /** How long spoken lines stay up, as a multiplier of the automatic time (0.5 = half as long). */
 export const sttHoldScale = ref(1);
 /** Tells speech from noise with Silero, a small neural voice detector (falls back to a loudness bar without it). */
@@ -49,8 +49,8 @@ export async function initSpeech() {
             sttDevice.value = await configRepository.getString('Aura_sttDevice', '');
             sttBoost.value = await configRepository.getBool('Aura_sttBoost', false);
             sttCapture.value = (await configRepository.getString('Aura_sttCapture', 'rust')) === 'builtin' ? 'builtin' : 'rust';
-            sttModelId.value = await configRepository.getString('Aura_sttModel', 'v2');
-            sttSensitivity.value = await configRepository.getString('Aura_sttSensitivity', 'high');
+            sttModelId.value = await configRepository.getString('Aura_sttModel', 'ultra');
+            sttSensitivity.value = await configRepository.getString('Aura_sttSensitivity', 'normal');
             sttTyping.value = await configRepository.getBool('Aura_sttTyping', true);
             sttFillers.value = await configRepository.getBool('Aura_sttFillers', true);
             sttPause.value = Math.min(1.5, Math.max(0.1, Number(await configRepository.getString('Aura_sttPause', '0.7')) || 0.7));

@@ -21,10 +21,10 @@ namespace VRCX
     {
         // "ultra" is Moondream's further trained v3 (same 25 languages, fewer mistakes); "v3" understands 25 languages and picks the language by itself; "v2" is English only and often more accurate
         // for English with an accent, because it never mistakes the language
-        private static string _sttModelId = "v2";
+        private static string _sttModelId = "ultra";
         private static string SttModelName => _sttModelId == "v2" ? "parakeet-tdt-0.6b-v2-int8" : _sttModelId == "v3" ? "parakeet-tdt-0.6b-v3-int8" : "parakeet-tdt-0.6b-ultra-int8";
         private static string SttModelBase => "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-" + SttModelName + "/resolve/main/";
-        private static string _sttSensitivity = "high"; // low, normal, high
+        private static string _sttSensitivity = "normal"; // low, normal, high
         private static double _sttFloor = 0.003;
 
         // Silero (a small neural voice detector, run through sherpa-onnx) tells speech from noise, music and clicks far better
@@ -87,7 +87,7 @@ namespace VRCX
                     ["downloading"] = _sttDownloading,
                     ["progress"] = Math.Round(_sttProgress, 1),
                     ["state"] = _sttState == "idle" && _sttDecoding > 0 ? "transcribing" : _sttState,
-                    ["speaking"] = _sttState == "listening" && (_sttHeardSpeech || _sttSpeechSeconds > 0),
+                    ["speaking"] = _sttState == "listening" && _sttHeardSpeech && _sttSpeechSeconds >= 0.25,
                     ["decoding"] = _sttDecoding,
                     ["error"] = _sttError,
                     ["resultId"] = _sttResultId,

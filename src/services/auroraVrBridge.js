@@ -16,6 +16,7 @@ import {
     setMm,
     toggleMicMute,
     toggleMusicMic,
+    toggleMusicMute,
     VOICE_EFFECTS
 } from './auroraMusicMic';
 import { addTimer, alarms, removeAlarm, stopRinging } from './auroraAlarms';
@@ -155,6 +156,9 @@ export function deskCommand(command, value) {
         case 'mmMute':
             toggleMicMute();
             break;
+        case 'mmMusic':
+            toggleMusicMute();
+            break;
         case 'mmSet': {
             try {
                 const { key, value: num } = JSON.parse(v);
@@ -244,6 +248,7 @@ function pushState() {
                 mm: mm.value.running,
                 mmApp: mm.value.app,
                 mmMuted: mm.value.micMuted,
+                mmMusicMuted: mm.value.musicMuted,
                 mmVol: Math.round(mm.value.musicVol * 100),
                 watchAlert: hereState().alert,
                 height: height.value,
@@ -322,6 +327,9 @@ export function neonCommand(command) {
             break;
         case 'mmMute':
             toggleMicMute();
+            break;
+        case 'mmMusic':
+            toggleMusicMute();
             break;
         case 'mmSource':
             nextMusicSource();

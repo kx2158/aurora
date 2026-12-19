@@ -22,6 +22,8 @@ export const mm = ref({
     voiceAmount: 0.5,
     voicePitch: 0,
     micMuted: false,
+    // the music is silenced in the mix; the microphone and the output keep running
+    musicMuted: false,
     autoStart: true,
     latency: 30,
     error: '',
@@ -66,7 +68,7 @@ export async function refreshAudioLists() {
 }
 
 function sendVolumes() {
-    AppApi.NeonMusicMicVolume(mm.value.musicVol, mm.value.micMuted ? 0 : mm.value.micVol);
+    AppApi.NeonMusicMicVolume(mm.value.musicMuted ? 0 : mm.value.musicVol, mm.value.micMuted ? 0 : mm.value.micVol);
 }
 
 function sendBass() {
@@ -96,6 +98,16 @@ export function toggleMicMute() {
     }
 }
 
+/** Silences only the music in the mix. Your microphone and the output keep running. Starts the mix first if it is off. */
+export function toggleMusicMute() {
+    if (!mm.value.running) {
+        mm.value.musicMuted = false;
+        return startMusicMic();
+    }
+    mm.value.musicMuted = !mm.value.musicMuted;
+    sendVolumes();
+}
+
 export function setMm(key, value) {
     mm.value[key] = value;
     save();
@@ -121,7 +133,7 @@ export async function startMusicMic() {
             app: m.app,
             mic: m.mic,
             out: m.out,
-            musicVol: m.musicVol,
+            musicVol: m.musicMuted ? 0 : m.musicVol,
             micVol: m.micMuted ? 0 : m.micVol,
             musicBass: m.musicBass,
             micBass: m.micBass,

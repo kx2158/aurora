@@ -1647,7 +1647,7 @@
     // Neon in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
+    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmMusicMuted: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1809,6 +1809,7 @@
             tab: 'main',
             buttons: [
                 { cmd: 'mmToggle', icon: 'power', label: 'Mic mix', state: onOffWord(neonState.mm), on: neonState.mm },
+                { cmd: 'mmMusic', icon: 'music', label: 'Music', state: onOffWord(neonState.mm && !neonState.mmMusicMuted), on: neonState.mm && !neonState.mmMusicMuted },
                 { cmd: 'mmMute', icon: neonState.mmMuted ? 'mute' : 'mic', label: 'Mute', state: onOffWord(neonState.mmMuted), on: neonState.mmMuted, warn: neonState.mmMuted },
                 { cmd: 'mmSource', icon: 'refresh', label: 'Music from', state: neonState.mmApp ? neonState.mmApp.slice(0, 12) : 'None' },
                 { cmd: 'mmDown', icon: 'minus', label: 'Music' },
@@ -1893,7 +1894,7 @@
         return {
             stt: mk('stt', 'mic', 'Speech', neonState.stt === 'listening'),
             mute: mk('mmMute', neonState.mmMuted ? 'mute' : 'mic', 'Mute', neonState.mmMuted, neonState.mmMuted),
-            music: mk('mmToggle', 'music', 'Music mic', neonState.mm),
+            music: mk('mmMusic', 'music', 'Music', neonState.mm && !neonState.mmMusicMuted),
             chat: mk('chatbox', 'chat', 'Chatbox', neonState.chatbox),
             req: mk('requests', 'heart', 'Req. HUD', neonState.requestsOn),
             afk: mk('afk', 'moon', 'AFK', neonState.afk),
@@ -1944,7 +1945,7 @@
             micWord:
                 neonState.vrcMute >= 0
                     ? (neonState.vrcMute === 1 ? 'muted' : neonState.vrcVoice >= 200 ? 'talking' : 'mic open') +
-                      (neonState.mm && !neonState.mmMuted ? ' + music' : '')
+                      (neonState.mm && !neonState.mmMusicMuted ? ' + music' : '')
                     : neonState.mm
                       ? neonState.mmMuted
                           ? 'muted'

@@ -34,7 +34,7 @@
         const items = [
             item('stt', 'mic', 'Speech', false),
             item('mmMute', 'mic', 'Mute', false),
-            item('mmToggle', 'music', 'Music mic', true),
+            item('mmMusic', 'music', 'Music', true),
             item('chatbox', 'chat', 'Chatbox', true),
             item('afk', 'moon', 'AFK', false)
         ];

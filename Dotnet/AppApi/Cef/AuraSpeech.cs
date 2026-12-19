@@ -33,6 +33,7 @@ namespace VRCX
         private static bool _sttUseSilero = true;
         private static bool _sttVadFailed;
         private static bool _sttVadDownloading;
+        private static bool _sttVadWarming;
         private static VoiceActivityDetector _sttVad;
         private static string _sttVadLevel = "";
         private static string SttVadPath() => Path.Join(Program.AppDataDirectory, "stt", "silero_vad.onnx");
@@ -241,12 +242,12 @@ namespace VRCX
             }
         }
 
-        /// <summary>How long a pause ends a sentence, in seconds (0.25 to 1.5). Shorter is quicker but may cut you off.</summary>
+        /// <summary>How long a pause ends a sentence, in seconds (0.1 to 1.5). Shorter is quicker but may cut you off.</summary>
         public void SttSetPause(double seconds)
         {
             lock (SttLock)
             {
-                _sttPause = Math.Clamp(seconds, 0.25, 1.5);
+                _sttPause = Math.Clamp(seconds, 0.1, 1.5);
             }
         }
 
@@ -271,6 +272,7 @@ namespace VRCX
                     try { _sttVad?.Dispose(); } catch { }
                     _sttVad = null;
                 }
+                else SttWarmVad();
             }
         }
 
@@ -289,6 +291,7 @@ namespace VRCX
                     response.EnsureSuccessStatusCode();
                     await File.WriteAllBytesAsync(part, await response.Content.ReadAsByteArrayAsync());
                     File.Move(part, target, true);
+                    SttWarmVad();
                 }
                 catch
                 {
@@ -305,29 +308,48 @@ namespace VRCX
         private static VoiceActivityDetector SttGetVad()
         {
             if (!_sttUseSilero || _sttVadFailed) return null;
-            var path = SttVadPath();
-            if (!File.Exists(path)) return null;
             if (_sttVad != null && _sttVadLevel == _sttSensitivity) return _sttVad;
-            try
+            // loading it takes a moment: never on the audio thread, the loudness detector covers until it is ready
+            SttWarmVad();
+            return null;
+        }
+
+        private static void SttWarmVad()
+        {
+            if (!_sttUseSilero || _sttVadFailed || _sttVadWarming) return;
+            var path = SttVadPath();
+            if (!File.Exists(path)) return;
+            _sttVadWarming = true;
+            var level = _sttSensitivity;
+            Task.Run(() =>
             {
-                try { _sttVad?.Dispose(); } catch { }
-                var config = new VadModelConfig();
-                config.SileroVad.Model = path;
-                config.SileroVad.Threshold = _sttSensitivity == "low" ? 0.65f : _sttSensitivity == "normal" ? 0.5f : 0.35f;
-                config.SileroVad.MinSilenceDuration = 0.1f;
-                config.SileroVad.MinSpeechDuration = 0.05f;
-                config.SileroVad.WindowSize = 512;
-                config.SampleRate = SttRate;
-                _sttVad = new VoiceActivityDetector(config, 30f);
-                _sttVadLevel = _sttSensitivity;
-                return _sttVad;
-            }
-            catch
-            {
-                _sttVadFailed = true;
-                _sttVad = null;
-                return null;
-            }
+                try
+                {
+                    var config = new VadModelConfig();
+                    config.SileroVad.Model = path;
+                    config.SileroVad.Threshold = level == "low" ? 0.65f : level == "normal" ? 0.5f : 0.35f;
+                    config.SileroVad.MinSilenceDuration = 0.1f;
+                    config.SileroVad.MinSpeechDuration = 0.05f;
+                    config.SileroVad.WindowSize = 512;
+                    config.SampleRate = SttRate;
+                    var made = new VoiceActivityDetector(config, 30f);
+                    lock (SttLock)
+                    {
+                        var old = _sttVad;
+                        _sttVad = made;
+                        _sttVadLevel = level;
+                        try { old?.Dispose(); } catch { }
+                    }
+                }
+                catch
+                {
+                    _sttVadFailed = true;
+                }
+                finally
+                {
+                    _sttVadWarming = false;
+                }
+            });
         }
 
         /// <summary>Turns the dialogue boost on or off (it evens out quiet speech before it is recognised).</summary>
@@ -656,9 +678,8 @@ namespace VRCX
                     }
 
                     _sttState = "listening";
-                    try { _sttVad?.Dispose(); } catch { }
-                    _sttVad = null;
                     SttEnsureVad();
+                    SttWarmVad();
                 }
                 catch (Exception e)
                 {

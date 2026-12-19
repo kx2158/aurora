@@ -70,7 +70,7 @@
                     <span class="a-note">{{ t('view.speech.pause', { n: Math.round(sttPause * 1000) }) }}</span>
                     <input
                         type="range"
-                        min="0.25"
+                        min="0.1"
                         max="1.5"
                         step="0.05"
                         :value="sttPause"

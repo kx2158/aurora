@@ -53,7 +53,7 @@ export async function initSpeech() {
             sttSensitivity.value = await configRepository.getString('Aura_sttSensitivity', 'high');
             sttTyping.value = await configRepository.getBool('Aura_sttTyping', true);
             sttFillers.value = await configRepository.getBool('Aura_sttFillers', true);
-            sttPause.value = Math.min(1.5, Math.max(0.25, Number(await configRepository.getString('Aura_sttPause', '0.7')) || 0.7));
+            sttPause.value = Math.min(1.5, Math.max(0.1, Number(await configRepository.getString('Aura_sttPause', '0.7')) || 0.7));
             sttSilero.value = await configRepository.getBool('Neon_sttSilero', true);
             sttHoldScale.value = Math.min(3, Math.max(0.3, Number(await configRepository.getString('Aura_sttHoldScale', '1')) || 1));
         } catch {
@@ -86,7 +86,7 @@ export async function setSttDevice(name) {
 }
 
 export async function setSttPause(v) {
-    sttPause.value = Math.min(1.5, Math.max(0.25, Number(v) || 0.7));
+    sttPause.value = Math.min(1.5, Math.max(0.1, Number(v) || 0.7));
     configRepository.setString('Aura_sttPause', String(sttPause.value));
     await api('SttSetPause')?.(sttPause.value);
 }

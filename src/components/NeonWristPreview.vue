@@ -58,6 +58,7 @@
                 hist.map((v, i) => `${((i * width) / (hist.length - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`).join(' '),
             micLive: true,
             micWord: 'live',
+            micTone: '#4fe3a0',
             req: 2,
             song: 'Now playing',
             playing: true,

@@ -1940,6 +1940,7 @@
                 hist.map((v, i) => `${((i * width) / (hist.length - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`).join(' '),
             // VRChat's real mic (OSC) when it reports one, otherwise the music mic; the music mix is added when it is on
             micLive: neonState.vrcMute >= 0 ? neonState.vrcMute === 0 : neonState.mm && !neonState.mmMuted,
+            micTone: (neonState.vrcMute >= 0 ? neonState.vrcMute === 0 : neonState.mm && !neonState.mmMuted) ? '#4fe3a0' : '#ff6b6b',
             micWord:
                 neonState.vrcMute >= 0
                     ? (neonState.vrcMute === 1 ? 'muted' : neonState.vrcVoice >= 200 ? 'talking' : 'mic open') +

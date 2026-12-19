@@ -1,0 +1,158 @@
+[navigated] http://localhost:9000/preview.html
+[navigated] http://localhost:9000/preview.html#/
+[navigated] http://localhost:9000/preview.html#/login?redirect=/now
+[warning] [preview sql] duplicate column name: group_name ALTER TABLE gamelog_location ADD group_name TEXT DEFAULT ''
+[warning] [preview sql] no such column: "groupName" ALTER TABLE gamelog_location DROP COLUMN groupName
+[pageerror] Cannot read properties of undefined (reading 'updated_at')
+[navigated] http://localhost:9000/preview.html#/now
+[navigated] http://localhost:9000/preview.html#/now
+[navigated] http://localhost:9000/preview.html#/home
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_c:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[error] getInstanceName failed location wrld_a:1001~private TypeError: Cannot read properties of null (reading 'displayName')
+    at Proxy.ae (http://localhost:9000/assets/plugins-DOLvp0_c.js:307:45265)
+    at async f (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:278414)
+[pageerror] e.json.instances is not iterable
+--- after home: http://localhost:9000/preview.html#/home
+[navigated] http://localhost:9000/preview.html#/now
+[navigated] http://localhost:9000/preview.html#/now
+[error] TypeError: n is not iterable
+    at vIe.getAll (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:393053)
+    at async http://localhost:9000/assets/plugins-DOLvp0_c.js:306:409251
+    at async GIe (http://localhost:9000/assets/plugins-DOLvp0_c.js:306:409209)
+    at async WIe (http://localh
+--- after now: http://localhost:9000/preview.html#/now
+[navigated] http://localhost:9000/preview.html#/log
+[navigated] http://localhost:9000/preview.html#/log
+[navigated] http://localhost:9000/preview.html#/feed
+--- after log: http://localhost:9000/preview.html#/feed
+[navigated] http://localhost:9000/preview.html#/people
+[navigated] http://localhost:9000/preview.html#/people
+--- after circle: http://localhost:9000/preview.html#/people
+[navigated] http://localhost:9000/preview.html#/friends-manager
+[navigated] http://localhost:9000/preview.html#/friends-manager
+--- after friends-mgr: http://localhost:9000/preview.html#/friends-manager
+[navigated] http://localhost:9000/preview.html#/mic
+[navigated] http://localhost:9000/preview.html#/mic
+--- after mic: http://localhost:9000/preview.html#/mic
+[navigated] http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/insights
+--- after insights: http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/automations
+[navigated] http://localhost:9000/preview.html#/automations
+--- after automations: http://localhost:9000/preview.html#/automations
+[navigated] http://localhost:9000/preview.html#/chatbox
+[navigated] http://localhost:9000/preview.html#/chatbox
+--- after chatbox: http://localhost:9000/preview.html#/chatbox
+[navigated] http://localhost:9000/preview.html#/feed
+[navigated] http://localhost:9000/preview.html#/feed
+--- after feed: http://localhost:9000/preview.html#/feed
+[navigated] http://localhost:9000/preview.html#/friends-locations
+[navigated] http://localhost:9000/preview.html#/friends-locations
+--- after friends: http://localhost:9000/preview.html#/friends-locations
+[navigated] http://localhost:9000/preview.html#/social/friend-list
+[navigated] http://localhost:9000/preview.html#/social/friend-list
+--- after friend-list: http://localhost:9000/preview.html#/social/friend-list
+[navigated] http://localhost:9000/preview.html#/game-log
+[navigated] http://localhost:9000/preview.html#/game-log
+--- after game-log: http://localhost:9000/preview.html#/game-log
+[navigated] http://localhost:9000/preview.html#/tools
+[navigated] http://localhost:9000/preview.html#/tools
+--- after tools: http://localhost:9000/preview.html#/tools
+[navigated] http://localhost:9000/preview.html#/settings
+[navigated] http://localhost:9000/preview.html#/settings
+--- after settings: http://localhost:9000/preview.html#/settings
+[navigated] http://localhost:9000/preview.html#/automations
+[navigated] http://localhost:9000/preview.html#/automations
+[navigated] http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/mic
+[navigated] http://localhost:9000/preview.html#/mic
+[pageerror] Cannot read properties of undefined (reading 'filter')
+[navigated] http://localhost:9000/preview.html#/chatbox
+[navigated] http://localhost:9000/preview.html#/chatbox
+[navigated] http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/home
+[navigated] http://localhost:9000/preview.html#/home
+[navigated] http://localhost:9000/preview.html#/tools
+[navigated] http://localhost:9000/preview.html#/tools
+[navigated] http://localhost:9000/preview.html#/charts/mutual
+[navigated] http://localhost:9000/preview.html#/charts/mutual
+[warning] [.WebGL-0x163405cc2c00] GL_INVALID_OPERATION: glDrawArraysInstanced: Active draw buffers with missing fragment shader outputs.
+[network diag] {"appChildren":2,"canvases":2,"webgl":true,"text":"neon\nOverview\nSocial\nFeed\nFriends\nNotifications\nAll friends\nFriend history\nFavorites\nBlocked & muted\nSaved worlds\nPeople search\nCalendar\nGroup Invites\nBlocked Groups\nHistory\nGame log\nCalendar\nThis ins"}
+[vr pageerror] Cannot read properties of null (reading 'forEach')
+[pageerror] Cannot read properties of undefined (reading 'updated_at')
+[navigated] http://localhost:9000/preview.html#/stickers
+[navigated] http://localhost:9000/preview.html#/stickers
+[stickers] no preview

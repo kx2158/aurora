@@ -65,6 +65,16 @@
             hz: 90,
             tone: '#4fe3a0',
             bars: hist,
+            fpsLow: false,
+            segs4: (width, top, bottom) => {
+                const n = hist.length;
+                const pt = (v, i) => `${((i * width) / (n - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`;
+                return [0, 1, 2, 3].map((q) => {
+                    const from = Math.floor((q * (n - 1)) / 4);
+                    const to = Math.floor(((q + 1) * (n - 1)) / 4);
+                    return hist.slice(from, to + 1).map((v, k) => pt(v, from + k)).join(' ');
+                });
+            },
             segs: 20,
             line: (width, top, bottom) =>
                 hist.map((v, i) => `${((i * width) / (hist.length - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`).join(' '),

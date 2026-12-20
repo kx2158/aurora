@@ -73,6 +73,7 @@ namespace VRCX
         private DateTime _nextFpsPush = DateTime.MinValue;
 
         private const int HMD_HEIGHT = 1024;
+        private const float SLOT_INSET = 6f; // texels trimmed off every side of a 512 slot
         private const int WRIST_SIZE = 512;
         private const int DASH_SIZE = 1024; // Neon dashboard panel sits to the right of the HMD/wrist column
         private const int TOTAL_WIDTH = 1024 + DASH_SIZE;
@@ -893,12 +894,13 @@ namespace VRCX
                     err = overlay.SetOverlayTexture(overlayHandle, ref texture);
                 }
 
+                // every overlay is cut a few texels inside its slot (SLOT_INSET), so the edge of the next slot never bleeds in as a line
                 var bounds = new VRTextureBounds_t
                 {
-                    uMin = 0f,
-                    uMax = (float)(COLUMN_WIDTH / 2) / TOTAL_WIDTH,
-                    vMin = 0f,
-                    vMax = (float)WRIST_SIZE / TOTAL_HEIGHT
+                    uMin = SLOT_INSET / TOTAL_WIDTH,
+                    uMax = ((COLUMN_WIDTH / 2) - SLOT_INSET) / (float)TOTAL_WIDTH,
+                    vMin = SLOT_INSET / TOTAL_HEIGHT,
+                    vMax = (WRIST_SIZE - SLOT_INSET) / (float)TOTAL_HEIGHT
                 };
                 overlay.SetOverlayTextureBounds(overlayHandle, ref bounds);
 
@@ -986,10 +988,10 @@ namespace VRCX
                     overlay.SetOverlayAlpha(handle, 1f);
                     var b = new VRTextureBounds_t
                     {
-                        uMin = (float)slotX / TOTAL_WIDTH,
-                        uMax = (float)(slotX + 512) / TOTAL_WIDTH,
-                        vMin = (float)slotY / TOTAL_HEIGHT,
-                        vMax = (float)(slotY + 512) / TOTAL_HEIGHT
+                        uMin = (slotX + SLOT_INSET) / (float)TOTAL_WIDTH,
+                        uMax = (slotX + 512 - SLOT_INSET) / (float)TOTAL_WIDTH,
+                        vMin = (slotY + SLOT_INSET) / (float)TOTAL_HEIGHT,
+                        vMax = (slotY + 512 - SLOT_INSET) / (float)TOTAL_HEIGHT
                     };
                     overlay.SetOverlayTextureBounds(handle, ref b);
                 }
@@ -1156,10 +1158,10 @@ namespace VRCX
                     overlay.SetOverlayInputMethod(_watchHandle, VROverlayInputMethod.None);
                     var b = new VRTextureBounds_t
                     {
-                        uMin = 1024f / TOTAL_WIDTH,
-                        uMax = 1536f / TOTAL_WIDTH,
-                        vMin = 1024f / TOTAL_HEIGHT,
-                        vMax = 1536f / TOTAL_HEIGHT
+                        uMin = (1024f + SLOT_INSET) / TOTAL_WIDTH,
+                        uMax = (1536f - SLOT_INSET) / TOTAL_WIDTH,
+                        vMin = (1024f + SLOT_INSET) / TOTAL_HEIGHT,
+                        vMax = (1536f - SLOT_INSET) / TOTAL_HEIGHT
                     };
                     overlay.SetOverlayTextureBounds(_watchHandle, ref b);
                 }

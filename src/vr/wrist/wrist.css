@@ -949,35 +949,78 @@ html.vr-rainbow .nw-aurora-shell::before {
     50% { text-shadow: 0 0 14px var(--aur2, #ff2bd6), 0 0 32px var(--aur3, #7b5cff), 0 0 52px var(--aur4, #3dff9a); }
     100% { text-shadow: 0 0 10px var(--aur3, #7b5cff), 0 0 26px var(--aur4, #3dff9a), 0 0 44px var(--aur1, #19f5ff); }
 }
-@keyframes nw-star-a {
-    0%, 100% { opacity: 0; transform: scale(0.5); }
-    35%, 65% { opacity: 1; transform: scale(1.15); }
+@keyframes nw-glitter-a {
+    0% { opacity: 0.15; }
+    25% { opacity: 1; }
+    50% { opacity: 0.35; }
+    75% { opacity: 0.9; }
+    100% { opacity: 0.15; }
 }
 .nw-root .nw-fpsnum.good {
     color: #ffffff;
     animation: nw-fps-twinkle 1.6s steps(8) infinite;
 }
+/* glitter: lots of tiny specks around the number, two sets that twinkle out of step */
 .nw-root .nw-fpsnum.good::before,
 .nw-root .nw-fpsnum.good::after {
-    content: '\2726';
+    content: '';
     position: absolute;
-    font-size: 22px;
-    line-height: 1;
-    color: var(--aur1, #19f5ff);
-    text-shadow: 0 0 8px var(--aur1, #19f5ff);
+    left: -34px;
+    right: -34px;
+    top: -18px;
+    bottom: -18px;
     pointer-events: none;
-    animation: nw-star-a 1.2s steps(6) infinite;
+    background-repeat: no-repeat;
+    animation: nw-glitter-a 0.9s steps(4) infinite;
 }
 .nw-root .nw-fpsnum.good::before {
-    left: -26px;
-    top: 4px;
+    background-image: radial-gradient(circle at 43% 21%, #fff 0, #fff 2px, transparent 3px),
+        radial-gradient(circle at 85% 8%, var(--aur1, #19f5ff) 0, var(--aur1, #19f5ff) 1px, transparent 2px),
+        radial-gradient(circle at 70% 14%, #fff 0, #fff 1.5px, transparent 2.5px),
+        radial-gradient(circle at 76% 9%, var(--aur2, #ff2bd6) 0, var(--aur2, #ff2bd6) 1.2px, transparent 2.2px),
+        radial-gradient(circle at 6% 13%, #fff 0, #fff 2px, transparent 3px),
+        radial-gradient(circle at 55% 10%, var(--aur1, #19f5ff) 0, var(--aur1, #19f5ff) 1.2px, transparent 2.2px),
+        radial-gradient(circle at 13% 72%, #fff 0, #fff 2px, transparent 3px),
+        radial-gradient(circle at 9% 74%, var(--aur2, #ff2bd6) 0, var(--aur2, #ff2bd6) 1px, transparent 2px),
+        radial-gradient(circle at 30% 82%, #fff 0, #fff 1px, transparent 2px),
+        radial-gradient(circle at 75% 76%, var(--aur1, #19f5ff) 0, var(--aur1, #19f5ff) 2px, transparent 3px),
+        radial-gradient(circle at 8% 30%, #fff 0, #fff 1px, transparent 2px),
+        radial-gradient(circle at 73% 19%, var(--aur2, #ff2bd6) 0, var(--aur2, #ff2bd6) 1.5px, transparent 2.5px),
+        radial-gradient(circle at 55% 20%, #fff 0, #fff 1px, transparent 2px),
+        radial-gradient(circle at 75% 41%, var(--aur1, #19f5ff) 0, var(--aur1, #19f5ff) 1.2px, transparent 2.2px),
+        radial-gradient(circle at 15% 76%, #fff 0, #fff 1.2px, transparent 2.2px),
+        radial-gradient(circle at 49% 14%, var(--aur2, #ff2bd6) 0, var(--aur2, #ff2bd6) 1px, transparent 2px),
+        radial-gradient(circle at 74% 9%, #fff 0, #fff 1.2px, transparent 2.2px),
+        radial-gradient(circle at 65% 89%, var(--aur1, #19f5ff) 0, var(--aur1, #19f5ff) 2px, transparent 3px),
+        radial-gradient(circle at 42% 61%, #fff 0, #fff 2px, transparent 3px),
+        radial-gradient(circle at 48% 40%, var(--aur2, #ff2bd6) 0, var(--aur2, #ff2bd6) 1.2px, transparent 2.2px),
+        radial-gradient(circle at 25% 91%, #fff 0, #fff 1.2px, transparent 2.2px),
+        radial-gradient(circle at 12% 75%, var(--aur1, #19f5ff) 0, var(--aur1, #19f5ff) 1.5px, transparent 2.5px);
 }
 .nw-root .nw-fpsnum.good::after {
-    right: -22px;
-    top: -6px;
-    color: var(--aur2, #ff2bd6);
-    text-shadow: 0 0 8px var(--aur2, #ff2bd6);
-    animation-delay: 0.6s;
+    background-image: radial-gradient(circle at 69% 65%, var(--aur3, #7b5cff) 0, var(--aur3, #7b5cff) 1.5px, transparent 2.5px),
+        radial-gradient(circle at 95% 59%, #fff 0, #fff 1.5px, transparent 2.5px),
+        radial-gradient(circle at 79% 11%, var(--aur4, #3dff9a) 0, var(--aur4, #3dff9a) 1px, transparent 2px),
+        radial-gradient(circle at 67% 55%, #fff 0, #fff 1.2px, transparent 2.2px),
+        radial-gradient(circle at 98% 45%, var(--aur3, #7b5cff) 0, var(--aur3, #7b5cff) 1.2px, transparent 2.2px),
+        radial-gradient(circle at 64% 55%, #fff 0, #fff 1px, transparent 2px),
+        radial-gradient(circle at 87% 11%, var(--aur4, #3dff9a) 0, var(--aur4, #3dff9a) 1.5px, transparent 2.5px),
+        radial-gradient(circle at 45% 90%, #fff 0, #fff 1.5px, transparent 2.5px),
+        radial-gradient(circle at 78% 65%, var(--aur3, #7b5cff) 0, var(--aur3, #7b5cff) 2px, transparent 3px),
+        radial-gradient(circle at 10% 13%, #fff 0, #fff 1.5px, transparent 2.5px),
+        radial-gradient(circle at 62% 91%, var(--aur4, #3dff9a) 0, var(--aur4, #3dff9a) 1px, transparent 2px),
+        radial-gradient(circle at 9% 95%, #fff 0, #fff 1.5px, transparent 2.5px),
+        radial-gradient(circle at 84% 75%, var(--aur3, #7b5cff) 0, var(--aur3, #7b5cff) 2px, transparent 3px),
+        radial-gradient(circle at 38% 93%, #fff 0, #fff 2px, transparent 3px),
+        radial-gradient(circle at 87% 46%, var(--aur4, #3dff9a) 0, var(--aur4, #3dff9a) 1px, transparent 2px),
+        radial-gradient(circle at 61% 47%, #fff 0, #fff 1.2px, transparent 2.2px),
+        radial-gradient(circle at 80% 16%, var(--aur3, #7b5cff) 0, var(--aur3, #7b5cff) 2px, transparent 3px),
+        radial-gradient(circle at 9% 29%, #fff 0, #fff 1.5px, transparent 2.5px),
+        radial-gradient(circle at 18% 96%, var(--aur4, #3dff9a) 0, var(--aur4, #3dff9a) 1.2px, transparent 2.2px),
+        radial-gradient(circle at 52% 52%, #fff 0, #fff 2px, transparent 3px),
+        radial-gradient(circle at 12% 23%, var(--aur3, #7b5cff) 0, var(--aur3, #7b5cff) 2px, transparent 3px),
+        radial-gradient(circle at 53% 72%, #fff 0, #fff 1.5px, transparent 2.5px);
+    animation-delay: 0.45s;
 }
 .nw-root .nw-fpsnum.low {
     color: #ff4d5e;
@@ -1014,4 +1057,33 @@ html.vr-rainbow .nw-aurora-shell::before {
 }
 .nw-hud .banner {
     background: linear-gradient(110deg, rgba(12, 13, 17, 0.9), rgba(12, 13, 17, 0.7)), conic-gradient(from 90deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
+}
+
+/* the close button: a cross drawn from two bars, so it sits exactly in the middle of the circle */
+.nw-x {
+    right: 14px;
+    top: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+    overflow: visible;
+}
+.nw-x::before,
+.nw-x::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 16px;
+    height: 2px;
+    margin: -1px 0 0 -8px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+.nw-x::after {
+    transform: rotate(-45deg);
 }

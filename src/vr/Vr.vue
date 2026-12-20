@@ -1967,6 +1967,19 @@
             tone,
             bars: hist,
             segs: Math.round((pct / 100) * 22),
+            fpsLow: fps > 0 && fps < 30,
+            // the same graph in four pieces, so each piece can have its own colour of the theme gradient
+            segs4: (width, top, bottom) => {
+                const n = hist.length;
+                const pt = (v, i) => `${((i * width) / (n - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`;
+                const out = [];
+                for (let q = 0; q < 4; q++) {
+                    const from = Math.floor((q * (n - 1)) / 4);
+                    const to = Math.floor(((q + 1) * (n - 1)) / 4);
+                    out.push(hist.slice(from, to + 1).map((v, k) => pt(v, from + k)).join(' '));
+                }
+                return out;
+            },
             line: (width, top, bottom) =>
                 hist.map((v, i) => `${((i * width) / (hist.length - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`).join(' '),
             // which mic is in use decides what counts: with Neon's music mix running, VRChat hears the mix, so Neon's own
@@ -2162,6 +2175,8 @@
 
     // every press makes the button glow for a moment (dashboard and wrist menu alike)
     function glowOne(b) {
+        // the close cross is drawn from its own ::before and ::after, so it keeps out of the glow
+        if (b.classList.contains('nw-x')) return;
         // the glow is drawn by the button's own ::before and ::after, which need a positioned button
         if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
         b.classList.remove('vr-glow');

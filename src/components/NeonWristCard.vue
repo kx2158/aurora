@@ -26,8 +26,8 @@
                 :key="'m-' + s.id"
                 type="button"
                 class="a-chip wrist-pick"
-                :class="{ on: wristStyle === s.id }"
-                @click="setWristStyle(s.id)">
+                :class="{ on: menuStyle === s.id }"
+                @click="setMenuStyle(s.id)">
                 <NeonWristPreview :variant="s.id" kind="menu" :size="150" />
                 <strong>{{ s.name }}</strong>
             </button>
@@ -91,9 +91,11 @@
         WRIST_STYLES,
         hudLayout,
         loadVrStyle,
+        menuStyle,
         pointerMode,
         rightWatch,
         setHudLayout,
+        setMenuStyle,
         setPointerMode,
         setRightWatch,
         setWristMenu,

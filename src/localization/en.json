@@ -2192,7 +2192,7 @@
             "pointer_note": "Click a button in VR and see where it lands. If it is off, try the other options one by one. The log shows the raw pointer numbers.",
             "menu_note": "Press Y on the left controller to open or close the menu, then click it with the laser of your other hand. The watch still shows while you hold the A/X button (or grip on Vive).",
             "menu_style": "Left wrist menu",
-            "menu_style_note": "What opens on your left wrist (press Y). It follows the style you pick above, the cute faces keep the glass menu."
+            "menu_style_note": "What opens on your left wrist (press Y). Picked on its own, separate from the watch above. The cute faces have no menu, so they are not listed."
         }
     },
     "dialog": {

@@ -33,10 +33,14 @@ export const HUD_LAYOUTS = [
 const K_STYLE = 'Neon_wristStyle';
 const K_HUD = 'Neon_hudLayout';
 const K_MENU = 'Neon_wristMenu';
+const K_MSTYLE = 'Neon_menuStyle';
 const K_WATCH = 'Neon_rightWatch';
 const K_POINTER = 'Neon_pointerMode';
 
+/** The look of the watch face on the wrist. */
 export const wristStyle = ref('glass');
+/** The look of the menu on the left wrist, picked on its own (it starts as whatever the watch was). */
+export const menuStyle = ref('glass');
 export const hudLayout = ref('pill');
 export const wristMenu = ref(true);
 /** The small watch that stays on the right wrist while the menu lives on the left. */
@@ -61,10 +65,13 @@ export function loadVrStyle() {
             configRepository.getString(K_HUD, 'pill'),
             configRepository.getBool(K_MENU, true),
             configRepository.getBool(K_WATCH, true),
-            configRepository.getString(K_POINTER, '2')
+            configRepository.getString(K_POINTER, '2'),
+            configRepository.getString(K_MSTYLE, '')
         ])
-            .then(([s, h, m, rw, pm]) => {
+            .then(([s, h, m, rw, pm, ms]) => {
                 wristStyle.value = WRIST_STYLES.some((x) => x.id === s) ? s : 'glass';
+                const mid = ms || wristStyle.value;
+                menuStyle.value = WRIST_STYLES.some((x) => x.id === mid) && !WATCH_ONLY.includes(mid) ? mid : 'glass';
                 hudLayout.value = HUD_LAYOUTS.some((x) => x.id === h) ? h : 'pill';
                 wristMenu.value = !!m;
                 rightWatch.value = !!rw;
@@ -79,6 +86,11 @@ export function setWristStyle(id) {
     if (!WRIST_STYLES.some((x) => x.id === id)) return;
     wristStyle.value = id;
     configRepository.setString(K_STYLE, id);
+}
+export function setMenuStyle(id) {
+    if (!WRIST_STYLES.some((x) => x.id === id) || WATCH_ONLY.includes(id)) return;
+    menuStyle.value = id;
+    configRepository.setString(K_MSTYLE, id);
 }
 export function setHudLayout(id) {
     if (!HUD_LAYOUTS.some((x) => x.id === id)) return;

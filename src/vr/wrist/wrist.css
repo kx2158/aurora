@@ -815,10 +815,11 @@
     top: 32px;
 }
 
-/* ---------- neon aurora: a slow rainbow drifts through the menu plate and the watch plate (colours follow the accent) ---------- */
-@keyframes nw-aurora-sweep {
-    0% { background-position: 0% 50%; filter: hue-rotate(0deg); }
-    100% { background-position: 100% 50%; filter: hue-rotate(60deg); }
+/* ---------- neon aurora: big blurred colour patches drift slowly behind everything on the menu and the watch (colours follow the accent) ---------- */
+@keyframes nw-patch-drift {
+    0% { background-position: 0% 0%, 100% 0%, 50% 100%, 0% 100%; }
+    50% { background-position: 60% 40%, 40% 70%, 20% 30%, 80% 60%; }
+    100% { background-position: 100% 100%, 0% 100%, 90% 0%, 30% 0%; }
 }
 .nw-layer-base::after,
 .nw-wbase::after,
@@ -827,13 +828,39 @@
     position: absolute;
     inset: 0;
     border-radius: 48px;
-    background: linear-gradient(115deg, transparent 0%, var(--aur1, #19f5ff) 18%, var(--aur2, #ff2bd6) 38%, var(--aur3, #7b5cff) 58%, var(--aur4, #3dff9a) 78%, transparent 100%);
-    background-size: 300% 100%;
+    background-image: radial-gradient(circle at 50% 50%, var(--aur1, #19f5ff) 0, transparent 38%),
+        radial-gradient(circle at 50% 50%, var(--aur2, #ff2bd6) 0, transparent 36%),
+        radial-gradient(circle at 50% 50%, var(--aur3, #7b5cff) 0, transparent 40%),
+        radial-gradient(circle at 50% 50%, var(--aur4, #3dff9a) 0, transparent 34%);
+    background-size: 150% 150%, 140% 140%, 160% 160%, 130% 130%;
+    background-repeat: no-repeat;
     mix-blend-mode: screen;
-    opacity: 0.26;
+    opacity: 0.34;
+    filter: blur(14px);
     pointer-events: none;
     z-index: -1;
-    animation: nw-aurora-sweep 9s steps(30) infinite alternate;
+    animation: nw-patch-drift 14s steps(42) infinite alternate;
+}
+
+/* ---------- neon: whatever is switched on carries a steady, slowly turning rainbow halo ---------- */
+@keyframes nw-on-halo {
+    0% { filter: blur(5px) hue-rotate(0deg); opacity: 0.85; }
+    50% { filter: blur(7px) hue-rotate(180deg); opacity: 0.6; }
+    100% { filter: blur(5px) hue-rotate(360deg); opacity: 0.85; }
+}
+.nw-root:not(.nw-layer-base) button.on:not(.vr-glow)::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    padding: 5px;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    visibility: visible;
+    animation: nw-on-halo 6s steps(24) infinite;
 }
 
 /* ---------- Aurora: glass with a neon rainbow rim and a drifting rainbow body ---------- */

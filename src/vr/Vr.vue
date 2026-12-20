@@ -1658,7 +1658,7 @@
     // Neon in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
+    const neonState = reactive({ accent: '#b4b4b4', menuStyle: '', mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1900,7 +1900,11 @@
         wristDual.value = JSON.parse(json) === true;
     }
     const newWrist = computed(() => wristDual.value || neonState.wristStyle !== 'round' || wristFaceName.value === 'menu');
-    const menuStyleId = computed(() => (['round', 'pet', 'cloud', 'charm'].includes(neonState.wristStyle) ? 'glass' : neonState.wristStyle));
+    // the menu has its own style now; an old build that sends none falls back to the watch's
+    const menuStyleId = computed(() => {
+        const id = neonState.menuStyle || neonState.wristStyle;
+        return ['round', 'pet', 'cloud', 'charm'].includes(id) ? 'glass' : id;
+    });
     const micInfo = computed(() => {
         const n = neonState;
         if (n.mm) {

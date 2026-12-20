@@ -1872,7 +1872,7 @@
             "comfort": "Comfort mode (move in small steps)",
             "double_grab": "Double press to grab",
             "double_grab_hint": "Press the grab button, let go, then press it again and hold. The second press starts the drag, so a stray single press does nothing.",
-            "reset": "Reset play space",
+            "reset": "Reset play space (also forgets the base)",
             "bindings": "Open SteamVR controller bindings",
             "how": "Hold the grip on your left controller and pull. Put your hand where you want to start, grab, then pull towards you. Let go to stop. There is also an on/off switch in the SteamVR dashboard (Space Drag), so you can turn it off without taking the headset off.",
             "state_off": "Off",
@@ -1888,7 +1888,7 @@
             "help_unbound": "SteamVR has no grab button for Neon Space Drag yet. Press Open SteamVR controller bindings, pick Neon Space Drag and keep the default, or set your own buttons.",
             "help_error": "The helper reported a problem. Restart SteamVR, then switch space drag off and on.",
             "base_title": "Base position",
-            "base_keep": "Reset goes back to my base",
+            "base_keep": "Hold my base position (put it back when SteamVR or a game moves the play space)",
             "base_saved": "Saved",
             "base_none": "Not set",
             "base_set": "Set current position as base",
@@ -2190,7 +2190,9 @@
             "menu": "Open the Neon menu on the left wrist with Y",
             "pointer": "Pointer calibration (only if clicks land in the wrong place)",
             "pointer_note": "Click a button in VR and see where it lands. If it is off, try the other options one by one. The log shows the raw pointer numbers.",
-            "menu_note": "Press Y on the left controller to open or close the menu, then click it with the laser of your other hand. The watch still shows while you hold the A/X button (or grip on Vive)."
+            "menu_note": "Press Y on the left controller to open or close the menu, then click it with the laser of your other hand. The watch still shows while you hold the A/X button (or grip on Vive).",
+            "menu_style": "Left wrist menu",
+            "menu_style_note": "What opens on your left wrist (press Y). It follows the style you pick above, the cute faces keep the glass menu."
         }
     },
     "dialog": {

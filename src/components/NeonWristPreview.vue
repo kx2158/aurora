@@ -1,7 +1,8 @@
 <template>
     <div class="nwp" :style="{ width: size + 'px', height: size + 'px' }" aria-hidden="true">
         <div class="nw-root nwp-root" :style="{ transform: 'scale(' + size / 512 + ')', '--nw-fps': w.tone }">
-            <WristWatch :variant="variant" :w="w" />
+            <WristMenu v-if="kind === 'menu'" :menu-style="menuStyle" :w="w" />
+            <WristWatch v-else :variant="variant" :w="w" />
         </div>
     </div>
 </template>
@@ -9,13 +10,19 @@
 <script setup>
     import { computed, onBeforeUnmount, ref } from 'vue';
 
+    import { WATCH_ONLY } from '../services/neonVrStyle';
+    import WristMenu from '../vr/wrist/WristMenu.vue';
     import WristWatch from '../vr/wrist/WristWatch.vue';
     import '../vr/wrist/wrist.css';
 
     const props = defineProps({
         variant: { type: String, required: true },
+        // "watch" shows the face on the right wrist, "menu" the menu that opens on the left wrist
+        kind: { type: String, default: 'watch' },
         size: { type: Number, default: 150 }
     });
+    // the cute watch faces have no menu of their own, the left wrist keeps the glass look
+    const menuStyle = computed(() => (WATCH_ONLY.includes(props.variant) ? 'glass' : props.variant));
 
     // sample numbers, the same shape the headset page feeds the watch
     const now = ref(new Date());
@@ -36,7 +43,12 @@
             item('mmMute', 'mic', 'Mute', false),
             item('mmMusic', 'music', 'Music', true),
             item('chatbox', 'chat', 'Chatbox', true),
-            item('afk', 'moon', 'AFK', false)
+            item('requests', 'heart', 'Req. HUD', true),
+            item('afk', 'moon', 'AFK', false),
+            item('dragToggle', 'arrow', 'Space drag', true),
+            item('dragReset', 'refresh', 'Reset space', false),
+            item('brb', 'chat', 'BRB', false),
+            item('timer15', 'alarm', 'Timer 15m', false)
         ];
         return {
             hm: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
@@ -66,12 +78,18 @@
             hudOn: true,
             height: '1.70',
             sttWord: 'off',
-            items,
+            items: items.slice(0, 9),
             items10: items,
-            items8: items,
-            items8i: items,
-            items7: items,
-            quick: items,
+            items8: items.slice(0, 8),
+            items8i: [...items.slice(0, 4), ...items.slice(5, 7), items[7], items[8]],
+            items7: [items[0], items[1], items[3], items[4], items[5], items[6], items[9]],
+            quick: [items[0], items[1], items[2], items[3], items[6]],
+            media: [
+                { cmd: 'mPrev', icon: 'prev', label: 'Previous', on: false },
+                { cmd: 'mPlay', icon: 'pause', label: 'Pause', on: false },
+                { cmd: 'mNext', icon: 'next', label: 'Next', on: false },
+                { cmd: 'mRepeat', icon: 'repeat', label: 'Repeat', on: true, badge: '' }
+            ],
             feed: ['12:01 Friend joined', '11:58 Friend online']
         };
     });

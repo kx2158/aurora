@@ -2001,27 +2001,68 @@ i.x-user-status.busy {
     line-height: 1;
 }
 
-/* a press makes the button glow for a moment (Vr.vue adds the class on mouse down). Stepped, because this page is drawn into a texture. */
-@keyframes vr-press-glow {
+/* A press makes the button glow like the start animation: a neon rainbow (--aur1 to --aur4, turned around the accent colour)
+   blooms out of the button and a shimmer runs across it. Drawn with the button's own ::before and ::after, because the wrist
+   menu's raised buttons set their own box-shadow with !important, which an animation of the button itself cannot beat.
+   Stepped, because this page is drawn into a texture. */
+@keyframes vr-aur-bloom {
     0% {
-        box-shadow: 0 0 0 0 color-mix(in srgb, var(--vr-accent) 0%, transparent);
-        filter: brightness(1.7);
+        opacity: 0;
+        transform: scale(0.92);
+        filter: blur(6px) hue-rotate(0deg);
     }
-    25% {
-        box-shadow: 0 0 36px 12px color-mix(in srgb, var(--vr-accent) 85%, transparent), 0 0 0 4px color-mix(in srgb, var(--vr-accent) 70%, transparent);
-        filter: brightness(1.45);
+    18% {
+        opacity: 1;
+        transform: scale(1.05);
+        filter: blur(9px) hue-rotate(30deg);
     }
-    60% {
-        box-shadow: 0 0 52px 20px color-mix(in srgb, var(--vr-accent) 45%, transparent);
-        filter: brightness(1.2);
+    55% {
+        opacity: 0.85;
+        transform: scale(1.14);
+        filter: blur(14px) hue-rotate(120deg);
     }
     100% {
-        box-shadow: 0 0 70px 26px color-mix(in srgb, var(--vr-accent) 0%, transparent);
-        filter: brightness(1);
+        opacity: 0;
+        transform: scale(1.32);
+        filter: blur(22px) hue-rotate(220deg);
+    }
+}
+@keyframes vr-aur-shimmer {
+    0% {
+        opacity: 0;
+        background-position: 0% 50%;
+    }
+    25% {
+        opacity: 0.95;
+    }
+    100% {
+        opacity: 0;
+        background-position: 100% 50%;
     }
 }
 button.vr-glow {
-    animation: vr-press-glow 0.55s steps(7, end) 1;
-    position: relative;
-    z-index: 3;
+    isolation: isolate;
+}
+button.vr-glow::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
+    z-index: -1;
+    pointer-events: none;
+    visibility: visible;
+    animation: vr-aur-bloom 0.9s steps(9, end) 1 both;
+}
+button.vr-glow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(110deg, transparent 0%, var(--aur1, #19f5ff) 22%, var(--aur2, #ff2bd6) 42%, var(--aur3, #7b5cff) 62%, var(--aur4, #3dff9a) 82%, transparent 100%);
+    background-size: 260% 100%;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    visibility: visible;
+    animation: vr-aur-shimmer 0.9s steps(9, end) 1 both;
 }

@@ -18,6 +18,21 @@
             </button>
         </div>
 
+        <div class="a-label mt-4">{{ t('view.wrist.menu_style') }}</div>
+        <p class="a-note mb-2">{{ t('view.wrist.menu_style_note') }}</p>
+        <div class="wrist-grid">
+            <button
+                v-for="s in menuStyles"
+                :key="'m-' + s.id"
+                type="button"
+                class="a-chip wrist-pick"
+                :class="{ on: wristStyle === s.id }"
+                @click="setWristStyle(s.id)">
+                <NeonWristPreview :variant="s.id" kind="menu" :size="150" />
+                <strong>{{ s.name }}</strong>
+            </button>
+        </div>
+
         <div class="a-label mt-4">{{ t('view.wrist.hud') }}</div>
         <div class="wrist-grid">
             <button
@@ -72,6 +87,7 @@
     import {
         HUD_LAYOUTS,
         POINTER_MODES,
+        WATCH_ONLY,
         WRIST_STYLES,
         hudLayout,
         loadVrStyle,
@@ -88,6 +104,8 @@
     import { loadPendingRequestPanel, pendingRequestPanel, setPendingRequestPanel } from '../services/pendingRequests';
 
     const { t } = useI18n();
+    // the cute watch faces have no menu of their own
+    const menuStyles = WRIST_STYLES.filter((s) => !WATCH_ONLY.includes(s.id));
     loadVrStyle();
     loadPendingRequestPanel();
 </script>

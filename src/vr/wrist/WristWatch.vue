@@ -1,6 +1,6 @@
 <template>
     <div class="nw-face">
-<template v-if="variant === 'glass'"><div class="nw-shell nw-glass-shell" style="border-radius:64px">
+<template v-if="variant === 'glass' || variant === 'aurora'"><div class="nw-shell nw-glass-shell" :class="{ 'nw-aurora-shell': variant === 'aurora' }" style="border-radius:64px">
 <div class="nw-glow g1"></div><div class="nw-glow g2"></div><div class="nw-sheen"></div>
 <div class="t m" style="left:40px;top:34px;font-size:14px;letter-spacing:2px;color:var(--nw-dim)">{{ w.dateShort }}</div>
 <div class="t m" style="right:40px;top:34px;font-size:14px;letter-spacing:2px;color:var(--nw-dim)">{{ w.place }}</div>
@@ -18,7 +18,7 @@
 <div class="t chip acc" style="left:340px;top:360px;width:136px;height:52px;line-height:52px">{{ w.req }} request{{ w.req === 1 ? '' : 's' }}</div>
 <div class="t bar" style="left:36px;top:428px;width:440px;height:56px;border-radius:28px"><span class="t" style="left:22px;top:0;line-height:54px;font-size:16px;font-weight:600;overflow:hidden;max-width:380px;text-overflow:ellipsis">{{ w.song }}</span></div>
 </div></template>
-<template v-else-if="variant === 'slab'"><div class="nw-shell nw-slab-shell" style="border-radius:64px">
+<template v-else-if="variant === 'slab' || variant === 'prism'"><div class="nw-shell nw-slab-shell" :class="{ 'nw-prism-shell': variant === 'prism' }" style="border-radius:64px">
 <div class="t " style="left:40px;top:34px;font-size:112px;font-weight:600;letter-spacing:-4px;line-height:1">{{ w.hm }}<span style="font-size:36px;letter-spacing:0;color:var(--nw-dim);margin-left:8px">{{ w.sec2 }}</span></div>
 <div class="t " style="left:44px;top:156px;font-size:20px;color:var(--nw-dim)">{{ w.dayLong }}</div>
 <div class="t card" style="left:36px;top:196px;width:440px;height:112px;border-radius:26px">

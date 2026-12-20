@@ -1624,6 +1624,8 @@
         XCircle
     } from 'lucide-vue-next';
     import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRefs } from 'vue';
+
+    import { applyAurora } from './wrist/auroraPalette';
     import { useI18n } from 'vue-i18n';
 
     import MarqueeText from 'vue-marquee-text-component';
@@ -1750,6 +1752,7 @@
             }
         }
         document.documentElement.style.setProperty('--vr-accent', neonState.accent || '#b4b4b4');
+        applyAurora(neonState.accent);
     }
     // quitting needs a second tap within 3 seconds
     const quitArmed = ref(false);
@@ -2153,10 +2156,12 @@
 
     // every press makes the button glow for a moment (dashboard and wrist menu alike)
     function glowOne(b) {
+        // the glow is drawn by the button's own ::before and ::after, which need a positioned button
+        if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
         b.classList.remove('vr-glow');
         void b.offsetWidth; // restart the animation when it is pressed again quickly
         b.classList.add('vr-glow');
-        setTimeout(() => b.classList.remove('vr-glow'), 650);
+        setTimeout(() => b.classList.remove('vr-glow'), 1000);
     }
     function glowPress(e) {
         const b = e.target?.closest?.('button');

@@ -299,7 +299,7 @@ internal static class Program
                     quit = true;
                 }
                 else if ((type == EVREventType.VREvent_StandingZeroPoseReset || type == EVREventType.VREvent_ChaperoneUniverseHasChanged) &&
-                         hand == null && (now - lastWrite).TotalSeconds > 1.0)
+                         hand == null && (now - lastWrite).TotalSeconds > 3.0)
                 {
                     // someone else (SteamVR room setup, another tool) moved the play space. Only matters while nothing of ours
                     // is showing: our own preview overrides it, and late echoes of our own writes must not undo a drag.
@@ -372,9 +372,15 @@ internal static class Program
                     setup.HideWorkingSetPreview();
                 }
 
+                // Reset means everything: back to where SteamVR has the play space, and the base is forgotten too. The next
+                // drag starts from this spot. (Before, the saved base was put back at once, which looked like being sent
+                // somewhere else, and later drags started from there.)
                 applied = null;
                 hand = null;
-                wantBase = baseMatrix != null; // the saved base wins over where SteamVR has the play space
+                baseMatrix = null;
+                wantBase = false;
+                SaveBase(null);
+                lastWrite = now; // the echo of our own reset (SteamVR tells everyone the play space changed) must not be taken for someone else
             }
 
             // go back to the base (after a reset, on connect, or when something else moved the play space)
@@ -396,6 +402,21 @@ internal static class Program
             }
 
             status.HasBase = baseMatrix != null;
+
+            // keep the offset: SteamVR hides the preview now and then (the dashboard, a world change, a game recentring),
+            // which would send you back. While we hold an offset and nobody is dragging, put it back about once a second.
+            if (applied != null && hand == null && settings.Enabled && (now - lastWrite).TotalSeconds >= 1.0)
+            {
+                var keep = OpenVR.ChaperoneSetup;
+                if (keep != null && DragMath.IsSane(applied))
+                {
+                    var km = ToMatrix(applied);
+                    keep.SetWorkingStandingZeroPoseToRawTrackingPose(ref km);
+                    keep.ShowWorkingSetPreview();
+                }
+
+                lastWrite = now;
+            }
 
             // buttons
             bool left = false, right = false;

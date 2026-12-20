@@ -1,6 +1,6 @@
 <template>
     <div class="nw-face">
-<template v-if="menuStyle === 'glass'"><div class="nw-shell nw-glass-shell" style="border-radius:64px">
+<template v-if="menuStyle === 'glass' || menuStyle === 'aurora'"><div class="nw-shell nw-glass-shell" :class="{ 'nw-aurora-shell': menuStyle === 'aurora' }" style="border-radius:64px">
 <div class="nw-glow g1"></div><div class="nw-glow g2"></div><div class="nw-sheen"></div>
 <div class="t " style="left:40px;top:30px;font-size:30px;font-weight:600">Neon</div>
 <div class="t m" style="right:40px;top:40px;font-size:14px;letter-spacing:1.5px;color:var(--nw-dim)">Y TO CLOSE</div>
@@ -10,7 +10,7 @@
 <div class="t " style="left:24px;top:10px;font-size:14px;color:var(--nw-dim)">Height</div><div class="t m" style="left:24px;top:32px;font-size:24px;font-weight:700">{{ w.height }}</div>
 <button class="t pill" style="left:210px;top:16px;width:60px;height:36px" @click="emit('press', 'heightDown')">&minus;</button><button class="t pill" style="left:282px;top:16px;width:60px;height:36px" @click="emit('press', 'heightUp')">+</button><button class="t pill ghost" style="left:354px;top:16px;width:68px;height:36px;font-size:14px" @click="emit('press', 'heightNormal')">Normal</button></div>
 </div></template>
-<template v-else-if="menuStyle === 'slab'"><div class="nw-shell nw-slab-shell" style="border-radius:64px">
+<template v-else-if="menuStyle === 'slab' || menuStyle === 'prism'"><div class="nw-shell nw-slab-shell" :class="{ 'nw-prism-shell': menuStyle === 'prism' }" style="border-radius:64px">
 
 <div class="t " style="left:40px;top:30px;font-size:30px;font-weight:600">Neon</div>
 <div class="t m" style="right:40px;top:40px;font-size:14px;letter-spacing:1.5px;color:var(--nw-dim)">Y TO CLOSE</div>

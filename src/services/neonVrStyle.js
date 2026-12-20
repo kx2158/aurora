@@ -17,6 +17,8 @@ export const WRIST_STYLES = [
     { id: 'strip', name: 'Strip', note: 'A small glance bar with quick buttons' },
     { id: 'readout', name: 'Readout', note: 'Monospace data with a frame graph' },
     { id: 'orbit', name: 'Orbit', note: 'Round, with FPS as a ring' },
+    { id: 'aurora', name: 'Aurora', note: 'Glass with a neon rainbow that drifts through it' },
+    { id: 'prism', name: 'Prism', note: 'Dark slab, a rainbow edge and colour-lit cards' },
     { id: 'pet', name: 'Pet', note: 'A little handheld egg with a pixel pet' },
     { id: 'cloud', name: 'Cloud', note: 'A soft glass cloud with a sun' },
     { id: 'charm', name: 'Charm', note: 'A round charm with two small charms' },

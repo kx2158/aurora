@@ -814,3 +814,86 @@
 .nw-root .nw-cyber .cybtn .l {
     top: 32px;
 }
+
+/* ---------- neon aurora: a slow rainbow drifts through the menu plate and the watch plate (colours follow the accent) ---------- */
+@keyframes nw-aurora-sweep {
+    0% { background-position: 0% 50%; filter: hue-rotate(0deg); }
+    100% { background-position: 100% 50%; filter: hue-rotate(60deg); }
+}
+.nw-layer-base::after,
+.nw-wbase::after,
+.nw-root:not(.nw-layer-base):not(.nw-layer-top):not(.nw-wtop):not(.nw-wbase)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 48px;
+    background: linear-gradient(115deg, transparent 0%, var(--aur1, #19f5ff) 18%, var(--aur2, #ff2bd6) 38%, var(--aur3, #7b5cff) 58%, var(--aur4, #3dff9a) 78%, transparent 100%);
+    background-size: 300% 100%;
+    mix-blend-mode: screen;
+    opacity: 0.26;
+    pointer-events: none;
+    z-index: -1;
+    animation: nw-aurora-sweep 9s steps(30) infinite alternate;
+}
+
+/* ---------- Aurora: glass with a neon rainbow rim and a drifting rainbow body ---------- */
+.nw-aurora-shell {
+    background: linear-gradient(160deg, #0d1016 0%, #090a0e 100%);
+    box-shadow: inset 0 0 0 3px transparent;
+}
+.nw-aurora-shell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 4px;
+    background: conic-gradient(from 0deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: nw-aurora-spin 12s steps(24) infinite;
+    pointer-events: none;
+}
+.nw-aurora-shell .nw-glow.g1 {
+    background: radial-gradient(circle, var(--aur2, #ff2bd6), rgba(0, 0, 0, 0) 68%);
+    opacity: 0.4;
+    animation: nw-aurora-float 10s steps(20) infinite alternate;
+}
+.nw-aurora-shell .nw-glow.g2 {
+    background: radial-gradient(circle, var(--aur1, #19f5ff), rgba(0, 0, 0, 0) 68%);
+    opacity: 0.38;
+    filter: none;
+    animation: nw-aurora-float 13s steps(26) infinite alternate-reverse;
+}
+@keyframes nw-aurora-spin {
+    to { filter: hue-rotate(360deg); }
+}
+@keyframes nw-aurora-float {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(70px, 50px) scale(1.2); }
+}
+
+/* ---------- Prism: dark slab, rainbow top edge, each card lit by its own colour ---------- */
+.nw-prism-shell {
+    background: linear-gradient(160deg, #14161c 0%, #0a0b0e 70%);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+.nw-prism-shell::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 10px;
+    background: linear-gradient(90deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
+    background-size: 200% 100%;
+    animation: nw-prism-run 6s steps(24) infinite;
+    pointer-events: none;
+}
+.nw-prism-shell .tile:nth-of-type(4n + 1) { box-shadow: inset 0 -4px 0 var(--aur1, #19f5ff); }
+.nw-prism-shell .tile:nth-of-type(4n + 2) { box-shadow: inset 0 -4px 0 var(--aur2, #ff2bd6); }
+.nw-prism-shell .tile:nth-of-type(4n + 3) { box-shadow: inset 0 -4px 0 var(--aur3, #7b5cff); }
+.nw-prism-shell .tile:nth-of-type(4n + 4) { box-shadow: inset 0 -4px 0 var(--aur4, #3dff9a); }
+@keyframes nw-prism-run {
+    to { background-position: 200% 0; }
+}

@@ -22,26 +22,59 @@ namespace AuroraSpaceDrag;
 /// </summary>
 public sealed class DoubleGrabGate
 {
+    /// <summary>The second press has to start within this long after the first one was let go.</summary>
     public const double WindowSeconds = 0.45;
-    private bool _wasDown;
+    /// <summary>The first press has to be a tap: held longer than this, it is a grab, not half of a double press.</summary>
+    public const double MaxTapSeconds = 0.35;
+    /// <summary>A grip that lets go for less than this is the button chattering, not a release.</summary>
+    public const double DebounceSeconds = 0.07;
+
+    private bool _down;          // the debounced state of the button
+    private double _downSince;
+    private double _upSince = double.NegativeInfinity;
+    private double _rawUpSince = double.NaN;
+    private bool _tapDone;       // a short press has just finished
+    private double _tapEnded = double.NegativeInfinity;
     private bool _armed;
-    private double _lastPress = double.NegativeInfinity;
 
-    public bool Update(bool down, double nowSeconds)
+    public bool Update(bool raw, double nowSeconds)
     {
-        if (down && !_wasDown)
+        // debounce: a drop shorter than DebounceSeconds is ignored
+        if (raw)
         {
-            // a new press: it counts as the second one when the first was let go a moment ago
-            _armed = nowSeconds - _lastPress <= WindowSeconds;
-            _lastPress = nowSeconds;
+            _rawUpSince = double.NaN;
+            if (!_down)
+            {
+                _down = true;
+                _downSince = nowSeconds;
+                // this press counts as the second one only after a real, short first press
+                _armed = _tapDone && nowSeconds - _tapEnded <= WindowSeconds;
+                _tapDone = false;
+            }
         }
-        else if (!down)
+        else if (_down)
         {
-            _armed = false;
+            if (double.IsNaN(_rawUpSince)) _rawUpSince = nowSeconds;
+            if (nowSeconds - _rawUpSince >= DebounceSeconds)
+            {
+                _down = false;
+                _upSince = _rawUpSince;
+                var held = _upSince - _downSince;
+                if (!_armed && held <= MaxTapSeconds)
+                {
+                    _tapDone = true;
+                    _tapEnded = _upSince;
+                }
+                else
+                {
+                    _tapDone = false;
+                }
+
+                _armed = false;
+            }
         }
 
-        _wasDown = down;
-        return down && _armed;
+        return _down && _armed;
     }
 }
 

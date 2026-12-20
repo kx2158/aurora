@@ -358,28 +358,43 @@ internal static class Program
             {
                 seenReset = settings.ResetCounter;
                 var setup = OpenVR.ChaperoneSetup;
-                if (setup != null)
+                if (baseMatrix != null && DragMath.IsSane(baseMatrix))
                 {
-                    setup.RevertWorkingCopy();
-                    // make sure the working copy really is the original, then stop previewing
-                    var o = origin ?? Live();
-                    if (o != null)
+                    // A base is set: Reset puts you back exactly where you were when you set it (and does nothing if you are
+                    // already there). "Clear base" is what forgets it.
+                    hand = null;
+                    if (setup != null)
                     {
-                        var om = ToMatrix(o);
-                        setup.SetWorkingStandingZeroPoseToRawTrackingPose(ref om);
+                        var bm = ToMatrix(baseMatrix);
+                        setup.SetWorkingStandingZeroPoseToRawTrackingPose(ref bm);
+                        setup.ShowWorkingSetPreview();
+                        applied = baseMatrix;
                     }
 
-                    setup.HideWorkingSetPreview();
+                    wantBase = false;
+                }
+                else
+                {
+                    if (setup != null)
+                    {
+                        setup.RevertWorkingCopy();
+                        // make sure the working copy really is the original, then stop previewing
+                        var o = origin ?? Live();
+                        if (o != null)
+                        {
+                            var om = ToMatrix(o);
+                            setup.SetWorkingStandingZeroPoseToRawTrackingPose(ref om);
+                        }
+
+                        setup.HideWorkingSetPreview();
+                    }
+
+                    // no base: back to where SteamVR has the play space, and the next drag starts from this spot
+                    applied = null;
+                    hand = null;
+                    wantBase = false;
                 }
 
-                // Reset means everything: back to where SteamVR has the play space, and the base is forgotten too. The next
-                // drag starts from this spot. (Before, the saved base was put back at once, which looked like being sent
-                // somewhere else, and later drags started from there.)
-                applied = null;
-                hand = null;
-                baseMatrix = null;
-                wantBase = false;
-                SaveBase(null);
                 lastWrite = now; // the echo of our own reset (SteamVR tells everyone the play space changed) must not be taken for someone else
             }
 

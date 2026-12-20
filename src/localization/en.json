@@ -1872,7 +1872,7 @@
             "comfort": "Comfort mode (move in small steps)",
             "double_grab": "Double press to grab",
             "double_grab_hint": "Press the grab button, let go, then press it again and hold. The second press starts the drag, so a stray single press does nothing.",
-            "reset": "Reset play space (also forgets the base)",
+            "reset": "Reset play space (back to your base if you set one)",
             "bindings": "Open SteamVR controller bindings",
             "how": "Hold the grip on your left controller and pull. Put your hand where you want to start, grab, then pull towards you. Let go to stop. There is also an on/off switch in the SteamVR dashboard (Space Drag), so you can turn it off without taking the headset off.",
             "state_off": "Off",

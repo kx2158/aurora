@@ -11,7 +11,7 @@
 <path d="M100 150 A120 120 0 0 1 340 150" fill="none" stroke="url(#nwgg)" stroke-width="16" stroke-linecap="round" pathLength="100" :stroke-dasharray="w.fpsPct + ' 100'"/>
 <path d="M100 150 A120 120 0 0 1 340 150" fill="none" stroke="url(#nwgg)" stroke-width="30" stroke-linecap="round" pathLength="100" :stroke-dasharray="w.fpsPct + ' 100'" opacity="0.18"/>
 </svg>
-<div class="t m nw-grad" style="left:36px;width:440px;text-align:center;top:232px;font-size:64px;font-weight:700;line-height:1">{{ w.fps }}</div>
+<div class="t m nw-fpsnum" :class="w.fps > 0 && w.fps < 30 ? 'low' : 'good'" style="left:36px;width:440px;text-align:center;top:232px;font-size:64px;font-weight:700;line-height:1">{{ w.fps }}</div>
 <div class="t m" style="left:36px;width:440px;text-align:center;top:300px;font-size:14px;letter-spacing:2px;color:var(--nw-dim)">FPS &middot; {{ w.ms }} MS &middot; {{ w.hz }} HZ</div>
 <div class="t chip" style="left:36px;top:360px;width:136px;height:52px;line-height:52px">{{ w.here }} here</div>
 <div class="t chip" style="left:188px;top:360px;width:136px;height:52px;line-height:52px"><span class="nw-dot" :class="{ live: w.micLive }">&#9679;</span>&nbsp; {{ w.micWord }}</div>
@@ -44,7 +44,7 @@
 </svg>
 <div class="t " style="left:36px;top:26px;font-size:112px;font-weight:600;letter-spacing:-4px;line-height:1">{{ w.hm }}</div>
 <div class="t m" style="left:40px;top:150px;font-size:14px;letter-spacing:2px;color:var(--nw-dim)">{{ w.dateShort }} &middot; {{ w.hm }}{{ w.sec }}</div>
-<div class="t m nw-grad" style="right:36px;top:38px;font-size:68px;font-weight:700;line-height:1;text-align:right">{{ w.fps }}</div>
+<div class="t m nw-fpsnum" :class="w.fps > 0 && w.fps < 30 ? 'low' : 'good'" style="right:36px;top:38px;font-size:68px;font-weight:700;line-height:1;text-align:right">{{ w.fps }}</div>
 <div class="t m" style="right:38px;top:112px;font-size:13px;letter-spacing:2px;color:var(--nw-dim)">FPS / {{ w.hz }}</div>
 <div class="t m" style="right:36px;top:200px;font-size:13px;color:var(--nw-fps)">TARGET {{ w.hz }}</div>
 <div class="t m" style="left:36px;top:314px;font-size:13px;color:var(--nw-dim)">FRAME {{ w.frameMs }} MS</div>

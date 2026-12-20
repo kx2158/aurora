@@ -942,12 +942,46 @@ html.vr-rainbow .nw-aurora-shell::before {
     animation-duration: 6s;
 }
 
-/* ---------- big numbers carry the aurora gradient (it follows the chosen colours) instead of one flat colour ---------- */
-.nw-root .nw-grad {
-    color: transparent !important;
-    background: linear-gradient(100deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6) 45%, var(--aur3, #7b5cff) 75%, var(--aur4, #3dff9a));
-    -webkit-background-clip: text;
-    background-clip: text;
+/* ---------- the big FPS number: under 30 it turns red and flat; 30 and up it is bright, starry and boosted ----------
+   (plain colour plus glow, no text clipping, so the number is always readable) */
+@keyframes nw-fps-twinkle {
+    0% { text-shadow: 0 0 10px var(--aur1, #19f5ff), 0 0 26px var(--aur2, #ff2bd6), 0 0 44px var(--aur3, #7b5cff); }
+    50% { text-shadow: 0 0 14px var(--aur2, #ff2bd6), 0 0 32px var(--aur3, #7b5cff), 0 0 52px var(--aur4, #3dff9a); }
+    100% { text-shadow: 0 0 10px var(--aur3, #7b5cff), 0 0 26px var(--aur4, #3dff9a), 0 0 44px var(--aur1, #19f5ff); }
+}
+@keyframes nw-star-a {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    35%, 65% { opacity: 1; transform: scale(1.15); }
+}
+.nw-root .nw-fpsnum.good {
+    color: #ffffff;
+    animation: nw-fps-twinkle 1.6s steps(8) infinite;
+}
+.nw-root .nw-fpsnum.good::before,
+.nw-root .nw-fpsnum.good::after {
+    content: '\2726';
+    position: absolute;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--aur1, #19f5ff);
+    text-shadow: 0 0 8px var(--aur1, #19f5ff);
+    pointer-events: none;
+    animation: nw-star-a 1.2s steps(6) infinite;
+}
+.nw-root .nw-fpsnum.good::before {
+    left: -26px;
+    top: 4px;
+}
+.nw-root .nw-fpsnum.good::after {
+    right: -22px;
+    top: -6px;
+    color: var(--aur2, #ff2bd6);
+    text-shadow: 0 0 8px var(--aur2, #ff2bd6);
+    animation-delay: 0.6s;
+}
+.nw-root .nw-fpsnum.low {
+    color: #ff4d5e;
+    text-shadow: 0 0 14px rgba(255, 77, 94, 0.55);
 }
 
 /* ---------- request HUD: the aurora on the cards, and the new layouts ---------- */

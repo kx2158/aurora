@@ -1946,7 +1946,8 @@
         const hz = fpsState.hz || 90;
         const fps = fpsState.fps;
         const pct = fps > 0 ? Math.max(0, Math.min(100, (fps / hz) * 100)) : 0;
-        const tone = fps <= 0 ? '#9aa0aa' : fps >= hz * 0.92 ? '#4fe3a0' : fps >= hz * 0.7 ? '#f5c451' : '#ff6b6b';
+        // under 30 is bad (red), 30 and up is good
+        const tone = fps <= 0 ? '#9aa0aa' : fps >= 30 ? '#4fe3a0' : '#ff4d5e';
         const hist = fpsHist.value;
         const it = wristItems.value;
         const loc = vrState.lastLocation || {};

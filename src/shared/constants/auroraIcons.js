@@ -129,6 +129,9 @@ export const AURORA_ICONS = {
     prev: { paths: ['M18 6v12l-9-6Z', 'M6 6v12'] },
     next: { paths: ['M6 6v12l9-6Z', 'M18 6v12'] },
     playpause: { paths: ['M5 6v12l8-6Z', 'M16 6.5v11', 'M19.5 6.5v11'] },
+    play: { paths: ['M7 5v14l11-7Z'] },
+    pause: { paths: ['M8 5.5v13', 'M16 5.5v13'] },
+    repeat: { paths: ['m17 3 4 4-4 4', 'M3 11V9.5A3.5 3.5 0 0 1 6.5 6H21', 'm7 21-4-4 4-4', 'M21 13v1.5a3.5 3.5 0 0 1-3.5 3.5H3'] },
     close: { paths: ['m6 6 12 12', 'M18 6 6 18'] },
     arrow: { paths: ['M5 12h14', 'm13 6 6 6-6 6'] }
 };

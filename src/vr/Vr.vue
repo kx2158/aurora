@@ -1439,6 +1439,15 @@
                 <button type="button" class="vr-mbtn" aria-label="Next" @click="dashPress('mNext')">
                     <AuroraIcon name="next" :size="34" />
                 </button>
+                <button
+                    type="button"
+                    class="vr-mbtn vr-mrepeat"
+                    :class="{ on: neonState.repeat !== 'none' }"
+                    aria-label="Repeat"
+                    @click="dashPress('mRepeat')">
+                    <AuroraIcon name="repeat" :size="32" />
+                    <i v-if="neonState.repeat === 'track'" class="vr-mbadge">1</i>
+                </button>
                 <div class="vr-music-text">
                     <span class="vr-eq" :class="{ live: neonState.playing }"><i></i><i></i><i></i><i></i></span>
                     <span class="vr-music-title">{{ musicLine }}</span>
@@ -1647,7 +1656,7 @@
     // Neon in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
+    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1959,6 +1968,12 @@
             req: neonState.requests.length,
             song: musicLine.value,
             playing: neonState.playing,
+            media: [
+                { cmd: 'mPrev', icon: 'prev', label: 'Previous', on: false },
+                { cmd: 'mPlay', icon: neonState.playing ? 'pause' : 'play', label: neonState.playing ? 'Pause' : 'Play', on: false },
+                { cmd: 'mNext', icon: 'next', label: 'Next', on: false },
+                { cmd: 'mRepeat', icon: 'repeat', label: 'Repeat', on: neonState.repeat !== 'none', badge: neonState.repeat === 'track' ? '1' : '' }
+            ],
             afk: neonState.afk,
             hudOn: neonState.requestsOn,
             height: vrHeight.value || '--',
@@ -2136,7 +2151,31 @@
     let updateVrElectronLoopTimeoutId = null;
     let cleanHudFeedLoopTimeoutId = null;
 
+    // every press makes the button glow for a moment (dashboard and wrist menu alike)
+    function glowOne(b) {
+        b.classList.remove('vr-glow');
+        void b.offsetWidth; // restart the animation when it is pressed again quickly
+        b.classList.add('vr-glow');
+        setTimeout(() => b.classList.remove('vr-glow'), 650);
+    }
+    function glowPress(e) {
+        const b = e.target?.closest?.('button');
+        if (!b) return;
+        glowOne(b);
+        // the wrist menu is drawn twice (a flat layer that takes the click and a raised layer you see): glow the same button on both
+        const root = b.closest('.nw-root');
+        if (!root) return;
+        const list = [...root.querySelectorAll('button')];
+        const idx = list.indexOf(b);
+        document.querySelectorAll('.nw-root').forEach((other) => {
+            if (other === root) return;
+            const twin = other.querySelectorAll('button');
+            if (twin.length === list.length && twin[idx]) glowOne(twin[idx]);
+        });
+    }
+
     onMounted(() => {
+        document.addEventListener('mousedown', glowPress, true);
         tickClock();
         clockTimer = setInterval(tickClock, 1000);
         window.$vr = {};
@@ -2189,6 +2228,7 @@
     });
 
     onBeforeUnmount(() => {
+        document.removeEventListener('mousedown', glowPress, true);
         isUnmounted = true;
         clearInterval(clockTimer);
         clearTimeout(glitchLoop);

@@ -61,6 +61,20 @@ namespace VRCX
                     case "mPrev":
                         target.TrySkipPreviousAsync().GetAwaiter().GetResult();
                         break;
+                    case "mRepeat":
+                    {
+                        // off -> repeat the list -> repeat the song -> off (only works where the player allows it)
+                        var current = target.GetPlaybackInfo().AutoRepeatMode;
+                        if (current == null)
+                            break;
+                        var following = current == Windows.Media.MediaPlaybackAutoRepeatMode.None
+                            ? Windows.Media.MediaPlaybackAutoRepeatMode.List
+                            : current == Windows.Media.MediaPlaybackAutoRepeatMode.List
+                                ? Windows.Media.MediaPlaybackAutoRepeatMode.Track
+                                : Windows.Media.MediaPlaybackAutoRepeatMode.None;
+                        target.TryChangeAutoRepeatModeAsync(following).GetAwaiter().GetResult();
+                        break;
+                    }
                 }
             }
             catch
@@ -120,6 +134,11 @@ namespace VRCX
             result["song"] = props.Title ?? "";
             result["artist"] = props.Artist ?? "";
             result["musicApp"] = session.SourceAppUserModelId ?? "";
+            try
+            {
+                result["repeat"] = (session.GetPlaybackInfo().AutoRepeatMode ?? Windows.Media.MediaPlaybackAutoRepeatMode.None).ToString().ToLowerInvariant();
+            }
+            catch { }
 
             // every media session (Spotify, Chrome, Brave...) so the chatbox can pick between them
             result["sessions"] = MediaSessions();

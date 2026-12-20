@@ -245,6 +245,7 @@ function pushState() {
                 song: sysInfo.value.song || '',
                 artist: sysInfo.value.artist || '',
                 playing: !!sysInfo.value.musicPlaying,
+                repeat: sysInfo.value.repeat || 'none',
                 mm: mm.value.running,
                 mmApp: mm.value.app,
                 mmMuted: mm.value.micMuted,
@@ -316,6 +317,7 @@ export function neonCommand(command) {
         case 'mPrev':
         case 'mPlay':
         case 'mNext':
+        case 'mRepeat':
             try {
                 AppApi.NeonMediaControl(String(command));
             } catch (e) {

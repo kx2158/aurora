@@ -1982,3 +1982,46 @@ i.x-user-status.busy {
     background: linear-gradient(180deg, #ffffff 0%, #d9dce2 100%);
     color: #101216;
 }
+
+.vr-mrepeat {
+    position: relative;
+}
+.vr-mrepeat.on {
+    background: var(--vr-accent);
+    color: #101216;
+    border-color: transparent;
+}
+.vr-mbadge {
+    position: absolute;
+    right: 24px;
+    top: 14px;
+    font-style: normal;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* a press makes the button glow for a moment (Vr.vue adds the class on mouse down). Stepped, because this page is drawn into a texture. */
+@keyframes vr-press-glow {
+    0% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--vr-accent) 0%, transparent);
+        filter: brightness(1.7);
+    }
+    25% {
+        box-shadow: 0 0 36px 12px color-mix(in srgb, var(--vr-accent) 85%, transparent), 0 0 0 4px color-mix(in srgb, var(--vr-accent) 70%, transparent);
+        filter: brightness(1.45);
+    }
+    60% {
+        box-shadow: 0 0 52px 20px color-mix(in srgb, var(--vr-accent) 45%, transparent);
+        filter: brightness(1.2);
+    }
+    100% {
+        box-shadow: 0 0 70px 26px color-mix(in srgb, var(--vr-accent) 0%, transparent);
+        filter: brightness(1);
+    }
+}
+button.vr-glow {
+    animation: vr-press-glow 0.55s steps(7, end) 1;
+    position: relative;
+    z-index: 3;
+}

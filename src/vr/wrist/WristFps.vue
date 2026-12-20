@@ -27,7 +27,7 @@
         low: { type: Boolean, default: false }
     });
 
-    const SLICES = 12;
+    const SLICES = 64;
     // mix of the four theme colours at position t (0 to 1)
     const slices = computed(() => {
         const out = [];
@@ -38,8 +38,8 @@
             const a = `var(--aur${seg + 1}, #19f5ff)`;
             const b = `var(--aur${seg + 2}, #ff2bd6)`;
             // a slice overlaps its neighbours by a hair so no seam shows between them
-            const l = Math.max(0, (i / SLICES) * 100 - 0.4).toFixed(2);
-            const r = Math.max(0, 100 - ((i + 1) / SLICES) * 100 - 0.4).toFixed(2);
+            const l = Math.max(0, (i / SLICES) * 100 - 0.2).toFixed(2);
+            const r = Math.max(0, 100 - ((i + 1) / SLICES) * 100 - 0.2).toFixed(2);
             out.push({ color: `color-mix(in oklab, ${b} ${u}%, ${a})`, clip: `inset(-20% ${r}% -20% ${l}%)` });
         }
         return out;

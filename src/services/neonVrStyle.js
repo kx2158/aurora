@@ -34,10 +34,13 @@ const K_STYLE = 'Neon_wristStyle';
 const K_HUD = 'Neon_hudLayout';
 const K_MENU = 'Neon_wristMenu';
 const K_MSTYLE = 'Neon_menuStyle';
+const K_RAINBOW = 'Neon_rainbowTheme';
 const K_WATCH = 'Neon_rightWatch';
 const K_POINTER = 'Neon_pointerMode';
 
 /** The look of the watch face on the wrist. */
+/** Rainbow theme: the full spectrum, more saturated, with bigger pulses. It replaces the accent-derived colours. */
+export const rainbowTheme = ref(false);
 export const wristStyle = ref('glass');
 /** The look of the menu on the left wrist, picked on its own (it starts as whatever the watch was). */
 export const menuStyle = ref('glass');
@@ -66,9 +69,11 @@ export function loadVrStyle() {
             configRepository.getBool(K_MENU, true),
             configRepository.getBool(K_WATCH, true),
             configRepository.getString(K_POINTER, '2'),
-            configRepository.getString(K_MSTYLE, '')
+            configRepository.getString(K_MSTYLE, ''),
+            configRepository.getBool(K_RAINBOW, false)
         ])
-            .then(([s, h, m, rw, pm, ms]) => {
+            .then(([s, h, m, rw, pm, ms, rb]) => {
+                rainbowTheme.value = !!rb;
                 wristStyle.value = WRIST_STYLES.some((x) => x.id === s) ? s : 'glass';
                 const mid = ms || wristStyle.value;
                 menuStyle.value = WRIST_STYLES.some((x) => x.id === mid) && !WATCH_ONLY.includes(mid) ? mid : 'glass';
@@ -100,6 +105,10 @@ export function setHudLayout(id) {
 export function setWristMenu(on) {
     wristMenu.value = !!on;
     configRepository.setBool(K_MENU, wristMenu.value);
+}
+export function setRainbowTheme(on) {
+    rainbowTheme.value = !!on;
+    configRepository.setBool(K_RAINBOW, rainbowTheme.value);
 }
 export function setRightWatch(on) {
     rightWatch.value = !!on;

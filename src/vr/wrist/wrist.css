@@ -924,3 +924,20 @@
 @keyframes nw-prism-run {
     to { background-position: 200% 0; }
 }
+
+/* ---------- Rainbow theme: the same effects, with the whole spectrum, stronger ---------- */
+html.vr-rainbow .nw-layer-base::after,
+html.vr-rainbow .nw-wbase::after,
+html.vr-rainbow .nw-root:not(.nw-layer-base):not(.nw-layer-top):not(.nw-wtop):not(.nw-wbase)::after {
+    opacity: 0.62;
+    filter: blur(12px) saturate(1.6);
+    animation-duration: 8s;
+}
+html.vr-rainbow .nw-root:not(.nw-layer-base) button.on:not(.vr-glow)::after {
+    inset: -6px;
+    padding: 7px;
+    animation-duration: 3s;
+}
+html.vr-rainbow .nw-aurora-shell::before {
+    animation-duration: 6s;
+}

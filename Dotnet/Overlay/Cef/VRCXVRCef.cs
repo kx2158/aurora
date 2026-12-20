@@ -1431,13 +1431,15 @@ namespace VRCX
                     err = overlay.SetOverlayTexture(overlayHandle, ref texture);
                 }
 
-                // the HUD square sits next to the wrist at the top of the page
+                // the HUD square sits next to the wrist at the top of the page. The cut-out is taken a little inside its slot
+                // (HUD_INSET texels all round) so the edge of the neighbouring wrist menu and the page border never bleed in as a line.
+                const float HUD_INSET = 10f;
                 var bounds = new VRTextureBounds_t
                 {
-                    uMin = 512f / TOTAL_WIDTH,
-                    uMax = 1024f / TOTAL_WIDTH,
-                    vMin = 0f,
-                    vMax = 512f / TOTAL_HEIGHT
+                    uMin = (512f + HUD_INSET) / TOTAL_WIDTH,
+                    uMax = (1024f - HUD_INSET) / TOTAL_WIDTH,
+                    vMin = HUD_INSET / TOTAL_HEIGHT,
+                    vMax = (512f - HUD_INSET) / TOTAL_HEIGHT
                 };
                 overlay.SetOverlayTextureBounds(overlayHandle, ref bounds);
 

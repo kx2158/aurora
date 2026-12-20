@@ -1658,7 +1658,7 @@
     // Neon in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', menuStyle: '', mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
+    const neonState = reactive({ accent: '#b4b4b4', menuStyle: '', rainbow: false, mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1752,7 +1752,8 @@
             }
         }
         document.documentElement.style.setProperty('--vr-accent', neonState.accent || '#b4b4b4');
-        applyAurora(neonState.accent);
+        applyAurora(neonState.accent, document.documentElement, neonState.rainbow);
+        document.documentElement.classList.toggle('vr-rainbow', !!neonState.rainbow);
     }
     // quitting needs a second tap within 3 seconds
     const quitArmed = ref(false);
@@ -2165,7 +2166,7 @@
         b.classList.remove('vr-glow');
         void b.offsetWidth; // restart the animation when it is pressed again quickly
         b.classList.add('vr-glow');
-        setTimeout(() => b.classList.remove('vr-glow'), 1000);
+        setTimeout(() => b.classList.remove('vr-glow'), 1300);
     }
     function glowPress(e) {
         const b = e.target?.closest?.('button');

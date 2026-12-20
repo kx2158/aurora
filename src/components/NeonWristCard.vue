@@ -52,6 +52,11 @@
         </label>
 
         <label class="a-row mt-3">
+            <input type="checkbox" :checked="rainbowTheme" @change="(e) => setRainbowTheme(e.target.checked)" />
+            <span>{{ t('view.wrist.rainbow') }}</span>
+        </label>
+        <p class="a-note">{{ t('view.wrist.rainbow_note') }}</p>
+        <label class="a-row mt-3">
             <input type="checkbox" :checked="rightWatch" @change="(e) => setRightWatch(e.target.checked)" />
             <span>{{ t('view.wrist.watch') }}</span>
         </label>
@@ -91,10 +96,12 @@
         WRIST_STYLES,
         hudLayout,
         loadVrStyle,
+        rainbowTheme,
         menuStyle,
         pointerMode,
         rightWatch,
         setHudLayout,
+        setRainbowTheme,
         setMenuStyle,
         setPointerMode,
         setRightWatch,

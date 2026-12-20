@@ -2083,3 +2083,39 @@ button.vr-glow::after {
 .vr-dash .vr-mbtn.on {
     position: relative;
 }
+
+/* ---------- Rainbow theme on the dashboard and for clicks: stronger patches, a brighter halo and bigger, longer pulses ---------- */
+html.vr-rainbow .vr-dash::before {
+    opacity: 0.4;
+    filter: blur(20px) saturate(1.6);
+    animation-duration: 9s;
+}
+html.vr-rainbow .vr-dash button.on:not(.vr-glow)::after {
+    inset: -6px;
+    padding: 7px;
+    animation-duration: 3s;
+}
+@keyframes vr-press-swell-big {
+    0% { transform: scale(1); }
+    18% { transform: scale(1.14); }
+    42% { transform: scale(0.97); }
+    62% { transform: scale(1.09); }
+    80% { transform: scale(0.99); }
+    100% { transform: scale(1); }
+}
+@keyframes vr-aur-pulse-big {
+    0% { opacity: 1; transform: scale(1); filter: blur(3px) saturate(1.8) hue-rotate(0deg); }
+    30% { opacity: 0; transform: scale(1.5); filter: blur(8px) saturate(1.8) hue-rotate(90deg); }
+    36% { opacity: 0.95; transform: scale(1.02); filter: blur(3px) saturate(1.8) hue-rotate(120deg); }
+    66% { opacity: 0; transform: scale(1.7); filter: blur(11px) saturate(1.8) hue-rotate(220deg); }
+    70% { opacity: 0.9; transform: scale(1.02); filter: blur(3px) saturate(1.8) hue-rotate(250deg); }
+    100% { opacity: 0; transform: scale(1.95); filter: blur(15px) saturate(1.8) hue-rotate(360deg); }
+}
+html.vr-rainbow button.vr-glow {
+    animation: vr-press-swell-big 1.2s steps(16, end) 1;
+}
+html.vr-rainbow button.vr-glow::after {
+    inset: -8px;
+    padding: 8px;
+    animation: vr-aur-pulse-big 1.2s steps(16, end) 1 both;
+}

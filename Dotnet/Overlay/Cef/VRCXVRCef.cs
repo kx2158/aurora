@@ -1538,12 +1538,17 @@ namespace VRCX
                     err = overlay.SetOverlayTexture(overlayHandle, ref texture);
                 }
 
+                // The in-game overlay (join notifications and the feed) is the tall block in the middle of the page. Its edges touch
+                // other slots (the wrist menu and HUD above it, the dashboard to its right, the watch pop-out below it), and
+                // the headset's texture filtering pulls a line of those neighbours into the picture. So the cut-out is taken a
+                // few texels inside the block, on every side.
+                const float HMD_INSET = 8f;
                 var bounds = new VRTextureBounds_t
                 {
-                    uMin = 0f,
-                    uMax = (float)COLUMN_WIDTH / TOTAL_WIDTH,
-                    vMin = (float)WRIST_SIZE / TOTAL_HEIGHT,
-                    vMax = (float)(WRIST_SIZE + HMD_HEIGHT) / TOTAL_HEIGHT
+                    uMin = HMD_INSET / TOTAL_WIDTH,
+                    uMax = (COLUMN_WIDTH - HMD_INSET) / (float)TOTAL_WIDTH,
+                    vMin = (WRIST_SIZE + HMD_INSET) / (float)TOTAL_HEIGHT,
+                    vMax = (WRIST_SIZE + HMD_HEIGHT - HMD_INSET) / (float)TOTAL_HEIGHT
                 };
                 overlay.SetOverlayTextureBounds(overlayHandle, ref bounds);
 

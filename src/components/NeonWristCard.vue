@@ -33,8 +33,23 @@
             </button>
         </div>
 
+        <NeonWristColors class="mt-4" />
+
         <div class="a-label mt-4">{{ t('view.wrist.hud') }}</div>
-        <div class="wrist-grid">
+        <label class="a-row mt-2">
+            <input type="checkbox" :checked="pendingRequestAlert" @change="(e) => setPendingRequestAlert(e.target.checked)" />
+            <span>{{ t('view.wrist.watcher') }}</span>
+        </label>
+        <label class="a-row mt-2" :class="{ 'opacity-50': !pendingRequestAlert }">
+            <input
+                type="checkbox"
+                :checked="pendingRequestPanel"
+                :disabled="!pendingRequestAlert"
+                @change="(e) => setPendingRequestPanel(e.target.checked)" />
+            <span>{{ t('view.wrist.hud_on') }}</span>
+        </label>
+        <p class="a-note">{{ t('view.wrist.hud_note') }}</p>
+        <div v-if="pendingRequestAlert && pendingRequestPanel" class="wrist-grid mt-2">
             <button
                 v-for="h in HUD_LAYOUTS"
                 :key="h.id"
@@ -42,20 +57,12 @@
                 class="a-chip wrist-pick"
                 :class="{ on: hudLayout === h.id }"
                 @click="setHudLayout(h.id)">
+                <NeonHudPreview :layout="h.id" />
                 <strong>{{ h.name }}</strong>
                 <small>{{ h.note }}</small>
             </button>
         </div>
-        <label class="a-row mt-3">
-            <input type="checkbox" :checked="pendingRequestPanel" @change="(e) => setPendingRequestPanel(e.target.checked)" />
-            <span>{{ t('view.wrist.hud_on') }}</span>
-        </label>
 
-        <label class="a-row mt-3">
-            <input type="checkbox" :checked="rainbowTheme" @change="(e) => setRainbowTheme(e.target.checked)" />
-            <span>{{ t('view.wrist.rainbow') }}</span>
-        </label>
-        <p class="a-note">{{ t('view.wrist.rainbow_note') }}</p>
         <label class="a-row mt-3">
             <input type="checkbox" :checked="rightWatch" @change="(e) => setRightWatch(e.target.checked)" />
             <span>{{ t('view.wrist.watch') }}</span>
@@ -88,6 +95,8 @@
     import { useI18n } from 'vue-i18n';
 
     import AuroraIcon from './AuroraIcon.vue';
+    import NeonHudPreview from './NeonHudPreview.vue';
+    import NeonWristColors from './NeonWristColors.vue';
     import NeonWristPreview from './NeonWristPreview.vue';
     import {
         HUD_LAYOUTS,
@@ -96,12 +105,10 @@
         WRIST_STYLES,
         hudLayout,
         loadVrStyle,
-        rainbowTheme,
         menuStyle,
         pointerMode,
         rightWatch,
         setHudLayout,
-        setRainbowTheme,
         setMenuStyle,
         setPointerMode,
         setRightWatch,
@@ -110,13 +117,21 @@
         wristMenu,
         wristStyle
     } from '../services/neonVrStyle';
-    import { loadPendingRequestPanel, pendingRequestPanel, setPendingRequestPanel } from '../services/pendingRequests';
+    import {
+        ensurePendingRequestSetting,
+        loadPendingRequestPanel,
+        pendingRequestAlert,
+        pendingRequestPanel,
+        setPendingRequestAlert,
+        setPendingRequestPanel
+    } from '../services/pendingRequests';
 
     const { t } = useI18n();
     // the cute watch faces have no menu of their own
     const menuStyles = WRIST_STYLES.filter((s) => !WATCH_ONLY.includes(s.id));
     loadVrStyle();
     loadPendingRequestPanel();
+    ensurePendingRequestSetting();
 </script>
 
 <style scoped>

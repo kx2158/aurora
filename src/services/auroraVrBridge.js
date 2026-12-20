@@ -27,8 +27,8 @@ import { herePeople, instanceWatch, openProfile, toggleWatched, watchAlert } fro
 import { backToNormal, height, initHeight, normalHeight, setHeight, setNormalHeight, stepHeight } from './auroraHeight';
 import { dragSettings, dragUiState, initSpaceDrag, resetDragSpace, setDragBase, updateDragSettings } from './auroraSpaceDrag';
 import { initSpeech, sttPhaseNow, toggleStt, sttStatus } from './auraSpeech';
-import { hudLayout, loadVrStyle, menuStyle, rainbowTheme, wristMenu, wristStyle } from './neonVrStyle';
-import { requestersHere, pendingRequestPanel, setPendingRequestPanel, loadPendingRequestPanel } from './pendingRequests';
+import { customColors, customPalette, hudLayout, loadVrStyle, menuStyle, rainbowTheme, wristMenu, wristStyle } from './neonVrStyle';
+import { requestersHere, pendingRequestPanel, pendingRequestAlert, ensurePendingRequestSetting, setPendingRequestPanel, loadPendingRequestPanel } from './pendingRequests';
 import { useLocationStore } from '../stores/location';
 import { useNotificationStore } from '../stores/notification';
 
@@ -258,13 +258,15 @@ function pushState() {
                 dragState: dragUiState.value,
                 statusHidden: chatboxStatusHidden.value,
                 stt: sttPhaseNow(),
-                requestsOn: pendingRequestPanel.value,
+                requestsOn: pendingRequestPanel.value && pendingRequestAlert.value,
                 wristStyle: wristStyle.value,
                 menuStyle: menuStyle.value,
                 rainbow: rainbowTheme.value,
+                customPalette: customPalette.value,
+                customColors: customColors.value,
                 hudLayout: hudLayout.value,
                 wristMenu: wristMenu.value,
-                requests: pendingRequestPanel.value ? requestersNow() : []
+                requests: pendingRequestPanel.value && pendingRequestAlert.value ? requestersNow() : []
             })
         );
     } catch {
@@ -406,8 +408,9 @@ export async function initVrBridge() {
     watch(sttStatus, pushState);
     loadPendingRequestPanel().then(pushState);
     loadVrStyle().then(pushState);
-    watch([wristStyle, menuStyle, rainbowTheme, hudLayout, wristMenu], pushState);
-    watch(pendingRequestPanel, pushState);
+    watch([wristStyle, menuStyle, rainbowTheme, customPalette, customColors, hudLayout, wristMenu], pushState);
+    watch([pendingRequestPanel, pendingRequestAlert], pushState);
+    ensurePendingRequestSetting().then(pushState);
     watch([dragSettings, dragUiState], pushState, { deep: true });
     watch([accent, mm, chatboxEnabled, chatboxStatusHidden, chatboxPreview, alarms, audioApps, instanceWatch, watchAlert, height, normalHeight], pushState, { deep: true });
     // people coming and going

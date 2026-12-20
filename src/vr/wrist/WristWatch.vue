@@ -11,7 +11,7 @@
 <path d="M100 150 A120 120 0 0 1 340 150" fill="none" stroke="url(#nwgg)" stroke-width="16" stroke-linecap="round" pathLength="100" :stroke-dasharray="w.fpsPct + ' 100'"/>
 <path d="M100 150 A120 120 0 0 1 340 150" fill="none" stroke="url(#nwgg)" stroke-width="30" stroke-linecap="round" pathLength="100" :stroke-dasharray="w.fpsPct + ' 100'" opacity="0.18"/>
 </svg>
-<div class="t m" style="left:36px;width:440px;text-align:center;top:232px;font-size:64px;font-weight:700;line-height:1;color:#fff">{{ w.fps }}</div>
+<div class="t m nw-grad" style="left:36px;width:440px;text-align:center;top:232px;font-size:64px;font-weight:700;line-height:1">{{ w.fps }}</div>
 <div class="t m" style="left:36px;width:440px;text-align:center;top:300px;font-size:14px;letter-spacing:2px;color:var(--nw-dim)">FPS &middot; {{ w.ms }} MS &middot; {{ w.hz }} HZ</div>
 <div class="t chip" style="left:36px;top:360px;width:136px;height:52px;line-height:52px">{{ w.here }} here</div>
 <div class="t chip" style="left:188px;top:360px;width:136px;height:52px;line-height:52px"><span class="nw-dot" :class="{ live: w.micLive }">&#9679;</span>&nbsp; {{ w.micWord }}</div>
@@ -36,15 +36,15 @@
 </div></div></template>
 <template v-else-if="variant === 'pulse'"><div class="nw-shell nw-pulse-shell" style="border-radius:48px">
 <svg width="512" height="150" viewBox="0 0 512 150" style="position:absolute;left:0;top:190px" aria-hidden="true">
-<defs><linearGradient id="nwpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--vr-accent);stop-opacity:0.28"/><stop offset="1" style="stop-color:var(--vr-accent);stop-opacity:0"/></linearGradient></defs>
+<defs><linearGradient id="nwpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--aur2,var(--vr-accent));stop-opacity:0.3"/><stop offset="1" style="stop-color:var(--aur2,var(--vr-accent));stop-opacity:0"/></linearGradient><linearGradient id="nwpl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--aur1,var(--vr-accent))"/><stop offset="0.4" style="stop-color:var(--aur2,var(--vr-accent))"/><stop offset="0.7" style="stop-color:var(--aur3,var(--vr-accent))"/><stop offset="1" style="stop-color:var(--aur4,var(--vr-accent))"/></linearGradient></defs>
 <line x1="0" x2="512" y1="30" y2="30" stroke="var(--nw-fps)" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
 <polygon :points="'0,150 ' + w.line(512, 14, 120) + ' 512,150'" fill="url(#nwpf)"/>
-<polyline :points="w.line(512, 14, 120)" fill="none" style="stroke:var(--vr-accent)" stroke-width="10" stroke-linejoin="round" opacity="0.18"/>
-<polyline :points="w.line(512, 14, 120)" fill="none" style="stroke:var(--vr-accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline :points="w.line(512, 14, 120)" fill="none" stroke="url(#nwpl)" stroke-width="10" stroke-linejoin="round" opacity="0.2"/>
+<polyline :points="w.line(512, 14, 120)" fill="none" stroke="url(#nwpl)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>
 <div class="t " style="left:36px;top:26px;font-size:112px;font-weight:600;letter-spacing:-4px;line-height:1">{{ w.hm }}</div>
 <div class="t m" style="left:40px;top:150px;font-size:14px;letter-spacing:2px;color:var(--nw-dim)">{{ w.dateShort }} &middot; {{ w.hm }}{{ w.sec }}</div>
-<div class="t m" style="right:36px;top:38px;font-size:68px;font-weight:700;line-height:1;color:var(--nw-fps);text-align:right">{{ w.fps }}</div>
+<div class="t m nw-grad" style="right:36px;top:38px;font-size:68px;font-weight:700;line-height:1;text-align:right">{{ w.fps }}</div>
 <div class="t m" style="right:38px;top:112px;font-size:13px;letter-spacing:2px;color:var(--nw-dim)">FPS / {{ w.hz }}</div>
 <div class="t m" style="right:36px;top:200px;font-size:13px;color:var(--nw-fps)">TARGET {{ w.hz }}</div>
 <div class="t m" style="left:36px;top:314px;font-size:13px;color:var(--nw-dim)">FRAME {{ w.frameMs }} MS</div>

@@ -941,3 +941,43 @@ html.vr-rainbow .nw-root:not(.nw-layer-base) button.on:not(.vr-glow)::after {
 html.vr-rainbow .nw-aurora-shell::before {
     animation-duration: 6s;
 }
+
+/* ---------- big numbers carry the aurora gradient (it follows the chosen colours) instead of one flat colour ---------- */
+.nw-root .nw-grad {
+    color: transparent !important;
+    background: linear-gradient(100deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6) 45%, var(--aur3, #7b5cff) 75%, var(--aur4, #3dff9a));
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+/* ---------- request HUD: the aurora on the cards, and the new layouts ---------- */
+@keyframes nw-hud-turn {
+    to { filter: hue-rotate(360deg); }
+}
+.nw-hud .orb-ring {
+    position: absolute;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
+    animation: nw-hud-turn 8s steps(24) infinite;
+}
+.nw-hud .orb-ring > * {
+    animation: none;
+}
+.nw-hud .orb-ring.mini::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: #0c0d11;
+}
+.nw-hud .orb-ring.mini > .t {
+    z-index: 1;
+}
+.nw-hud .hglass {
+    box-shadow: inset 0 0 0 2px transparent, 0 0 0 2px rgba(255, 255, 255, 0.06);
+}
+.nw-hud .banner {
+    background: linear-gradient(110deg, rgba(12, 13, 17, 0.9), rgba(12, 13, 17, 0.7)), conic-gradient(from 90deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
+}

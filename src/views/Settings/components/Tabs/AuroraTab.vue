@@ -10,14 +10,14 @@
         <SettingsGroup id="nx-accent" :title="t('view.settings.aurora.accent')">
             <SettingsItem :label="t('view.settings.aurora.accent_desc')">
                 <div class="flex flex-wrap items-center gap-2">
-                    <button
-                        v-for="p in ACCENT_PRESETS"
-                        :key="p.hex"
-                        type="button"
-                        :title="p.name"
-                        class="size-7 rounded-full border-2"
-                        :style="{ background: p.hex, borderColor: accent === p.hex ? 'var(--foreground)' : 'transparent', boxShadow: 'none' }"
-                        @click="setAccent(p.hex)"></button>
+                    <TooltipWrapper v-for="p in ACCENT_PRESETS" :key="p.hex" side="top" :content="p.name">
+                        <button
+                            type="button"
+                            :aria-label="p.name"
+                            class="size-7 rounded-full border-2"
+                            :style="{ background: p.hex, borderColor: accent === p.hex ? 'var(--foreground)' : 'transparent', boxShadow: 'none' }"
+                            @click="setAccent(p.hex)"></button>
+                    </TooltipWrapper>
                 </div>
             </SettingsItem>
             <SettingsItem :label="t('view.settings.aurora.accent_custom')" :description="t('view.settings.aurora.accent_custom_hint')">
@@ -206,6 +206,7 @@
     import { Input } from '@/components/ui/input';
     import { Slider } from '@/components/ui/slider';
     import { Switch } from '@/components/ui/switch';
+    import { TooltipWrapper } from '@/components/ui/tooltip';
     import { ACCENT_PRESETS, accent, setAccent } from '@/services/auroraAccent';
     import { CLEANUP_KEYS, cleanCategories, countCategory } from '@/services/auroraCleanup';
     import { autoRejectGroupInvites, loadGroupInviteSetting, setAutoRejectGroupInvites } from '@/services/groupInvites';

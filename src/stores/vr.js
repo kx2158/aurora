@@ -14,7 +14,7 @@ import { useSharedFeedStore } from './sharedFeed';
 import { useUserStore } from './user';
 import { useWristOverlaySettingsStore } from './settings/wristOverlay';
 import { loadVrStyle, pointerMode, rightWatch, wristMenu } from '../services/neonVrStyle';
-import { loadPendingRequestPanel, pendingRequestPanel } from '../services/pendingRequests';
+import { ensurePendingRequestSetting, loadPendingRequestPanel, pendingRequestAlert, pendingRequestPanel } from '../services/pendingRequests';
 import { watchState } from '../services/watchState';
 
 export const useVrStore = defineStore('Vr', () => {
@@ -170,7 +170,7 @@ export const useVrStore = defineStore('Vr', () => {
                 // Neon: the extra bits ride along with the hand number (1-2 hand, 4 Y menu, 8 clickable wrist, 16 request HUD)
                 let flags = newState.overlayHand & 3;
                 if (wristMenu.value) flags |= 4 | 8;
-                if (pendingRequestPanel.value) flags |= 16;
+                if (pendingRequestPanel.value && pendingRequestAlert.value) flags |= 16;
                 if (!rightWatch.value) flags |= 32;
                 flags |= (pointerMode.value & 3) << 6;
                 newState.overlayHand = flags;
@@ -209,8 +209,8 @@ export const useVrStore = defineStore('Vr', () => {
             // the overlay host is not there (browser preview)
         }
     };
-    Promise.all([loadVrStyle(), loadPendingRequestPanel()]).then(syncOpenVR);
-    watch([wristMenu, pendingRequestPanel, rightWatch, pointerMode], syncOpenVR);
+    Promise.all([loadVrStyle(), loadPendingRequestPanel(), ensurePendingRequestSetting()]).then(syncOpenVR);
+    watch([wristMenu, pendingRequestPanel, pendingRequestAlert, rightWatch, pointerMode], syncOpenVR);
 
     return {
         vrInit,

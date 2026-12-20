@@ -21,13 +21,15 @@ export const WRIST_STYLES = [
     { id: 'prism', name: 'Prism', note: 'Dark slab, a rainbow edge and colour-lit cards' },
     { id: 'pet', name: 'Pet', note: 'A little handheld egg with a pixel pet' },
     { id: 'cloud', name: 'Cloud', note: 'A soft glass cloud with a sun' },
-    { id: 'charm', name: 'Charm', note: 'A round charm with two small charms' },
-    { id: 'round', name: 'Round (old)', note: 'The original round watch, no FPS' }
+    { id: 'charm', name: 'Charm', note: 'A round charm with two small charms' }
 ];
 export const HUD_LAYOUTS = [
     { id: 'toast', name: 'Toast stack', note: 'Every request as its own card' },
     { id: 'pill', name: 'Pill', note: 'A count with faces, the newest slides in' },
-    { id: 'edge', name: 'Edge tab', note: 'A thin tab on the left edge' }
+    { id: 'edge', name: 'Edge tab', note: 'A thin tab on the left edge' },
+    { id: 'orbs', name: 'Orbs', note: 'Round faces with an aurora ring, the count on top' },
+    { id: 'banner', name: 'Banner', note: 'One wide aurora banner with the newest name' },
+    { id: 'mini', name: 'Mini', note: 'Just a small glowing count, easy to ignore' }
 ];
 
 const K_STYLE = 'Neon_wristStyle';
@@ -35,12 +37,18 @@ const K_HUD = 'Neon_hudLayout';
 const K_MENU = 'Neon_wristMenu';
 const K_MSTYLE = 'Neon_menuStyle';
 const K_RAINBOW = 'Neon_rainbowTheme';
+const K_CUSTOM = 'Neon_customPalette';
+const K_CUSTOMC = 'Neon_customColors';
 const K_WATCH = 'Neon_rightWatch';
 const K_POINTER = 'Neon_pointerMode';
 
 /** The look of the watch face on the wrist. */
 /** Rainbow theme: the full spectrum, more saturated, with bigger pulses. It replaces the accent-derived colours. */
 export const rainbowTheme = ref(false);
+/** Your own gradient: four colours of your choice replace the accent-derived ones (wins over the rainbow). */
+export const customPalette = ref(false);
+export const DEFAULT_CUSTOM = ['#19f5ff', '#ff2bd6', '#7b5cff', '#3dff9a'];
+export const customColors = ref(DEFAULT_CUSTOM.slice());
 export const wristStyle = ref('glass');
 /** The look of the menu on the left wrist, picked on its own (it starts as whatever the watch was). */
 export const menuStyle = ref('glass');
@@ -57,7 +65,7 @@ export const POINTER_MODES = [
     { id: 1, name: 'Per panel, flipped' }
 ];
 /** These watch faces are watch only, the menu on the left wrist keeps the glass look. */
-export const WATCH_ONLY = ['pet', 'cloud', 'charm', 'round'];
+export const WATCH_ONLY = ['pet', 'cloud', 'charm'];
 
 let loaded = null;
 /** Reads the three settings once. */
@@ -70,10 +78,19 @@ export function loadVrStyle() {
             configRepository.getBool(K_WATCH, true),
             configRepository.getString(K_POINTER, '2'),
             configRepository.getString(K_MSTYLE, ''),
-            configRepository.getBool(K_RAINBOW, false)
+            configRepository.getBool(K_RAINBOW, false),
+            configRepository.getBool(K_CUSTOM, false),
+            configRepository.getString(K_CUSTOMC, '')
         ])
-            .then(([s, h, m, rw, pm, ms, rb]) => {
+            .then(([s, h, m, rw, pm, ms, rb, cp, cc]) => {
                 rainbowTheme.value = !!rb;
+                customPalette.value = !!cp;
+                try {
+                    const arr = JSON.parse(cc);
+                    if (Array.isArray(arr) && arr.length === 4 && arr.every((c) => /^#[0-9a-f]{6}$/i.test(c))) customColors.value = arr;
+                } catch {
+                    // keep the default colours
+                }
                 wristStyle.value = WRIST_STYLES.some((x) => x.id === s) ? s : 'glass';
                 const mid = ms || wristStyle.value;
                 menuStyle.value = WRIST_STYLES.some((x) => x.id === mid) && !WATCH_ONLY.includes(mid) ? mid : 'glass';
@@ -106,9 +123,22 @@ export function setWristMenu(on) {
     wristMenu.value = !!on;
     configRepository.setBool(K_MENU, wristMenu.value);
 }
-export function setRainbowTheme(on) {
-    rainbowTheme.value = !!on;
+/** mode: 'accent' (colours follow the accent), 'rainbow' or 'custom' */
+export function setPaletteMode(mode) {
+    rainbowTheme.value = mode === 'rainbow';
+    customPalette.value = mode === 'custom';
     configRepository.setBool(K_RAINBOW, rainbowTheme.value);
+    configRepository.setBool(K_CUSTOM, customPalette.value);
+}
+export function setCustomColor(index, hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex) || index < 0 || index > 3) return;
+    const next = customColors.value.slice();
+    next[index] = hex;
+    customColors.value = next;
+    configRepository.setString(K_CUSTOMC, JSON.stringify(next));
+}
+export function setRainbowTheme(on) {
+    setPaletteMode(on ? 'rainbow' : 'accent');
 }
 export function setRightWatch(on) {
     rightWatch.value = !!on;

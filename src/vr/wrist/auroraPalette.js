@@ -39,6 +39,6 @@ export function auroraPalette(accent) {
 /** The rainbow theme: the whole spectrum at full strength, whatever the accent is. */
 const RAINBOW = ['#ff2b6d', '#ffe600', '#2bff88', '#2b9bff'];
 
-export function applyAurora(accent, el = document.documentElement, rainbow = false) {
-    (rainbow ? RAINBOW : auroraPalette(accent)).forEach((color, i) => el.style.setProperty(`--aur${i + 1}`, color));
+export function applyAurora(accent, el = document.documentElement, rainbow = false, custom = null) {
+    (custom && custom.length === 4 ? custom : rainbow ? RAINBOW : auroraPalette(accent)).forEach((color, i) => el.style.setProperty(`--aur${i + 1}`, color));
 }

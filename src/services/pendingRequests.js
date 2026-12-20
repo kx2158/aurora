@@ -9,15 +9,15 @@ import configRepository from './config';
 
 const KEY = 'Aura_pendingRequestAlert';
 
-/** On by default. */
-export const pendingRequestAlert = ref(true);
+/** Off by default: it is an extra, switched on in Social settings or in the wrist card. */
+export const pendingRequestAlert = ref(false);
 let loadedPromise = null;
 
 /** Reads the switch once, the first time it is needed. */
 export function ensurePendingRequestSetting() {
     if (!loadedPromise) {
         loadedPromise = configRepository
-            .getBool(KEY, true)
+            .getBool(KEY, false)
             .then((v) => {
                 pendingRequestAlert.value = v;
             })
@@ -69,11 +69,11 @@ export function requestersHere(players, notifications, now = Date.now()) {
 }
 
 const PANEL_KEY = 'Aura_pendingRequestPanel';
-/** The small corner panel in the VR overlay. On by default. */
-export const pendingRequestPanel = ref(true);
+/** The small corner panel in the VR overlay. Off by default, and only ever shown while the watcher above is on. */
+export const pendingRequestPanel = ref(false);
 export async function loadPendingRequestPanel() {
     try {
-        pendingRequestPanel.value = await configRepository.getBool(PANEL_KEY, true);
+        pendingRequestPanel.value = await configRepository.getBool(PANEL_KEY, false);
     } catch {
         // keep the default
     }

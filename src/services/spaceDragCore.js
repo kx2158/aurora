@@ -6,7 +6,8 @@ export const DRAG_LIMITS = { multiplier: [0.25, 6] };
 export const HANDS = ['left', 'right', 'both'];
 
 export const defaultDragSettings = () => ({
-    enabled: true,
+    // off until you turn it on: it moves the whole play space, which surprises people who did not expect it
+    enabled: false,
     hand: 'left',
     multiplier: 1,
     allowVertical: true,

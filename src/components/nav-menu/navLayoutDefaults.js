@@ -35,6 +35,7 @@ export function createBaseDefaultNavLayout(t) {
         // Live
         item('mic'),
         item('chatbox'),
+        item('speech'),
         item('stickers'),
         item('automations'),
         item('modules'),

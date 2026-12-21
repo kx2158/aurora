@@ -12,7 +12,7 @@ namespace AuroraSpaceDrag;
 /// </summary>
 public sealed class DragSettings
 {
-    [JsonPropertyName("enabled")] public bool Enabled { get; set; } = true;
+    [JsonPropertyName("enabled")] public bool Enabled { get; set; } = false;
     /// <summary>"left", "right" or "both" (both: the hand that grabbed first holds the drag, the other can take over when it lets go).</summary>
     [JsonPropertyName("hand")] public string Hand { get; set; } = "left";
     /// <summary>How far the world moves for one unit of hand movement. 1 is 1:1.</summary>

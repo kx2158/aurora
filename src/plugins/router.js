@@ -68,6 +68,7 @@ const routes = [
                 component: () => import('./../views/FriendsManager/FriendsManager.vue')
             },
             { path: 'chatbox', name: 'chatbox', component: Chatbox },
+            { path: 'speech', name: 'speech', component: () => import('./../views/Speech/Speech.vue') },
             {
                 path: 'friends-locations',
                 name: 'friends-locations',

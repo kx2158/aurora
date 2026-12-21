@@ -1859,6 +1859,9 @@
             "still_only": "Stickers take still pictures only. Moving pictures and videos go in the Emoji tab."
         },
         "space_drag": {
+            "notice_title": "Space drag is off",
+            "notice_body": "Neon's space drag (grab the air and pull your play space around) is turned off by default. It does not work together with OpenVR Advanced Settings (OVR): if OVR is running, leave space drag off, otherwise the two fight over your play space and move things for you. To use it, close OVR and switch space drag on in Tools.",
+            "notice_ok": "Got it",
             "title": "Space drag",
             "desc": "Grab the air with a controller and pull the whole play space around you. Walk across a world without walking, or move your play space to line up with a real chair or bed.",
             "enable": "Space drag on",
@@ -4759,6 +4762,7 @@
         "hot_worlds": "Hot worlds",
         "mic": "Mic",
         "chatbox": "Chatbox",
+        "speech": "Speech to text",
         "automations": "Automations",
         "tools": "Tools",
         "direct_access": "Quick open",

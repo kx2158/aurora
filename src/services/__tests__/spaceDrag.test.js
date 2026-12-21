@@ -26,8 +26,8 @@ describe('space drag settings', () => {
 
 describe('space drag defaults', () => {
     it('starts on, left hand', () => {
-        expect(defaultDragSettings()).toMatchObject({ enabled: true, hand: 'left' });
-        expect(sanitizeDragSettings({}).enabled).toBe(true);
+        expect(defaultDragSettings()).toMatchObject({ enabled: false, hand: 'left' });
+        expect(sanitizeDragSettings({}).enabled).toBe(false);
         expect(sanitizeDragSettings({ enabled: false }).enabled).toBe(false);
     });
 });

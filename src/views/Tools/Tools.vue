@@ -16,7 +16,6 @@
                 <AuroraStealth class="mb-6" />
                 <AuroraHeight class="mb-6" />
                 <AuroraSpaceDrag class="mb-6" />
-                <AuroraSpeech class="mb-6" />
                 <div v-for="category in categories" :key="category.key" class="mb-6">
                     <div
                         class="cursor-pointer flex items-center p-2 px-3 rounded-lg mb-3 transition-all duration-200 ease-in-out"
@@ -120,7 +119,6 @@
     import AuroraStealth from '../../components/AuroraStealth.vue';
     import AuroraHeight from '../../components/AuroraHeight.vue';
     import AuroraSpaceDrag from '../../components/AuroraSpaceDrag.vue';
-    import AuroraSpeech from '../../components/AuroraSpeech.vue';
     import { useToolActions } from '../../composables/useToolActions';
     import { useToolNavPinning } from '../../composables/useToolNavPinning';
     import { getToolsByCategory, toolCategories } from '../../shared/constants';

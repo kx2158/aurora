@@ -68,6 +68,7 @@ export const GUIDE_SECTIONS = [
         steps: [
             'Open Speech to text in the sidebar, under Live.',
             'First time: press Download. It is one time, about 670 MB.',
+            'Microphone: by default Neon picks it for you. In VR it uses the Steam Streaming Microphone, on desktop the Windows default. Switch that off to always use the one you pick.',
             'Pick your microphone, then press Talk. It keeps listening and sends each sentence when you pause, until you press it again.',
             'In VR: the Speech button on the left wrist menu, or on the Main tab of the dashboard, does the same.',
             'Optional: play the VRChat message sound when a line is sent. VRChat must have its chatbox message sound turned on.',

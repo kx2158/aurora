@@ -36,6 +36,14 @@
                         <i :style="{ width: `${Math.round((status?.level || 0) * 100)}%` }"></i>
                     </div>
                 </div>
+                <label class="a-switch">
+                    <input type="checkbox" :checked="sttAutoMic" @change="(e) => setSttAutoMic(e.target.checked)" />
+                    <span class="a-switch-track"><span class="a-switch-knob"></span></span>
+                    <span class="flex-1">{{ t('view.speech.auto_mic') }}</span>
+                </label>
+                <p class="a-note">
+                    {{ sttAutoMic ? t('view.speech.auto_mic_note', { mic: sttActiveDevice || t('view.speech.mic_default') }) : t('view.speech.auto_mic_off') }}
+                </p>
                 <label class="stt-mic">
                     <span class="a-note">{{ t('view.speech.mic') }}</span>
                     <select
@@ -162,11 +170,14 @@
         setSttCapture,
         setSttHoldScale,
         setSttSound,
+        setSttAutoMic,
         setSttPause,
         setSttFillers,
         setSttTyping,
         sttFillers,
         sttSound,
+        sttAutoMic,
+        sttActiveDevice,
         sttTyping,
         sttPause,
         sttHoldScale,

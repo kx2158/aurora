@@ -1,7 +1,8 @@
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
-import { cleanHallucination, hasNewResult, inferQuestion, removeFillers, holdForText, pollDelay, splitForChatbox, sttPhase } from './auraSpeechCore';
+import { pickSttDevice, cleanHallucination, hasNewResult, inferQuestion, removeFillers, holdForText, pollDelay, splitForChatbox, sttPhase } from './auraSpeechCore';
 import { chatboxRoom, sendChatboxNow } from './auroraChatbox';
+import { useGameStore } from '../stores';
 import configRepository from './config';
 
 const api = (name) => (typeof AppApi !== 'undefined' && typeof AppApi[name] === 'function' ? AppApi[name].bind(AppApi) : null);
@@ -29,6 +30,8 @@ export const sttSensitivity = ref('normal');
 export const sttHoldScale = ref(1);
 /** Plays VRChat's new-message sound for what you say (the chatbox notification flag). Off by default. */
 export const sttSound = ref(false);
+/** Picks the microphone by where you play: the Steam Streaming Microphone in VR, the Windows default on desktop. */
+export const sttAutoMic = ref(true);
 /** Tells speech from noise with Silero, a small neural voice detector (falls back to a loudness bar without it). */
 export const sttSilero = ref(false);
 /** The pause that ends a sentence, in seconds. Shorter is quicker but may cut you off. */
@@ -59,18 +62,20 @@ export async function initSpeech() {
             sttSilero.value = await configRepository.getBool('Neon_sttSilero', false);
             sttHoldScale.value = Math.min(3, Math.max(0.3, Number(await configRepository.getString('Aura_sttHoldScale', '1')) || 1));
             sttSound.value = await configRepository.getBool('Neon_sttSound', false);
+            sttAutoMic.value = await configRepository.getBool('Neon_sttAutoMic', true);
         } catch {
             // keep the default
         }
     }
-    await api('SttSetDevice')?.(sttDevice.value);
+    await refreshDevices();
+    await applyDevice();
+    watchWhereYouPlay();
     await api('SttSetBoost')?.(sttBoost.value);
     await api('SttSetCapture')?.(sttCapture.value);
     await api('SttSetPause')?.(sttPause.value);
     await api('SttSetModel')?.(sttModelId.value);
     await api('SttSetSensitivity')?.(sttSensitivity.value);
     await api('SttSetSilero')?.(sttSilero.value);
-    await refreshDevices();
     await refreshStt();
 }
 
@@ -80,12 +85,44 @@ export async function refreshDevices() {
     } catch {
         sttDevices.value = [];
     }
+    await applyDevice();
+}
+
+/** The microphone in use right now (your pick, unless auto picks by VR / desktop). */
+export const sttActiveDevice = ref('');
+let lastSent = null;
+let watching = false;
+
+function inVr() {
+    const g = useGameStore();
+    return !!g.isGameRunning && !g.isGameNoVR;
+}
+
+async function applyDevice() {
+    const name = pickSttDevice({ auto: sttAutoMic.value, vr: inVr(), devices: sttDevices.value, chosen: sttDevice.value });
+    sttActiveDevice.value = name;
+    if (name === lastSent) return;
+    lastSent = name;
+    await api('SttSetDevice')?.(name);
+}
+
+function watchWhereYouPlay() {
+    if (watching) return;
+    watching = true;
+    const g = useGameStore();
+    watch(() => [g.isGameRunning, g.isGameNoVR], () => applyDevice());
 }
 
 export async function setSttDevice(name) {
     sttDevice.value = name || '';
     configRepository.setString('Aura_sttDevice', sttDevice.value);
-    await api('SttSetDevice')?.(sttDevice.value);
+    await applyDevice();
+}
+
+export async function setSttAutoMic(on) {
+    sttAutoMic.value = !!on;
+    configRepository.setBool('Neon_sttAutoMic', sttAutoMic.value);
+    await applyDevice();
 }
 
 export async function setSttPause(v) {

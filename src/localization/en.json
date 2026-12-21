@@ -2188,6 +2188,9 @@
             "state_no_model": "No model",
             "state_downloading_badge": "Downloading",
             "state_off": "Off",
+            "auto_mic": "Pick the microphone by where I play",
+            "auto_mic_note": "In VR it uses the Steam Streaming Microphone, on desktop the Windows default. Using now: {mic}. If Windows does not list the Steam microphone, the one you pick below is used.",
+            "auto_mic_off": "Always uses the microphone you pick below.",
             "sound": "Play the VRChat message sound when what you said is sent",
             "sound_note": "Uses the chatbox notification sound, so VRChat has to have the chatbox message sound turned on in its own settings. Off by default."
         },

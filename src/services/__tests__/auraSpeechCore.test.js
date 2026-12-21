@@ -126,3 +126,23 @@ describe('removeFillers', () => {
         expect(removeFillers('')).toBe('');
     });
 });
+
+import { pickSttDevice } from '../auraSpeechCore.js';
+
+describe('pickSttDevice', () => {
+    const devices = [
+        { index: 0, name: 'Microphone (Realtek)' },
+        { index: 1, name: 'Microphone (Steam Streaming Microphone)' }
+    ];
+    it('uses the Steam microphone in VR and the Windows default on desktop', () => {
+        expect(pickSttDevice({ auto: true, vr: true, devices, chosen: 'Microphone (Realtek)' })).toBe('Microphone (Steam Streaming Microphone)');
+        expect(pickSttDevice({ auto: true, vr: false, devices, chosen: 'Microphone (Realtek)' })).toBe('');
+    });
+    it('falls back to the chosen microphone when Windows has no Steam one', () => {
+        expect(pickSttDevice({ auto: true, vr: true, devices: [devices[0]], chosen: 'Microphone (Realtek)' })).toBe('Microphone (Realtek)');
+        expect(pickSttDevice({ auto: true, vr: true, devices: null, chosen: '' })).toBe('');
+    });
+    it('keeps your pick with auto off', () => {
+        expect(pickSttDevice({ auto: false, vr: true, devices, chosen: 'Microphone (Realtek)' })).toBe('Microphone (Realtek)');
+    });
+});

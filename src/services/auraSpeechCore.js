@@ -4,6 +4,22 @@
 
 export const CHATBOX_LIMIT = 144;
 
+/** The name SteamVR gives the headset's microphone when it streams the headset to the PC. */
+export const STEAM_MIC_MATCH = 'steam streaming microphone';
+
+/**
+ * Which microphone speech to text should use. With auto on: in VR the Steam Streaming Microphone (if Windows lists
+ * it, else the one you picked), on desktop the Windows default (empty). With auto off: always the one you picked.
+ * `devices` is the list [{ index, name }] Windows reports.
+ */
+export function pickSttDevice({ auto, vr, devices, chosen }) {
+    const picked = chosen || '';
+    if (!auto) return picked;
+    if (!vr) return '';
+    const steam = (Array.isArray(devices) ? devices : []).find((d) => String(d?.name || '').toLowerCase().includes(STEAM_MIC_MATCH));
+    return steam ? steam.name : picked;
+}
+
 /** What the card and the SteamVR dashboard show: 'unavailable', 'download', 'downloading', 'idle', 'listening' or 'busy'. */
 export function sttPhase(status) {
     if (!status || typeof status !== 'object' || !('modelReady' in status)) return 'unavailable';

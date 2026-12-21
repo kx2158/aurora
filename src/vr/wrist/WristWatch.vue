@@ -36,10 +36,11 @@
 </div></div></template>
 <template v-else-if="variant === 'pulse'"><div class="nw-shell nw-pulse-shell" style="border-radius:48px">
 <svg width="512" height="150" viewBox="0 0 512 150" style="position:absolute;left:0;top:190px" aria-hidden="true">
-<defs><linearGradient id="nwpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--aur2,var(--vr-accent));stop-opacity:0.3"/><stop offset="1" style="stop-color:var(--aur2,var(--vr-accent));stop-opacity:0"/></linearGradient><linearGradient id="nwpl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--aur1,var(--vr-accent))"/><stop offset="0.4" style="stop-color:var(--aur2,var(--vr-accent))"/><stop offset="0.7" style="stop-color:var(--aur3,var(--vr-accent))"/><stop offset="1" style="stop-color:var(--aur4,var(--vr-accent))"/></linearGradient></defs>
+<defs><linearGradient id="nwpf" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="150"><stop offset="0" style="stop-color:var(--aur2,var(--vr-accent));stop-opacity:0.34"/><stop offset="1" style="stop-color:var(--aur2,var(--vr-accent));stop-opacity:0"/></linearGradient><linearGradient id="nwpl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="0"><stop offset="0" style="stop-color:var(--aur1,var(--vr-accent))"/><stop offset="0.35" style="stop-color:var(--aur2,var(--vr-accent))"/><stop offset="0.68" style="stop-color:var(--aur3,var(--vr-accent))"/><stop offset="1" style="stop-color:var(--aur4,var(--vr-accent))"/></linearGradient></defs>
 <line x1="0" x2="512" y1="30" y2="30" stroke="var(--nw-fps)" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
-<polygon :points="'0,150 ' + w.line(512, 14, 120) + ' 512,150'" style="fill:var(--aur2,var(--vr-accent));fill-opacity:0.16"/>
-<template v-for="(seg, si) in w.segs4(512, 14, 120)" :key="si"><polyline :points="seg" fill="none" :style="{ stroke: 'var(--aur' + (si + 1) + ', var(--vr-accent))' }" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity="0.2"/><polyline :points="seg" fill="none" :style="{ stroke: 'var(--aur' + (si + 1) + ', var(--vr-accent))' }" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></template>
+<polygon :points="'0,150 ' + w.line(512, 14, 120) + ' 512,150'" fill="url(#nwpf)"/>
+<polyline :points="w.line(512, 14, 120)" fill="none" stroke="url(#nwpl)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity="0.22"/>
+<polyline :points="w.line(512, 14, 120)" fill="none" stroke="url(#nwpl)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>
 <div class="t " style="left:36px;top:26px;font-size:112px;font-weight:600;letter-spacing:-4px;line-height:1">{{ w.hm }}</div>
 <div class="t m" style="left:40px;top:150px;font-size:14px;letter-spacing:2px;color:var(--nw-dim)">{{ w.dateShort }} &middot; {{ w.hm }}{{ w.sec }}</div>

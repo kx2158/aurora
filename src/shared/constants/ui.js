@@ -174,6 +174,14 @@ const navDefinitions = [
         section: 'live'
     },
     {
+        key: 'guide',
+        icon: 'a:log',
+        tooltip: 'nav_aurora.guide',
+        labelKey: 'nav_aurora.guide',
+        routeName: 'guide',
+        section: ''
+    },
+    {
         key: 'speech',
         icon: 'a:mic',
         tooltip: 'nav_aurora.speech',

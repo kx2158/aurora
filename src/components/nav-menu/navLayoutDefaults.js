@@ -6,6 +6,7 @@ export function createBaseDefaultNavLayout(t) {
     const item = (key) => ({ type: 'item', key });
     return [
         item('home'),
+        item('guide'),
 
         // Social
         item('feed'),

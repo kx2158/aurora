@@ -1858,6 +1858,12 @@
             "save_gif": "Save GIF",
             "still_only": "Stickers take still pictures only. Moving pictures and videos go in the Emoji tab."
         },
+        "guide": {
+            "intro": "How to set Neon up and how to switch things on and off, including from inside VR.",
+            "search": "Search the guide",
+            "none": "Nothing matches that.",
+            "in_vr": "works in VR"
+        },
         "space_drag": {
             "notice_title": "Space drag is off",
             "notice_body": "Neon's space drag (grab the air and pull your play space around) is turned off by default. It does not work together with OpenVR Advanced Settings (OVR): if OVR is running, leave space drag off, otherwise the two fight over your play space and move things for you. To use it, close OVR and switch space drag on in Tools.",
@@ -4763,6 +4769,7 @@
         "mic": "Mic",
         "chatbox": "Chatbox",
         "speech": "Speech to text",
+        "guide": "Guide",
         "automations": "Automations",
         "tools": "Tools",
         "direct_access": "Quick open",

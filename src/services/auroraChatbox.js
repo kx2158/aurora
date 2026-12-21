@@ -219,7 +219,8 @@ export function chatboxRoom() {
     return Math.max(40, 144 - Math.max(0, Math.min(30, Number(chatboxPad.value) || 0)) - (chatboxNoBg.value ? NO_BG_SUFFIX.length : 0));
 }
 
-export function sendChatboxNow(text, typingFirst = false, holdMs = HOLD_MS) {
+/** playSound: true also plays VRChat's message sound for this line (on top of the general chatbox sound setting). */
+export function sendChatboxNow(text, typingFirst = false, holdMs = HOLD_MS, playSound = false) {
     clearTimeout(liveTimer);
     const line = String(text || '').slice(0, 144);
     if (!line) {
@@ -230,10 +231,10 @@ export function sendChatboxNow(text, typingFirst = false, holdMs = HOLD_MS) {
     const wait = MIN_GAP() - (Date.now() - lastSentAt);
     if (wait > 0) {
         holdUntil = Date.now() + wait + (Number(holdMs) > 0 ? Number(holdMs) : HOLD_MS);
-        liveTimer = setTimeout(() => sendChatboxNow(line, typingFirst, holdMs), wait);
+        liveTimer = setTimeout(() => sendChatboxNow(line, typingFirst, holdMs, playSound), wait);
         return;
     }
-    AppApi.SendOscChatbox(withBackgroundSetting(renderChatbox(line), chatboxNoBg.value), true, chatboxNotify.value, 9000);
+    AppApi.SendOscChatbox(withBackgroundSetting(renderChatbox(line), chatboxNoBg.value), true, chatboxNotify.value || playSound, 9000);
     // keep this message on screen: nothing else (rotation, animation, nudges) may replace it for a while
     holdUntil = Date.now() + (Number(holdMs) > 0 ? Number(holdMs) : HOLD_MS);
     heldLine = line;

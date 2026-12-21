@@ -2178,7 +2178,9 @@
             "state_ready": "Ready",
             "state_no_model": "No model",
             "state_downloading_badge": "Downloading",
-            "state_off": "Off"
+            "state_off": "Off",
+            "sound": "Play the VRChat message sound when what you said is sent",
+            "sound_note": "Uses the chatbox notification sound, so VRChat has to have the chatbox message sound turned on in its own settings. Off by default."
         },
         "wrist": {
             "title": "SteamVR wrist and request HUD",

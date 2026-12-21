@@ -113,6 +113,12 @@
                     <span class="flex-1">{{ t('view.speech.fillers') }}</span>
                 </label>
                 <label class="a-switch">
+                    <input type="checkbox" :checked="sttSound" @change="(e) => setSttSound(e.target.checked)" />
+                    <span class="a-switch-track"><span class="a-switch-knob"></span></span>
+                    <span class="flex-1">{{ t('view.speech.sound') }}</span>
+                </label>
+                <p class="a-note">{{ t('view.speech.sound_note') }}</p>
+                <label class="a-switch">
                     <input type="checkbox" :checked="sttTyping" @change="(e) => setSttTyping(e.target.checked)" />
                     <span class="a-switch-track"><span class="a-switch-knob"></span></span>
                     <span class="flex-1">{{ t('view.speech.typing') }}</span>
@@ -155,10 +161,12 @@
         setSttBoost,
         setSttCapture,
         setSttHoldScale,
+        setSttSound,
         setSttPause,
         setSttFillers,
         setSttTyping,
         sttFillers,
+        sttSound,
         sttTyping,
         sttPause,
         sttHoldScale,

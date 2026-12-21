@@ -27,6 +27,8 @@ export const sttModelId = ref('ultra');
 export const sttSensitivity = ref('normal');
 /** How long spoken lines stay up, as a multiplier of the automatic time (0.5 = half as long). */
 export const sttHoldScale = ref(1);
+/** Plays VRChat's new-message sound for what you say (the chatbox notification flag). Off by default. */
+export const sttSound = ref(false);
 /** Tells speech from noise with Silero, a small neural voice detector (falls back to a loudness bar without it). */
 export const sttSilero = ref(false);
 /** The pause that ends a sentence, in seconds. Shorter is quicker but may cut you off. */
@@ -56,6 +58,7 @@ export async function initSpeech() {
             sttPause.value = Math.min(1.5, Math.max(0.1, Number(await configRepository.getString('Aura_sttPause', '0.7')) || 0.7));
             sttSilero.value = await configRepository.getBool('Neon_sttSilero', false);
             sttHoldScale.value = Math.min(3, Math.max(0.3, Number(await configRepository.getString('Aura_sttHoldScale', '1')) || 1));
+            sttSound.value = await configRepository.getBool('Neon_sttSound', false);
         } catch {
             // keep the default
         }
@@ -89,6 +92,11 @@ export async function setSttPause(v) {
     sttPause.value = Math.min(1.5, Math.max(0.1, Number(v) || 0.7));
     configRepository.setString('Aura_sttPause', String(sttPause.value));
     await api('SttSetPause')?.(sttPause.value);
+}
+
+export function setSttSound(on) {
+    sttSound.value = !!on;
+    configRepository.setBool('Neon_sttSound', sttSound.value);
 }
 
 export function setSttHoldScale(v) {
@@ -211,7 +219,7 @@ function pump() {
     // when more lines are waiting (you keep talking), each one goes by faster so the box does not fall behind
     const hold = Math.round(holdForText(line, sttHoldScale.value) * (queue.length > 0 ? 0.6 : 1));
     try {
-        sendChatboxNow(line, false, hold);
+        sendChatboxNow(line, false, hold, sttSound.value);
     } catch (e) {
         console.error('speech to chatbox failed', e);
     }

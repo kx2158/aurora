@@ -82,6 +82,8 @@
             micWord: 'live',
             micTone: '#4fe3a0',
             req: 2,
+            stat3: { label: 'REQ', value: 2, long: 'REQUESTS', chip: '2 requests', tone: '' },
+            trk: null,
             song: 'Now playing',
             playing: true,
             afk: false,

@@ -68,6 +68,10 @@
             <span>{{ t('view.wrist.watch') }}</span>
         </label>
         <label class="a-row mt-3">
+            <input type="checkbox" :checked="vrTrackers" @change="(e) => setVrTrackers(e.target.checked)" />
+            <span>{{ t('view.wrist.trackers') }}</span>
+        </label>
+        <label class="a-row mt-3">
             <input type="checkbox" :checked="wristMenu" @change="(e) => setWristMenu(e.target.checked)" />
             <span>{{ t('view.wrist.menu') }}</span>
         </label>
@@ -108,10 +112,12 @@
         menuStyle,
         pointerMode,
         rightWatch,
+        vrTrackers,
         setHudLayout,
         setMenuStyle,
         setPointerMode,
         setRightWatch,
+        setVrTrackers,
         setWristMenu,
         setWristStyle,
         wristMenu,

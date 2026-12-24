@@ -27,7 +27,7 @@ import { herePeople, instanceWatch, openProfile, toggleWatched, watchAlert } fro
 import { backToNormal, height, initHeight, normalHeight, setHeight, setNormalHeight, stepHeight } from './auroraHeight';
 import { dragSettings, dragUiState, initSpaceDrag, resetDragSpace, setDragBase, updateDragSettings } from './auroraSpaceDrag';
 import { initSpeech, sttPhaseNow, toggleStt, sttStatus } from './auraSpeech';
-import { customColors, customPalette, hudLayout, loadVrStyle, menuStyle, rainbowTheme, wristMenu, wristStyle } from './neonVrStyle';
+import { customColors, customPalette, hudLayout, loadVrStyle, menuStyle, rainbowTheme, vrTrackers, wristMenu, wristStyle } from './neonVrStyle';
 import { requestersHere, pendingRequestPanel, pendingRequestAlert, ensurePendingRequestSetting, setPendingRequestPanel, loadPendingRequestPanel } from './pendingRequests';
 import { useLocationStore } from '../stores/location';
 import { useNotificationStore } from '../stores/notification';
@@ -266,6 +266,9 @@ function pushState() {
                 customColors: customColors.value,
                 hudLayout: hudLayout.value,
                 wristMenu: wristMenu.value,
+                trackersOn: vrTrackers.value,
+                watcherOn: !!pendingRequestAlert.value,
+                requestCount: pendingRequestAlert.value ? requestersNow().length : 0,
                 requests: pendingRequestPanel.value && pendingRequestAlert.value ? requestersNow() : []
             })
         );
@@ -408,7 +411,7 @@ export async function initVrBridge() {
     watch(sttStatus, pushState);
     loadPendingRequestPanel().then(pushState);
     loadVrStyle().then(pushState);
-    watch([wristStyle, menuStyle, rainbowTheme, customPalette, customColors, hudLayout, wristMenu], pushState);
+    watch([wristStyle, menuStyle, rainbowTheme, customPalette, customColors, hudLayout, wristMenu, vrTrackers], pushState);
     watch([pendingRequestPanel, pendingRequestAlert], pushState);
     ensurePendingRequestSetting().then(pushState);
     watch([dragSettings, dragUiState], pushState, { deep: true });

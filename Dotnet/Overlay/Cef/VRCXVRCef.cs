@@ -557,7 +557,8 @@ namespace VRCX
                             // Currently neither VD or SteamLink report charging state
                             "discharging",
                             (headsetBatteryPercentage * 100).ToString(),
-                            poses[i].eTrackingResult.ToString()
+                            poses[i].eTrackingResult.ToString(),
+                            trackerRole
                         };
                         _deviceListLock.EnterWriteLock();
                         try
@@ -627,6 +628,7 @@ namespace VRCX
                             }
 
                             var type = string.Empty;
+                            var trackerRole = string.Empty;
                             if (devClass == ETrackedDeviceClass.Controller)
                             {
                                 if (role == ETrackedControllerRole.LeftHand)
@@ -645,6 +647,10 @@ namespace VRCX
                             else if (devClass == ETrackedDeviceClass.GenericTracker)
                             {
                                 type = "tracker";
+                                // the role SteamVR gave it (waist, left_foot ...), so the wrist can name it
+                                sb.Clear();
+                                system.GetStringTrackedDeviceProperty(i, ETrackedDeviceProperty.Prop_ControllerType_String, sb, (uint)sb.Capacity, ref err);
+                                trackerRole = err == ETrackedPropertyError.TrackedProp_Success ? sb.ToString() : "";
                             }
                             else if (devClass == ETrackedDeviceClass.TrackingReference)
                             {

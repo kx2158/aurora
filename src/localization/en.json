@@ -2201,6 +2201,7 @@
             "hud": "Request HUD layout",
             "hud_on": "Show it on the request HUD in VR",
             "watch": "Show the small watch on the right wrist",
+            "trackers": "Show tracker battery on the watch, with a Trackers button on the menu",
             "menu": "Open the Neon menu on the left wrist with Y",
             "pointer": "Pointer calibration (only if clicks land in the wrong place)",
             "pointer_note": "Click a button in VR and see where it lands. If it is off, try the other options one by one. The log shows the raw pointer numbers.",

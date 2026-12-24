@@ -41,6 +41,7 @@ const K_CUSTOM = 'Neon_customPalette';
 const K_CUSTOMC = 'Neon_customColors';
 const K_WATCH = 'Neon_rightWatch';
 const K_POINTER = 'Neon_pointerMode';
+const K_TRACKERS = 'Neon_vrTrackers';
 
 /** The look of the watch face on the wrist. */
 /** Rainbow theme: the full spectrum, more saturated, with bigger pulses. It replaces the accent-derived colours. */
@@ -56,6 +57,8 @@ export const hudLayout = ref('pill');
 export const wristMenu = ref(true);
 /** The small watch that stays on the right wrist while the menu lives on the left. */
 export const rightWatch = ref(true);
+/** Show the battery of your trackers on the watch, and a button on the menu that opens the full list. Off by default. */
+export const vrTrackers = ref(false);
 /** How the laser position is mapped onto the overlay page (Standard is right for most; the others only if clicks land off target). */
 export const pointerMode = ref(2);
 export const POINTER_MODES = [
@@ -80,9 +83,11 @@ export function loadVrStyle() {
             configRepository.getString(K_MSTYLE, ''),
             configRepository.getBool(K_RAINBOW, false),
             configRepository.getBool(K_CUSTOM, false),
-            configRepository.getString(K_CUSTOMC, '')
+            configRepository.getString(K_CUSTOMC, ''),
+            configRepository.getBool(K_TRACKERS, false)
         ])
-            .then(([s, h, m, rw, pm, ms, rb, cp, cc]) => {
+            .then(([s, h, m, rw, pm, ms, rb, cp, cc, tr]) => {
+                vrTrackers.value = !!tr;
                 rainbowTheme.value = !!rb;
                 customPalette.value = !!cp;
                 try {
@@ -143,6 +148,10 @@ export function setRainbowTheme(on) {
 export function setRightWatch(on) {
     rightWatch.value = !!on;
     configRepository.setBool(K_WATCH, rightWatch.value);
+}
+export function setVrTrackers(on) {
+    vrTrackers.value = !!on;
+    configRepository.setBool(K_TRACKERS, vrTrackers.value);
 }
 export function setPointerMode(id) {
     const n = Number(id);

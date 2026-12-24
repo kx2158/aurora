@@ -1002,3 +1002,36 @@ html.vr-rainbow .nw-aurora-shell::before {
 .nw-x::after {
     transform: rotate(-45deg);
 }
+
+/* the Trackers button on the menu, next to the title; the base copy only catches the laser */
+.nw-tb {
+    position: absolute;
+    left: 150px;
+    top: 18px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 19px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(20, 20, 24, 0.8);
+    color: #eceef2;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    z-index: 60;
+}
+.nw-tb b {
+    color: var(--vr-accent, #b4b4b4);
+}
+.nw-layer-base button.nw-tb {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+/* only one cross is drawn on the close button: the base copy keeps its tap area and nothing else */
+.nw-layer-base button.nw-x::before,
+.nw-layer-base button.nw-x::after {
+    display: none;
+}

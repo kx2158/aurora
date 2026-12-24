@@ -557,8 +557,7 @@ namespace VRCX
                             // Currently neither VD or SteamLink report charging state
                             "discharging",
                             (headsetBatteryPercentage * 100).ToString(),
-                            poses[i].eTrackingResult.ToString(),
-                            trackerRole
+                            poses[i].eTrackingResult.ToString()
                         };
                         _deviceListLock.EnterWriteLock();
                         try
@@ -667,7 +666,8 @@ namespace VRCX
                                 ? "charging"
                                 : "discharging",
                             (batteryPercentage * 100).ToString(),
-                            poses[i].eTrackingResult.ToString()
+                            poses[i].eTrackingResult.ToString(),
+                            trackerRole
                         };
                             _deviceListLock.EnterWriteLock();
                             try

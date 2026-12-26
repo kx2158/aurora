@@ -1,0 +1,39 @@
+name: Soak
+on:
+  push:
+    branches: ['soak-tmp']
+jobs:
+  live:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release download v2026.12.26.37 -p Neon_Setup_x64.exe
+          Start-Process .\Neon_Setup_x64.exe -ArgumentList '/S' -Wait; Start-Sleep 5
+          Stop-Process -Name Neon -Force -EA SilentlyContinue
+          ./tools/soak/soak.ps1 -Exe "$env:LOCALAPPDATA\Programs\Neon\Neon.exe"
+  new:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: '10.0.x' }
+      - shell: bash
+        run: |
+          npm install --no-audit --no-fund >/dev/null
+          npx vite build src | tail -1
+          echo 2026.12.26.99 > Version
+          dotnet build Dotnet/Neon.csproj -p:Configuration=Release -p:WarningLevel=0 -p:Platform=x64 -p:PlatformTarget=x64 -maxcpucount --runtime win-x64 --self-contained | tail -3
+          dotnet build SpaceDrag/SpaceDrag.csproj -p:Configuration=Release -p:Platform=x64 -p:PlatformTarget=x64 -p:WarningLevel=0 --runtime win-x64 --self-contained | tail -2
+          ls build/Cef | head -50 | tr '\n' ' '; ls build
+      - shell: pwsh
+        run: |
+          if (-not (Test-Path build/Cef/html) -and (Test-Path build/html)) { Copy-Item -Recurse build/html build/Cef/html }
+          if (-not (Test-Path build/Cef/Version)) { Copy-Item Version build/Cef/Version }
+          ./tools/soak/soak.ps1 -Exe (Resolve-Path build/Cef/Neon.exe).Path

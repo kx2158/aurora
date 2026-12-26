@@ -33,27 +33,32 @@ export function batteryTone(pct) {
     return pct >= 40 ? '#4fe3a0' : pct >= 20 ? '#ffc86b' : '#ff6b7a';
 }
 
+const SHORT = { Headset: 'Head', 'Left controller': 'L Hand', 'Right controller': 'R Hand' };
+
 /**
  * Splits OpenVR's device rows into { headset, controllers, trackers }. Only connected devices count.
- * Every entry is { name, pct, charging }. Trackers are in body order (hip, chest, feet, knees, ...).
+ * Every entry is { name, short, pct, charging }; pct is -1 when the device does not report a battery (yet).
+ * Trackers are in body order (hip, chest, feet, knees, ...). One that acts as a controller is still a tracker here.
  */
 export function buildDevices(rows) {
     const out = { headset: null, controllers: [], trackers: [] };
     let spare = 0;
     for (const d of Array.isArray(rows) ? rows : []) {
         if (!Array.isArray(d) || d[1] !== 'connected') continue;
-        const pct = Math.max(0, Math.min(100, parseInt(d[3], 10) || 0));
+        const n = parseInt(d[3], 10);
+        const pct = d[6] === 'nobattery' || !Number.isFinite(n) ? -1 : Math.max(0, Math.min(100, n));
         const charging = d[2] === 'charging';
-        if (d[0] === 'headset') out.headset = { name: 'Headset', pct, charging };
-        else if (d[0] === 'leftController') out.controllers.push({ name: 'Left controller', pct, charging, order: 0 });
-        else if (d[0] === 'rightController') out.controllers.push({ name: 'Right controller', pct, charging, order: 1 });
-        else if (d[0] === 'tracker') {
+        const make = (name) => ({ name, short: SHORT[name] || name.replace('Tracker ', 'T'), pct, charging });
+        if (d[0] === 'headset') out.headset = make('Headset');
+        else if (d[0] === 'leftController') out.controllers.push(make('Left controller'));
+        else if (d[0] === 'rightController') out.controllers.push(make('Right controller'));
+        else if (d[0] === 'tracker' || d[0] === 'controller') {
             const name = trackerName(d[5], spare + 1);
             if (name.startsWith('Tracker ')) spare++;
-            out.trackers.push({ name, pct, charging });
+            out.trackers.push(make(name));
         }
     }
-    out.controllers.sort((a, b) => a.order - b.order);
+    out.controllers.sort((a, b) => a.name.localeCompare(b.name));
     out.trackers.sort((a, b) => {
         const ia = ORDER.indexOf(a.name);
         const ib = ORDER.indexOf(b.name);
@@ -62,7 +67,20 @@ export function buildDevices(rows) {
     return out;
 }
 
-/** The tracker with the least charge, or null. */
+/** Everything with a battery reading, in wearing order: headset, controllers, trackers. */
+export function allDevices(devs) {
+    return [...(devs.headset ? [devs.headset] : []), ...devs.controllers, ...devs.trackers];
+}
+export const withBattery = (list) => (list || []).filter((d) => d.pct >= 0);
+
+/** One line of text for the watch faces that have no room for tiles, the emptiest first so it is never cut off. */
+export function batteryLine(list) {
+    return [...list]
+        .sort((a, b) => a.pct - b.pct)
+        .map((d) => `${d.short} ${d.pct}%`).join('  ');
+}
+
+/** The device with the least charge, or null. */
 export function lowestOf(list) {
     let low = null;
     for (const d of list || []) if (!low || d.pct < low.pct) low = d;
@@ -128,8 +146,8 @@ export function watchStrip(trackers, w = 440, h = 62, max = 8) {
         y: g.cells[i].y,
         w: g.cw,
         h: g.ch,
-        pf: clamp(Math.round(Math.min(g.cw * 0.3, g.ch * 0.46)), 13, 30),
-        nf: clamp(Math.round(g.cw * 0.16), 9, 13)
+        pf: clamp(Math.round(Math.min(g.cw * 0.4, g.ch * 0.44)), 16, 30),
+        nf: clamp(Math.round(g.cw * 0.23), 12, 16)
     }));
     return { tiles, more, low: lowestOf(trackers) };
 }
@@ -137,10 +155,11 @@ export function watchStrip(trackers, w = 440, h = 62, max = 8) {
 /** Rows for the full list page: one column for a few devices, two when there are many; rows shrink to fit. */
 export function pageRows(devices, w = 440, h = 372) {
     const n = devices.length;
-    const g = layoutGrid(n, w, h, { gap: 8, maxCols: n > 6 ? 2 : 1, ratio: 4, maxH: 84 });
+    const g = layoutGrid(n, w, h, { gap: 16, maxCols: n > 6 ? 2 : 1, ratio: 4, maxH: 84 });
     return devices.map((d, i) => ({
         ...d,
-        tone: batteryTone(d.pct),
+        name: g.cols > 1 && d.short ? d.short : d.name,
+        tone: d.pct < 0 ? '#9a9b99' : batteryTone(d.pct),
         x: g.cells[i].x,
         y: g.cells[i].y,
         w: g.cw,

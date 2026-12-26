@@ -1,24 +1,43 @@
 <template>
     <div v-if="show" class="neon-splash" :class="{ out: leaving }" role="presentation" @click="finish">
-        <!-- northern lights in neon colours, they swell when the ring closes (the recording moment) -->
-        <div class="aurora" aria-hidden="true">
-            <span class="band b1"></span>
-            <span class="band b2"></span>
-            <span class="band b3"></span>
-            <span class="band b4"></span>
-        </div>
-        <div class="stage">
-            <!-- a wave in VRChat: ripples spread from the dot -->
-            <span class="ripple r1"></span>
-            <span class="ripple r2"></span>
-            <span class="ripple r3"></span>
-            <svg class="mark" viewBox="0 0 64 64" width="168" height="168" fill="none" aria-hidden="true">
-                <!-- ... and Neon records it: the ring closes around the dot -->
-                <circle class="ring" cx="32" cy="32" r="19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" pathLength="100" />
-                <circle class="dot" cx="32" cy="32" r="3" fill="currentColor" />
-            </svg>
-            <div class="word">neon</div>
-        </div>
+        <!-- the background stays dark: the only light comes from the tubes. A dot pulses, ripples of lit neon glass run out
+             from it, then the last ring flickers on like a sign -->
+        <svg class="stage" viewBox="0 0 900 660" fill="none" aria-hidden="true">
+            <defs>
+                <filter id="neon-splash-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" /></filter>
+                <filter id="neon-splash-halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="18" /></filter>
+            </defs>
+            <g class="tube wave w1">
+                <circle class="halo" cx="450" cy="330" r="300" />
+                <circle class="glow" cx="450" cy="330" r="300" />
+                <circle class="glass" cx="450" cy="330" r="300" />
+                <circle class="core" cx="450" cy="330" r="300" />
+            </g>
+            <g class="tube wave w2">
+                <circle class="halo" cx="450" cy="330" r="300" />
+                <circle class="glow" cx="450" cy="330" r="300" />
+                <circle class="glass" cx="450" cy="330" r="300" />
+                <circle class="core" cx="450" cy="330" r="300" />
+            </g>
+            <g class="tube wave w3">
+                <circle class="halo" cx="450" cy="330" r="300" />
+                <circle class="glow" cx="450" cy="330" r="300" />
+                <circle class="glass" cx="450" cy="330" r="300" />
+                <circle class="core" cx="450" cy="330" r="300" />
+            </g>
+            <g class="tube ring">
+                <circle class="halo" cx="450" cy="330" r="78" />
+                <circle class="glow" cx="450" cy="330" r="78" />
+                <circle class="glass" cx="450" cy="330" r="78" />
+                <circle class="core" cx="450" cy="330" r="78" />
+            </g>
+            <g class="tube dot">
+                <circle class="dot-halo" cx="450" cy="330" r="22" />
+                <circle class="dot-glow" cx="450" cy="330" r="15" />
+                <circle class="dot-core" cx="450" cy="330" r="10" />
+            </g>
+            <text class="word" x="450" y="490" text-anchor="middle">neon</text>
+        </svg>
     </div>
 </template>
 
@@ -47,7 +66,7 @@
     onMounted(() => {
         if (!show.value) return;
         alreadyShown = true;
-        t1 = setTimeout(finish, 3600);
+        t1 = setTimeout(finish, 3800);
     });
     onBeforeUnmount(() => {
         clearTimeout(t1);
@@ -62,8 +81,7 @@
         z-index: 100000;
         display: grid;
         place-items: center;
-        background: #0b0c0f;
-        color: #f2f3f5;
+        background: #070708;
         cursor: default;
         transition: opacity 0.45s ease;
     }
@@ -71,166 +89,116 @@
         opacity: 0;
         pointer-events: none;
     }
-    .aurora {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-        pointer-events: none;
-        opacity: 0;
-        animation: aurora-life 3.6s ease-in-out forwards;
-    }
-    .band {
-        position: absolute;
-        left: -20%;
-        width: 140%;
-        height: 46%;
-        border-radius: 50%;
-        filter: blur(70px);
-        mix-blend-mode: screen;
-        opacity: 0.75;
-    }
-    .b1 {
-        top: 4%;
-        background: linear-gradient(90deg, transparent 0%, #19f5ff 35%, #3dff9a 70%, transparent 100%);
-        animation: drift-a 7s ease-in-out infinite alternate;
-    }
-    .b2 {
-        top: 26%;
-        background: linear-gradient(90deg, transparent 0%, #ff2bd6 30%, #7b5cff 75%, transparent 100%);
-        animation: drift-b 8s ease-in-out infinite alternate;
-    }
-    .b3 {
-        top: 48%;
-        background: linear-gradient(90deg, transparent 0%, #7b5cff 25%, #19f5ff 65%, transparent 100%);
-        animation: drift-a 9s ease-in-out infinite alternate-reverse;
-    }
-    .b4 {
-        top: 62%;
-        background: linear-gradient(90deg, transparent 0%, #3dff9a 35%, #ff2bd6 80%, transparent 100%);
-        animation: drift-b 6.5s ease-in-out infinite alternate-reverse;
-    }
     .stage {
-        position: relative;
-        display: grid;
-        place-items: center;
-        width: 320px;
-        height: 320px;
-    }
-    .mark {
-        position: relative;
+        width: min(900px, 100vw);
+        max-height: 100vh;
         overflow: visible;
     }
-    .dot {
+    .tube {
+        --tube: #ff2bd6;
         transform-box: fill-box;
         transform-origin: center;
-        filter: drop-shadow(0 0 6px currentColor);
-        animation: dot-pulse 0.9s ease-in-out 0.15s 2 both;
     }
-    .ring {
-        stroke-dasharray: 100;
-        stroke-dashoffset: 100;
-        transform: rotate(-90deg);
-        transform-origin: 32px 32px;
-        filter: drop-shadow(0 0 5px currentColor);
-        animation: ring-draw 0.7s cubic-bezier(0.4, 0, 0.2, 1) 1.75s forwards;
+    /* one lit tube, back to front: wide light on the wall, tight glow, coloured glass, white-hot gas */
+    .halo {
+        stroke: var(--tube);
+        stroke-width: 26;
+        opacity: 0.6;
+        filter: url(#neon-splash-halo);
     }
-    .ripple {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 40px;
-        height: 40px;
-        margin: -20px 0 0 -20px;
-        border-radius: 50%;
-        border: 1.5px solid currentColor;
-        opacity: 0;
-        animation: ripple 1.1s ease-out forwards;
+    .glow {
+        stroke: var(--tube);
+        stroke-width: 13;
+        filter: url(#neon-splash-glow);
     }
-    .r1 {
+    .glass {
+        stroke: var(--tube);
+        stroke-width: 9;
+    }
+    .core {
+        stroke: #fff;
+        stroke-width: 3.6;
+    }
+    .wave {
+        animation: wave 1.9s cubic-bezier(0.16, 0.6, 0.3, 1) both;
+    }
+    .w1 {
+        --tube: #19f5ff;
+        animation-delay: 0.45s;
+    }
+    .w2 {
+        --tube: #7b5cff;
+        animation-delay: 0.75s;
+    }
+    .w3 {
         animation-delay: 1.05s;
     }
-    .r2 {
-        animation-delay: 1.25s;
+    .ring {
+        animation: strike 1s linear 1.7s both;
     }
-    .r3 {
-        animation-delay: 1.45s;
+    .dot {
+        animation: dot-in 0.45s ease-out both;
+    }
+    .dot-halo {
+        fill: var(--tube);
+        filter: url(#neon-splash-halo);
+    }
+    .dot-glow {
+        fill: var(--tube);
+        filter: url(#neon-splash-glow);
+    }
+    .dot-core {
+        fill: #fff;
     }
     .word {
-        position: absolute;
-        bottom: 6px;
-        font-weight: 200;
-        font-size: 15px;
-        letter-spacing: 0.7em;
-        padding-left: 0.7em;
-        text-transform: uppercase;
-        opacity: 0;
-        animation: word-in 0.6s ease 2.2s forwards;
+        fill: #fff;
+        font-size: 34px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        animation: strike 1s linear 2.1s both;
     }
-    @keyframes aurora-life {
+    @keyframes wave {
         0% {
+            transform: scale(0.05);
             opacity: 0;
         }
-        35% {
-            opacity: 0.55;
-        }
-        66% {
+        8% {
             opacity: 1;
-            filter: saturate(1.35) brightness(1.15);
         }
-        100% {
-            opacity: 0.6;
-        }
-    }
-    @keyframes drift-a {
-        from {
-            transform: translate(-6%, -4%) rotate(-4deg) scaleY(0.85);
-        }
-        to {
-            transform: translate(7%, 5%) rotate(3deg) scaleY(1.15);
-        }
-    }
-    @keyframes drift-b {
-        from {
-            transform: translate(6%, 3%) rotate(4deg) scaleY(1.1);
-        }
-        to {
-            transform: translate(-7%, -5%) rotate(-3deg) scaleY(0.8);
-        }
-    }
-    @keyframes dot-pulse {
-        0%,
-        100% {
-            transform: scale(1);
+        60% {
             opacity: 0.85;
         }
-        50% {
-            transform: scale(2.1);
+        100% {
+            transform: scale(1);
+            opacity: 0;
+        }
+    }
+    @keyframes strike {
+        0% {
+            opacity: 0;
+        }
+        6% {
+            opacity: 0.9;
+        }
+        12%,
+        30% {
+            opacity: 0.12;
+        }
+        36% {
+            opacity: 1;
+        }
+        42% {
+            opacity: 0.35;
+        }
+        55%,
+        100% {
             opacity: 1;
         }
     }
-    @keyframes ripple {
-        0% {
-            transform: scale(0.4);
-            opacity: 0.7;
-        }
-        100% {
-            transform: scale(6);
-            opacity: 0;
-        }
-    }
-    @keyframes ring-draw {
-        to {
-            stroke-dashoffset: 0;
-        }
-    }
-    @keyframes word-in {
+    @keyframes dot-in {
         from {
             opacity: 0;
-            transform: translateY(6px);
-        }
-        to {
-            opacity: 0.7;
-            transform: none;
+            transform: scale(0.2);
         }
     }
 </style>

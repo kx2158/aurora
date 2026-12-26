@@ -210,7 +210,7 @@ export const useVrStore = defineStore('Vr', () => {
         }
     };
     Promise.all([loadVrStyle(), loadPendingRequestPanel(), ensurePendingRequestSetting()]).then(syncOpenVR);
-    watch([wristMenu, pendingRequestPanel, pendingRequestAlert, rightWatch, pointerMode], syncOpenVR);
+    watch([() => notificationsSettingsStore.openVR, wristMenu, pendingRequestPanel, pendingRequestAlert, rightWatch, pointerMode], syncOpenVR);
 
     return {
         vrInit,

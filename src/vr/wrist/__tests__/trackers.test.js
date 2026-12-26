@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { batteryTone, buildDevices, layoutGrid, lowestOf, pageRows, stripTiles, trackerName, watchStrip } from '../trackers.js';
+import { allDevices, batteryLine, batteryTone, buildDevices, layoutGrid, lowestOf, pageRows, stripTiles, trackerName, watchStrip, withBattery } from '../trackers.js';
 
 const row = (type, pct, role, st = 'connected', ch = 'discharging') => [type, st, ch, String(pct), 'Running_OK', role];
 
@@ -36,6 +36,17 @@ describe('buildDevices', () => {
         expect(d.controllers.map((c) => c.name)).toEqual(['Left controller', 'Right controller']);
         expect(d.headset.pct).toBe(64);
         expect(lowestOf(d.trackers).name).toBe('Tracker 1');
+    });
+    it('keeps a tracker that acts as a controller, and one with no reading is not 0%', () => {
+        const d = buildDevices([
+            row('headset', 71),
+            row('controller', 33, 'vive_tracker_left_foot'),
+            [...row('tracker', 100, 'vive_tracker_waist'), 'nobattery']
+        ]);
+        expect(d.trackers.map((t) => [t.name, t.pct])).toEqual([['Hip', -1], ['L Foot', 33]]);
+        const shown = withBattery(allDevices(d));
+        expect(batteryLine(shown)).toBe('L Foot 33%  Head 71%');
+        expect(lowestOf(shown).name).toBe('L Foot');
     });
     it('survives junk', () => {
         expect(buildDevices(null).trackers).toEqual([]);

@@ -15,7 +15,7 @@ export const GUIDE_SECTIONS = [
             'In VR, open the SteamVR dashboard (the system button). Neon has its own panel there with three tabs: Space, Main and More. That panel is your remote control for everything below.',
             'Your wrist: the watch shows on your right wrist while you hold A/X (or grip on Vive). The Neon menu opens on your left wrist with the Y button.',
             'Settings, VR tab: pick the look of the watch, the menu, the colours and the friend request HUD. Rainbow and your own gradient are there too.',
-            'Tracker battery: Settings, VR tab, switch on the tracker battery option. The Pulse watch then shows every tracker with its charge (green 40% and up, amber 20 to 39, red under 20) and the left wrist menu gets a Trackers button that opens the full list. The friend request count only shows on the watch when the friend request watcher is on.'
+            'Batteries show on the watch on their own: headset, controllers and trackers (green from 40%, amber from 20, red under 20). The Batteries button on the left wrist menu opens the full list. You can switch this off in Settings, VR tab. The friend request count only shows on the watch when the friend request watcher is on.'
         ]
     },
     {

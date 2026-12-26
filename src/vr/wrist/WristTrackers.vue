@@ -4,7 +4,7 @@
             <div class="nw-glow g1"></div>
             <div class="nw-glow g2"></div>
             <div class="nw-sheen"></div>
-            <div class="t" style="left: 150px; top: 26px; font-size: 30px; font-weight: 600">Trackers</div>
+            <div class="t" style="left: 150px; top: 26px; font-size: 30px; font-weight: 600">Batteries</div>
             <button class="t pill" style="left: 36px; top: 22px; width: 100px; height: 44px; font-size: 16px" @click="emit('press', 'trkBack')">&lsaquo; Menu</button>
             <template v-if="w.trkRows.length">
                 <div
@@ -12,7 +12,7 @@
                     :key="'b' + i"
                     style="position: absolute; height: 6px; border-radius: 3px; background: rgba(236, 238, 242, 0.12)"
                     :style="{ left: 36 + r.x + 'px', top: 96 + r.y + r.h - 12 + 'px', width: r.w + 'px' }">
-                    <div style="height: 6px; border-radius: 3px" :style="{ width: r.pct + '%', background: r.tone }"></div>
+                    <div style="height: 6px; border-radius: 3px" :style="{ width: Math.max(0, r.pct) + '%', background: r.tone }"></div>
                 </div>
                 <div
                     v-for="(r, i) in w.trkRows"
@@ -43,11 +43,11 @@
                             color: r.tone,
                             whiteSpace: 'nowrap'
                         }">
-                        {{ r.pct }}%<span v-if="r.charging" style="font-size: 0.55em"> chg</span>
+                        {{ r.pct < 0 ? '--' : r.pct + '%' }}<span v-if="r.charging" style="font-size: 0.55em"> chg</span>
                     </div>
                 </div>
             </template>
-            <div v-else class="t" style="left: 36px; width: 440px; top: 230px; text-align: center; font-size: 20px; color: var(--nw-dim)">No devices reporting a battery</div>
+            <div v-else class="t" style="left: 36px; width: 440px; top: 230px; text-align: center; font-size: 20px; color: var(--nw-dim)">SteamVR has not reported any devices yet</div>
         </div>
     </div>
 </template>

@@ -83,7 +83,13 @@
             micTone: '#4fe3a0',
             req: 2,
             stat3: { label: 'REQ', value: 2, long: 'REQUESTS', chip: '2 requests', tone: '' },
-            trk: null,
+            trk: [
+                { short: 'Head', pct: 71 },
+                { short: 'Hip', pct: 52 },
+                { short: 'L Foot', pct: 38 },
+                { short: 'R Foot', pct: 64 }
+            ],
+            trkLine: 'Head 71%  Hip 52%  L Foot 38%  R Foot 64%',
             song: 'Now playing',
             playing: true,
             afk: false,

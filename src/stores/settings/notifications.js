@@ -15,7 +15,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
     const { t } = useI18n();
 
     const overlayToast = ref('Game Running');
-    const openVR = ref(false);
+    const openVR = ref(true);
     const overlayNotifications = ref(true);
     const xsNotifications = ref(true);
     const ovrtHudNotifications = ref(true);
@@ -146,7 +146,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         ] = await Promise.all([
             configRepository.getString('VRCX_overlayToast', 'Game Running'),
             configRepository.getBool('VRCX_overlayNotifications', true),
-            configRepository.getBool('openVR', false),
+            configRepository.getBool('openVR', true),
             configRepository.getBool('VRCX_xsNotifications', true),
             configRepository.getBool('VRCX_ovrtHudNotifications', true),
             configRepository.getBool('VRCX_ovrtWristNotifications', false),

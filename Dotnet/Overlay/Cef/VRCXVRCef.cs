@@ -503,16 +503,8 @@ namespace VRCX
 
         private void UpdateDevices(CVRSystem system, ref uint overlayIndex)
         {
-            _deviceListLock.EnterWriteLock();
-            try
-            {
-                _deviceList.Clear();
-            }
-            finally
-            {
-                _deviceListLock.ExitWriteLock();
-            }
-
+            // filled on the side and swapped in at the end, so the page never reads a list that is only half there
+            var found = new List<string[]>();
             var sb = new StringBuilder(256);
             var state = new VRControllerState_t();
             var poses = new TrackedDevicePose_t[OpenVR.k_unMaxTrackedDeviceCount];
@@ -559,15 +551,7 @@ namespace VRCX
                             (headsetBatteryPercentage * 100).ToString(),
                             poses[i].eTrackingResult.ToString()
                         };
-                        _deviceListLock.EnterWriteLock();
-                        try
-                        {
-                            _deviceList.Add(headset);
-                        }
-                        finally
-                        {
-                            _deviceListLock.ExitWriteLock();
-                        }
+                        found.Add(headset);
 
                         break;
                     case ETrackedDeviceClass.Controller:
@@ -575,10 +559,12 @@ namespace VRCX
                     case ETrackedDeviceClass.TrackingReference:
                         {
                             var err = ETrackedPropertyError.TrackedProp_Success;
+                            var hasBattery = true;
                             var batteryPercentage = system.GetFloatTrackedDeviceProperty(i, ETrackedDeviceProperty.Prop_DeviceBatteryPercentage_Float, ref err);
                             if (err != ETrackedPropertyError.TrackedProp_Success)
                             {
                                 batteryPercentage = 1f;
+                                hasBattery = false;
                             }
 
                             err = ETrackedPropertyError.TrackedProp_Success;
@@ -641,6 +627,10 @@ namespace VRCX
                                 else
                                 {
                                     type = "controller";
+                                    // a tracker can be set to act as a controller: its type string still says what it is
+                                    sb.Clear();
+                                    system.GetStringTrackedDeviceProperty(i, ETrackedDeviceProperty.Prop_ControllerType_String, sb, (uint)sb.Capacity, ref err);
+                                    trackerRole = err == ETrackedPropertyError.TrackedProp_Success ? sb.ToString() : "";
                                 }
                             }
                             else if (devClass == ETrackedDeviceClass.GenericTracker)
@@ -667,21 +657,25 @@ namespace VRCX
                                 : "discharging",
                             (batteryPercentage * 100).ToString(),
                             poses[i].eTrackingResult.ToString(),
-                            trackerRole
+                            trackerRole,
+                            hasBattery ? "battery" : "nobattery"
                         };
-                            _deviceListLock.EnterWriteLock();
-                            try
-                            {
-                                _deviceList.Add(item);
-                            }
-                            finally
-                            {
-                                _deviceListLock.ExitWriteLock();
-                            }
+                            found.Add(item);
 
                             break;
                         }
                 }
+            }
+
+            _deviceListLock.EnterWriteLock();
+            try
+            {
+                _deviceList.Clear();
+                _deviceList.AddRange(found);
+            }
+            finally
+            {
+                _deviceListLock.ExitWriteLock();
             }
         }
 

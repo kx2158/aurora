@@ -57,8 +57,8 @@ export const hudLayout = ref('pill');
 export const wristMenu = ref(true);
 /** The small watch that stays on the right wrist while the menu lives on the left. */
 export const rightWatch = ref(true);
-/** Show the battery of your trackers on the watch, and a button on the menu that opens the full list. Off by default. */
-export const vrTrackers = ref(false);
+/** Batteries (headset, controllers, trackers) on the watch, and a button on the menu that opens the full list. On by default. */
+export const vrTrackers = ref(true);
 /** How the laser position is mapped onto the overlay page (Standard is right for most; the others only if clicks land off target). */
 export const pointerMode = ref(2);
 export const POINTER_MODES = [
@@ -84,7 +84,7 @@ export function loadVrStyle() {
             configRepository.getBool(K_RAINBOW, false),
             configRepository.getBool(K_CUSTOM, false),
             configRepository.getString(K_CUSTOMC, ''),
-            configRepository.getBool(K_TRACKERS, false)
+            configRepository.getBool(K_TRACKERS, true)
         ])
             .then(([s, h, m, rw, pm, ms, rb, cp, cc, tr]) => {
                 vrTrackers.value = !!tr;

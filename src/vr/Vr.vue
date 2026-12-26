@@ -9,7 +9,7 @@
             <WristTrackers v-if="wristFaceName === 'menu' && wristPage === 'trackers'" :w="wristData" @press="dashPress" />
             <WristMenu v-else-if="wristFaceName === 'menu'" :menu-style="menuStyleId" :w="wristData" @press="dashPress" />
             <WristWatch v-else :variant="neonState.wristStyle" :w="wristData" />
-            <button v-if="wristFaceName === 'menu' && wristDual && wristPage === 'main' && neonState.trackersOn" type="button" class="nw-tb" aria-label="Trackers" @click="dashPress('trkOpen')"><span>Trackers</span><b>{{ wristData.trkLow }}</b></button>
+            <button v-if="wristFaceName === 'menu' && wristDual && wristPage === 'main' && neonState.trackersOn" type="button" class="nw-tb" aria-label="Batteries" @click="dashPress('trkOpen')"><span>Batteries</span><b>{{ wristData.trkLow }}</b></button>
             <button v-if="wristFaceName === 'menu' && wristDual" type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')"></button>
         </div>
         <!-- the buttons of the menu, drawn again on their own so they can float in front of the menu -->
@@ -20,7 +20,7 @@
             :style="{ '--nw-fps': wristData.tone }">
             <WristTrackers v-if="wristPage === 'trackers'" :w="wristData" @press="dashPress" />
             <WristMenu v-else :menu-style="menuStyleId" :w="wristData" @press="dashPress" />
-            <button v-if="wristPage === 'main' && neonState.trackersOn" type="button" class="nw-tb" aria-label="Trackers" @click="dashPress('trkOpen')"><span>Trackers</span><b>{{ wristData.trkLow }}</b></button>
+            <button v-if="wristPage === 'main' && neonState.trackersOn" type="button" class="nw-tb" aria-label="Batteries" @click="dashPress('trkOpen')"><span>Batteries</span><b>{{ wristData.trkLow }}</b></button>
             <button type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')"></button>
         </div>
         <!-- the small watch that stays on the right wrist while the menu lives on the left (base, and its text floating in front) -->
@@ -1648,7 +1648,7 @@
     import WristHud from './wrist/WristHud.vue';
     import WristMenu from './wrist/WristMenu.vue';
     import WristTrackers from './wrist/WristTrackers.vue';
-    import { batteryTone, buildDevices, lowestOf, pageRows, watchStrip } from './wrist/trackers';
+    import { allDevices, batteryLine, batteryTone, buildDevices, lowestOf, pageRows, withBattery } from './wrist/trackers';
     import WristWatch from './wrist/WristWatch.vue';
 
     import * as workerTimers from 'worker-timers';
@@ -1664,7 +1664,7 @@
     // Neon in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', menuStyle: '', rainbow: false, customPalette: false, customColors: [], mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, trackersOn: false, watcherOn: false, requestCount: 0, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
+    const neonState = reactive({ accent: '#b4b4b4', menuStyle: '', rainbow: false, customPalette: false, customColors: [], mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, trackersOn: true, watcherOn: false, requestCount: 0, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1904,6 +1904,8 @@
         const v = Math.max(0.04, Math.min(1, frame / (1000 / hz) / 2));
         fpsHist.value = [...fpsHist.value.slice(1), v];
     }
+    /** The raw OpenVR rows for the watch and the Trackers page. */
+    const wristDevices = ref([]);
     const wristFaceName = ref('watch');
     function wristFace(json) {
         const face = JSON.parse(json) === 'menu' ? 'menu' : 'watch';
@@ -1966,23 +1968,22 @@
         const hist = fpsHist.value;
         const it = wristItems.value;
         const loc = vrState.lastLocation || {};
-        const devs = neonState.trackersOn ? buildDevices(vrState.devices) : { headset: null, controllers: [], trackers: [] };
-        const low = lowestOf(devs.trackers);
-        const hmd = buildDevices(vrState.devices).headset;
+        // on by default and never tied to the old feed settings: whatever SteamVR reports a battery for is shown
+        const devs = buildDevices(wristDevices.value);
+        const all = allDevices(devs);
+        const charged = neonState.trackersOn ? withBattery(all) : [];
+        const low = lowestOf(charged);
         const reqCount = neonState.watcherOn ? neonState.requestCount : 0;
-        // the third stat: requests only when the watcher is on, else the weakest tracker, the headset battery or time online
+        // the third stat: requests only when the watcher is on, else the device with the least charge, or time online
         let stat3;
         if (neonState.watcherOn) {
             stat3 = { label: 'REQ', long: 'REQUESTS', value: reqCount, chip: `${reqCount} request${reqCount === 1 ? '' : 's'}`, tone: '' };
         } else if (low) {
-            stat3 = { label: 'LOW TRK', long: 'LOWEST TRACKER', value: `${low.pct}%`, chip: `${low.name} ${low.pct}%`, tone: batteryTone(low.pct) };
-        } else if (hmd) {
-            stat3 = { label: 'HMD', long: 'HEADSET', value: `${hmd.pct}%`, chip: `Headset ${hmd.pct}%`, tone: batteryTone(hmd.pct) };
+            stat3 = { label: 'LOWEST', long: 'LOWEST', value: `${low.pct}%`, chip: `${low.short} ${low.pct}%`, tone: batteryTone(low.pct) };
         } else {
             const on = vrState.onlineForTimer || '--';
             stat3 = { label: 'ONLINE', long: 'ONLINE', value: on, chip: `Online ${on}`, tone: '' };
         }
-        const all = [...(devs.headset ? [devs.headset] : []), ...devs.controllers, ...devs.trackers];
         return {
             hm: clock.hm,
             sec: clock.sec,
@@ -2021,7 +2022,8 @@
             micWord: micInfo.value.word,
             req: reqCount,
             stat3,
-            trk: neonState.trackersOn && devs.trackers.length ? watchStrip(devs.trackers) : null,
+            trk: charged.length ? charged : null,
+            trkLine: batteryLine(charged),
             trkLow: low ? `${low.pct}%` : '',
             trkRows: pageRows(all),
             trkLowName: low ? low.name : '',
@@ -2502,6 +2504,9 @@
                 vrState.onlineForTimer = '';
             }
 
+            AppApiVr.GetVRDevices().then((devices) => {
+                wristDevices.value = devices;
+            });
             if (!vrState.config.hideDevicesFromFeed) {
                 AppApiVr.GetVRDevices().then((devices) => {
                     let deviceList = [];

@@ -469,6 +469,7 @@ export const useUserStore = defineStore('User', () => {
                 state.instancePlayerCount.clear();
                 customUserTags.clear();
                 state.notes.clear();
+                currentUserCredits.value = null;
                 subsetOfLanguages.value = [];
                 uiStore.clearDialogCrumbs();
             }
@@ -696,6 +697,7 @@ export const useUserStore = defineStore('User', () => {
     }
 
     async function getLatestUserNotes() {
+        const userId = currentUser.value.id;
         state.lastNoteCheck = new Date();
         const params = {
             offset: 0,
@@ -727,6 +729,9 @@ export const useUserStore = defineStore('User', () => {
             }
         } catch (error) {
             console.error('Error fetching user notes:', error);
+        }
+        if (!watchState.isLoggedIn || currentUser.value.id !== userId) {
+            return; // these notes belong to the account that was just logged out
         }
         const users = cachedUsers;
 

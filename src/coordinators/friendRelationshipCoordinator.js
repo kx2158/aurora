@@ -39,10 +39,9 @@ export function handleFriendDelete(args) {
     const userStore = useUserStore();
     const friendStore = useFriendStore();
     const D = userStore.userDialog;
-    if (D.visible === false || D.id !== args.params.userId) {
-        return;
+    if (D.visible && D.id === args.params.userId) {
+        D.isFriend = false;
     }
-    D.isFriend = false;
     runDeleteFriendshipFlow(args.params.userId);
     friendStore.deleteFriend(args.params.userId);
     removeFriendSearchIndex(args.params.userId);
@@ -199,7 +198,6 @@ export function updateFriendship(ref) {
                 previousDisplayName: ctx.displayName,
                 friendNumber: ref.$friendNumber
             };
-            // Sentry: VRCX-WEB-2A7
             friendLogTable.value?.data.push(friendLogHistoryDisplayName);
             database.addFriendLogHistory(friendLogHistoryDisplayName);
             notificationStore.queueFriendLogNoty(friendLogHistoryDisplayName);

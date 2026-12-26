@@ -89,6 +89,10 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
             if (isFriendsLoaded && isFavoritesLoaded) {
                 sharedFeedData.value = [];
                 loadSharedFeed();
+            } else if (!watchState.isLoggedIn && sharedFeedData.value.length) {
+                // don't leave the feed of the old account on the wrist
+                sharedFeedData.value = [];
+                sendSharedFeed();
             }
         },
         { flush: 'sync' }

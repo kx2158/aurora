@@ -244,7 +244,7 @@ function groupRoleChange(ref, oldRoles, newRoles, oldRoleIds, newRoleIds) {
     for (const roleId of oldRoleIds) {
         if (!newRoleIds.includes(roleId)) {
             let roleName = '';
-            const role = oldRoles.find((fineRole) => fineRole.id === roleId);
+            const role = oldRoles?.find((fineRole) => fineRole.id === roleId);
             if (role) {
                 roleName = role.name;
             }
@@ -315,16 +315,18 @@ export function showGroupDialog(groupId, options = {}) {
 
     loadGroupRequest
         .catch((err) => {
-            D.loading = false;
-            D.id = null;
-            D.visible = false;
-            uiStore.jumpBackDialogCrumb();
-            toast.error(t('message.group.load_failed'));
+            if (D.id === groupId) {
+                D.loading = false;
+                D.id = null;
+                D.visible = false;
+                uiStore.jumpBackDialogCrumb();
+                toast.error(t('message.group.load_failed'));
+            }
             throw err;
         })
         .then((args) => {
             const ref = args.ref || applyGroup(args.json);
-            if (groupId === ref.id) {
+            if (groupId === ref.id && D.id === groupId) {
                 D.ref = ref;
                 uiStore.setDialogCrumbLabel('group', D.id, D.ref?.name || D.id);
                 D.inGroup = ref.membershipStatus === 'member';
@@ -336,7 +338,9 @@ export function showGroupDialog(groupId, options = {}) {
                         userId: ref.ownerId
                     })
                     .then((args1) => {
-                        D.ownerDisplayName = args1.ref.displayName;
+                        if (D.id === groupId) {
+                            D.ownerDisplayName = args1.ref.displayName;
+                        }
                     });
                 database.getLastGroupVisit(D.id).then((r) => {
                     if (D.id === ref.id) {
@@ -690,8 +694,18 @@ export function onGroupJoined(groupId) {
  */
 export async function onGroupLeft(groupId) {
     const groupStore = useGroupStore();
-    const args = await groupRequest.getGroup({ groupId });
-    const ref = applyGroup(args.json);
+    let ref;
+    try {
+        const args = await groupRequest.getGroup({ groupId });
+        ref = applyGroup(args.json);
+    } catch (err) {
+        if (err?.sessionEnded || ![403, 404, -1].includes(err?.status)) {
+            console.error(err);
+            return;
+        }
+        // deleted, or private and not ours to see any more
+        ref = { ...(groupStore.cachedGroups.get(groupId) ?? { id: groupId, name: '' }), membershipStatus: 'inactive' };
+    }
     if (ref.membershipStatus === 'member') {
         // wtf, not trusting presence
         console.error(`onGroupLeft: presence lied, still a member of ${groupId}`);
@@ -736,6 +750,7 @@ export function saveCurrentUserGroups() {
  */
 export async function loadCurrentUserGroups(userId, groups) {
     const groupStore = useGroupStore();
+    const userStore = useUserStore();
     const savedGroups = JSON.parse(await configRepository.getString(`VRCX_currentUserGroups_${userId}`, '[]'));
     groupStore.cachedGroups.clear();
     groupStore.currentUserGroups.clear();
@@ -757,7 +772,7 @@ export async function loadCurrentUserGroups(userId, groups) {
     }
 
     if (groups) {
-        const promises = groups.map(async (groupId) => {
+        const fetchMissingRoles = async (groupId) => {
             const groupRef = groupStore.cachedGroups.get(groupId);
 
             if (typeof groupRef !== 'undefined' && groupRef.roles?.length > 0) {
@@ -776,13 +791,19 @@ export async function loadCurrentUserGroups(userId, groups) {
             } catch (err) {
                 console.error(err);
             }
-        });
+        };
 
-        await Promise.allSettled(promises);
+        // on the first start that is every group, all at once runs into the rate limit
+        for (let i = 0; i < groups.length; i += 10) {
+            await Promise.all(groups.slice(i, i + 10).map(fetchMissingRoles));
+            if (!watchState.isLoggedIn || userStore.currentUser.id !== userId) {
+                return;
+            }
+        }
     }
 
     groupStore.setCurrentUserGroupsInit(true);
-    getCurrentUserGroups();
+    getCurrentUserGroups().catch(console.error);
 }
 
 export async function getCurrentUserGroups() {
@@ -979,12 +1000,14 @@ export function handleGroupRepresented(args) {
     const userStore = useUserStore();
     const D = userStore.userDialog;
     const json = args.json;
-    D.representedGroup = json;
-    D.representedGroup.$thumbnailUrl = convertFileUrlToImageUrl(json.iconUrl);
-    if (!json || !json.isRepresenting) {
+    if (json && args.params.userId === D.id) {
+        D.representedGroup = json;
+        D.representedGroup.$thumbnailUrl = convertFileUrlToImageUrl(json.iconUrl);
+    }
+    if (args.params.userId === D.id && !json?.isRepresenting) {
         D.isRepresentedGroupLoading = false;
     }
-    if (!json.groupId) {
+    if (!json?.groupId) {
         // no group
         return;
     }
@@ -1086,26 +1109,35 @@ export function handleGroupMember(args) {
 export async function handleGroupUserInstances(args) {
     const groupStore = useGroupStore();
     const instanceStore = useInstanceStore();
-    groupStore.setGroupInstances([]);
+    const groupInstances = [];
     for (const json of args.json.instances) {
         if (args.json.fetchedAt) {
             // tack on fetchedAt
             json.$fetchedAt = args.json.fetchedAt;
         }
         const instanceRef = instanceStore.applyInstance(json);
-        const groupRef = groupStore.cachedGroups.get(json.ownerId);
+        let groupRef = groupStore.cachedGroups.get(json.ownerId);
         if (typeof groupRef === 'undefined') {
-            if (watchState.isFriendsLoaded) {
-                const args = await groupRequest.getGroup({
+            if (!watchState.isFriendsLoaded) {
+                continue;
+            }
+            try {
+                const groupArgs = await groupRequest.getGroup({
                     groupId: json.ownerId
                 });
-                applyGroup(args.json);
+                groupRef = applyGroup(groupArgs.json);
+            } catch (err) {
+                if (err?.sessionEnded) {
+                    return;
+                }
+                console.error(err);
+                continue;
             }
-            return;
         }
-        groupStore.groupInstances.push({
+        groupInstances.push({
             group: groupRef,
             instance: instanceRef
         });
     }
+    groupStore.setGroupInstances(groupInstances);
 }

@@ -9,7 +9,6 @@ export const useModerationStore = defineStore('Moderation', () => {
     const userStore = useUserStore();
 
     const cachedPlayerModerations = reactive(new Map());
-    const cachedPlayerModerationsUserIds = reactive(new Set());
     const moderationReportDialog = ref({
         visible: false,
         type: '',
@@ -39,7 +38,6 @@ export const useModerationStore = defineStore('Moderation', () => {
         () => watchState.isLoggedIn,
         (isLoggedIn) => {
             cachedPlayerModerations.clear();
-            cachedPlayerModerationsUserIds.clear();
             playerModerationTable.value.loading = false;
             playerModerationTable.value.data = [];
             if (isLoggedIn) {
@@ -51,17 +49,6 @@ export const useModerationStore = defineStore('Moderation', () => {
 
     function handlePlayerModerationAtDelete(args) {
         const { ref } = args;
-
-        let hasModeration = false;
-        for (const ref of cachedPlayerModerations.values()) {
-            if (ref.targetUserId === ref.targetUserId) {
-                hasModeration = true;
-                break;
-            }
-        }
-        if (!hasModeration) {
-            cachedPlayerModerationsUserIds.delete(ref.targetUserId);
-        }
 
         const userRef = userStore.cachedUsers.get(ref.targetUserId);
         if (typeof userRef !== 'undefined') {
@@ -136,9 +123,6 @@ export const useModerationStore = defineStore('Moderation', () => {
             Object.assign(ref, json);
             ref.$isExpired = false;
         }
-        if (json.targetUserId) {
-            cachedPlayerModerationsUserIds.add(json.targetUserId);
-        }
         const array = playerModerationTable.value.data;
         const index = array.findIndex((item) => item.id === ref.id);
         if (index !== -1) {
@@ -154,7 +138,6 @@ export const useModerationStore = defineStore('Moderation', () => {
     }
 
     function expirePlayerModerations() {
-        cachedPlayerModerationsUserIds.clear();
         for (let ref of cachedPlayerModerations.values()) {
             ref.$isExpired = true;
         }
@@ -165,6 +148,8 @@ export const useModerationStore = defineStore('Moderation', () => {
             if (!ref.$isExpired) {
                 continue;
             }
+            // out of the cache first, the user's block/mute state is read from it
+            cachedPlayerModerations.delete(ref.id);
             handlePlayerModerationAtDelete({
                 ref,
                 params: {
@@ -228,7 +213,6 @@ export const useModerationStore = defineStore('Moderation', () => {
 
     return {
         cachedPlayerModerations,
-        cachedPlayerModerationsUserIds,
         playerModerationTable,
         moderationReportDialog,
 

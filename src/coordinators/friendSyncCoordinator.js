@@ -21,7 +21,7 @@ export async function runRefreshFriendsListFlow() {
     const friendStore = useFriendStore();
 
     // If we just got user less then 2 min before code call, don't call it again
-    if (updateLoopStore.nextCurrentUserRefresh < 300) {
+    if (updateLoopStore.getNextCurrentUserRefresh() < 180) {
         await getCurrentUser();
     }
     await friendStore.refreshFriends();
@@ -51,11 +51,18 @@ export async function runInitFriendsListFlow(t) {
             await friendStore.initFriendLog(currentUser);
         }
     } catch (err) {
+        if (err?.sessionEnded) {
+            return;
+        }
         if (!AppDebug.dontLogMeOut) {
             toast.error(t('message.friend.load_failed'));
             authStore.handleLogoutEvent();
             throw err;
         }
+    }
+
+    if (!watchState.isLoggedIn || userStore.currentUser.id !== userId) {
+        return;
     }
 
     // bulk sync friends to search index after initial load

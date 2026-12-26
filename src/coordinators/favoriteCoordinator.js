@@ -98,14 +98,15 @@ export function handleFavoriteAtDelete(ref) {
     favoriteStore.cachedFavorites.delete(ref.id);
     favoriteStore.cachedFavoritesByObjectId.delete(ref.favoriteId);
     favoriteStore.state.favoriteObjects.delete(ref.favoriteId);
-    friendStore.localFavoriteFriends.delete(ref.favoriteId);
     favoriteStore.setFavoritesSortOrder(favoriteStore.favoritesSortOrder.filter((id) => id !== ref.favoriteId));
 
+    if (ref.type === 'friend') {
+        friendStore.updateLocalFavoriteFriends(); // may still be in a local group
+    }
     runUpdateFriendFlow(ref.favoriteId);
-    friendStore.updateSidebarFavorites();
     const userDialog = userStore.userDialog;
     if (userDialog.visible && userDialog.id === ref.favoriteId) {
-        userStore.setUserDialogIsFavorite(false);
+        userStore.setUserDialogIsFavorite(favoriteStore.isInAnyLocalFriendGroup(userDialog.id));
     }
     const worldDialog = worldStore.worldDialog;
     if (worldDialog.visible && worldDialog.id === ref.favoriteId) {
@@ -113,7 +114,7 @@ export function handleFavoriteAtDelete(ref) {
     }
     const avatarDialog = avatarStore.avatarDialog;
     if (avatarDialog.visible && avatarDialog.id === ref.favoriteId) {
-        avatarStore.setAvatarDialogIsFavorite(false);
+        avatarStore.setAvatarDialogIsFavorite(favoriteStore.localAvatarFavoritesList.includes(avatarDialog.id));
     }
     favoriteStore.countFavoriteGroups();
     rebuildFavoriteSearchIndex();
@@ -359,6 +360,7 @@ export function refreshFavorites() {
     if (favoriteStore.isFavoriteLoading) {
         return;
     }
+    const userId = useUserStore().currentUser.id;
     favoriteStore.setIsFavoriteLoading(true);
     queryRequest
         .fetch('favoriteLimits')
@@ -391,6 +393,9 @@ export function refreshFavorites() {
             }
         },
         done(ok) {
+            if (!watchState.isLoggedIn || useUserStore().currentUser.id !== userId) {
+                return; // logged out or switched accounts while loading
+            }
             if (ok) {
                 for (const id of favoriteStore.favoritesSortOrder) {
                     if (!newFavoriteSortOrder.includes(id)) {
@@ -585,7 +590,7 @@ export function removeLocalWorldFavorite(worldId, group) {
         favoriteStore.updateFavoriteDialog(worldId);
     }
     if (worldStore.worldDialog.visible && worldStore.worldDialog.id === worldId) {
-        worldStore.setWorldDialogIsFavorite(favoriteStore.getCachedFavoritesByObjectId(worldId));
+        worldStore.setWorldDialogIsFavorite(worldInFavorites || favoriteStore.getCachedFavoritesByObjectId(worldId));
     }
 
     // update UI
@@ -749,7 +754,7 @@ export function removeLocalAvatarFavorite(avatarId, group) {
         }
     }
     if (!avatarInFavorites) {
-        if (!avatarStore.avatarHistory.includes(avatarId)) {
+        if (!avatarStore.avatarHistory.some((ref) => ref.id === avatarId)) {
             database.removeAvatarFromCache(avatarId);
         }
     }
@@ -758,7 +763,9 @@ export function removeLocalAvatarFavorite(avatarId, group) {
         favoriteStore.updateFavoriteDialog(avatarId);
     }
     if (avatarStore.avatarDialog.visible && avatarStore.avatarDialog.id === avatarId) {
-        avatarStore.setAvatarDialogIsFavorite(favoriteStore.getCachedFavoritesByObjectId(avatarId));
+        avatarStore.setAvatarDialogIsFavorite(
+            avatarInFavorites || favoriteStore.getCachedFavoritesByObjectId(avatarId)
+        );
     }
 
     // update UI
@@ -814,7 +821,7 @@ export function deleteLocalAvatarFavoriteGroup(group) {
             }
         }
         if (!avatarInFavorites) {
-            if (!avatarStore.avatarHistory.includes(id)) {
+            if (!avatarStore.avatarHistory.some((ref) => ref.id === id)) {
                 database.removeAvatarFromCache(id);
             }
         }
@@ -958,6 +965,10 @@ export async function checkInvalidLocalAvatars(targetGroup = null, onProgress = 
                 await new Promise((resolve) => setTimeout(resolve, 500));
             } catch (err) {
                 console.error(`Failed to fetch avatar ${favorite.id}:`, err);
+                if (![403, 404, -1].includes(err?.status) || err.sessionEnded) {
+                    // rate limit or no connection says nothing about the avatar, and invalid ones get removed
+                    continue;
+                }
                 result.invalid++;
                 result.invalidIds.push(favorite.id);
             }
@@ -1140,6 +1151,7 @@ export function renameLocalFriendFavoriteGroup(newName, group) {
 export async function saveSortFavoritesOption() {
     const appearanceSettingsStore = useAppearanceSettingsStore();
     getLocalWorldFavorites();
+    getLocalAvatarFavorites();
     getLocalFriendFavorites();
     appearanceSettingsStore.setSortFavorites();
 }

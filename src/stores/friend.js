@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 
 import { i18n } from '../plugins/i18n';
 import {
-    compareByCreatedAtAscending,
     createRateLimiter,
     executeWithBackoff,
     getFriendsSortFunction,
@@ -56,6 +55,7 @@ export const useFriendStore = defineStore('Friend', () => {
     let allUserStatsRequestId = 0;
     let allUserMutualCountRequestId = 0;
     let allUserMutualOptedOutRequestId = 0;
+    let sessionId = 0;
 
     const derivedDebugCounters = reactive({
         allFavoriteFriendIds: 0,
@@ -346,6 +346,7 @@ export const useFriendStore = defineStore('Friend', () => {
     watch(
         () => watchState.isLoggedIn,
         (isLoggedIn) => {
+            sessionId++;
             friends.clear();
             sortedFriends.value = [];
             pendingSortedFriendsRebuild = false;
@@ -354,6 +355,7 @@ export const useFriendStore = defineStore('Friend', () => {
             friendLogTable.value.data = [];
             groupStore.clearGroupInstances();
             onlineFriendCount.value = 0;
+            isRefreshFriendsLoading.value = false;
             pendingOfflineMap.clear();
             if (isLoggedIn) {
                 runInitFriendsListFlow(i18n.global.t);
@@ -507,10 +509,9 @@ export const useFriendStore = defineStore('Friend', () => {
                 ctx.name = friendLogRef.displayName;
             }
         } else {
-            ctx.name = ref.name;
+            ctx.name = ref.displayName;
         }
         friends.set(id, ctx);
-        watchState.isLoggedIn = true;
         // Startup fill flow:
         //
         // login
@@ -536,9 +537,25 @@ export const useFriendStore = defineStore('Friend', () => {
     }
 
     /**
+     * Loading all friends takes a while. Throws when the user logged out or switched accounts in the meantime,
+     * so the rest never runs with the data of another account.
+     *
+     * @param {number} startedIn
+     */
+    function assertSession(startedIn) {
+        if (startedIn !== sessionId) {
+            /** @type {any} */
+            const err = new Error('Logged out while loading friends');
+            err.sessionEnded = true;
+            throw err;
+        }
+    }
+
+    /**
      * @returns {Promise< any []>}
      */
     async function refreshFriends() {
+        const startedIn = sessionId;
         isRefreshFriendsLoading.value = true;
         try {
             const onlineFriends = await bulkRefreshFriends({
@@ -549,14 +566,18 @@ export const useFriendStore = defineStore('Friend', () => {
             });
             var friends = onlineFriends.concat(offlineFriends);
             friends = await refetchBrokenFriends(friends);
+            assertSession(startedIn);
             if (!watchState.isFriendsLoaded) {
                 friends = await refreshRemainingFriends(friends);
             }
 
+            assertSession(startedIn);
             isRefreshFriendsLoading.value = false;
             return friends;
         } catch (err) {
-            isRefreshFriendsLoading.value = false;
+            if (startedIn === sessionId) {
+                isRefreshFriendsLoading.value = false;
+            }
             throw err;
         }
     }
@@ -596,7 +617,10 @@ export const useFriendStore = defineStore('Friend', () => {
                 {
                     maxRetries: MAX_RETRY,
                     baseDelay: RETRY_BASE_DELAY,
-                    shouldRetry: (err) => err?.status === 429 || (err?.message || '').includes('429')
+                    // a hiccup here would log the user out while the friends are first loaded
+                    shouldRetry: (err) =>
+                        !err?.sessionEnded &&
+                        ([0, 429, 500, 502, 503, 504].includes(err?.status) || (err?.message || '').includes('429'))
                 }
             );
             return result;
@@ -673,6 +697,9 @@ export const useFriendStore = defineStore('Friend', () => {
                     friendsArray[i] = args.json;
                 }
             } catch (err) {
+                if (err?.sessionEnded) {
+                    throw err;
+                }
                 console.error(err);
             }
         }
@@ -696,6 +723,9 @@ export const useFriendStore = defineStore('Friend', () => {
                     const args = await userRequest.getUser({ userId });
                     friends.push(args.json);
                 } catch (err) {
+                    if (err?.sessionEnded) {
+                        throw err;
+                    }
                     console.error(err);
                 }
             }
@@ -703,9 +733,6 @@ export const useFriendStore = defineStore('Friend', () => {
         return friends;
     }
 
-    /**
-     * @returns {Promise<void>}
-     */
     /**
      * @param forceUpdate
      */
@@ -860,14 +887,6 @@ export const useFriendStore = defineStore('Friend', () => {
     }
 
     /**
-     * @param {string} id
-     */
-
-    /**
-     * @param {object} ref
-     */
-
-    /**
      * @param {object} currentUser
      * @returns {Promise<void>}
      */
@@ -911,6 +930,7 @@ export const useFriendStore = defineStore('Friend', () => {
      * @returns {Promise<void>}
      */
     async function getFriendLog(currentUser) {
+        const startedIn = sessionId;
         let friend;
         state.friendNumber = await configRepository.getInt(`VRCX_friendNumber_${currentUser.id}`, 0);
         const maxFriendLogNumber = await database.getMaxFriendLogNumber();
@@ -919,6 +939,7 @@ export const useFriendStore = defineStore('Friend', () => {
         }
 
         const friendLogCurrentArray = await database.getFriendLogCurrent();
+        assertSession(startedIn);
         for (friend of friendLogCurrentArray) {
             friendLog.set(friend.userId, friend);
         }
@@ -993,257 +1014,6 @@ export const useFriendStore = defineStore('Friend', () => {
         await configRepository.setInt(`VRCX_friendNumber_${userStore.currentUser.id}`, state.friendNumber);
         await configRepository.setString(`VRCX_lastStoreTime_${userStore.currentUser.id}`, '-5');
     }
-
-    /**
-     * @deprecated We might need this again one day
-     */
-    async function _tryRestoreFriendNumber() {
-        const lastUpdate = await configRepository.getString(`VRCX_lastStoreTime_${userStore.currentUser.id}`);
-        if (lastUpdate === '-4') {
-            // this means the backup was already applied
-            return;
-        }
-        var _status = false;
-        state.friendNumber = 0;
-        for (const ref of friendLog.values()) {
-            ref.friendNumber = 0;
-        }
-        try {
-            if (lastUpdate) {
-                // backup ready to try apply
-                _status = await restoreFriendNumber();
-            }
-            // needs to be in reverse because we don't know the starting number
-            applyFriendLogFriendOrderInReverse();
-        } catch (err) {
-            console.error(err);
-        }
-        // if (status) {
-        //     this.$message({
-        //         message: 'Friend order restored from backup',
-        //         type: 'success',
-        //         duration: 0,
-        //         showClose: true
-        //     });
-        // } else if (this.friendLogTable.data.length > 0) {
-        //     this.$message({
-        //         message:
-        //             'No backup found, friend order partially restored from friendLog',
-        //         type: 'success',
-        //         duration: 0,
-        //         showClose: true
-        //     });
-        // }
-        await configRepository.setString(`VRCX_lastStoreTime_${userStore.currentUser.id}`, '-4');
-    }
-
-    async function restoreFriendNumber() {
-        let message;
-        let storedData = null;
-        try {
-            const data = await configRepository.getString(`VRCX_friendOrder_${userStore.currentUser.id}`);
-            if (data) {
-                storedData = JSON.parse(data);
-            }
-        } catch (err) {
-            console.error(err);
-        }
-        if (!storedData || storedData.length === 0) {
-            message = 'whomp whomp, no friend order backup found';
-            console.error(message);
-            return false;
-        }
-
-        const friendLogTable = getFriendLogFriendOrder();
-
-        // for storedData
-        const machList = [];
-        for (let i = 0; i < Object.keys(storedData).length; i++) {
-            const key = Object.keys(storedData)[i];
-            const value = storedData[key];
-            const item = parseFriendOrderBackup(friendLogTable, key, value);
-            machList.push(item);
-        }
-        machList.sort((a, b) => b.matches - a.matches);
-        console.log(`friendLog: ${friendLogTable.length} friendOrderBackups:`, machList);
-
-        const bestBackup = machList[0];
-        if (!bestBackup?.isValid) {
-            message = 'whomp whomp, no valid backup found';
-            console.error(message);
-            return false;
-        }
-
-        applyFriendOrderBackup(bestBackup.table);
-        applyFriendLogFriendOrder();
-        await configRepository.setInt(`VRCX_friendNumber_${userStore.currentUser.id}`, state.friendNumber);
-        return true;
-    }
-
-    function applyFriendLogFriendOrderInReverse() {
-        state.friendNumber = friends.size + 1;
-        const friendLogTable = getFriendLogFriendOrder();
-        for (let i = friendLogTable.length - 1; i > -1; i--) {
-            const friendLogEntry = friendLogTable[i];
-            const ref = friendLog.get(friendLogEntry.id);
-            if (!ref) {
-                continue;
-            }
-            if (ref.friendNumber) {
-                break;
-            }
-            ref.friendNumber = --state.friendNumber;
-            friendLog.set(ref.userId, ref);
-            database.setFriendLogCurrent(ref);
-            const friendRef = friends.get(friendLogEntry.id);
-            if (friendRef?.ref) {
-                friendRef.ref.$friendNumber = ref.friendNumber;
-            }
-        }
-        state.friendNumber = friends.size;
-        console.log('Applied friend order from friendLog');
-    }
-
-    function getFriendLogFriendOrder() {
-        const result = [];
-        for (let i = 0; i < friendLogTable.value.data.length; i++) {
-            const ref = friendLogTable.value.data[i];
-            if (ref.type !== 'Friend') {
-                continue;
-            }
-            if (result.findIndex((x) => x.id === ref.userId) !== -1) {
-                // console.log(
-                //     'ignoring duplicate friend',
-                //     ref.displayName,
-                //     ref.created_at
-                // );
-                continue;
-            }
-            result.push({
-                id: ref.userId,
-                displayName: ref.displayName,
-                created_at: ref.created_at
-            });
-        }
-        result.sort(compareByCreatedAtAscending);
-        return result;
-    }
-
-    /**
-     * @param friendLogTable
-     * @param created_at
-     * @param backupUserIds
-     */
-    function parseFriendOrderBackup(friendLogTable, created_at, backupUserIds) {
-        let i;
-        const backupTable = [];
-        for (i = 0; i < backupUserIds.length; i++) {
-            const userId = backupUserIds[i];
-            const ctx = friends.get(userId);
-            if (ctx) {
-                backupTable.push({
-                    id: ctx.id,
-                    displayName: ctx.name
-                });
-            }
-        }
-
-        // var compareTable = [];
-        // compare 2 tables, find max amount of id's in same order
-        let maxMatches = 0;
-        let currentMatches = 0;
-        let backupIndex = 0;
-        for (i = 0; i < friendLogTable.length; i++) {
-            var _isMatch = false;
-            const ref = friendLogTable[i];
-            if (backupIndex <= 0) {
-                backupIndex = backupTable.findIndex((x) => x.id === ref.id);
-                if (backupIndex !== -1) {
-                    currentMatches = 1;
-                }
-            } else if (backupTable[backupIndex].id === ref.id) {
-                currentMatches++;
-                _isMatch = true;
-            } else {
-                backupIndex = backupTable.findIndex((x) => x.id === ref.id);
-                if (backupIndex !== -1) {
-                    currentMatches = 1;
-                }
-            }
-            if (backupIndex === backupTable.length - 1) {
-                backupIndex = 0;
-            } else {
-                backupIndex++;
-            }
-            if (currentMatches > maxMatches) {
-                maxMatches = currentMatches;
-            }
-            // compareTable.push({
-            //     id: ref.id,
-            //     displayName: ref.displayName,
-            //     match: isMatch
-            // });
-        }
-
-        const lerp = (a, b, alpha) => {
-            return a + alpha * (b - a);
-        };
-        return {
-            matches: parseFloat(`${maxMatches}.${created_at}`),
-            table: backupUserIds,
-            isValid: maxMatches > lerp(4, 10, backupTable.length / 1000) // pls no collisions
-        };
-    }
-
-    /**
-     * @param userIdOrder
-     */
-    function applyFriendOrderBackup(userIdOrder) {
-        for (let i = 0; i < userIdOrder.length; i++) {
-            const userId = userIdOrder[i];
-            const ctx = friends.get(userId);
-            const ref = ctx?.ref;
-            if (!ref || ref.$friendNumber) {
-                continue;
-            }
-            const friendLogCurrent = {
-                userId,
-                displayName: ref.displayName,
-                trustLevel: ref.$trustLevel,
-                friendNumber: i + 1
-            };
-            friendLog.set(userId, friendLogCurrent);
-            database.setFriendLogCurrent(friendLogCurrent);
-            state.friendNumber = i + 1;
-        }
-    }
-
-    function applyFriendLogFriendOrder() {
-        const friendLogTable = getFriendLogFriendOrder();
-        if (state.friendNumber === 0) {
-            console.log('No backup applied, applying friend log in reverse');
-            // this means no FriendOrderBackup was applied
-            // will need to apply in reverse order instead
-            return;
-        }
-        for (const friendLogEntry of friendLogTable) {
-            const ref = friendLog.get(friendLogEntry.id);
-            if (!ref || ref.friendNumber) {
-                continue;
-            }
-            ref.friendNumber = ++state.friendNumber;
-            friendLog.set(ref.userId, ref);
-            database.setFriendLogCurrent(ref);
-            const friendRef = friends.get(friendLogEntry.id);
-            if (friendRef?.ref) {
-                friendRef.ref.$friendNumber = ref.friendNumber;
-            }
-        }
-    }
-
-    /**
-     * @param id
-     */
 
     /**
      * Clears all entries in friendLog.

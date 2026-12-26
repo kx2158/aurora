@@ -24,8 +24,9 @@ export async function runLogoutFlow() {
     const userStore = useUserStore();
     const notificationStore = useNotificationStore();
     const t = i18n.global.t;
+    const wasLoggedIn = watchState.isLoggedIn;
 
-    if (watchState.isLoggedIn) {
+    if (wasLoggedIn) {
         new Noty({
             type: 'success',
             text: t('message.auth.logout_greeting', {
@@ -39,13 +40,16 @@ export async function runLogoutFlow() {
     watchState.isFriendsLoaded = false;
     watchState.isFavoritesLoaded = false;
     notificationStore.setNotificationInitStatus(false);
-    await authStore.updateStoredUser(userStore.currentUser);
-    webApiService.clearCookies();
+    closeWebSocket();
+    if (wasLoggedIn) {
+        // after a failed login the cookies aren't those of currentUser any more, saving them would break that account
+        await authStore.updateStoredUser(userStore.currentUser);
+    }
+    await webApiService.clearCookies();
     authStore.loginForm.lastUserLoggedIn = '';
     await configRepository.remove('lastUserLoggedIn');
     authStore.setAttemptingAutoLogin(false);
     authStore.autoLoginAttempts.clear();
-    closeWebSocket();
     queryClient.clear();
 }
 
@@ -62,6 +66,6 @@ export function runLoginSuccessFlow(json) {
     updateLoopStore.setNextCurrentUserRefresh(420); // 7mins
     applyCurrentUser(json);
     initWebsocket();
-    void authStore.getPermissions();
+    authStore.getPermissions().catch(console.error);
     void instanceStore.loadInstanceCategoriesAndVibes();
 }

@@ -50,8 +50,17 @@ export async function runUpdateFriendDelayedCheckFlow(
     }
     const isVIP = localFavoriteFriends.has(id);
     const ref = ctx.ref;
-    if (ctx.state !== newState && typeof ctx.ref !== 'undefined') {
-        if ((newState === 'offline' || newState === 'active') && ctx.state === 'online') {
+    const previousState = ctx.state;
+    if (previousState !== newState) {
+        // set before the first await: the next event for this friend often comes in while the world name is
+        // still loading and would otherwise be logged as a second Online/Offline
+        ctx.state = newState;
+        ctx.isVIP = isVIP;
+        friendStore.reindexSortedFriend(ctx);
+        friendStore.updateOnlineFriendCounter();
+    }
+    if (previousState !== newState && typeof ctx.ref !== 'undefined') {
+        if ((newState === 'offline' || newState === 'active') && previousState === 'online') {
             ctx.ref.$online_for = '';
             ctx.ref.$offline_for = now();
             ctx.ref.$active_for = '';
@@ -79,7 +88,7 @@ export async function runUpdateFriendDelayedCheckFlow(
             if (persistedFeed) {
                 feedStore.addFeedEntry(persistedFeed);
             }
-        } else if (newState === 'online' && (ctx.state === 'offline' || ctx.state === 'active')) {
+        } else if (newState === 'online' && (previousState === 'offline' || previousState === 'active')) {
             ctx.ref.$previousLocation = '';
             ctx.ref.$travelingToTime = now();
             ctx.ref.$location_at = now();
@@ -107,13 +116,9 @@ export async function runUpdateFriendDelayedCheckFlow(
                 feedStore.addFeedEntry(persistedFeed);
             }
         }
-        if (newState === 'active') {
+        if (newState === 'active' && previousState !== 'online') {
             ctx.ref.$active_for = now();
         }
-    }
-    if (ctx.state !== newState) {
-        ctx.state = newState;
-        friendStore.updateOnlineFriendCounter();
     }
     if (ref?.displayName) {
         ctx.name = ref.displayName;
@@ -218,7 +223,9 @@ export async function runUpdateFriendFlow(
             return;
         }
         // prevent status flapping
-        if (pendingOfflineMap.has(id)) {
+        const alreadyPending = pendingOfflineMap.get(id);
+        if (alreadyPending) {
+            alreadyPending.newState = stateInput; // active first and offline a moment later, or the other way round
             if (AppDebug.debugFriendState) {
                 console.log(ctx.name, 'pendingOfflineAlreadyWaiting');
             }
@@ -242,7 +249,9 @@ export async function runUpdateFriendFlow(
     if (typeof ref !== 'undefined') {
         ctx.name = ref.displayName;
         syncFriendSearchIndex(ctx);
-        await runUpdateFriendDelayedCheckFlow(ctx, ctx.ref.state, location, $location_at, { now, nowIso });
+        // applyUser reports offline/active before it writes them to ref, online only after
+        const newState = stateInput === 'online' ? ref.state : stateInput;
+        await runUpdateFriendDelayedCheckFlow(ctx, newState, location, $location_at, { now, nowIso });
     } else {
         friendStore.reindexSortedFriend(ctx);
     }

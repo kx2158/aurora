@@ -225,6 +225,8 @@ export const useFavoriteStore = defineStore('Favorite', () => {
             state.favoriteAvatars_ = [];
             replaceReactiveObject(localWorldFavorites, {});
             replaceReactiveObject(localAvatarFavorites, {});
+            replaceReactiveObject(localFriendFavorites, {});
+            favoritesSortOrder.value = [];
             selectedFavoriteFriends.value = [];
             selectedFavoriteWorlds.value = [];
             selectedFavoriteAvatars.value = [];
@@ -599,10 +601,8 @@ export const useFavoriteStore = defineStore('Favorite', () => {
             }
             for (let j = 0; j < localWorldFavorites[groupName].length; ++j) {
                 const worldId = localWorldFavorites[groupName][j].id;
-                if (worldIdRemoveList.has(worldId)) {
-                    worldIdRemoveList.delete(worldId);
-                    break;
-                }
+                // still a favorite in another group, keep it
+                worldIdRemoveList.delete(worldId);
             }
         }
 

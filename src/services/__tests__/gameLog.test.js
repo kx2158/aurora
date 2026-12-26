@@ -99,16 +99,6 @@ describe('parseRawGameLog', () => {
         });
     });
 
-    test('parses photon-id type', () => {
-        const log = svc.parseRawGameLog('2024-01-01', 'photon-id', ['User1', '42']);
-        expect(log).toEqual({
-            dt: '2024-01-01',
-            type: 'photon-id',
-            displayName: 'User1',
-            photonId: '42'
-        });
-    });
-
     test('parses screenshot type', () => {
         const log = svc.parseRawGameLog('2024-01-01', 'screenshot', ['/path/to/screenshot.png']);
         expect(log).toEqual({

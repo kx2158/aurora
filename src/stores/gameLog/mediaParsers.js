@@ -58,7 +58,7 @@ export function createMediaParsers({ nowPlaying, setNowPlaying, clearNowPlaying,
                 }
                 if (advancedSettingsStore.youTubeApi && youtubeVideoId) {
                     const data = await advancedSettingsStore.lookupYouTubeVideo(youtubeVideoId);
-                    if (data || data.pageInfo.totalResults !== 0) {
+                    if (data?.items?.length) {
                         videoId = 'YouTube';
                         videoName = data.items[0].snippet.title;
                         videoLength = convertYoutubeTime(data.items[0].contentDetails.duration);

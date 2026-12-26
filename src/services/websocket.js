@@ -13,7 +13,7 @@ import {
 import { applyUser, applyCurrentUser } from '../coordinators/userCoordinator';
 import { onGroupLeft, applyGroup, handleGroupMember } from '../coordinators/groupCoordinator';
 import { handleFriendAdd, handleFriendDelete } from '../coordinators/friendRelationshipCoordinator';
-import { debounce, parseLocation } from '../shared/utils';
+import { parseLocation } from '../shared/utils';
 import { AppDebug } from './appConfig';
 import { groupRequest } from '../api';
 import { request } from './request';
@@ -27,8 +27,33 @@ import * as workerTimers from 'worker-timers';
 let webSocket = null;
 let lastWebSocketMessage = '';
 let webSocketClosedGracefully = true;
+let reconnectAttempts = 0;
+let reconnectTimer = null;
+let openedAt = 0;
 
-const refreshOwnedItems = debounce(() => useUserStore().getAllProductPurchases(), 5000);
+/**
+ * Tries again after 5s, 10s, 20s, 40s and then every minute, for as long as it takes.
+ */
+function scheduleReconnect() {
+    if (reconnectTimer !== null) {
+        return;
+    }
+    const delay = Math.min(5000 * 2 ** reconnectAttempts, 60000);
+    reconnectAttempts++;
+    reconnectTimer = workerTimers.setTimeout(() => {
+        reconnectTimer = null;
+        if (watchState.isLoggedIn && watchState.isFriendsLoaded && webSocket === null) {
+            initWebsocket();
+        }
+    }, delay);
+}
+
+let ownedItemsTimer = null;
+
+function refreshOwnedItems() {
+    clearTimeout(ownedItemsTimer);
+    ownedItemsTimer = setTimeout(() => useUserStore().getAllProductPurchases(), 5000);
+}
 
 /**
  * Reactive WebSocket state for status bar telemetry.
@@ -49,15 +74,19 @@ export function initWebsocket() {
         method: 'GET'
     })
         .then((json) => {
-            const args = {
-                json
-            };
-            if (args.json.ok) {
-                connectWebSocket(args.json.token);
+            if (!json?.ok) {
+                throw new Error('No WebSocket token');
+            }
+            if (watchState.isLoggedIn) {
+                connectWebSocket(json.token);
             }
         })
         .catch((err) => {
             console.error('WebSocket init error:', err);
+            if (!err?.sessionEnded) {
+                webSocketClosedGracefully = false; // events were missed, refresh once it is back
+                scheduleReconnect();
+            }
         });
 }
 
@@ -75,11 +104,12 @@ function connectWebSocket(token) {
     const socket = new WebSocket(`${AppDebug.websocketDomain}/?auth=${token}`);
     socket.onopen = () => {
         wsState.connected = true;
+        openedAt = Date.now();
         if (!webSocketClosedGracefully && watchState.isLoggedIn && watchState.isFriendsLoaded) {
             console.warn('WebSocket reconnected after unexpected closure');
             webSocketClosedGracefully = true;
             notificationStore.refreshNotifications();
-            friendStore.refreshFriends();
+            friendStore.refreshFriends().catch(console.error);
         }
         if (AppDebug.debugWebSocket) {
             console.log('WebSocket connected');
@@ -87,10 +117,15 @@ function connectWebSocket(token) {
     };
     socket.onclose = ({ code, reason }) => {
         wsState.connected = false;
-        const isCurrentSocket = webSocket === socket;
-        if (isCurrentSocket) {
-            webSocket = null;
+        if (webSocket !== socket) {
+            return; // onerror was already followed by its own onclose
         }
+        webSocket = null;
+        if (openedAt && Date.now() - openedAt > 60000) {
+            // it did work for a while, so this isn't a server that keeps throwing us out
+            reconnectAttempts = 0;
+        }
+        openedAt = 0;
         try {
             socket.close();
         } catch (err) {
@@ -100,11 +135,7 @@ function connectWebSocket(token) {
         if (!webSocketClosedGracefully || AppDebug.debugWebSocket) {
             console.log('WebSocket closed', { code, reason });
         }
-        workerTimers.setTimeout(() => {
-            if (watchState.isLoggedIn && watchState.isFriendsLoaded && webSocket === null) {
-                initWebsocket();
-            }
-        }, 5000);
+        scheduleReconnect();
     };
     socket.onerror = () => {
         if (AppDebug.errorNoty) {
@@ -156,11 +187,19 @@ function connectWebSocket(token) {
  * @returns {void}
  */
 export function closeWebSocket() {
+    if (reconnectTimer !== null) {
+        workerTimers.clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+    }
+    reconnectAttempts = 0;
     const socket = webSocket;
     if (socket === null) {
         return;
     }
+    socket.onopen = null;
     socket.onclose = null;
+    socket.onerror = null;
+    socket.onmessage = null;
     webSocket = null;
     wsState.connected = false;
     try {
@@ -410,8 +449,7 @@ function handlePipeline(args) {
             break;
 
         case 'group-joined':
-            // var groupId = content.groupId;
-            // $app.onGroupJoined(groupId);
+            // comes with the presence of the current user
             break;
 
         case 'group-left':
@@ -420,7 +458,10 @@ function handlePipeline(args) {
 
         case 'group-role-updated':
             const groupId = content.role.groupId;
-            groupRequest.getGroup({ groupId, includeRoles: true }).then((args) => applyGroup(args.json));
+            groupRequest
+                .getGroup({ groupId, includeRoles: true })
+                .then((args) => applyGroup(args.json))
+                .catch(console.error);
             console.log('group-role-updated', content);
 
             // content {
@@ -468,7 +509,6 @@ function handlePipeline(args) {
 
         case 'instance-queue-left':
             instanceStore.removeQueuedInstance(content.instanceLocation);
-            // $app.instanceQueueClear();
             break;
 
         case 'content-refresh':

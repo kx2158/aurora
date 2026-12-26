@@ -105,24 +105,10 @@ async function getWorldMemo(worldId) {
     }
 }
 
-// async function getAvatarMemo(avatarId) {
-//     try {
-//         return await database.getAvatarMemoDB(avatarId);
-//     } catch (err) {
-//         console.error(err);
-//         return {
-//             avatarId: '',
-//             editedAt: '',
-//             memo: ''
-//         };
-//     }
-// }
-
 export {
     migrateMemos,
     getUserMemo,
     saveUserMemo,
     getAllUserMemos,
     getWorldMemo
-    // getAvatarMemo
 };

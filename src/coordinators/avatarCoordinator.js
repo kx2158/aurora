@@ -122,6 +122,9 @@ export function showAvatarDialog(avatarId, options = {}) {
     loadAvatarRequest
         .then((args) => {
             const ref = applyAvatar(args.json);
+            if (D.id !== avatarId) {
+                return; // another avatar was opened while this one was loading
+            }
             D.ref = ref;
             uiStore.setDialogCrumbLabel('avatar', D.id, D.ref?.name || D.id);
             avatarStore.getAvatarGallery(avatarId);
@@ -147,6 +150,9 @@ export function showAvatarDialog(avatarId, options = {}) {
             }
         })
         .catch((err) => {
+            if (D.id !== avatarId) {
+                throw err;
+            }
             D.loading = false;
             D.id = null;
             D.visible = false;
@@ -161,7 +167,9 @@ export function showAvatarDialog(avatarId, options = {}) {
             throw err;
         })
         .finally(() => {
-            nextTick(() => (D.loading = false));
+            if (!D.id || D.id === avatarId) {
+                nextTick(() => (D.loading = false));
+            }
         });
 }
 

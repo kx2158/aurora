@@ -9,6 +9,7 @@ import { database } from '../services/database';
 import { useFriendStore } from './friend';
 import { useUserStore } from './user';
 import { userRequest } from '../api';
+import { watchState } from '../services/watchState';
 
 function createDefaultFetchState() {
     return {
@@ -94,6 +95,18 @@ export const useChartsStore = defineStore('Charts', () => {
             showInfoMessage(t('view.charts.mutual_friend.notifications.friend_list_changed_fetch_again'), 'warning');
         }
     });
+
+    watch(
+        () => watchState.isLoggedIn,
+        () => {
+            // a running fetch would go on with the friends of the old account and save them for the new one
+            const { isFetching } = mutualGraphStatus;
+            resetMutualGraphState();
+            mutualGraphStatus.isFetching = isFetching;
+            mutualGraphStatus.cancelRequested = isFetching;
+        },
+        { flush: 'sync' }
+    );
 
     function resetMutualGraphState() {
         Object.assign(mutualGraphFetchState, createDefaultFetchState());
@@ -317,7 +330,6 @@ export const useChartsStore = defineStore('Charts', () => {
     return {
         mutualGraphFetchState,
         mutualGraphStatus,
-        resetMutualGraphState,
         markMutualGraphLoaded,
         requestMutualGraphCancel,
         fetchMutualGraph,

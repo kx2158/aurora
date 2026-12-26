@@ -55,12 +55,13 @@ export function clearVRCXCache() {
             removeWorldFromCache(id);
         }
     });
+    const avatarHistoryIds = new Set(avatarStore.avatarHistory.map((ref) => ref.id));
     avatarStore.cachedAvatars.forEach((ref, id) => {
         if (
             !favoriteStore.getCachedFavoritesByObjectId(id) &&
             ref.authorId !== userStore.currentUser.id &&
             !favoriteStore.localAvatarFavoritesList.includes(id) &&
-            !avatarStore.avatarHistory.includes(id)
+            !avatarHistoryIds.has(id)
         ) {
             removeAvatarFromCache(id);
         }
@@ -70,8 +71,9 @@ export function clearVRCXCache() {
             groupStore.cachedGroups.delete(id);
         }
     });
+    const friendLocationTags = new Set([...friendStore.friends.values()].map((f) => f.ref?.$location?.tag));
     instanceStore.cachedInstances.forEach((ref, id) => {
-        if ([...friendStore.friends.values()].some((f) => f.$location?.tag === id)) {
+        if (friendLocationTags.has(id)) {
             return;
         }
         // delete instances over an hour old

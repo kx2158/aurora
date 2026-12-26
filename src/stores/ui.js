@@ -24,6 +24,7 @@ import { useNotificationStore } from './notification';
 import { useSearchStore } from './search';
 import { useUserStore } from './user';
 import { useWorldStore } from './world';
+import { watchState } from '../services/watchState';
 
 export const useUiStore = defineStore('Ui', () => {
     const notificationStore = useNotificationStore();
@@ -300,6 +301,16 @@ export const useUiStore = defineStore('Ui', () => {
                 }
             }
         }
+    );
+
+    watch(
+        () => watchState.isLoggedIn,
+        (isLoggedIn) => {
+            if (!isLoggedIn) {
+                clearAllNotifications();
+            }
+        },
+        { flush: 'sync' }
     );
 
     function notifyMenu(index) {

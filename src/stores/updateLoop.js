@@ -57,24 +57,16 @@ export const useUpdateLoopStore = defineStore('UpdateLoop', () => {
         { flush: 'sync' }
     );
 
-    const nextGroupInstanceRefresh = state.nextGroupInstanceRefresh;
-
-    const nextCurrentUserRefresh = state.nextCurrentUserRefresh;
-
-    const nextDiscordUpdate = state.nextDiscordUpdate;
-
-    const ipcTimeout = state.ipcTimeout;
-
     async function updateLoop() {
         try {
             if (watchState.isLoggedIn) {
                 if (--state.nextCurrentUserRefresh <= 0) {
                     state.nextCurrentUserRefresh = 300; // 5min
-                    getCurrentUser();
+                    getCurrentUser().catch(console.error);
                 }
                 if (--state.nextFriendsRefresh <= 0) {
                     state.nextFriendsRefresh = 3600; // 1hour
-                    runRefreshFriendsListFlow();
+                    runRefreshFriendsListFlow().catch(console.error);
                     authStore.updateStoredUser(userStore.currentUser);
                     if (
                         userStore.currentUser.last_activity &&
@@ -180,14 +172,16 @@ export const useUpdateLoopStore = defineStore('UpdateLoop', () => {
         state.nextCurrentUserRefresh = value;
     }
 
-    return {
-        // state,
+    /**
+     * @returns {number} Seconds until the current user is fetched again.
+     */
+    function getNextCurrentUserRefresh() {
+        return state.nextCurrentUserRefresh;
+    }
 
-        nextGroupInstanceRefresh,
-        nextCurrentUserRefresh,
-        nextDiscordUpdate,
-        ipcTimeout,
+    return {
         updateLoop,
+        getNextCurrentUserRefresh,
         setIpcTimeout,
         setNextCurrentUserRefresh,
         setNextDiscordUpdate,

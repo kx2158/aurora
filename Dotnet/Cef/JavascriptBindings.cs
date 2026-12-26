@@ -1,6 +1,6 @@
 using CefSharp;
 
-namespace VRCX
+namespace Neon
 {
     public static class JavascriptBindings
     {
@@ -9,7 +9,7 @@ namespace VRCX
             repository.NameConverter = null;
             repository.Register("AppApi", Program.AppApiInstance);
             repository.Register("WebApi", WebApi.Instance);
-            repository.Register("VRCXStorage", VRCXStorage.Instance);
+            repository.Register("NeonStorage", NeonStorage.Instance);
             repository.Register("SQLite", SQLite.Instance);
             repository.Register("LogWatcher", LogWatcher.Instance);
             repository.Register("Discord", Discord.Instance);

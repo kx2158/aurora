@@ -4,7 +4,7 @@ using System.Threading;
 using DiscordRPC;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     public class Discord
     {

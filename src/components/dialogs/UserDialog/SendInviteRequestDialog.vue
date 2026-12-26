@@ -54,7 +54,7 @@
     import { DataTableLayout } from '@/components/ui/data-table';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
-    import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
+    import { useNeonTable } from '@/lib/table/useNeonTable';
 
     import { useGalleryStore, useInviteStore, useUserStore } from '../../../stores';
     import { createColumns } from './sendInviteRequestColumns.jsx';
@@ -103,7 +103,7 @@
         })
     );
 
-    const { table: inviteRequestMessageTanstackTable } = useVrcxVueTable({
+    const { table: inviteRequestMessageTanstackTable } = useNeonTable({
         persistKey: 'invite-request-message',
         get data() {
             return inviteRequestMessageRows.value;

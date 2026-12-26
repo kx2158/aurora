@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Text;
 
-namespace VRCX;
+namespace Neon;
 
 /// <summary>
 /// Reads, and only reads, the avatar eye height VRChat sends on this PC (UDP port 9001, the OSC address

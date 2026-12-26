@@ -5,7 +5,7 @@ using System.Linq;
 using System.Numerics;
 using Newtonsoft.Json;
 
-namespace VRCX
+namespace Neon
 {
     public class ScreenshotMetadata
     {

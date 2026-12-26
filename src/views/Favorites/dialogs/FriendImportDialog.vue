@@ -131,7 +131,7 @@
     import { addLocalFriendFavorite } from '../../../coordinators/favoriteCoordinator';
     import { favoriteRequest, userRequest } from '../../../api';
     import { createColumns } from './friendImportColumns.jsx';
-    import { useVrcxVueTable } from '../../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../../lib/table/useNeonTable';
     import { showUserDialog } from '../../../coordinators/userCoordinator';
 
     const { userImage, userImageFull } = useUserDisplay();
@@ -181,7 +181,7 @@
         })
     );
 
-    const { table } = useVrcxVueTable({
+    const { table } = useNeonTable({
         persistKey: 'friendImportDialog',
         get data() {
             return rows.value;

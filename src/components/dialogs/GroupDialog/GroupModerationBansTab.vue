@@ -57,7 +57,7 @@
     import { DataTableLayout } from '@/components/ui/data-table';
     import { hasGroupPermission } from '@/shared/utils';
     import { createColumns } from './groupMemberModerationBansColumns.jsx';
-    import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
+    import { useNeonTable } from '@/lib/table/useNeonTable';
 
     const props = defineProps({
         loading: { type: Boolean, default: false },
@@ -95,7 +95,7 @@
 
     const columns = computed(() => createColumns(props.columnContext));
 
-    const { table: tanstackTable } = useVrcxVueTable({
+    const { table: tanstackTable } = useNeonTable({
         persistKey: 'group-moderation:bans',
         get data() {
             return filteredRows.value;

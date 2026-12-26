@@ -7,7 +7,7 @@ using CefSharp.SchemeHandler;
 using CefSharp.WinForms;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     public class CefService
     {
@@ -81,7 +81,7 @@ namespace VRCX
                 cefSettings.CefCommandLineArgs["proxy-server"] = WebApi.ProxyUrl;
             }
 
-            if (VRCXStorage.Instance.Get("VRCX_DisableGpuAcceleration") == "true")
+            if (NeonStorage.Instance.Get("VRCX_DisableGpuAcceleration") == "true")
             {
                 cefSettings.CefCommandLineArgs.Add("disable-gpu");
             }

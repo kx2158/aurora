@@ -55,7 +55,7 @@ npm run dev        # UI preview in the browser
 npm run prod       # production UI build
 ```
 
-The Windows app is built from `Dotnet/VRCX-Cef.csproj`, and the installer from `Installer/installer.nsi`. See `.github/workflows/neon-windows.yml` for the exact steps.
+The Windows app is built from `Dotnet/Neon.csproj`, and the installer from `Installer/installer.nsi`. See `.github/workflows/neon-windows.yml` for the exact steps.
 
 ## Customizing
 

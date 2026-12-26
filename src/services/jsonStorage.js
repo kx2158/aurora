@@ -1,13 +1,13 @@
-let VRCXStorage = {};
+let NeonStorage = {};
 
 export default class {
     constructor(_VRCXStorage) {
-        VRCXStorage = _VRCXStorage;
+        NeonStorage = _VRCXStorage;
         this.init();
     }
 
     init() {
-        VRCXStorage.GetArray = async function (key) {
+        NeonStorage.GetArray = async function (key) {
             try {
                 var array = JSON.parse(await this.Get(key));
                 if (Array.isArray(array)) {

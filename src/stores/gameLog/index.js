@@ -23,7 +23,7 @@ import { useDashboardStore } from '../dashboard';
 
 import { useUserStore } from '../user';
 import { useVrStore } from '../vr';
-import { useVrcxStore } from '../vrcx';
+import { useNeonStore } from '../neon';
 import { watchState } from '../../services/watchState';
 
 import configRepository from '../../services/config';
@@ -62,7 +62,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
     const friendStore = useFriendStore();
     const userStore = useUserStore();
 
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
     const advancedSettingsStore = useAdvancedSettingsStore();
     const dashboardStore = useDashboardStore();
 
@@ -403,7 +403,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
                     search,
                     gameLogTable.value.filter,
                     vipList,
-                    vrcxStore.searchLimit
+                    neonStore.searchLimit
                 );
             } else {
                 rows = await database.lookupGameLogDatabase(gameLogTable.value.filter, vipList);
@@ -503,7 +503,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
 
     function sweepGameLog() {
         const j = gameLogTableData.value.length;
-        if (j > vrcxStore.maxTableSize + 50) {
+        if (j > neonStore.maxTableSize + 50) {
             gameLogTableData.value = gameLogTableData.value.slice(0, -50);
         }
     }
@@ -716,7 +716,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
                 });
             }
         }
-        return filtered.slice(0, vrcxStore.searchLimit);
+        return filtered.slice(0, neonStore.searchLimit);
     }
 
     /**
@@ -828,7 +828,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
 
         return {
             beforeId: locations[locations.length - 1].id,
-            hasMore: hasExtraTail && sessionsSegments.value.length < vrcxStore.searchLimit
+            hasMore: hasExtraTail && sessionsSegments.value.length < neonStore.searchLimit
         };
     }
 
@@ -857,7 +857,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
             sessionsHasMore.value = true;
 
             // Derive location budget from maxTableSize (total event budget)
-            const locationBudget = Math.max(5, Math.ceil(vrcxStore.maxTableSize / 50));
+            const locationBudget = Math.max(5, Math.ceil(neonStore.maxTableSize / 50));
             let fetchCount = locationBudget + 1; // +1 to drop last for clean boundary
 
             if (isSessionsGlobalSearchMode()) {
@@ -974,7 +974,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
         if (sessionsLoading.value || !sessionsHasMore.value) return;
         sessionsLoading.value = true;
         try {
-            const batchBudget = Math.max(3, Math.ceil(vrcxStore.maxTableSize / 100));
+            const batchBudget = Math.max(3, Math.ceil(neonStore.maxTableSize / 100));
             const fetchCount = batchBudget + 1;
 
             if (isSessionsGlobalSearchMode()) {
@@ -987,7 +987,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
                 while (
                     hasMore &&
                     beforeId != null &&
-                    sessionsSegments.value.length < vrcxStore.searchLimit &&
+                    sessionsSegments.value.length < neonStore.searchLimit &&
                     sessionsSegments.value.length === previousCount &&
                     attempts < SESSIONS_SEARCH_BATCH_ATTEMPTS
                 ) {
@@ -1040,7 +1040,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
         sessionsLoading.value = true;
         try {
             const sinceDate = new Date(Date.now() - hours * 3600 * 1000).toISOString();
-            const maxSegments = Math.max(10, Math.ceil(vrcxStore.maxTableSize / 25));
+            const maxSegments = Math.max(10, Math.ceil(neonStore.maxTableSize / 25));
 
             const locations = await database.getSessionsLocationSegmentsByAnchor(sinceDate, maxSegments + 1);
             if (locations.length === 0) {

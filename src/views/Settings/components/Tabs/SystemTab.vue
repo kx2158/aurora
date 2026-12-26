@@ -22,7 +22,7 @@
                 </div>
             </div>
 
-            <div class="flex flex-col gap-0.5 px-1 py-1 cursor-pointer" @click="checkForVRCXUpdate">
+            <div class="flex flex-col gap-0.5 px-1 py-1 cursor-pointer" @click="checkForNeonUpdate">
                 <div class="flex-1">
                     <span class="block truncate font-medium text-sm leading-[18px]">{{
                         t('view.settings.general.general.latest_app_version')
@@ -40,14 +40,14 @@
 
         <SettingsGroup :title="t('view.settings.general.vrcx_updater.header')">
             <div class="flex gap-2">
-                <Button v-if="!noUpdater" size="sm" variant="outline" @click="showVRCXUpdateDialog()">{{
+                <Button v-if="!noUpdater" size="sm" variant="outline" @click="showNeonUpdateDialog()">{{
                     t('view.settings.general.vrcx_updater.change_build')
                 }}</Button>
             </div>
 
             <template v-if="!noUpdater">
                 <SettingsItem :label="t('view.settings.general.vrcx_updater.update_action')">
-                    <Select :model-value="autoUpdateVRCX" @update:model-value="setAutoUpdateVRCX">
+                    <Select :model-value="autoUpdateNeon" @update:model-value="setAutoUpdateNeon">
                         <SelectTrigger size="sm">
                             <SelectValue />
                         </SelectTrigger>
@@ -157,7 +157,7 @@
 
     import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { copyToClipboard } from '@/shared/utils';
-    import { useGeneralSettingsStore, useVRCXUpdaterStore } from '@/stores';
+    import { useGeneralSettingsStore, useNeonUpdaterStore } from '@/stores';
 
     import SettingsGroup from '../SettingsGroup.vue';
     import SettingsItem from '../SettingsItem.vue';
@@ -167,7 +167,7 @@
     const openFirstStart = () => window.dispatchEvent(new Event('neon-first-start'));
 
     const generalSettingsStore = useGeneralSettingsStore();
-    const vrcxUpdaterStore = useVRCXUpdaterStore();
+    const neonUpdaterStore = useNeonUpdaterStore();
 
     const {
         isStartAtWindowsStartup,
@@ -186,8 +186,8 @@
         promptProxySettings
     } = generalSettingsStore;
 
-    const { appVersion, autoUpdateVRCX, latestAppVersion, noUpdater } = storeToRefs(vrcxUpdaterStore);
-    const { setAutoUpdateVRCX, checkForVRCXUpdate, showVRCXUpdateDialog } = vrcxUpdaterStore;
+    const { appVersion, autoUpdateNeon, latestAppVersion, noUpdater } = storeToRefs(neonUpdaterStore);
+    const { setAutoUpdateNeon, checkForNeonUpdate, showNeonUpdateDialog } = neonUpdaterStore;
 
     const ossDialog = ref(false);
     const isLinux = computed(() => LINUX);

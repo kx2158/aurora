@@ -4,7 +4,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace VRCX
+namespace Neon
 {
     public static class WinApi
     {

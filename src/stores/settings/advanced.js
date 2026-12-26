@@ -10,8 +10,8 @@ import { languageCodes } from '../../localization';
 import { useGameStore } from '../game';
 import { useModalStore } from '../modal';
 import { useUpdateLoopStore } from '../updateLoop';
-import { useVRCXUpdaterStore } from '../vrcxUpdater';
-import { useVrcxStore } from '../vrcx';
+import { useNeonUpdaterStore } from '../neonUpdater';
+import { useNeonStore } from '../neon';
 import { watchState } from '../../services/watchState';
 
 import configRepository from '../../services/config';
@@ -19,8 +19,8 @@ import webApiService from '../../services/webapi';
 
 export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
     const gameStore = useGameStore();
-    const vrcxStore = useVrcxStore();
-    const VRCXUpdaterStore = useVRCXUpdaterStore();
+    const neonStore = useNeonStore();
+    const NeonUpdaterStore = useNeonUpdaterStore();
     const modalStore = useModalStore();
     const updateLoopStore = useUpdateLoopStore();
 
@@ -218,7 +218,7 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
         setTimeout(() => {
             if (
                 FORK.telemetryEnabled &&
-                VRCXUpdaterStore.branch === 'Nightly' &&
+                NeonUpdaterStore.branch === 'Nightly' &&
                 sentryErrorReportingConfig === ''
             ) {
                 checkSentryConsent();
@@ -468,7 +468,7 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
             toast.success(t('view.settings.advanced.advanced.database_cleanup.purge_complete'));
             // Brief delay before restart to show success message
             await new Promise((resolve) => setTimeout(resolve, 1500));
-            VRCXUpdaterStore.restartVRCX(false);
+            NeonUpdaterStore.restartNeon(false);
         } catch (err) {
             console.error(err);
             toast.dismiss(msgBox);
@@ -571,13 +571,13 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
                         sentryErrorReporting.value = true;
                         configRepository.setBool('VRCX_SentryEnabled', true);
 
-                        VRCXUpdaterStore.restartVRCX(false);
+                        NeonUpdaterStore.restartNeon(false);
                     });
             });
     }
 
     async function setSentryErrorReporting() {
-        if (VRCXUpdaterStore.branch !== 'Nightly') return;
+        if (NeonUpdaterStore.branch !== 'Nightly') return;
 
         modalStore
             .confirm({
@@ -593,7 +593,7 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
 
                 sentryErrorReporting.value = !sentryErrorReporting.value;
                 await configRepository.setBool('VRCX_SentryEnabled', sentryErrorReporting.value);
-                VRCXUpdaterStore.restartVRCX(false);
+                NeonUpdaterStore.restartNeon(false);
             });
     }
 
@@ -900,25 +900,25 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
         }
     }
 
-    function promptAutoClearVRCXCacheFrequency() {
+    function promptAutoClearNeonCacheFrequency() {
         modalStore
             .prompt({
                 title: t('prompt.auto_clear_cache.header'),
                 description: t('prompt.auto_clear_cache.description'),
                 confirmText: t('prompt.auto_clear_cache.ok'),
                 cancelText: t('prompt.auto_clear_cache.cancel'),
-                inputValue: (vrcxStore.clearVRCXCacheFrequency / 3600 / 2).toString(),
+                inputValue: (neonStore.clearNeonCacheFrequency / 3600 / 2).toString(),
                 pattern: /\d+$/,
                 errorMessage: t('prompt.auto_clear_cache.input_error')
             })
             .then(async ({ ok, value }) => {
                 if (!ok) return;
                 if (value && !isNaN(parseInt(value, 10))) {
-                    vrcxStore.setClearVRCXCacheFrequency(parseInt(value, 10) * 3600 * 2);
-                    updateLoopStore.setNextClearVRCXCacheCheck(vrcxStore.clearVRCXCacheFrequency / 2);
+                    neonStore.setClearNeonCacheFrequency(parseInt(value, 10) * 3600 * 2);
+                    updateLoopStore.setNextClearNeonCacheCheck(neonStore.clearNeonCacheFrequency / 2);
                     await configRepository.setString(
                         'VRCX_clearVRCXCacheFrequency',
-                        vrcxStore.clearVRCXCacheFrequency.toString()
+                        neonStore.clearNeonCacheFrequency.toString()
                     );
                 }
             })
@@ -1012,7 +1012,7 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
         openUGCFolderSelector,
         folderSelectorDialog,
         showVRChatConfig,
-        promptAutoClearVRCXCacheFrequency,
+        promptAutoClearNeonCacheFrequency,
         setSaveInstanceEmoji,
         setVrcRegistryAutoBackup,
         setVrcRegistryAskRestore,

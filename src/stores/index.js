@@ -34,13 +34,13 @@ import { useUiStore } from './ui';
 import { useToolsStore } from './tools';
 import { useUpdateLoopStore } from './updateLoop';
 import { useUserStore } from './user';
-import { useVRCXUpdaterStore } from './vrcxUpdater';
+import { useNeonUpdaterStore } from './neonUpdater';
 import { useVrStore } from './vr';
 import { useVrcStatusStore } from './vrcStatus';
-import { useVrcxStore } from './vrcx';
+import { useNeonStore } from './neon';
 import { useWorldStore } from './world';
 import { useWristOverlaySettingsStore } from './settings/wristOverlay';
-import { useAuroraSettingsStore } from './settings/aurora';
+import { useNeonSettingsStore } from './settings/neon';
 
 export const pinia = createPinia();
 
@@ -53,14 +53,14 @@ export function createGlobalStores() {
         generalSettings: useGeneralSettingsStore(),
         notificationsSettings: useNotificationsSettingsStore(),
         wristOverlaySettings: useWristOverlaySettingsStore(),
-        auroraSettings: useAuroraSettingsStore(),
+        neonSettings: useNeonSettingsStore(),
         avatarProvider: useAvatarProviderStore(),
         externalLink: useExternalLinkStore(),
         favorite: useFavoriteStore(),
         friend: useFriendStore(),
         photon: usePhotonStore(),
         user: useUserStore(),
-        vrcxUpdater: useVRCXUpdaterStore(),
+        neonUpdater: useNeonUpdaterStore(),
         avatar: useAvatarStore(),
         world: useWorldStore(),
         group: useGroupStore(),
@@ -78,7 +78,7 @@ export function createGlobalStores() {
         game: useGameStore(),
         launch: useLaunchStore(),
         vr: useVrStore(),
-        vrcx: useVrcxStore(),
+        vrcx: useNeonStore(),
         sharedFeed: useSharedFeedStore(),
         updateLoop: useUpdateLoopStore(),
         auth: useAuthStore(),
@@ -119,13 +119,13 @@ export {
     useGeneralSettingsStore,
     useNotificationsSettingsStore,
     useWristOverlaySettingsStore,
-    useAuroraSettingsStore,
+    useNeonSettingsStore,
     useToolsStore,
     useUiStore,
     useUserStore,
     useVrStore,
-    useVrcxStore,
-    useVRCXUpdaterStore,
+    useNeonStore,
+    useNeonUpdaterStore,
     useWorldStore,
     useSharedFeedStore,
     useUpdateLoopStore,

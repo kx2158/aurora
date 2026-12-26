@@ -8,7 +8,7 @@ using CefSharp;
 #endif
 
 
-namespace VRCX
+namespace Neon
 {
     public class IPCClient
     {

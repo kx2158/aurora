@@ -132,7 +132,7 @@
     import { favoriteRequest, worldRequest } from '../../../api';
     import { createColumns } from './worldImportColumns.jsx';
     import { removeFromArray } from '../../../shared/utils';
-    import { useVrcxVueTable } from '../../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../../lib/table/useNeonTable';
     import { showUserDialog } from '../../../coordinators/userCoordinator';
 
     const { favoriteWorldGroups, worldImportDialogInput, worldImportDialogVisible, localWorldFavoriteGroups } =
@@ -181,7 +181,7 @@
         })
     );
 
-    const { table } = useVrcxVueTable({
+    const { table } = useNeonTable({
         persistKey: 'worldImportDialog',
         get data() {
             return rows.value;

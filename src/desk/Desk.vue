@@ -1,23 +1,23 @@
 <template>
     <div class="desk" @keydown.esc="hide">
         <header class="desk-head">
-            <AuroraLogo :size="22" />
+            <NeonLogo :size="22" />
             <span class="desk-name">neon</span>
             <span class="desk-hint">{{ hotkey ? t('view.desk.hint', { key: hotkey }) : '' }}</span>
             <button type="button" class="a-btn icon desk-x" :aria-label="t('view.desk.close')" @click="hide">
-                <AuroraIcon name="close" :size="14" />
+                <NeonIcon name="close" :size="14" />
             </button>
         </header>
 
         <div v-if="state.here.alert" class="desk-alert">
-            <AuroraIcon name="shield" :size="16" />
+            <NeonIcon name="shield" :size="16" />
             <div class="desk-alert-text">
                 <b>{{ t('view.desk.alert_joined', { name: state.here.alert.name }) }}</b>
                 <span>{{ state.here.alert.text }}</span>
             </div>
             <button type="button" class="a-btn" @click="send('profile', state.here.alert.id)">{{ t('view.desk.here_profile') }}</button>
             <button type="button" class="a-btn icon" :aria-label="t('view.desk.close')" @click="send('dismissAlert')">
-                <AuroraIcon name="close" :size="12" />
+                <NeonIcon name="close" :size="12" />
             </button>
         </div>
 
@@ -30,7 +30,7 @@
                 :title="tb.label"
                 :aria-label="tb.label"
                 @click="setTab(tb.key)">
-                <AuroraIcon :name="tb.icon" :size="14" />
+                <NeonIcon :name="tb.icon" :size="14" />
                 <span v-if="tab === tb.key">{{ tb.label }}</span>
             </button>
         </div>
@@ -42,11 +42,11 @@
                 <span class="desk-strong">{{ micStatus }}</span>
                 <span class="flex-1"></span>
                 <button type="button" class="a-btn" :class="{ danger: mm.micMuted }" :disabled="!mm.running" @click="send('mmMute')">
-                    <AuroraIcon :name="mm.micMuted ? 'mute' : 'mic'" :size="14" />
+                    <NeonIcon :name="mm.micMuted ? 'mute' : 'mic'" :size="14" />
                     {{ mm.micMuted ? t('view.mic.unmute') : t('view.mic.mute') }}
                 </button>
                 <button type="button" class="a-btn" :class="mm.running ? 'on' : 'primary'" @click="send('mmToggle')">
-                    <AuroraIcon name="power" :size="14" />
+                    <NeonIcon name="power" :size="14" />
                     {{ mm.running ? t('view.mic.turn_off') : t('view.mic.turn_on') }}
                 </button>
             </div>
@@ -123,7 +123,7 @@
                     :aria-label="t('view.automations.enabled')"
                     @click="send('alarmToggle', a.id)"></button>
                 <button type="button" class="a-btn icon" :aria-label="t('view.automations.remove')" @click="send('alarmRemove', a.id)">
-                    <AuroraIcon name="close" :size="13" />
+                    <NeonIcon name="close" :size="13" />
                 </button>
             </div>
             <button type="button" class="a-btn danger desk-stop" @click="send('stopAlarm')">{{ t('view.desk.stop_alarm') }}</button>
@@ -171,7 +171,7 @@
             </div>
             <div class="desk-row">
                 <button type="button" class="a-btn icon" :aria-label="t('view.height.smaller')" @click="send('heightStep', '-1')">
-                    <AuroraIcon name="minus" :size="14" />
+                    <NeonIcon name="minus" :size="14" />
                 </button>
                 <input
                     type="range"
@@ -183,7 +183,7 @@
                     :style="{ '--fill': `${((Math.log10(state.height.m) + 2) / 6) * 100}%` }"
                     @input="(e) => sendHeight(10 ** Number(e.target.value))" />
                 <button type="button" class="a-btn icon" :aria-label="t('view.height.bigger')" @click="send('heightStep', '1')">
-                    <AuroraIcon name="plus" :size="14" />
+                    <NeonIcon name="plus" :size="14" />
                 </button>
             </div>
             <div class="desk-fx">
@@ -224,10 +224,10 @@
                         :class="{ on: p.watched }"
                         :title="p.watched ? t('view.desk.here_unwatch') : t('view.desk.here_watch')"
                         @click="send('watchToggle', p.id)">
-                        <AuroraIcon name="shield" :size="14" />
+                        <NeonIcon name="shield" :size="14" />
                     </button>
                     <button type="button" class="a-btn icon" :title="t('view.desk.here_profile')" @click="send('profile', p.id)">
-                        <AuroraIcon name="arrow" :size="14" />
+                        <NeonIcon name="arrow" :size="14" />
                     </button>
                 </li>
             </ul>
@@ -255,8 +255,8 @@
     import { computed, defineComponent, h, nextTick, onMounted, reactive, ref } from 'vue';
     import { useI18n } from 'vue-i18n';
 
-    import AuroraIcon from '../components/AuroraIcon.vue';
-    import AuroraLogo from '../components/AuroraLogo.vue';
+    import NeonIcon from '../components/NeonIcon.vue';
+    import NeonLogo from '../components/NeonLogo.vue';
 
     const { t } = useI18n();
     const QUICK = [5, 10, 15, 20, 30, 45, 60, 90];

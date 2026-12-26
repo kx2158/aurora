@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using CefSharp.Internals;
 
-namespace VRCX;
+namespace Neon;
 
 public class BrowserSubprocess
 {

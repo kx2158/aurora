@@ -172,11 +172,11 @@ export function diffObjectProps(ref, json, arraysMatchFn) {
  * Create a default user ref object with all expected fields.
  * Returns a plain object (caller wraps in reactive() if needed).
  *
- * @param {Partial<import('@/types/vrcx').VrcxUser>} json - API response to merge
- * @returns {import('@/types/vrcx').VrcxUser} Default user object with json spread on top
+ * @param {Partial<import('@/types/neon').NeonUser>} json - API response to merge
+ * @returns {import('@/types/neon').NeonUser} Default user object with json spread on top
  */
 export function createDefaultUserRef(json) {
-    return /** @type {import('@/types/vrcx').VrcxUser} */ ({
+    return /** @type {import('@/types/neon').NeonUser} */ ({
         acceptedPrivacyVersion: 0,
         acceptedTOSVersion: 0,
         accountDeletionDate: null,

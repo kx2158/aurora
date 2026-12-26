@@ -201,7 +201,7 @@
     import { Badge } from '../../components/ui/badge';
     import { DataTableLayout } from '../../components/ui/data-table';
     import { createColumns } from './columns.jsx';
-    import { useVrcxVueTable } from '../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../lib/table/useNeonTable';
 
     import ChatboxBlacklistDialog from './dialogs/ChatboxBlacklistDialog.vue';
     import Timer from '../../components/Timer.vue';
@@ -302,7 +302,7 @@
         })
     );
 
-    const { table: playerListTable } = useVrcxVueTable({
+    const { table: playerListTable } = useNeonTable({
         persistKey: 'playerList',
         get data() {
             return currentInstanceUsersData.value;

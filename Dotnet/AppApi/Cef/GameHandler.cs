@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using CefSharp;
 using Microsoft.Win32;
 
-namespace VRCX
+namespace Neon
 {
     public partial class AppApiCef
     {

@@ -25,7 +25,7 @@ beforeEach(async () => {
         await new Promise((r) => setTimeout(r, 200));
         Object.assign(me.currentUser, p);
     });
-    rules = await import('../auroraStatusRules');
+    rules = await import('../neonStatusRules');
 });
 afterEach(() => vi.useRealTimers());
 
@@ -59,7 +59,7 @@ describe('status rules', () => {
         vi.clearAllTimers();
         friends.clear();
         vi.resetModules();
-        rules = await import('../auroraStatusRules');
+        rules = await import('../neonStatusRules');
         online('usr_x');
         await vi.advanceTimersByTimeAsync(5000);
         expect(me.currentUser.status).toBe('join me');

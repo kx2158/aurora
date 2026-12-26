@@ -8,7 +8,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using NLog;
 
-namespace VRCX;
+namespace Neon;
 
 internal static class ImageCache
 {

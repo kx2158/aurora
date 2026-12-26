@@ -154,10 +154,10 @@
 
         <SettingsGroup :title="t('view.settings.advanced.advanced.cache_debug.header')">
             <div class="flex gap-2 flex-wrap">
-                <Button size="sm" variant="outline" @click="clearVRCXCache">{{
+                <Button size="sm" variant="outline" @click="clearNeonCache">{{
                     t('view.settings.advanced.advanced.cache_debug.clear_cache')
                 }}</Button>
-                <Button size="sm" variant="outline" @click="promptAutoClearVRCXCacheFrequency">{{
+                <Button size="sm" variant="outline" @click="promptAutoClearNeonCacheFrequency">{{
                     t('view.settings.advanced.advanced.cache_debug.auto_clear_cache')
                 }}</Button>
                 <Button size="sm" variant="outline" @click="refreshCacheSize">{{
@@ -447,13 +447,13 @@
         usePhotonStore,
         useUiStore,
         useUserStore,
-        useVRCXUpdaterStore,
+        useNeonUpdaterStore,
         useWorldStore
     } from '@/stores';
     import { authRequest, queryRequest } from '@/api';
     import { FORK } from '@/shared/constants/fork';
     import { disableGameLogDialog } from '@/coordinators/gameLogCoordinator';
-    import { clearVRCXCache } from '@/coordinators/vrcxCoordinator';
+    import { clearNeonCache } from '@/coordinators/neonCoordinator';
     import { openExternalLink } from '@/shared/utils';
 
     import PhotonSettings from '../PhotonSettings.vue';
@@ -480,7 +480,7 @@
     const { cachedInstances } = useInstanceStore();
 
     const { photonLoggingEnabled } = storeToRefs(usePhotonStore());
-    const { branch } = storeToRefs(useVRCXUpdaterStore());
+    const { branch } = storeToRefs(useNeonUpdaterStore());
 
     const { isDarkMode } = storeToRefs(useAppearanceSettingsStore());
 
@@ -513,7 +513,7 @@
         getSqliteTableSizes,
         setAvatarAutoCleanup,
         purgeAvatarFeedData,
-        promptAutoClearVRCXCacheFrequency,
+        promptAutoClearNeonCacheFrequency,
         setSentryErrorReporting
     } = advancedSettingsStore;
 

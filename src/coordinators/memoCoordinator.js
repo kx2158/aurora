@@ -6,14 +6,14 @@ import { syncFriendSearchIndex } from './searchIndexCoordinator';
  * @returns {Promise<void>}
  */
 async function migrateMemos() {
-    const json = JSON.parse(await VRCXStorage.GetAll());
+    const json = JSON.parse(await NeonStorage.GetAll());
     for (const line in json) {
         if (line.substring(0, 8) === 'memo_usr') {
             const userId = line.substring(5);
             const memo = json[line];
             if (memo) {
                 await saveUserMemo(userId, memo);
-                VRCXStorage.Remove(`memo_${userId}`);
+                NeonStorage.Remove(`memo_${userId}`);
             }
         }
     }

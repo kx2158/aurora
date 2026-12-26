@@ -31,7 +31,7 @@ beforeEach(async () => {
         SendOscTyping: () => {},
         GetNeonSystemInfo: async () => '{}'
     };
-    box = await import('../auroraChatbox');
+    box = await import('../neonChatbox');
     box.registerComposer(() => line);
     await box.initChatbox();
 });

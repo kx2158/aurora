@@ -18,7 +18,7 @@ beforeEach(async () => {
         GetNeonAudioDevices: async () => JSON.stringify({ render: [{ id: 'spk', name: 'Speakers' }, { id: 'cbl', name: 'CABLE Input (VB-Audio Virtual Cable)' }], capture: [] }),
         GetNeonAudioApps: async () => '["Spotify"]'
     };
-    mic = await import('../auroraMusicMic');
+    mic = await import('../neonMusicMic');
 });
 afterEach(() => {
     vi.useRealTimers();

@@ -6,10 +6,10 @@ const mocks = vi.hoisted(() => ({
     loginForm: null,
     enableCustomEndpoint: null,
     toggleCustomEndpoint: vi.fn(),
-    restartVRCX: vi.fn(),
+    restartNeon: vi.fn(),
     setProxyServer: vi.fn(),
     authStore: null,
-    vrcxStore: null
+    neonStore: null
 }));
 
 vi.mock('pinia', () => ({
@@ -25,10 +25,10 @@ vi.mock('vue-i18n', () => ({
 
 vi.mock('../../../../stores', () => ({
     useAuthStore: () => mocks.authStore,
-    useVRCXUpdaterStore: () => ({
-        restartVRCX: (...args) => mocks.restartVRCX(...args)
+    useNeonUpdaterStore: () => ({
+        restartNeon: (...args) => mocks.restartNeon(...args)
     }),
-    useVrcxStore: () => mocks.vrcxStore
+    useNeonStore: () => mocks.neonStore
 }));
 
 vi.mock('../../../../services/appConfig', () => ({
@@ -115,15 +115,15 @@ describe('LoginSettingsDialog.vue', () => {
         mocks.loginForm = ref({ endpoint: '', websocket: '' });
         mocks.enableCustomEndpoint = ref(false);
         mocks.toggleCustomEndpoint.mockReset();
-        mocks.restartVRCX.mockReset();
+        mocks.restartNeon.mockReset();
         mocks.setProxyServer.mockReset();
 
-        mocks.vrcxStore = {
+        mocks.neonStore = {
             proxyServer: 'http://proxy.local:7890',
             setProxyServer: (...args) => mocks.setProxyServer(...args)
         };
         mocks.setProxyServer.mockImplementation((value) => {
-            mocks.vrcxStore.proxyServer = value;
+            mocks.neonStore.proxyServer = value;
         });
         mocks.authStore = {
             loginForm: mocks.loginForm,
@@ -131,7 +131,7 @@ describe('LoginSettingsDialog.vue', () => {
             toggleCustomEndpoint: (...args) => mocks.toggleCustomEndpoint(...args)
         };
 
-        globalThis.VRCXStorage = {
+        globalThis.NeonStorage = {
             Set: vi.fn().mockResolvedValue(undefined),
             Save: vi.fn().mockResolvedValue(undefined)
         };
@@ -163,9 +163,9 @@ describe('LoginSettingsDialog.vue', () => {
         await clickButtonByText(wrapper, 'prompt.proxy_settings.close');
 
         expect(mocks.setProxyServer).toHaveBeenCalledWith('http://127.0.0.1:8080');
-        expect(globalThis.VRCXStorage.Set).toHaveBeenCalledWith('VRCX_ProxyServer', 'http://127.0.0.1:8080');
-        expect(globalThis.VRCXStorage.Save).toHaveBeenCalledTimes(1);
-        expect(mocks.restartVRCX).not.toHaveBeenCalled();
+        expect(globalThis.NeonStorage.Set).toHaveBeenCalledWith('VRCX_ProxyServer', 'http://127.0.0.1:8080');
+        expect(globalThis.NeonStorage.Save).toHaveBeenCalledTimes(1);
+        expect(mocks.restartNeon).not.toHaveBeenCalled();
     });
 
     test('saves proxy and restarts app', async () => {
@@ -176,7 +176,7 @@ describe('LoginSettingsDialog.vue', () => {
         await clickButtonByText(wrapper, 'prompt.proxy_settings.restart');
 
         expect(mocks.setProxyServer).toHaveBeenCalledWith('http://192.168.0.2:3128');
-        expect(globalThis.VRCXStorage.Save).toHaveBeenCalledTimes(1);
-        expect(mocks.restartVRCX).toHaveBeenCalledWith(false);
+        expect(globalThis.NeonStorage.Save).toHaveBeenCalledTimes(1);
+        expect(mocks.restartNeon).toHaveBeenCalledWith(false);
     });
 });

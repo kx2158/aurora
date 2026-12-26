@@ -47,7 +47,7 @@ export function acquireModalPortalLayer() {
     }
 
     const element = document.createElement('div');
-    element.dataset.vrcxPortalLayer = 'modal';
+    element.dataset.neonPortalLayer = 'modal';
     element.style.position = 'relative';
     element.style.isolation = 'isolate';
     root.appendChild(element);

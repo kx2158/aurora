@@ -1,5 +1,5 @@
 import type { InviteMessage, InviteMessageType, UpdateInviteMessageRequest } from 'vrchat';
-import type { Json } from '../types/vrcx';
+import type { Json } from '../types/neon';
 import { request } from '../services/request';
 import { useUserStore } from '../stores';
 

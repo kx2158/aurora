@@ -7,7 +7,7 @@ import { runRefreshFriendsListFlow } from '../coordinators/friendSyncCoordinator
 import { runUpdateIsGameRunningFlow } from '../coordinators/gameCoordinator';
 import { addGameLogEvent } from '../coordinators/gameLogCoordinator';
 import { runRefreshPlayerModerationsFlow } from '../coordinators/moderationCoordinator';
-import { clearVRCXCache } from '../coordinators/vrcxCoordinator';
+import { clearNeonCache } from '../coordinators/neonCoordinator';
 import { useAuthStore } from './auth';
 import { useDiscordPresenceSettingsStore } from './settings/discordPresence';
 import { useFriendStore } from './friend';
@@ -15,9 +15,9 @@ import { handleGroupUserInstances } from '../coordinators/groupCoordinator';
 import { getCurrentUser, updateAutoStateChange } from '../coordinators/userCoordinator';
 import { useNotificationStore } from './notification';
 import { useUserStore } from './user';
-import { useVRCXUpdaterStore } from './vrcxUpdater';
+import { useNeonUpdaterStore } from './neonUpdater';
 import { useVrStore } from './vr';
-import { useVrcxStore } from './vrcx';
+import { useNeonStore } from './neon';
 import { watchState } from '../services/watchState';
 
 import * as workerTimers from 'worker-timers';
@@ -26,9 +26,9 @@ export const useUpdateLoopStore = defineStore('UpdateLoop', () => {
     const authStore = useAuthStore();
     const userStore = useUserStore();
     const friendStore = useFriendStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
     const discordPresenceSettingsStore = useDiscordPresenceSettingsStore();
-    const vrcxUpdaterStore = useVRCXUpdaterStore();
+    const neonUpdaterStore = useNeonUpdaterStore();
     const vrStore = useVrStore();
     const notificationStore = useNotificationStore();
     const state = {
@@ -37,7 +37,7 @@ export const useUpdateLoopStore = defineStore('UpdateLoop', () => {
         nextGroupInstanceRefresh: 0,
         nextAppUpdateCheck: 120,
         ipcTimeout: 0,
-        nextClearVRCXCacheCheck: 86400,
+        nextClearNeonCacheCheck: 86400,
         nextDiscordUpdate: 0,
         nextAutoStateChange: 0,
         nextGetLogCheck: 0,
@@ -86,17 +86,17 @@ export const useUpdateLoopStore = defineStore('UpdateLoop', () => {
                 }
                 if (--state.nextAppUpdateCheck <= 0) {
                     state.nextAppUpdateCheck = 300; // 5min, so a new release is picked up while Neon runs
-                    if (vrcxUpdaterStore.autoUpdateVRCX !== 'Off') {
-                        vrcxUpdaterStore.checkForVRCXUpdate();
+                    if (neonUpdaterStore.autoUpdateNeon !== 'Off') {
+                        neonUpdaterStore.checkForNeonUpdate();
                     }
-                    vrcxStore.tryAutoBackupVrcRegistry();
+                    neonStore.tryAutoBackupVrcRegistry();
                 }
                 if (--state.ipcTimeout <= 0) {
-                    vrcxStore.setIpcEnabled(false);
+                    neonStore.setIpcEnabled(false);
                 }
-                if (--state.nextClearVRCXCacheCheck <= 0 && vrcxStore.clearVRCXCacheFrequency > 0) {
-                    state.nextClearVRCXCacheCheck = vrcxStore.clearVRCXCacheFrequency / 2;
-                    clearVRCXCache();
+                if (--state.nextClearNeonCacheCheck <= 0 && neonStore.clearNeonCacheFrequency > 0) {
+                    state.nextClearNeonCacheCheck = neonStore.clearNeonCacheFrequency / 2;
+                    clearNeonCache();
                 }
                 if (--state.nextDiscordUpdate <= 0) {
                     state.nextDiscordUpdate = 3;
@@ -140,8 +140,8 @@ export const useUpdateLoopStore = defineStore('UpdateLoop', () => {
     /**
      * @param value
      */
-    function setNextClearVRCXCacheCheck(value) {
-        state.nextClearVRCXCacheCheck = value;
+    function setNextClearNeonCacheCheck(value) {
+        state.nextClearNeonCacheCheck = value;
     }
 
     /**
@@ -186,6 +186,6 @@ export const useUpdateLoopStore = defineStore('UpdateLoop', () => {
         setNextCurrentUserRefresh,
         setNextDiscordUpdate,
         setNextGroupInstanceRefresh,
-        setNextClearVRCXCacheCheck
+        setNextClearNeonCacheCheck
     };
 });

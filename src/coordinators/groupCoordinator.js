@@ -50,7 +50,7 @@ function applyGroupLanguage(ref) {
 
 /**
  * @param {object} json
- * @returns {import('@/types/vrcx').VrcxGroup}
+ * @returns {import('@/types/neon').NeonGroup}
  */
 export function applyGroup(json) {
     const groupStore = useGroupStore();
@@ -154,7 +154,7 @@ export function applyGroupMember(json) {
     if (json?.userId === userStore.currentUser.id) {
         ref = groupStore.cachedGroups.get(json.groupId);
         if (typeof ref !== 'undefined') {
-            /** @type {import('@/types/vrcx').Json<import('vrchat').GroupMyMember>} */
+            /** @type {import('@/types/neon').Json<import('vrchat').GroupMyMember>} */
             const groupMember = {
                 ...ref.myMember,
                 id: json.id,

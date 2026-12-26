@@ -58,7 +58,7 @@
     import { storeToRefs } from 'pinia';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
-    import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
+    import { useNeonTable } from '@/lib/table/useNeonTable';
 
     import { columns as inviteMessageColumns } from './editInviteMessagesMessageColumns.jsx';
     import { columns as inviteRequestColumns } from './editInviteMessagesRequestColumns.jsx';
@@ -118,7 +118,7 @@
     const inviteRequestResponseRows = computed(() => inviteRequestResponseMessageTable.value?.data ?? []);
     const inviteResponseRows = computed(() => inviteResponseMessageTable.value?.data ?? []);
 
-    const { table: inviteMessageTanstackTable } = useVrcxVueTable({
+    const { table: inviteMessageTanstackTable } = useNeonTable({
         persistKey: 'edit-invite-messages:message',
         get data() {
             return inviteMessageRows.value;
@@ -129,7 +129,7 @@
         initialSorting: [{ id: 'slot', desc: false }]
     });
 
-    const { table: inviteRequestTanstackTable } = useVrcxVueTable({
+    const { table: inviteRequestTanstackTable } = useNeonTable({
         persistKey: 'edit-invite-messages:request',
         get data() {
             return inviteRequestRows.value;
@@ -140,7 +140,7 @@
         initialSorting: [{ id: 'slot', desc: false }]
     });
 
-    const { table: inviteRequestResponseTanstackTable } = useVrcxVueTable({
+    const { table: inviteRequestResponseTanstackTable } = useNeonTable({
         persistKey: 'edit-invite-messages:request-response',
         get data() {
             return inviteRequestResponseRows.value;
@@ -151,7 +151,7 @@
         initialSorting: [{ id: 'slot', desc: false }]
     });
 
-    const { table: inviteResponseTanstackTable } = useVrcxVueTable({
+    const { table: inviteResponseTanstackTable } = useNeonTable({
         persistKey: 'edit-invite-messages:response',
         get data() {
             return inviteResponseRows.value;

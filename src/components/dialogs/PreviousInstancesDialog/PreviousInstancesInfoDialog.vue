@@ -104,7 +104,7 @@
     import { useI18n } from 'vue-i18n';
     import { BarChart3, List } from 'lucide-vue-next';
 
-    import { useGameLogStore, useInstanceStore, useSearchStore, useVrcxStore } from '../../../stores';
+    import { useGameLogStore, useInstanceStore, useSearchStore, useNeonStore } from '../../../stores';
     import { compareByCreatedAt, localeIncludes, parseLocation, timeToText } from '../../../shared/utils';
     import { DataTableLayout } from '../../ui/data-table';
     import { InputGroupField } from '../../../components/ui/input-group';
@@ -112,7 +112,7 @@
     import { TooltipWrapper } from '../../../components/ui/tooltip';
     import { createColumns } from './previousInstancesInfoColumns.jsx';
     import { database } from '../../../services/database';
-    import { useVrcxVueTable } from '../../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../../lib/table/useNeonTable';
     import { lookupUser } from '../../../coordinators/userCoordinator';
 
     import PreviousInstancesInfoChart from './PreviousInstancesInfoChart.vue';
@@ -199,7 +199,7 @@
         })
     );
 
-    const { table } = useVrcxVueTable({
+    const { table } = useNeonTable({
         persistKey: 'previousInstancesInfoDialog',
         get data() {
             return displayRows.value;

@@ -1,6 +1,6 @@
 // @ts-nocheck
 import configRepository from '../services/config.js';
-import vrcxJsonStorage from '../services/jsonStorage.js';
+import neonJsonStorage from '../services/jsonStorage.js';
 
 export async function initInteropApi(isVrOverlay = false) {
     if (isVrOverlay) {
@@ -10,7 +10,7 @@ export async function initInteropApi(isVrOverlay = false) {
     await CefSharp.BindObjectAsync(
         'AppApi',
         'WebApi',
-        'VRCXStorage',
+        'NeonStorage',
         'SQLite',
         'LogWatcher',
         'Discord',
@@ -18,7 +18,7 @@ export async function initInteropApi(isVrOverlay = false) {
     );
 
     await configRepository.init();
-    new vrcxJsonStorage(VRCXStorage);
+    new neonJsonStorage(NeonStorage);
 
     AppApi.SetUserAgent();
 }

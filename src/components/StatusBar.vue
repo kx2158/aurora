@@ -16,8 +16,8 @@
                         <TooltipWrapper
                             v-if="!isLinux && visibility.proxy"
                             :content="
-                                vrcxStore.proxyServer
-                                    ? `${t('status_bar.proxy')}: ${vrcxStore.proxyServer}`
+                                neonStore.proxyServer
+                                    ? `${t('status_bar.proxy')}: ${neonStore.proxyServer}`
                                     : t('status_bar.proxy')
                             "
                             side="top">
@@ -26,9 +26,9 @@
                                 @click="handleProxyClick">
                                 <span
                                     class="inline-block size-2 rounded-full shrink-0"
-                                    :class="vrcxStore.proxyServer ? 'bg-status-online' : 'bg-status-offline-alt'" />
+                                    :class="neonStore.proxyServer ? 'bg-status-online' : 'bg-status-offline-alt'" />
                                 <span class="text-foreground text-[11px]">{{
-                                    vrcxStore.proxyServer || t('status_bar.proxy')
+                                    neonStore.proxyServer || t('status_bar.proxy')
                                 }}</span>
                             </div>
                         </TooltipWrapper>
@@ -410,7 +410,7 @@
         useGeneralSettingsStore,
         useUserStore,
         useVrcStatusStore,
-        useVrcxStore
+        useNeonStore
     } from '@/stores';
     import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
     import { formatSeconds, timeToText } from '@/shared/utils';
@@ -447,7 +447,7 @@
     const gameStore = useGameStore();
     const gameLogStore = useGameLogStore();
     const userStore = useUserStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
     const vrcStatusStore = useVrcStatusStore();
     const generalSettingsStore = useGeneralSettingsStore();
 
@@ -622,7 +622,7 @@
     });
 
     const appUptimeText = computed(() => {
-        const elapsedSeconds = Math.floor((now.value.getTime() - vrcxStore.appStartAt) / 1000);
+        const elapsedSeconds = Math.floor((now.value.getTime() - neonStore.appStartAt) / 1000);
         return formatAppUptime(elapsedSeconds);
     });
 

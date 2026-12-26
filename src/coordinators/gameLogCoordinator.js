@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 
-import { applyJoinHeight } from '../services/auroraHeight';
+import { applyJoinHeight } from '../services/neonHeight';
 import {
     createJoinLeaveEntry,
     createLocationEntry,
@@ -35,11 +35,11 @@ import { usePhotonStore } from '../stores/photon';
 import { useSharedFeedStore } from '../stores/sharedFeed';
 import { useUserStore } from '../stores/user';
 import { useVrStore } from '../stores/vr';
-import { useVrcxStore } from '../stores/vrcx';
+import { useNeonStore } from '../stores/neon';
 
 import gameLogService from '../services/gameLog.js';
-import { statusRulePlayerJoined } from '../services/auroraStatusRules';
-import { watchPlayerJoined } from '../services/auroraWatch';
+import { statusRulePlayerJoined } from '../services/neonStatusRules';
+import { watchPlayerJoined } from '../services/neonWatch';
 
 import * as workerTimers from 'worker-timers';
 
@@ -144,7 +144,7 @@ export async function addGameLogEntry(gameLog, location) {
     const friendStore = useFriendStore();
     const vrStore = useVrStore();
     const gameStore = useGameStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
     const advancedSettingsStore = useAdvancedSettingsStore();
     const generalSettingsStore = useGeneralSettingsStore();
     const galleryStore = useGalleryStore();
@@ -276,7 +276,7 @@ export async function addGameLogEntry(gameLog, location) {
             persistedEntryPromise = database.addGamelogJoinLeaveToDatabase(entry);
             break;
         case 'portal-spawn':
-            if (vrcxStore.ipcEnabled && gameStore.isGameRunning) {
+            if (neonStore.ipcEnabled && gameStore.isGameRunning) {
                 break;
             }
             entry = createPortalSpawnEntry(gameLog.dt, location);
@@ -316,7 +316,7 @@ export async function addGameLogEntry(gameLog, location) {
             persistedEntryPromise = database.addGamelogResourceLoadToDatabase(entry);
             break;
         case 'screenshot':
-            vrcxStore.processScreenshot(gameLog.screenshotPath);
+            neonStore.processScreenshot(gameLog.screenshotPath);
             break;
         case 'api-request':
             logWebRequest('[GAMELOG API]', gameLog.url);

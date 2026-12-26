@@ -165,7 +165,7 @@
     import { createColumns } from './columns.jsx';
     import { localeIncludes, replaceBioSymbols } from '../../shared/utils';
     import removeConfusables, { removeWhitespace } from '../../services/confusables';
-    import { useVrcxVueTable } from '../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../lib/table/useNeonTable';
     import { showUserDialog } from '../../coordinators/userCoordinator';
     import { confirmDeleteFriend, handleFriendDelete } from '../../coordinators/friendRelationshipCoordinator';
     import { useUserDisplay } from '../../composables/useUserDisplay';
@@ -228,7 +228,7 @@
         })
     );
 
-    const { table, pagination } = useVrcxVueTable({
+    const { table, pagination } = useNeonTable({
         persistKey: 'friendList',
         get data() {
             return friendsListDisplayData.value;

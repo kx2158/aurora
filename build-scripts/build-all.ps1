@@ -19,7 +19,7 @@ $SetupName = "Neon_" + $Date + "_Setup_x64.exe"
 
 Write-Host "Building .Net..." -ForegroundColor Green
 
-dotnet build Dotnet\VRCX-Cef.csproj -p:Configuration=Release -p:WarningLevel=0 -p:Platform=x64 -t:"Clean;Build" -maxcpucount --runtime win-x64 --self-contained
+dotnet build Dotnet\Neon.csproj -p:Configuration=Release -p:WarningLevel=0 -p:Platform=x64 -t:"Clean;Build" -maxcpucount --runtime win-x64 --self-contained
 
 # The helpers go into build\Cef after the app build above, its Clean would remove them
 Write-Host "Building the helpers..." -ForegroundColor Green

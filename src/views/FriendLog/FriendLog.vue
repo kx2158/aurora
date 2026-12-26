@@ -62,18 +62,18 @@
         SelectTrigger,
         SelectValue
     } from '../../components/ui/select';
-    import { useAppearanceSettingsStore, useFriendStore, useModalStore, useVrcxStore } from '../../stores';
+    import { useAppearanceSettingsStore, useFriendStore, useModalStore, useNeonStore } from '../../stores';
     import { DataTableLayout } from '../../components/ui/data-table';
     import { InputGroupField } from '../../components/ui/input-group';
     import { createColumns } from './columns.jsx';
     import { database } from '../../services/database';
     import { removeFromArray } from '../../shared/utils';
-    import { useVrcxVueTable } from '../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../lib/table/useNeonTable';
 
     import configRepository from '../../services/config';
 
     const appearanceSettingsStore = useAppearanceSettingsStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
     const modalStore = useModalStore();
     const { hideUnfriends } = storeToRefs(appearanceSettingsStore);
     const { friendLogTable } = storeToRefs(useFriendStore());
@@ -174,7 +174,7 @@
 
     const pageSizes = computed(() => appearanceSettingsStore.tablePageSizes);
 
-    const { table, pagination } = useVrcxVueTable({
+    const { table, pagination } = useNeonTable({
         persistKey: 'friendLog',
         get data() {
             return friendLogDisplayData.value;

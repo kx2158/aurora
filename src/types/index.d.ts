@@ -1,5 +1,5 @@
 // VRChat API types live in the `vrchat` package
-export * from './vrcx';
+export * from './neon';
 
 // Global Types
 export * from './globals';

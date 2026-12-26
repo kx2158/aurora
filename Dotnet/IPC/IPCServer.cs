@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.IO.Pipes;
 using System.Threading.Tasks;
 
-namespace VRCX
+namespace Neon
 {
     public class IPCServer
     {

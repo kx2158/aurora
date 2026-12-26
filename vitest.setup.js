@@ -14,7 +14,7 @@ const noopAsync = () => Promise.resolve('');
 
 globalThis.AppApi = new Proxy({}, { get: () => noopAsync });
 globalThis.WebApi = new Proxy({}, { get: () => noopAsync });
-globalThis.VRCXStorage = new Proxy({}, { get: () => noopAsync });
+globalThis.NeonStorage = new Proxy({}, { get: () => noopAsync });
 globalThis.SQLite = new Proxy({}, { get: () => noopAsync });
 globalThis.LogWatcher = new Proxy({}, { get: () => noopAsync });
 globalThis.Discord = new Proxy({}, { get: () => noopAsync });

@@ -72,9 +72,9 @@
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
     import { useSearchStore } from '@/stores';
-    import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
+    import { useNeonTable } from '@/lib/table/useNeonTable';
 
-    import { useGalleryStore, usePhotonStore, useUserStore, useVrcxStore, useWorldStore } from '../../../stores';
+    import { useGalleryStore, usePhotonStore, useUserStore, useNeonStore, useWorldStore } from '../../../stores';
     import { showAvatarDialog } from '../../../coordinators/avatarCoordinator';
     import { showGroupDialog } from '../../../coordinators/groupCoordinator';
     import { showWorldDialog } from '../../../coordinators/worldCoordinator';
@@ -103,7 +103,7 @@
     const { stringComparer } = storeToRefs(useSearchStore());
 
     const { showFullscreenImageDialog } = useGalleryStore();
-    const { ipcEnabled } = storeToRefs(useVrcxStore());
+    const { ipcEnabled } = storeToRefs(useNeonStore());
 
     const pageSizes = [10, 25, 50, 100];
     const tableStyle = { maxHeight: '320px' };
@@ -170,7 +170,7 @@
         })
     );
 
-    const { table: currentTable } = useVrcxVueTable({
+    const { table: currentTable } = useNeonTable({
         persistKey: 'photonEventTable:current',
         get data() {
             return currentRows.value;
@@ -181,7 +181,7 @@
         initialPagination: { pageIndex: 0, pageSize: currentPageSize.value }
     });
 
-    const { table: previousTable } = useVrcxVueTable({
+    const { table: previousTable } = useNeonTable({
         persistKey: 'photonEventTable:previous',
         get data() {
             return previousRows.value;

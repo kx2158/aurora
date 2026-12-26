@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 
-namespace VRCX;
+namespace Neon;
 
 /// <summary>
 /// One listener for everything Neon reads from VRChat over OSC (UDP port 9001, this PC only): whether you are muted,

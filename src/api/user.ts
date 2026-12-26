@@ -20,7 +20,7 @@ import type {
     UserClientConfig,
     UserNote
 } from 'vrchat';
-import type { Json, VrcxCurrentUser, VrcxUser } from '../types/vrcx';
+import type { Json, NeonCurrentUser, NeonUser } from '../types/neon';
 import { patchAndRefetchActiveQuery, queryKeys } from '../queries';
 import { request } from '../services/request';
 import { useUserStore } from '../stores';
@@ -31,7 +31,7 @@ function getCurrentUserId(): string {
 }
 
 const userReq = {
-    getUser(params: { userId: string }): Promise<{ json: Json<User>; ref: VrcxUser; params: { userId: string } }> {
+    getUser(params: { userId: string }): Promise<{ json: Json<User>; ref: NeonUser; params: { userId: string } }> {
         return request(`users/${params.userId}`, {
             method: 'GET'
         }).then((json) => {
@@ -106,7 +106,7 @@ const userReq = {
 
     saveCurrentUser(
         params: UpdateUserRequest
-    ): Promise<{ json: Json<CurrentUser>; ref: VrcxCurrentUser; params: UpdateUserRequest }> {
+    ): Promise<{ json: Json<CurrentUser>; ref: NeonCurrentUser; params: UpdateUserRequest }> {
         return request(`users/${getCurrentUserId()}`, {
             method: 'PUT',
             params

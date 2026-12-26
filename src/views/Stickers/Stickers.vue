@@ -14,7 +14,7 @@
             </header>
 
             <section class="a-card">
-                <AuroraStickerMaker :key="kind" :kind="kind" :vrc-plus="isLocalUserVrcPlusSupporter" :initial-file="initial" @uploaded="onUploaded" />
+                <NeonStickerMaker :key="kind" :kind="kind" :vrc-plus="isLocalUserVrcPlusSupporter" :initial-file="initial" @uploaded="onUploaded" />
             </section>
 
             <section v-for="(group, gi) in groups.filter((g) => g.key === (kind === 'emoji' ? 'emoji' : 'stickers'))" :key="group.key" class="a-card">
@@ -118,7 +118,7 @@
     import { useI18n } from 'vue-i18n';
     import { useRoute, useRouter } from 'vue-router';
 
-    import AuroraStickerMaker from '../../components/AuroraStickerMaker.vue';
+    import NeonStickerMaker from '../../components/NeonStickerMaker.vue';
     import Emoji from '../../components/Emoji.vue';
     import { miscRequest, vrcPlusIconRequest, vrcPlusImageRequest } from '../../api';
     import { listVault, newKey, paramsFor, removeVault, restoreMissing, saveVault } from '../../services/stickerVault';

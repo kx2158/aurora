@@ -1,5 +1,5 @@
 import { autoRejectGroupInvites, declineResponseType, loadGroupInviteSetting } from '../../services/groupInvites';
-import { newsFromNoty } from '../../services/auroraNews';
+import { newsFromNoty } from '../../services/neonNews';
 import { isAlertEvent, loadFriendAlerts } from '../../services/friendAlerts';
 import { requestAge } from '../../services/pendingRequests';
 import { computed, ref, watch } from 'vue';
@@ -82,7 +82,7 @@ export const useNotificationStore = defineStore('Notification', () => {
     const notificationInitStatus = ref(false);
     const notificationTable = ref({
         data: [],
-        filters: /** @type {import('@/types/vrcx').TableFilter[]} */ ([
+        filters: /** @type {import('@/types/neon').TableFilter[]} */ ([
             {
                 prop: 'type',
                 value: []

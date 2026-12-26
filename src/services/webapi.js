@@ -14,7 +14,7 @@ class WebApiService {
     }
 
     /**
-     * @param {import('@/types/vrcx').WebApiOptions} options
+     * @param {import('@/types/neon').WebApiOptions} options
      * @returns {Promise<{ status: number; data?: string }>}
      */
     async execute(options) {

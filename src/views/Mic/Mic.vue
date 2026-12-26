@@ -13,11 +13,11 @@
                         :class="{ danger: mm.micMuted }"
                         :disabled="!mm.running"
                         @click="toggleMicMute">
-                        <AuroraIcon :name="mm.micMuted ? 'mute' : 'mic'" :size="16" />
+                        <NeonIcon :name="mm.micMuted ? 'mute' : 'mic'" :size="16" />
                         {{ mm.micMuted ? t('view.mic.unmute') : t('view.mic.mute') }}
                     </button>
                     <button type="button" class="a-btn" :class="mm.running ? 'on' : 'primary'" @click="toggleMusicMic">
-                        <AuroraIcon name="power" :size="16" />
+                        <NeonIcon name="power" :size="16" />
                         {{ mm.running ? t('view.mic.turn_off') : t('view.mic.turn_on') }}
                     </button>
                 </div>
@@ -42,7 +42,7 @@
 
             <div class="a-grid a-grid-2">
                 <section class="a-card">
-                    <h2 class="a-h2"><AuroraIcon name="mic" :size="15" /> {{ t('view.mic.voice') }}</h2>
+                    <h2 class="a-h2"><NeonIcon name="mic" :size="15" /> {{ t('view.mic.voice') }}</h2>
                     <div class="a-field a-field-stack">
                         <div class="a-field-label">{{ t('view.mic.microphone') }}</div>
                         <div class="a-field-control">
@@ -115,7 +115,7 @@
                 </section>
 
                 <section class="a-card">
-                    <h2 class="a-h2"><AuroraIcon name="music" :size="15" /> {{ t('view.mic.music') }}</h2>
+                    <h2 class="a-h2"><NeonIcon name="music" :size="15" /> {{ t('view.mic.music') }}</h2>
                     <div class="a-field a-field-stack">
                         <div class="a-field-label">
                             {{ t('view.mic.source') }}
@@ -150,7 +150,7 @@
             </div>
 
             <section class="a-card">
-                <h2 class="a-h2"><AuroraIcon name="speaker" :size="15" /> {{ t('view.mic.output') }}</h2>
+                <h2 class="a-h2"><NeonIcon name="speaker" :size="15" /> {{ t('view.mic.output') }}</h2>
                 <div class="a-field">
                     <div class="a-field-label">
                         {{ t('view.mic.cable') }}
@@ -203,7 +203,7 @@
                     </div>
                     <div class="a-field-control">
                         <button type="button" class="a-btn" @click="refreshAudioLists">
-                            <AuroraIcon name="refresh" :size="15" /> {{ t('view.mic.refresh') }}
+                            <NeonIcon name="refresh" :size="15" /> {{ t('view.mic.refresh') }}
                         </button>
                     </div>
                 </div>
@@ -219,7 +219,7 @@
     import { computed, defineComponent, h, onMounted } from 'vue';
     import { useI18n } from 'vue-i18n';
 
-    import AuroraIcon from '../../components/AuroraIcon.vue';
+    import NeonIcon from '../../components/NeonIcon.vue';
     import {
         audioApps,
         audioDevices,
@@ -230,7 +230,7 @@
         toggleMicMute,
         toggleMusicMic,
         VOICE_EFFECTS
-    } from '../../services/auroraMusicMic';
+    } from '../../services/neonMusicMic';
 
     const { t } = useI18n();
 

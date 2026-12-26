@@ -195,8 +195,8 @@
         loadMonth,
         loadSameDayEarlierYears,
         loadVisitPeople
-    } from '../../services/auroraCalendar';
-    import { fmtDuration } from '../../services/auroraStats';
+    } from '../../services/neonCalendar';
+    import { fmtDuration } from '../../services/neonStats';
     import { parseLocation } from '../../shared/utils/locationParser';
     import { showUserDialog } from '../../coordinators/userCoordinator';
     import { showWorldDialog } from '../../coordinators/worldCoordinator';

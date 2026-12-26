@@ -5,19 +5,19 @@
             <template v-if="wristFaceName === 'menu'">
                 <WristTrackers v-if="wristPage === 'trackers'" :w="wristData" @press="dashPress" />
                 <WristMenu v-else :w="wristData" @press="dashPress" />
-                <button v-if="banner" type="button" class="nw-banner top" @click="closeBanner"><AuroraIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></button>
+                <button v-if="banner" type="button" class="nw-banner top" @click="closeBanner"><NeonIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></button>
                 <button v-if="wristPage === 'trackers'" type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')"></button>
             </template>
             <template v-else>
                 <WristWatch :variant="neonState.wristStyle" :w="wristData" />
-                <button v-if="banner" type="button" class="nw-banner" @click="closeBanner"><AuroraIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></button>
+                <button v-if="banner" type="button" class="nw-banner" @click="closeBanner"><NeonIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></button>
             </template>
         </div>
         <!-- the buttons of the menu, drawn again on their own so they can float in front of the menu -->
         <div v-if="wristDual && wristFaceName === 'menu'" class="nw-root nw-new nw-layer-top" :class="wristClass">
             <WristTrackers v-if="wristPage === 'trackers'" :w="wristData" @press="dashPress" />
             <WristMenu v-else :w="wristData" @press="dashPress" />
-            <button v-if="banner" type="button" class="nw-banner top" @click="closeBanner"><AuroraIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></button>
+            <button v-if="banner" type="button" class="nw-banner top" @click="closeBanner"><NeonIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></button>
             <button v-if="wristPage === 'trackers'" type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')"></button>
         </div>
         <!-- the small watch that stays on the right wrist while the menu lives on the left (base, and its text floating in front) -->
@@ -26,14 +26,14 @@
         </div>
         <div v-if="wristDual" class="nw-root nw-new nw-wtop">
             <WristWatch :variant="neonState.wristStyle" :w="wristData" />
-            <div v-if="banner" class="t nw-banner"><AuroraIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></div>
+            <div v-if="banner" class="t nw-banner"><NeonIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></div>
         </div>
         <!-- the friend request HUD: locked to the upper left of your view, in both eyes -->
         <WristHud :layout="neonState.hudLayout" :requests="neonState.requestsOn ? neonState.requests : []" />
         <!-- Neon SteamVR dashboard: big buttons for the laser pointer -->
         <div class="vr-dash">
             <div class="vr-dash-head">
-                <AuroraLogo :size="44" />
+                <NeonLogo :size="44" />
                 <span class="vr-dash-name">neon</span>
                 <span class="vr-dash-clock">{{ clock.hm }}</span>
             </div>
@@ -62,7 +62,7 @@
                             <span class="vr-tile-label">Avatar height</span>
                             <span class="vr-slide-value">{{ vrHeight || '-' }}</span>
                             <button type="button" class="vr-slide-reset" aria-label="Normal size" @click="dashPress('heightNormal')">
-                                <AuroraIcon name="refresh" :size="22" :stroke="1.8" />
+                                <NeonIcon name="refresh" :size="22" :stroke="1.8" />
                             </button>
                         </div>
                         <input
@@ -83,7 +83,7 @@
                         class="vr-tile"
                         :class="{ on: b.on, warn: b.warn }"
                         @click="dashPress(b.cmd)">
-                        <AuroraIcon :name="b.icon" :size="34" :stroke="1.8" />
+                        <NeonIcon :name="b.icon" :size="34" :stroke="1.8" />
                         <span class="vr-tile-label">{{ b.label }}</span>
                         <span v-if="b.state !== undefined" class="vr-tile-state">{{ b.state }}</span>
                     </button>
@@ -108,13 +108,13 @@
             </div>
             <div class="vr-music">
                 <button type="button" class="vr-mbtn" aria-label="Previous" @click="dashPress('mPrev')">
-                    <AuroraIcon name="prev" :size="34" />
+                    <NeonIcon name="prev" :size="34" />
                 </button>
                 <button type="button" class="vr-mbtn big" aria-label="Play or pause" @click="dashPress('mPlay')">
-                    <AuroraIcon name="playpause" :size="38" />
+                    <NeonIcon name="playpause" :size="38" />
                 </button>
                 <button type="button" class="vr-mbtn" aria-label="Next" @click="dashPress('mNext')">
-                    <AuroraIcon name="next" :size="34" />
+                    <NeonIcon name="next" :size="34" />
                 </button>
                 <button
                     type="button"
@@ -122,7 +122,7 @@
                     :class="{ on: neonState.repeat !== 'none' }"
                     aria-label="Repeat"
                     @click="dashPress('mRepeat')">
-                    <AuroraIcon name="repeat" :size="32" />
+                    <NeonIcon name="repeat" :size="32" />
                     <i v-if="neonState.repeat === 'track'" class="vr-mbadge">1</i>
                 </button>
                 <div class="vr-music-text">
@@ -287,8 +287,8 @@
     import { removeFromArray } from '../shared/utils/base/array';
     import { timeToText } from '../shared/utils/base/format';
 
-    import AuroraIcon from '../components/AuroraIcon.vue';
-    import AuroraLogo from '../components/AuroraLogo.vue';
+    import NeonIcon from '../components/NeonIcon.vue';
+    import NeonLogo from '../components/NeonLogo.vue';
     import VrLocation from './components/VrLocation.vue';
     import WristHud from './wrist/WristHud.vue';
     import WristMenu from './wrist/WristMenu.vue';

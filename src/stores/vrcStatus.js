@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
-import { useVrcxStore } from './vrcx';
+import { useNeonStore } from './neon';
 
 import { openExternalLink } from '../shared/utils';
 
@@ -9,7 +9,7 @@ import webApiService from '../services/webapi';
 import * as workerTimers from 'worker-timers';
 
 export const useVrcStatusStore = defineStore('VrcStatus', () => {
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
 
     const vrcStatusApiUrl = 'https://status.vrchat.com/api/v2';
     const fastPollingInterval = ref(2 * 60 * 1000); // 2 minutes
@@ -101,7 +101,7 @@ export const useVrcStatusStore = defineStore('VrcStatus', () => {
     }
 
     watch(
-        () => vrcxStore.isBrowserFocused,
+        () => neonStore.isBrowserFocused,
         (newValue) => {
             if (newValue) {
                 if (Date.now() - lastTimeFetched.value > 60 * 1000) {
@@ -117,7 +117,7 @@ export const useVrcStatusStore = defineStore('VrcStatus', () => {
     function init() {
         getVrcStatus();
         workerTimers.setInterval(() => {
-            const interval = vrcxStore.isBrowserFocused ? pollingInterval.value : slowPollingInterval.value;
+            const interval = neonStore.isBrowserFocused ? pollingInterval.value : slowPollingInterval.value;
             if (Date.now() - lastTimeFetched.value > interval) {
                 getVrcStatus();
             }

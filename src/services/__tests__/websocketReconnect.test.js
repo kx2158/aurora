@@ -11,7 +11,7 @@ vi.mock('worker-timers', () => ({
 }));
 vi.mock('../request', () => ({ request: mocks.request }));
 vi.mock('../watchState', () => ({ watchState }));
-vi.mock('../auroraNotes', () => ({ queueNewFriend: vi.fn() }));
+vi.mock('../neonNotes', () => ({ queueNewFriend: vi.fn() }));
 vi.mock('../../api', () => ({ groupRequest: {} }));
 vi.mock('../../shared/utils', () => ({ debounce: (fn) => fn, parseLocation: () => ({}) }));
 vi.mock('../../coordinators/userCoordinator', () => ({ applyUser: vi.fn(), applyCurrentUser: vi.fn() }));

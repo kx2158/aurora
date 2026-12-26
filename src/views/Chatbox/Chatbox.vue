@@ -252,8 +252,8 @@
         setAfkMinutes,
         setChatboxPages,
         setTyping
-    } from '@/services/auroraChatbox';
-    import { friendlyApp, initIntegrations, INTEGRATIONS, mediaSessions, setEnabled, setOption, setSlot, state } from '@/services/auroraIntegrations';
+    } from '@/services/neonChatbox';
+    import { friendlyApp, initIntegrations, INTEGRATIONS, mediaSessions, setEnabled, setOption, setSlot, state } from '@/services/neonIntegrations';
     import { moveItem } from '@/services/chatboxPages';
     import { devUnlocked } from '@/services/devLock';
     import { useGameStore } from '@/stores';

@@ -8,7 +8,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
 
-namespace VRCX
+namespace Neon
 {
     public partial class AppApiCef
     {
@@ -53,7 +53,7 @@ namespace VRCX
                 path = newPath;
             }
 
-            ScreenshotHelper.WriteVRCXMetadata(metadataString, path);
+            ScreenshotHelper.WriteNeonMetadata(metadataString, path);
 
             return path;
         }

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 
-namespace VRCX
+namespace Neon
 {
     public class MetadataCache
     {

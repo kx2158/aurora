@@ -81,12 +81,12 @@
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 
-    import { useAuthStore, useVRCXUpdaterStore, useVrcxStore } from '../../../stores';
+    import { useAuthStore, useNeonUpdaterStore, useNeonStore } from '../../../stores';
     import { AppDebug } from '../../../services/appConfig';
 
     const { loginForm, enableCustomEndpoint } = storeToRefs(useAuthStore());
     const { toggleCustomEndpoint } = useAuthStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
 
     const { t } = useI18n();
 
@@ -96,7 +96,7 @@
 
     watch(open, (isOpen) => {
         if (isOpen) {
-            proxyServerLocal.value = vrcxStore.proxyServer || '';
+            proxyServerLocal.value = neonStore.proxyServer || '';
         }
     });
 
@@ -105,16 +105,16 @@
     }
 
     async function saveProxy() {
-        vrcxStore.setProxyServer(proxyServerLocal.value);
-        await VRCXStorage.Set('VRCX_ProxyServer', vrcxStore.proxyServer);
-        await VRCXStorage.Save();
+        neonStore.setProxyServer(proxyServerLocal.value);
+        await NeonStorage.Set('VRCX_ProxyServer', neonStore.proxyServer);
+        await NeonStorage.Save();
     }
 
     async function saveAndRestart() {
         await saveProxy();
         open.value = false;
-        const { restartVRCX } = useVRCXUpdaterStore();
-        restartVRCX(false);
+        const { restartNeon } = useNeonUpdaterStore();
+        restartNeon(false);
     }
 
     async function saveAndClose() {

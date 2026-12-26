@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace VRCX;
+namespace Neon;
 
 public class OverlayMessage
 {

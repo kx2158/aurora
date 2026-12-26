@@ -5,7 +5,7 @@ This is for anyone who forks Neon and wants to add features or restyle it. Neon 
 ## 1. Get it running
 
 - Front end: Vue 3, Pinia, Tailwind 4, shadcn-vue, vue-i18n. `npm install`, then `npm run dev` for a browser preview (the C# side is missing there, so anything that calls `AppApi.*` does nothing).
-- Windows app: C# with CefSharp (`Dotnet/VRCX-Cef.csproj`). Electron shell: `src-electron/` plus `Dotnet/VRCX-Electron.csproj`. Both share the `Dotnet/AppApi` folder.
+- Windows app: C# with CefSharp (`Dotnet/Neon.csproj`). Electron shell: `src-electron/` plus `Dotnet/VRCX-Electron.csproj`. Both share the `Dotnet/AppApi` folder.
 - Real builds happen in GitHub Actions: `.github/workflows/neon-windows.yml` (manual run, "Run workflow"). It builds the UI, the app and the NSIS installer `Neon_Setup_x64.exe` and publishes a release. The in-app updater reads that release.
 - The app only runs on Windows. A green build proves it compiles, not that it works, so test on a PC.
 

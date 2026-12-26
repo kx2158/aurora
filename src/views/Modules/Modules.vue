@@ -9,7 +9,7 @@
             </header>
 
             <section class="a-card">
-                <h2 class="a-h2"><AuroraIcon name="puzzle" :size="15" /> {{ t('view.modules.make') }}</h2>
+                <h2 class="a-h2"><NeonIcon name="puzzle" :size="15" /> {{ t('view.modules.make') }}</h2>
                 <p class="a-note mb-3">{{ t('view.modules.make_desc') }}</p>
                 <div class="flex flex-wrap items-center gap-2 mb-3">
                     <button type="button" class="a-btn" @click="copyPrompt">{{ t('view.modules.copy_prompt') }}</button>
@@ -26,7 +26,7 @@
             </section>
 
             <section class="a-card">
-                <h2 class="a-h2"><AuroraIcon name="plus" :size="15" /> {{ t('view.modules.install') }}</h2>
+                <h2 class="a-h2"><NeonIcon name="plus" :size="15" /> {{ t('view.modules.install') }}</h2>
                 <p class="a-note mb-3">{{ t('view.modules.trust') }}</p>
                 <div class="flex flex-wrap items-center gap-2 mb-3">
                     <input type="file" accept=".js,.txt" :aria-label="t('view.modules.pick')" @change="onFile" />
@@ -42,7 +42,7 @@
             <section v-for="m in modules" :key="m.id" class="a-card">
                 <div class="flex items-center gap-3">
                     <h2 class="a-h2 flex-1">
-                        <AuroraIcon name="puzzle" :size="15" /> {{ m.name }}
+                        <NeonIcon name="puzzle" :size="15" /> {{ m.name }}
                         <span class="a-note">{{ m.version }}</span>
                     </h2>
                     <Switch :model-value="m.enabled" :ariaLabel="m.name" @update:modelValue="(v) => setModuleEnabled(m.id, v)" />
@@ -77,10 +77,10 @@
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
 
-    import AuroraIcon from '@/components/AuroraIcon.vue';
+    import NeonIcon from '@/components/NeonIcon.vue';
     import { Switch } from '@/components/ui/switch';
     import { buildStarterPrompt, CONNECTORS } from '@/services/moduleGuide';
-    import { initModules, installModule, modulePanels, moduleOpts, modules, removeModule, setModuleEnabled, setModuleOption } from '@/services/auroraModules';
+    import { initModules, installModule, modulePanels, moduleOpts, modules, removeModule, setModuleEnabled, setModuleOption } from '@/services/neonModules';
 
     const { t } = useI18n();
     const pasted = ref('');

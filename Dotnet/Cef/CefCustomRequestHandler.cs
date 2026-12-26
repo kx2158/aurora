@@ -2,7 +2,7 @@ using System.Security.Cryptography.X509Certificates;
 using CefSharp;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     public class CustomRequestHandler : IRequestHandler
     {

@@ -321,7 +321,7 @@
     import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { useMagicKeys, whenever } from '@vueuse/core';
     import { onActivated, onDeactivated, onMounted, reactive, ref, computed } from 'vue';
-    import { useGalleryStore, useUserStore, useVrcxStore } from '@/stores';
+    import { useGalleryStore, useUserStore, useNeonStore } from '@/stores';
     import {
         ArrowLeft,
         ArrowRight,
@@ -356,7 +356,7 @@
     const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
 
     const { showFullscreenImageDialog, handleGalleryImageAdd } = useGalleryStore();
-    const { currentlyDroppingFile } = storeToRefs(useVrcxStore());
+    const { currentlyDroppingFile } = storeToRefs(useNeonStore());
     const { isLocalUserVrcPlusSupporter } = storeToRefs(useUserStore());
     const { fullscreenImageDialog } = storeToRefs(useGalleryStore());
 

@@ -4,7 +4,7 @@ vi.mock('../../../stores', () => ({ useModalStore: vi.fn() }));
 vi.mock('../../../plugins/i18n', () => ({ i18n: { global: { t: (key) => key } } }));
 
 import { database } from '../index.js';
-import { cleanCategories } from '../../auroraCleanup.js';
+import { cleanCategories } from '../../neonCleanup.js';
 import sqliteService from '../../sqlite.js';
 
 vi.mock('../../config', () => ({ default: {} }));

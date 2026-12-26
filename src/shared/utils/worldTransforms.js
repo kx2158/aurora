@@ -1,11 +1,11 @@
 /**
  * Create a default world ref object.
  *
- * @param {Partial<import('@/types/vrcx').VrcxWorld>} json - API response to merge
- * @returns {import('@/types/vrcx').VrcxWorld}
+ * @param {Partial<import('@/types/neon').NeonWorld>} json - API response to merge
+ * @returns {import('@/types/neon').NeonWorld}
  */
 export function createDefaultWorldRef(json) {
-    return /** @type {import('@/types/vrcx').VrcxWorld} */ ({
+    return /** @type {import('@/types/neon').NeonWorld} */ ({
         id: '',
         name: '',
         description: '',

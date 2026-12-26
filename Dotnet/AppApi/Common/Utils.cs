@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.RegularExpressions;
 
-namespace VRCX;
+namespace Neon;
 
 public partial class AppApi
 {

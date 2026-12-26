@@ -9,10 +9,10 @@ using NLog;
 using NLog.Targets;
 #if !LINUX
 using System.Windows.Forms;
-using VRCX.Overlay;
+using Neon.Overlay;
 #endif
 
-namespace VRCX
+namespace Neon
 {
     public static class Program
     {
@@ -223,7 +223,7 @@ namespace VRCX
                         Thread.Sleep(5000);
                         AppApiInstance?.RestartApplication(false);
                         // it failed before the app was set up: start it again by hand
-                        Process.Start(new ProcessStartInfo(Environment.ProcessPath!, StartupArgs.VrcxLaunchArguments.IsUpgradePrefix) { UseShellExecute = true })?.Dispose();
+                        Process.Start(new ProcessStartInfo(Environment.ProcessPath!, StartupArgs.NeonLaunchArguments.IsUpgradePrefix) { UseShellExecute = true })?.Dispose();
                         Environment.Exit(0);
                         break;
 
@@ -288,7 +288,7 @@ namespace VRCX
             var args = Environment.GetCommandLineArgs();
             StartupArgs.ArgsCheck(args);
             SetProgramDirectories();
-            VRCXStorage.Instance.Load();
+            NeonStorage.Instance.Load();
             ConfigureLogger();
             GetVersion();
             if (StartupArgs.LaunchArguments.IsOverlay)
@@ -329,12 +329,12 @@ namespace VRCX
             LogWatcher.Instance.Exit();
             WebApi.Instance.Exit();
             Discord.Instance.Exit();
-            VRCXStorage.Instance.Save();
+            NeonStorage.Instance.Save();
             SQLite.Instance.Exit();
             ProcessMonitor.Instance.Exit();
         }
 #else
-        public static VRCXVRInterface VRCXVRInstance;
+        public static NeonVRInterface NeonVRInstance;
 
         public static void PreInit(string version, string[] args)
         {
@@ -355,8 +355,8 @@ namespace VRCX
 
             AppApiInstance = new AppApiElectron();
 
-            VRCXVRInstance = new VRCXVRElectron();
-            VRCXVRInstance.Init();
+            NeonVRInstance = new NeonVRElectron();
+            NeonVRInstance.Init();
         }
 #endif
     }

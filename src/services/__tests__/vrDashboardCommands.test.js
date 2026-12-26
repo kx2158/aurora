@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 const vr = readFileSync('src/vr/Vr.vue', 'utf8');
-const bridge = readFileSync('src/services/auroraVrBridge.js', 'utf8');
+const bridge = readFileSync('src/services/neonVrBridge.js', 'utf8');
 
 /** the body of neonCommand, where the SteamVR dashboard's buttons land */
 function neonBody() {

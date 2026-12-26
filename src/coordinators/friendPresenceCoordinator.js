@@ -4,7 +4,7 @@ import { database } from '../services/database';
 import { useFeedStore } from '../stores/feed';
 import { useFriendStore } from '../stores/friend';
 import { useNotificationStore } from '../stores/notification';
-import { statusRuleFriendChange } from '../services/auroraStatusRules';
+import { statusRuleFriendChange } from '../services/neonStatusRules';
 import { autoInviteFriendOnline } from '../services/autoInvite';
 import { syncFriendSearchIndex } from './searchIndexCoordinator';
 import { useSharedFeedStore } from '../stores/sharedFeed';

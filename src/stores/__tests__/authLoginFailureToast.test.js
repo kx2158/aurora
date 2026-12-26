@@ -54,7 +54,7 @@ const mocks = vi.hoisted(() => ({
         },
         setUserDialogVisible: vi.fn()
     },
-    vrcxStore: {
+    neonStore: {
         waitForDatabaseInit: vi.fn().mockResolvedValue(true)
     },
     configRepository: {
@@ -183,8 +183,8 @@ vi.mock('../../stores/user', () => ({
     useUserStore: () => mocks.userStore
 }));
 
-vi.mock('../../stores/vrcx', () => ({
-    useVrcxStore: () => mocks.vrcxStore
+vi.mock('../../stores/neon', () => ({
+    useNeonStore: () => mocks.neonStore
 }));
 
 vi.mock('worker-timers', () => ({
@@ -283,7 +283,7 @@ describe('useAuthStore login failure toast policy', () => {
             id: 'usr_me',
             displayName: 'Tester'
         };
-        mocks.vrcxStore.waitForDatabaseInit.mockResolvedValue(true);
+        mocks.neonStore.waitForDatabaseInit.mockResolvedValue(true);
 
         globalThis.AppApi = {
             CheckGameRunning: vi.fn(),

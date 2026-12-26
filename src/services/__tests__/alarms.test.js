@@ -5,7 +5,7 @@ vi.mock('../config', () => ({
     default: { getString: async (k, d) => store[k] ?? d, setString: async (k, v) => (store[k] = v) }
 }));
 const pushNews = vi.fn();
-vi.mock('../auroraNews', () => ({ pushNews: (x) => pushNews(x) }));
+vi.mock('../neonNews', () => ({ pushNews: (x) => pushNews(x) }));
 
 let a;
 beforeEach(async () => {
@@ -14,7 +14,7 @@ beforeEach(async () => {
     vi.setSystemTime(new Date(2026, 0, 5, 10, 0, 50));
     pushNews.mockClear();
     delete store.Neon_alarms;
-    a = await import('../auroraAlarms');
+    a = await import('../neonAlarms');
 });
 afterEach(() => vi.useRealTimers());
 

@@ -7,7 +7,7 @@ using CefSharp;
 using CefSharp.WinForms;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     /// <summary>
     /// Neon's desktop overlay: a small always-on-top panel (timers, chatbox, mic) that a global hotkey

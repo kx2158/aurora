@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VRCX;
+namespace Neon;
 
 public abstract partial class AppApiVr
 {

@@ -27,7 +27,7 @@ import { useModalStore } from '../stores/modal';
 import { syncAvatarSearchIndex, removeAvatarSearchIndex } from './searchIndexCoordinator';
 import { useUiStore } from '../stores/ui';
 import { useUserStore } from '../stores/user';
-import { useVRCXUpdaterStore } from '../stores/vrcxUpdater';
+import { useNeonUpdaterStore } from '../stores/neonUpdater';
 
 import webApiService from '../services/webapi';
 
@@ -336,7 +336,7 @@ export async function getAvatarName(imageUrl) {
  */
 export async function lookupAvatars(type, search) {
     const avatarProviderStore = useAvatarProviderStore();
-    const vrcxUpdaterStore = useVRCXUpdaterStore();
+    const neonUpdaterStore = useNeonUpdaterStore();
 
     const avatars = new Map();
     if (type === 'search') {
@@ -349,7 +349,7 @@ export async function lookupAvatars(type, search) {
                 method: 'GET',
                 headers: {
                     Referer: 'https://vrcx.app',
-                    'VRCX-ID': vrcxUpdaterStore.vrcxId
+                    'VRCX-ID': neonUpdaterStore.neonId
                 }
             });
             const json = JSON.parse(response.data);
@@ -426,7 +426,7 @@ export async function lookupAvatarByImageFileId(authorId, fileId) {
  * @param fileId
  */
 async function lookupAvatarByFileId(providerUrl, fileId) {
-    const vrcxUpdaterStore = useVRCXUpdaterStore();
+    const neonUpdaterStore = useNeonUpdaterStore();
 
     try {
         const url = `${providerUrl}?fileId=${encodeURIComponent(fileId)}`;
@@ -435,7 +435,7 @@ async function lookupAvatarByFileId(providerUrl, fileId) {
             method: 'GET',
             headers: {
                 Referer: 'https://vrcx.app',
-                'VRCX-ID': vrcxUpdaterStore.vrcxId
+                'VRCX-ID': neonUpdaterStore.neonId
             }
         });
         const json = JSON.parse(response.data);
@@ -469,7 +469,7 @@ async function lookupAvatarByFileId(providerUrl, fileId) {
  * @param authorId
  */
 async function lookupAvatarsByAuthor(providerUrl, authorId) {
-    const vrcxUpdaterStore = useVRCXUpdaterStore();
+    const neonUpdaterStore = useNeonUpdaterStore();
 
     const avatars = [];
     if (!providerUrl || !authorId) {
@@ -482,7 +482,7 @@ async function lookupAvatarsByAuthor(providerUrl, authorId) {
             method: 'GET',
             headers: {
                 Referer: 'https://vrcx.app',
-                'VRCX-ID': vrcxUpdaterStore.vrcxId
+                'VRCX-ID': neonUpdaterStore.neonId
             }
         });
         const json = JSON.parse(response.data);

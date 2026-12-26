@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
 
-namespace VRCX
+namespace Neon
 {
     public partial class AppApi
     {

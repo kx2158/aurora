@@ -19,7 +19,7 @@ describe('wrist menu', () => {
         expect(cleanWrist({ buttons: all }).buttons).toHaveLength(WRIST_MAX);
     });
     it('only offers buttons the app or the wrist page really handles', () => {
-        const bridge = readFileSync('src/services/auroraVrBridge.js', 'utf8');
+        const bridge = readFileSync('src/services/neonVrBridge.js', 'utf8');
         const page = readFileSync('src/vr/Vr.vue', 'utf8');
         for (const b of WRIST_BUTTONS) expect(bridge.includes(`case '${b.cmd}'`) || page.includes(`'${b.cmd}'`), b.cmd).toBe(true);
     });

@@ -124,7 +124,7 @@
     import { computed } from 'vue';
     import { hasGroupPermission } from '@/shared/utils';
     import { useI18n } from 'vue-i18n';
-    import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
+    import { useNeonTable } from '@/lib/table/useNeonTable';
 
     import { createColumns as createInvitesColumns } from './groupMemberModerationInvitesColumns.jsx';
     import { createColumns as createJoinRequestsColumns } from './groupMemberModerationJoinRequestsColumns.jsx';
@@ -173,7 +173,7 @@
 
     // ── Invites TanStack table ───────────────────────────────────
     const invitesColumns = computed(() => createInvitesColumns(props.columnContext));
-    const { table: invitesTanstackTable } = useVrcxVueTable({
+    const { table: invitesTanstackTable } = useNeonTable({
         persistKey: 'group-moderation:invites',
         get data() {
             return computed(() => props.invitesTable.data).value;
@@ -192,7 +192,7 @@
 
     // ── Join Requests TanStack table ─────────────────────────────
     const joinRequestsColumns = computed(() => createJoinRequestsColumns(props.columnContext));
-    const { table: joinRequestsTanstackTable } = useVrcxVueTable({
+    const { table: joinRequestsTanstackTable } = useNeonTable({
         persistKey: 'group-moderation:join-requests',
         get data() {
             return computed(() => props.joinRequestsTable.data).value;
@@ -211,7 +211,7 @@
 
     // ── Blocked TanStack table ───────────────────────────────────
     const blockedColumns = computed(() => createBlockedColumns(props.columnContext));
-    const { table: blockedTanstackTable } = useVrcxVueTable({
+    const { table: blockedTanstackTable } = useNeonTable({
         persistKey: 'group-moderation:blocked',
         get data() {
             return computed(() => props.blockedTable.data).value;

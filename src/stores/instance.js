@@ -617,7 +617,7 @@ export const useInstanceStore = defineStore('Instance', () => {
         } else if (D.region === 'Japan') {
             region = 'jp';
         }
-        /** @type {import('../types/vrcx').Json<import('vrchat').CreateInstanceRequest>} */
+        /** @type {import('../types/neon').Json<import('vrchat').CreateInstanceRequest>} */
         const params = {
             type,
             canRequestInvite,

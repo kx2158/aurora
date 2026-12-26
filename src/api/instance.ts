@@ -6,7 +6,7 @@ import type {
     InstanceVibe,
     SentNotification
 } from 'vrchat';
-import type { InstanceCount, InstanceOptions, Json, VrcxUpdateInstanceRequest } from '../types/vrcx';
+import type { InstanceCount, InstanceOptions, Json, NeonUpdateInstanceRequest } from '../types/neon';
 import { toast } from 'vue-sonner';
 
 import { i18n } from '../plugins/i18n';
@@ -123,7 +123,7 @@ const instanceReq = {
         });
     },
 
-    updateInstance(params: VrcxUpdateInstanceRequest): Promise<{ json: Json<Instance>; params; ref: any }> {
+    updateInstance(params: NeonUpdateInstanceRequest): Promise<{ json: Json<Instance>; params; ref: any }> {
         const instanceStore = useInstanceStore();
         const { location, ...body } = params;
         return request(`instances/${location}`, {

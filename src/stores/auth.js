@@ -19,11 +19,11 @@ import { useAdvancedSettingsStore } from './settings/advanced';
 import { useGeneralSettingsStore } from './settings/general';
 import { useModalStore } from './modal';
 import { useUserStore } from './user';
-import { useVrcxStore } from './vrcx';
+import { useNeonStore } from './neon';
 import { watchState } from '../services/watchState';
 
 import configRepository from '../services/config';
-import { runAutoCleanup } from '../services/auroraCleanup';
+import { runAutoCleanup } from '../services/neonCleanup';
 import security from '../services/security';
 import webApiService from '../services/webapi';
 
@@ -35,7 +35,7 @@ export const useAuthStore = defineStore('Auth', () => {
     const generalSettingsStore = useGeneralSettingsStore();
     const userStore = useUserStore();
     const modalStore = useModalStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
     const activityStore = useActivityStore();
 
     const { t } = useI18n();
@@ -180,7 +180,7 @@ export const useAuthStore = defineStore('Auth', () => {
      * @returns {Promise<void>}
      */
     async function autoLoginAfterMounted() {
-        const canAutoLogin = await vrcxStore.waitForDatabaseInit();
+        const canAutoLogin = await neonStore.waitForDatabaseInit();
         if (!canAutoLogin) {
             console.warn(
                 'Skipping auto-login after mount because database initialization did not complete successfully.'
@@ -919,7 +919,7 @@ export const useAuthStore = defineStore('Auth', () => {
     }
 
     async function handleAutoLogin() {
-        const canAutoLogin = await vrcxStore.waitForDatabaseInit();
+        const canAutoLogin = await neonStore.waitForDatabaseInit();
         if (!canAutoLogin) {
             console.warn('Skipping auto-login because database initialization did not complete successfully.');
             return;

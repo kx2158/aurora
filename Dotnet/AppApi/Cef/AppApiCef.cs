@@ -16,7 +16,7 @@ using Microsoft.Toolkit.Uwp.Notifications;
 using Microsoft.Win32;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     public partial class AppApiCef : AppApi
     {
@@ -83,16 +83,16 @@ namespace VRCX
         public override void RestartApplication(bool isUpgrade)
         {
             // tells the new Neon to wait for this one to close instead of handing over to it and quitting
-            var args = new List<string> { StartupArgs.VrcxLaunchArguments.IsUpgradePrefix };
+            var args = new List<string> { StartupArgs.NeonLaunchArguments.IsUpgradePrefix };
 
             if (StartupArgs.LaunchArguments.IsDebug)
-                args.Add(StartupArgs.VrcxLaunchArguments.IsDebugPrefix);
+                args.Add(StartupArgs.NeonLaunchArguments.IsDebugPrefix);
 
             if (!string.IsNullOrWhiteSpace(StartupArgs.LaunchArguments.ConfigDirectory))
-                args.Add($"{StartupArgs.VrcxLaunchArguments.ConfigDirectoryPrefix}={StartupArgs.LaunchArguments.ConfigDirectory}");
+                args.Add($"{StartupArgs.NeonLaunchArguments.ConfigDirectoryPrefix}={StartupArgs.LaunchArguments.ConfigDirectory}");
 
             if (!string.IsNullOrWhiteSpace(StartupArgs.LaunchArguments.ProxyUrl))
-                args.Add($"{StartupArgs.VrcxLaunchArguments.ProxyUrlPrefix}={StartupArgs.LaunchArguments.ProxyUrl}");
+                args.Add($"{StartupArgs.NeonLaunchArguments.ProxyUrlPrefix}={StartupArgs.LaunchArguments.ProxyUrl}");
 
             var startInfo = new ProcessStartInfo
             {
@@ -105,7 +105,7 @@ namespace VRCX
 
             // Environment.Exit skips the normal shutdown, so save here
             WebApi.Instance.SaveCookies();
-            VRCXStorage.Instance.Save();
+            NeonStorage.Instance.Save();
             Process.Start(startInfo)?.Dispose();
             Environment.Exit(0);
         }

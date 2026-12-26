@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { clampAnim } from '../auroraChatbox';
+import { clampAnim } from '../neonChatbox';
 
 describe('chatbox animation speed', () => {
     it('stays between 1 and 5 seconds', () => {
@@ -14,7 +14,7 @@ describe('chatbox animation speed', () => {
 
 describe('chatbox background marker', () => {
     it('adds the marker only when asked, and stays inside 144 characters', async () => {
-        const { withBackgroundSetting, NO_BG_SUFFIX } = await import('../auroraChatbox');
+        const { withBackgroundSetting, NO_BG_SUFFIX } = await import('../neonChatbox');
         expect(withBackgroundSetting('hi', false)).toBe('hi');
         expect(withBackgroundSetting('hi', true)).toBe('hi' + NO_BG_SUFFIX);
         expect(withBackgroundSetting('x'.repeat(200), true).length).toBe(144);
@@ -24,7 +24,7 @@ describe('chatbox background marker', () => {
 
 describe('chatbox padding', () => {
     it('puts spaces in front and still fits 144 characters with the marker', async () => {
-        const { withBackgroundSetting, NO_BG_SUFFIX } = await import('../auroraChatbox');
+        const { withBackgroundSetting, NO_BG_SUFFIX } = await import('../neonChatbox');
         expect(withBackgroundSetting('hi', false, 3)).toBe('   hi');
         expect(withBackgroundSetting('x'.repeat(200), true, 5).length).toBe(144);
         expect(withBackgroundSetting('hi', true, 2)).toBe('  hi' + NO_BG_SUFFIX);

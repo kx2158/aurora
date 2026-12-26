@@ -12,7 +12,7 @@ import type {
     UpdateFavoriteGroupRequest,
     UpdateFavoriteGroupResponse
 } from 'vrchat';
-import type { Json } from '../types/vrcx';
+import type { Json } from '../types/neon';
 import { useUserStore } from '../stores';
 import { handleFavoriteAdd, handleFavoriteDelete, handleFavoriteGroupClear } from '../coordinators/favoriteCoordinator';
 import { queryClient } from '../queries';

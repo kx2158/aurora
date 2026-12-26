@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     public partial class AppApi
     {

@@ -50,11 +50,11 @@ export function parseNotificationDetails(details) {
  * Does NOT perform cache lookup - caller is responsible for
  * checking existing refs and merging.
  *
- * @param {Partial<import('@/types/vrcx').VrcxNotification>} json - Sanitized notification JSON
- * @returns {import('@/types/vrcx').VrcxNotification} Default notification ref
+ * @param {Partial<import('@/types/neon').NeonNotification>} json - Sanitized notification JSON
+ * @returns {import('@/types/neon').NeonNotification} Default notification ref
  */
 export function createDefaultNotificationRef(json) {
-    const ref = /** @type {import('@/types/vrcx').VrcxNotification} */ ({
+    const ref = /** @type {import('@/types/neon').NeonNotification} */ ({
         id: '',
         senderUserId: '',
         senderUsername: '',
@@ -77,11 +77,11 @@ export function createDefaultNotificationRef(json) {
  * Build a default V2 notification ref from JSON data.
  * Handles boop legacy formatting.
  *
- * @param {Partial<import('@/types/vrcx').Json<import('vrchat').NotificationV2>>} json - Sanitized notification JSON
- * @returns {import('@/types/vrcx').Json<import('vrchat').NotificationV2>} Default notification V2 ref
+ * @param {Partial<import('@/types/neon').Json<import('vrchat').NotificationV2>>} json - Sanitized notification JSON
+ * @returns {import('@/types/neon').Json<import('vrchat').NotificationV2>} Default notification V2 ref
  */
 export function createDefaultNotificationV2Ref(json) {
-    return /** @type {import('@/types/vrcx').Json<import('vrchat').NotificationV2>} */ ({
+    return /** @type {import('@/types/neon').Json<import('vrchat').NotificationV2>} */ ({
         id: '',
         createdAt: '',
         updatedAt: '',

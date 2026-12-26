@@ -45,7 +45,7 @@ describe('memos utils', () => {
         mocks.database.getWorldMemo.mockReset();
         mocks.storage.GetAll.mockReset();
         mocks.storage.Remove.mockReset();
-        globalThis.VRCXStorage = mocks.storage;
+        globalThis.NeonStorage = mocks.storage;
     });
 
     afterEach(() => {

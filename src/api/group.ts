@@ -56,7 +56,7 @@ import type {
     UpdateGroupRoleRequest,
     UserAllGroupPermissions
 } from 'vrchat';
-import type { Json, VrcxGroup } from '../types/vrcx';
+import type { Json, NeonGroup } from '../types/neon';
 import { useUserStore } from '../stores';
 import { applyGroup } from '../coordinators/groupCoordinator';
 import { queryClient } from '../queries';
@@ -121,7 +121,7 @@ const groupReq = {
     },
     getGroup(
         params: { groupId: string } & GetGroup['query']
-    ): Promise<{ json: Json<Group>; params: { groupId: string } & GetGroup['query']; ref: VrcxGroup }> {
+    ): Promise<{ json: Json<Group>; params: { groupId: string } & GetGroup['query']; ref: NeonGroup }> {
         return request(`groups/${params.groupId}`, {
             method: 'GET',
             params: {

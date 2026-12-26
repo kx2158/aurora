@@ -8,7 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     public class AssetBundleManager
     {

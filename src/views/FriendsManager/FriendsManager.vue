@@ -271,7 +271,7 @@
     import GroupsManager from './GroupsManager.vue';
     import { friendRequest } from '../../api';
     import { ageCache, fetchMissingAges, initAgeCache, withCachedAge } from '../../services/ageCache';
-    import { fmtDuration } from '../../services/auroraStats';
+    import { fmtDuration } from '../../services/neonStats';
     import { initDecisions } from '../../services/decisionNotes';
     import { initFriendLocks, lockedIds, setLocked, setManyLocked } from '../../services/friendLocks';
     import { handleFriendDelete } from '../../coordinators/friendRelationshipCoordinator';

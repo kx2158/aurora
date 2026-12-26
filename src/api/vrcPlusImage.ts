@@ -1,5 +1,5 @@
 import type { File, Print, UploadImage, UploadPrint } from 'vrchat';
-import type { Json } from '../types/vrcx';
+import type { Json } from '../types/neon';
 import { queryClient } from '../queries';
 import { request } from '../services/request';
 import { useUserStore } from '../stores';

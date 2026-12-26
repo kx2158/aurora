@@ -79,7 +79,7 @@ vi.mock('../../../stores', () => ({
     useGroupStore: () => ({
         showGroupDialog: vi.fn()
     }),
-    useVrcxStore: () => ({
+    useNeonStore: () => ({
         ipcEnabled: ref(false)
     })
 }));
@@ -89,8 +89,8 @@ vi.mock('../../../coordinators/userCoordinator', () => ({
     lookupUser: (...args) => mocks.lookupUser(...args)
 }));
 
-vi.mock('../../../lib/table/useVrcxVueTable', () => ({
-    useVrcxVueTable: () => ({
+vi.mock('../../../lib/table/useNeonTable', () => ({
+    useNeonTable: () => ({
         table: {
             setOptions: (...args) => mocks.tableSetOptions(...args),
             getColumn: (id) =>

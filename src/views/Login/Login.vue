@@ -9,11 +9,11 @@
         <div class="absolute top-0 left-0 m-1.5">
             <LoginSettingsDialog />
             <TooltipWrapper v-if="!noUpdater" side="top" :content="t('view.login.updater')">
-                <Button class="rounded-full mr-2 text-xs" size="icon-sm" variant="ghost" @click="showVRCXUpdateDialog">
+                <Button class="rounded-full mr-2 text-xs" size="icon-sm" variant="ghost" @click="showNeonUpdateDialog">
                     <span class="relative inline-flex items-center justify-center">
                         <ArrowBigDownDash />
                         <span
-                            v-if="pendingVRCXUpdate"
+                            v-if="pendingNeonUpdate"
                             class="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full bg-red-500"></span>
                     </span>
                 </Button>
@@ -54,7 +54,7 @@
                 </AlertDescription>
             </Alert>
             <div class="mb-6 flex flex-col items-center gap-3">
-                <AuroraLogo :size="56" />
+                <NeonLogo :size="56" />
                 <span class="text-xl font-medium tracking-tight">neon</span>
             </div>
             <div class="flex flex-col gap-2 sm:flex-row">
@@ -212,7 +212,7 @@
 </template>
 
 <script setup>
-    import AuroraLogo from '@/components/AuroraLogo.vue';
+    import NeonLogo from '@/components/NeonLogo.vue';
     import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
     import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
     import {
@@ -241,7 +241,7 @@
         useAuthStore,
         useModalStore,
         useVrcStatusStore,
-        useVRCXUpdaterStore
+        useNeonUpdaterStore
     } from '../../stores';
     import { getLanguageName, languageCodes, resolveSystemLanguage } from '../../localization';
     import { tForLocale } from '../../plugins';
@@ -256,12 +256,12 @@
     import QrLogin from './components/QrLogin.vue';
 
     const { userImage } = useUserDisplay();
-    const { showVRCXUpdateDialog } = useVRCXUpdaterStore();
+    const { showNeonUpdateDialog } = useNeonUpdaterStore();
     const router = useRouter();
     const route = useRoute();
     const { loginForm } = storeToRefs(useAuthStore());
     const { relogin, deleteSavedLogin, login, getAllSavedCredentials } = useAuthStore();
-    const { noUpdater, pendingVRCXUpdate } = storeToRefs(useVRCXUpdaterStore());
+    const { noUpdater, pendingNeonUpdate } = storeToRefs(useNeonUpdaterStore());
 
     const appearanceSettingsStore = useAppearanceSettingsStore();
     const { appLanguage } = storeToRefs(appearanceSettingsStore);

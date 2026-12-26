@@ -1,5 +1,5 @@
 import type { File, GetFiles } from 'vrchat';
-import type { Json } from '../types/vrcx';
+import type { Json } from '../types/neon';
 import { queryClient } from '../queries';
 import { request } from '../services/request';
 

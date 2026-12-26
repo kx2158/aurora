@@ -34,7 +34,7 @@ import { useGameLogStore } from '../gameLog';
 import { useUiStore } from '../ui';
 import { useUserStore } from '../user';
 import { useVrStore } from '../vr';
-import { useVrcxStore } from '../vrcx';
+import { useNeonStore } from '../neon';
 import { watchState } from '../../services/watchState';
 
 import configRepository from '../../services/config';
@@ -46,7 +46,7 @@ export const useAppearanceSettingsStore = defineStore(
         const vrStore = useVrStore();
         const feedStore = useFeedStore();
         const gameLogStore = useGameLogStore();
-        const vrcxStore = useVrcxStore();
+        const neonStore = useNeonStore();
         const userStore = useUserStore();
         const router = useRouter();
         const uiStore = useUiStore();
@@ -869,8 +869,8 @@ export const useAppearanceSettingsStore = defineStore(
         };
 
         function showTableLimitsDialog() {
-            tableLimitsDialog.value.maxTableSize = Number(vrcxStore.maxTableSize ?? 500);
-            tableLimitsDialog.value.searchLimit = Number(vrcxStore.searchLimit ?? 50000);
+            tableLimitsDialog.value.maxTableSize = Number(neonStore.maxTableSize ?? 500);
+            tableLimitsDialog.value.searchLimit = Number(neonStore.searchLimit ?? 50000);
             tableLimitsDialog.value.visible = true;
         }
 
@@ -893,13 +893,13 @@ export const useAppearanceSettingsStore = defineStore(
                 return;
             }
 
-            vrcxStore.setMaxTableSize(nextMaxTableSize);
-            await configRepository.setInt('VRCX_maxTableSize_v2', vrcxStore.maxTableSize);
-            database.setMaxTableSize(vrcxStore.maxTableSize);
+            neonStore.setMaxTableSize(nextMaxTableSize);
+            await configRepository.setInt('VRCX_maxTableSize_v2', neonStore.maxTableSize);
+            database.setMaxTableSize(neonStore.maxTableSize);
 
-            vrcxStore.setSearchLimit(nextSearchLimit);
-            await configRepository.setInt('VRCX_searchLimit', vrcxStore.searchLimit);
-            database.setSearchTableSize(vrcxStore.searchLimit);
+            neonStore.setSearchLimit(nextSearchLimit);
+            await configRepository.setInt('VRCX_searchLimit', neonStore.searchLimit);
+            database.setSearchTableSize(neonStore.searchLimit);
 
             feedStore.feedTableLookup();
             gameLogStore.gameLogTableLookup();

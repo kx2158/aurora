@@ -18,7 +18,7 @@
             <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b" :class="{ on: b.on, warn: b.warn }" :style="{ '--c': tint(b.i), clipPath: `path('${b.d}')` }" :aria-label="b.label" @click="press(b)">
                 <span class="wm-in" :style="{ left: b.cx + 'px', top: b.cy + 'px', width: b.text + 'px' }">
                     <b v-if="b.big" class="wm-num" :style="{ fontSize: (m.names ? (lay.hole > 100 ? 36 : 28) : 46) + 'px' }">{{ b.big }}</b>
-                    <AuroraIcon v-else :name="b.icon" :size="m.names ? (lay.hole > 100 ? 38 : 27) : 46" :stroke="1.9" />
+                    <NeonIcon v-else :name="b.icon" :size="m.names ? (lay.hole > 100 ? 38 : 27) : 46" :stroke="1.9" />
                     <span v-if="m.names" class="wm-name" :style="{ fontSize: fitText(shown(b), b.text * (twoLines(shown(b)).length > 1 ? 0.84 : 1), lay.hole > 100 ? 21 : 17, 13.5) + 'px' }"><i v-for="l in twoLines(shown(b))" :key="l">{{ l }}</i></span>
                 </span>
             </button>
@@ -40,7 +40,7 @@
             <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b" :class="{ on: b.on, warn: b.warn }" :style="{ ...box(b), '--c': tint(b.i) }" :aria-label="b.label" @click="press(b)">
                 <span class="wm-tube" :style="{ '--s': tubeSize(b) + 'px' }">
                     <template v-if="b.big"><b v-for="k in 3" :key="k" class="wm-num">{{ b.big }}</b></template>
-                    <template v-else><AuroraIcon v-for="(s, k) in [4.6, 2.5, 0.9]" :key="k" :name="b.icon" :size="tubeSize(b)" :stroke="s" /></template>
+                    <template v-else><NeonIcon v-for="(s, k) in [4.6, 2.5, 0.9]" :key="k" :name="b.icon" :size="tubeSize(b)" :stroke="s" /></template>
                 </span>
                 <span v-if="m.names" class="wm-name" :style="{ fontSize: signFont(b) + 'px' }">
                     <i v-for="l in signLines(b)" :key="l">{{ l }}</i>
@@ -59,7 +59,7 @@
             </div>
             <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b wm-ball" :class="{ on: b.on, warn: b.warn }" :style="{ ...box(b), '--c': tint(b.i), '--d': tint(b.i + 2) }" :aria-label="b.label" @click="press(b)">
                 <b v-if="b.big" class="wm-num" :style="{ fontSize: b.r * (m.names ? 0.62 : 0.85) + 'px' }">{{ b.big }}</b>
-                <AuroraIcon v-else :name="b.icon" :size="b.r * (m.names ? 0.66 : 0.9)" :stroke="1.9" />
+                <NeonIcon v-else :name="b.icon" :size="b.r * (m.names ? 0.66 : 0.9)" :stroke="1.9" />
                 <span v-if="m.names" class="wm-name" :style="{ fontSize: fitText(shown(b), b.r * 1.6, 19, 13.5) + 'px' }"><i v-for="l in twoLines(shown(b))" :key="l">{{ l }}</i></span>
             </button>
         </template>
@@ -72,7 +72,7 @@
             <WristBattery v-if="lay.bats.length" :list="lay.bats" :left="34" :top="426" :width="444" :height="58" :tones="tone" />
             <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b" :class="['is-' + b.size, { on: b.on, warn: b.warn }]" :style="{ ...box(b), '--c': tint(b.i) }" :aria-label="b.label" @click="press(b)">
                 <b v-if="b.big && roomy(b)" class="wm-num" :style="{ fontSize: blockIcon(b) + 'px' }">{{ b.big }}</b>
-                <AuroraIcon v-else-if="roomy(b)" :name="b.icon" :size="blockIcon(b)" :stroke="b.size === 'big' ? 1.4 : 1.9" />
+                <NeonIcon v-else-if="roomy(b)" :name="b.icon" :size="blockIcon(b)" :stroke="b.size === 'big' ? 1.4 : 1.9" />
                 <span v-if="m.names" class="wm-name" :style="{ fontSize: blockText(b) + 'px' }"><i v-for="l in !roomy(b) ? twoLines(b.label) : b.size === 'wide' ? [shown(b)] : twoLines(shown(b))" :key="l">{{ l }}</i></span>
             </button>
         </template>
@@ -88,14 +88,14 @@
             </button>
         </template>
 
-        <button type="button" class="wm-x" :class="'wm-x-' + m.design" aria-label="Close" @click="emit('press', 'wristClose')"><AuroraIcon name="close" :size="28" :stroke="2.2" /></button>
+        <button type="button" class="wm-x" :class="'wm-x-' + m.design" aria-label="Close" @click="emit('press', 'wristClose')"><NeonIcon name="close" :size="28" :stroke="2.2" /></button>
     </div>
 </template>
 
 <script setup>
     import { computed } from 'vue';
 
-    import AuroraIcon from '../../components/AuroraIcon.vue';
+    import NeonIcon from '../../components/NeonIcon.vue';
     import WristBattery from './WristBattery.vue';
     import { fitText, menuLayout, twoLines } from './menuLayouts';
     import { faceTones, lowestOf } from './trackers';

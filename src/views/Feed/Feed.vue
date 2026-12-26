@@ -98,7 +98,7 @@
     import dayjs from 'dayjs';
 
     import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
-    import { useAppearanceSettingsStore, useFeedStore, useVrcxStore } from '../../stores';
+    import { useAppearanceSettingsStore, useFeedStore, useNeonStore } from '../../stores';
     import { ToggleGroup, ToggleGroupItem } from '../../components/ui/toggle-group';
     import { Badge } from '../../components/ui/badge';
     import { Button } from '../../components/ui/button';
@@ -107,13 +107,13 @@
     import { RangeCalendar } from '../../components/ui/range-calendar';
     import { Toggle } from '../../components/ui/toggle';
     import { columns as baseColumns } from './columns.jsx';
-    import { useVrcxVueTable } from '../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../lib/table/useNeonTable';
 
     const { feedTable, feedTableData } = storeToRefs(useFeedStore());
     const { feedTableLookup } = useFeedStore();
     const appearanceSettingsStore = useAppearanceSettingsStore();
     const { weekStartsOn } = storeToRefs(appearanceSettingsStore);
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
 
     const { t, locale } = useI18n();
     const feedFilterTypes = ['GPS', 'Online', 'Offline', 'Status', 'Avatar', 'Bio'];
@@ -162,7 +162,7 @@
         return `row:${row.rowId}:${row?.type ?? ''}`;
     }
 
-    const { table, pagination } = useVrcxVueTable({
+    const { table, pagination } = useNeonTable({
         get data() {
             return feedTableData.value;
         },
@@ -185,7 +185,7 @@
 
     const totalItems = computed(() => {
         const length = table.getFilteredRowModel().rows.length;
-        const max = vrcxStore.maxTableSize;
+        const max = neonStore.maxTableSize;
         return length > max && length < max + 51 ? max : length;
     });
 

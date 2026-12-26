@@ -13,7 +13,7 @@ using System.Windows.Forms;
 using CefSharp;
 using NLog;
 
-namespace VRCX;
+namespace Neon;
 
 public class OverlayServer
 {

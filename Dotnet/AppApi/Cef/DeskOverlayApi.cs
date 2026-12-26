@@ -1,4 +1,4 @@
-namespace VRCX
+namespace Neon
 {
     /// <summary>Desktop overlay (the panel a hotkey shows over VRChat). See Cef/DeskOverlay.cs.</summary>
     public partial class AppApi

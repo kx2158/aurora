@@ -11,7 +11,7 @@
                 <option v-for="n in names" :key="n" :value="n"></option>
             </datalist>
             <button type="button" class="a-btn icon" :aria-label="t('view.automations.add')" @click="add">
-                <AuroraIcon name="plus" :size="15" />
+                <NeonIcon name="plus" :size="15" />
             </button>
         </div>
         <div v-if="people.length" class="pp-chips">
@@ -19,7 +19,7 @@
                 <i class="pp-dot"></i>
                 {{ p.name }}
                 <button type="button" :aria-label="t('view.automations.remove')" @click="removePerson(people, p.id)">
-                    <AuroraIcon name="close" :size="12" />
+                    <NeonIcon name="close" :size="12" />
                 </button>
             </span>
         </div>
@@ -31,8 +31,8 @@
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
 
-    import AuroraIcon from '../../../components/AuroraIcon.vue';
-    import { addPerson, removePerson } from '../../../services/auroraStatusRules';
+    import NeonIcon from '../../../components/NeonIcon.vue';
+    import { addPerson, removePerson } from '../../../services/neonStatusRules';
     import { useFriendStore } from '../../../stores';
 
     /** Pick friends by name. Edits the given array in place. */

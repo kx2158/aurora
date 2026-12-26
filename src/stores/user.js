@@ -39,7 +39,7 @@ export const useUserStore = defineStore('User', () => {
     const { t } = useI18n();
 
     const currentUser = ref(
-        /** @type {import('@/types/vrcx').VrcxCurrentUser} */ {
+        /** @type {import('@/types/neon').NeonCurrentUser} */ {
             acceptedPrivacyVersion: 0,
             acceptedTOSVersion: 0,
             accountDeletionDate: null,

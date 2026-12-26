@@ -7,7 +7,7 @@ using CefSharp;
 using CefSharp.WinForms;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     [SuppressMessage("Interoperability", "CA1416:Validate platform compatibility")]
     public partial class MainForm : WinformBase
@@ -111,10 +111,10 @@ namespace VRCX
         {
             try
             {
-                int.TryParse(VRCXStorage.Instance.Get("VRCX_LocationX"), out LastLocationX);
-                int.TryParse(VRCXStorage.Instance.Get("VRCX_LocationY"), out LastLocationY);
-                int.TryParse(VRCXStorage.Instance.Get("VRCX_SizeWidth"), out LastSizeWidth);
-                int.TryParse(VRCXStorage.Instance.Get("VRCX_SizeHeight"), out LastSizeHeight);
+                int.TryParse(NeonStorage.Instance.Get("VRCX_LocationX"), out LastLocationX);
+                int.TryParse(NeonStorage.Instance.Get("VRCX_LocationY"), out LastLocationY);
+                int.TryParse(NeonStorage.Instance.Get("VRCX_SizeWidth"), out LastSizeWidth);
+                int.TryParse(NeonStorage.Instance.Get("VRCX_SizeHeight"), out LastSizeHeight);
                 var location = new Point(LastLocationX, LastLocationY);
                 var size = new Size(LastSizeWidth, LastSizeHeight);
                 var screen = Screen.FromPoint(location);
@@ -138,9 +138,9 @@ namespace VRCX
             try
             {
                 var state = WindowState;
-                var startAsMinimized = VRCXStorage.Instance.Get("VRCX_StartAsMinimizedState") == "true";
-                var closeToTray = VRCXStorage.Instance.Get("VRCX_CloseToTray") == "true";
-                if (int.TryParse(VRCXStorage.Instance.Get("VRCX_WindowState"), out var value))
+                var startAsMinimized = NeonStorage.Instance.Get("VRCX_StartAsMinimizedState") == "true";
+                var closeToTray = NeonStorage.Instance.Get("VRCX_CloseToTray") == "true";
+                if (int.TryParse(NeonStorage.Instance.Get("VRCX_WindowState"), out var value))
                 {
                     state = (FormWindowState)value;
                 }
@@ -206,7 +206,7 @@ namespace VRCX
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (e.CloseReason == CloseReason.UserClosing &&
-                "true".Equals(VRCXStorage.Instance.Get("VRCX_CloseToTray")))
+                "true".Equals(NeonStorage.Instance.Get("VRCX_CloseToTray")))
             {
                 e.Cancel = true;
                 Hide();
@@ -215,12 +215,12 @@ namespace VRCX
 
         private void SaveWindowState()
         {
-            VRCXStorage.Instance.Set("VRCX_LocationX", LastLocationX.ToString());
-            VRCXStorage.Instance.Set("VRCX_LocationY", LastLocationY.ToString());
-            VRCXStorage.Instance.Set("VRCX_SizeWidth", LastSizeWidth.ToString());
-            VRCXStorage.Instance.Set("VRCX_SizeHeight", LastSizeHeight.ToString());
-            VRCXStorage.Instance.Set("VRCX_WindowState", ((int)LastWindowStateToRestore).ToString());
-            VRCXStorage.Instance.Save();
+            NeonStorage.Instance.Set("VRCX_LocationX", LastLocationX.ToString());
+            NeonStorage.Instance.Set("VRCX_LocationY", LastLocationY.ToString());
+            NeonStorage.Instance.Set("VRCX_SizeWidth", LastSizeWidth.ToString());
+            NeonStorage.Instance.Set("VRCX_SizeHeight", LastSizeHeight.ToString());
+            NeonStorage.Instance.Set("VRCX_WindowState", ((int)LastWindowStateToRestore).ToString());
+            NeonStorage.Instance.Save();
         }
 
         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)

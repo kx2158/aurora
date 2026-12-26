@@ -45,7 +45,7 @@
         useSearchStore,
         useUiStore,
         useUserStore,
-        useVrcxStore
+        useNeonStore
     } from '../../../stores';
     import {
         compareByCreatedAt,
@@ -57,7 +57,7 @@
     import { DataTableLayout } from '../../ui/data-table';
     import { createPreviousInstancesColumns } from './previousInstancesColumns.jsx';
     import { database } from '../../../services/database';
-    import { useVrcxVueTable } from '../../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../../lib/table/useNeonTable';
 
     const props = defineProps({
         variant: {
@@ -75,7 +75,7 @@
     const { currentUser } = storeToRefs(useUserStore());
     const { showLaunchDialog } = useLaunchStore();
     const modalStore = useModalStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
     const { t } = useI18n();
 
     const dialogState = computed(() => {
@@ -207,7 +207,7 @@
         })
     );
 
-    const { table } = useVrcxVueTable({
+    const { table } = useNeonTable({
         persistKey: persistKey.value,
         get data() {
             return displayRows.value;

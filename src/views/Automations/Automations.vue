@@ -10,7 +10,7 @@
 
             <section class="a-card">
                 <h2 class="a-h2 cursor-pointer" @click="alarmsOpen = !alarmsOpen">
-                    <AuroraIcon name="alarm" :size="15" /> {{ t('view.automations.alarms') }}
+                    <NeonIcon name="alarm" :size="15" /> {{ t('view.automations.alarms') }}
                     <span class="a-note">{{ alarmsOpen ? '-' : '+' }}</span>
                     <span v-show="alarmsOpen" class="a-h2-aside flex gap-2" @click.stop>
                         <button v-for="m in [5, 15, 30, 60]" :key="m" type="button" class="a-btn" @click="addTimer(m)">
@@ -48,12 +48,12 @@
                         class="a-btn icon"
                         :aria-label="t('view.automations.remove')"
                         @click="removeAlarm(a.id)">
-                        <AuroraIcon name="close" :size="14" />
+                        <NeonIcon name="close" :size="14" />
                     </button>
                 </div>
                 <div class="mt-4 flex gap-2">
                     <button type="button" class="a-btn" @click="addAlarm">
-                        <AuroraIcon name="plus" :size="15" /> {{ t('view.automations.add_alarm') }}
+                        <NeonIcon name="plus" :size="15" /> {{ t('view.automations.add_alarm') }}
                     </button>
                     <button type="button" class="a-btn" @click="ringAlarm">{{ t('view.automations.test') }}</button>
                 </div>
@@ -89,7 +89,7 @@
                         <span class="rule-live" :class="phaseOf(rule)">{{ liveText(rule) }}</span>
                     </div>
                     <button type="button" class="a-btn icon" :disabled="i === 0" :aria-label="t('view.automations.up')" @click="moveRule(rule.id, -1)">
-                        <AuroraIcon name="arrow" :size="14" style="transform: rotate(-90deg)" />
+                        <NeonIcon name="arrow" :size="14" style="transform: rotate(-90deg)" />
                     </button>
                     <button
                         type="button"
@@ -97,7 +97,7 @@
                         :disabled="i === statusRules.rules.length - 1"
                         :aria-label="t('view.automations.down')"
                         @click="moveRule(rule.id, 1)">
-                        <AuroraIcon name="arrow" :size="14" style="transform: rotate(90deg)" />
+                        <NeonIcon name="arrow" :size="14" style="transform: rotate(90deg)" />
                     </button>
                     <button
                         type="button"
@@ -107,7 +107,7 @@
                         :aria-label="t('view.automations.enabled')"
                         @click="rule.enabled = !rule.enabled"></button>
                     <button type="button" class="a-btn icon" :aria-label="t('view.automations.remove')" @click="removeRule(rule.id)">
-                        <AuroraIcon name="close" :size="14" />
+                        <NeonIcon name="close" :size="14" />
                     </button>
                 </div>
 
@@ -169,11 +169,11 @@
             </section>
 
             <button type="button" class="a-btn self-start" @click="addRule">
-                <AuroraIcon name="plus" :size="15" /> {{ t('view.automations.add_rule') }}
+                <NeonIcon name="plus" :size="15" /> {{ t('view.automations.add_rule') }}
             </button>
 
             <section class="a-card">
-                <h2 class="a-h2"><AuroraIcon name="refresh" :size="15" /> {{ t('view.automations.checks') }}</h2>
+                <h2 class="a-h2"><NeonIcon name="refresh" :size="15" /> {{ t('view.automations.checks') }}</h2>
                 <p class="a-note mb-4">{{ t('view.automations.checks_desc') }}</p>
                 <div class="rule-steps">
                     <div class="rule-step">
@@ -210,7 +210,7 @@
             </section>
 
             <section class="a-card">
-                <h2 class="a-h2"><AuroraIcon name="shield" :size="15" /> {{ t('view.automations.avoid') }}</h2>
+                <h2 class="a-h2"><NeonIcon name="shield" :size="15" /> {{ t('view.automations.avoid') }}</h2>
                 <p class="a-note mb-4">{{ t('view.automations.avoid_desc') }}</p>
                 <div class="rule-steps">
                     <div class="rule-step">
@@ -233,7 +233,7 @@
 
             <section class="a-card">
                 <div class="flex items-center gap-3">
-                    <h2 class="a-h2 flex-1"><AuroraIcon name="people" :size="15" /> {{ t('view.automations.watch') }}</h2>
+                    <h2 class="a-h2 flex-1"><NeonIcon name="people" :size="15" /> {{ t('view.automations.watch') }}</h2>
                     <button
                         type="button"
                         class="a-toggle"
@@ -278,7 +278,7 @@
                     <span v-for="w in instanceWatch.nameWords" :key="w" class="a-pill">
                         {{ w }}
                         <button type="button" class="a-btn icon" :aria-label="t('view.automations.remove')" @click="removeNameWord(w)">
-                            <AuroraIcon name="close" :size="12" />
+                            <NeonIcon name="close" :size="12" />
                         </button>
                     </span>
                 </div>
@@ -312,14 +312,14 @@
                         class="a-btn icon"
                         :aria-label="t('view.automations.remove')"
                         @click="removeWatched(p.id)">
-                        <AuroraIcon name="close" :size="14" />
+                        <NeonIcon name="close" :size="14" />
                     </button>
                 </div>
             </section>
 
             <section class="a-card">
                 <div class="flex items-center gap-3">
-                    <h2 class="a-h2 flex-1"><AuroraIcon name="people" :size="15" /> {{ t('view.automations.invite') }}</h2>
+                    <h2 class="a-h2 flex-1"><NeonIcon name="people" :size="15" /> {{ t('view.automations.invite') }}</h2>
                     <button
                         type="button"
                         class="a-toggle"
@@ -351,11 +351,11 @@
     import { onActivated, onDeactivated, onMounted, ref, watch } from 'vue';
     import { useI18n } from 'vue-i18n';
 
-    import AuroraIcon from '../../components/AuroraIcon.vue';
+    import NeonIcon from '../../components/NeonIcon.vue';
     import LangPick from './components/LangPick.vue';
     import PeoplePicker from './components/PeoplePicker.vue';
     import StatusPick from './components/StatusPick.vue';
-    import { addAlarm, addTimer, alarms, initAlarms, removeAlarm, ringAlarm } from '../../services/auroraAlarms';
+    import { addAlarm, addTimer, alarms, initAlarms, removeAlarm, ringAlarm } from '../../services/neonAlarms';
     import {
         addRule,
         initStatusRules,
@@ -363,10 +363,10 @@
         removeRule,
         ruleState,
         statusRules
-    } from '../../services/auroraStatusRules';
+    } from '../../services/neonStatusRules';
     import { autoInvite, initAutoInvite, normalizePeople, resetCount } from '../../services/autoInvite';
-    import { massAdd, massAddCandidates, startMassAdd, stopMassAdd } from '../../services/auroraMassAdd';
-    import { addNameWord, initInstanceWatch, instanceWatch, openProfile, removeNameWord, removeWatched } from '../../services/auroraWatch';
+    import { massAdd, massAddCandidates, startMassAdd, stopMassAdd } from '../../services/neonMassAdd';
+    import { addNameWord, initInstanceWatch, instanceWatch, openProfile, removeNameWord, removeWatched } from '../../services/neonWatch';
 
     const { t, locale } = useI18n();
     const nameWordDraft = ref('');

@@ -3,14 +3,14 @@ import { defineStore } from 'pinia';
 
 import { database } from '../services/database';
 import { useFriendStore } from './friend';
-import { useVrcxStore } from './vrcx';
+import { useNeonStore } from './neon';
 import { watchState } from '../services/watchState';
 
 import configRepository from '../services/config';
 
 export const useFeedStore = defineStore('Feed', () => {
     const friendStore = useFriendStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
 
     const feedTableData = shallowRef([]);
     const feedTable = ref({
@@ -141,7 +141,7 @@ export const useFeedStore = defineStore('Feed', () => {
                           search,
                           feedTable.value.filter,
                           vipList,
-                          vrcxStore.searchLimit,
+                          neonStore.searchLimit,
                           dateFrom,
                           dateTo
                       )
@@ -181,7 +181,7 @@ export const useFeedStore = defineStore('Feed', () => {
 
     function sweepFeed() {
         const j = feedTableData.value.length;
-        if (j > vrcxStore.maxTableSize + 50) {
+        if (j > neonStore.maxTableSize + 50) {
             feedTableData.value = feedTableData.value.slice(0, -50);
         }
     }

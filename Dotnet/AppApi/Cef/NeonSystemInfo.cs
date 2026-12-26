@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.Json;
 using Windows.Media.Control;
 
-namespace VRCX
+namespace Neon
 {
     public partial class AppApi
     {

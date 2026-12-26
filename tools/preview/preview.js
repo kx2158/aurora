@@ -87,7 +87,7 @@ function native(cls, method, args) {
                 return null;
         }
     }
-    if (cls === 'VRCXStorage') {
+    if (cls === 'NeonStorage') {
         if (method === 'GetAll') return '{}';
         return '';
     }
@@ -266,7 +266,7 @@ await new Promise((r) => setTimeout(r, 3000));
 populateFriends();
 // two example status rules so the Automations page has something to show
 try {
-    const sr = await import('./services/auroraStatusRules.js');
+    const sr = await import('./services/neonStatusRules.js');
     await sr.initStatusRules();
     sr.statusRules.value.rules = [
         sr.newRule({ people: friendsList.slice(0, 2).map((p) => ({ id: p.id, name: p.name })), onlineDesc: 'come hang' }),
@@ -281,7 +281,7 @@ try {
 }
 // MediaLink on with a progress bar, for the chatbox page
 try {
-    const ig = await import('./services/auroraIntegrations.js');
+    const ig = await import('./services/neonIntegrations.js');
     await ig.initIntegrations();
     Object.assign(ig.state.medialink, { enabled: true, progress: 'barnumbers', separator: ' by ', titleFirst: true });
 } catch (e) {
@@ -289,14 +289,14 @@ try {
 }
 // a voice effect picked, so the Mic page shows its controls
 try {
-    const m = await import('./services/auroraMusicMic.js');
+    const m = await import('./services/neonMusicMic.js');
     Object.assign(m.mm.value, { voiceFx: 'ghost', voiceAmount: 0.6, voicePitch: -2 });
 } catch (e) {
     console.warn('[preview] mic', e);
 }
 // a short watch list so the instance watch card has something to show
 try {
-    const w = await import('./services/auroraWatch.js');
+    const w = await import('./services/neonWatch.js');
     await w.initInstanceWatch();
     w.instanceWatch.value.people = [
         { id: 'usr_watch_1', name: 'NightOwl_42', note: 'spammed the mirror last week' },

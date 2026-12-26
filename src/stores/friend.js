@@ -247,7 +247,7 @@ export const useFriendStore = defineStore('Friend', () => {
 
     const friendLogTable = ref({
         data: [],
-        filters: /** @type {import('@/types/vrcx').TableFilter[]} */ ([
+        filters: /** @type {import('@/types/neon').TableFilter[]} */ ([
             {
                 prop: 'type',
                 value: []
@@ -917,11 +917,11 @@ export const useFriendStore = defineStore('Friend', () => {
      * @returns {Promise<void>}
      */
     async function migrateFriendLog(userId) {
-        VRCXStorage.Remove(`${userId}_friendLogUpdatedAt`);
-        VRCXStorage.Remove(`${userId}_friendLog`);
-        friendLogTable.value.data = await VRCXStorage.GetArray(`${userId}_friendLogTable`);
+        NeonStorage.Remove(`${userId}_friendLogUpdatedAt`);
+        NeonStorage.Remove(`${userId}_friendLog`);
+        friendLogTable.value.data = await NeonStorage.GetArray(`${userId}_friendLogTable`);
         database.addFriendLogHistoryArray(friendLogTable.value.data);
-        VRCXStorage.Remove(`${userId}_friendLogTable`);
+        NeonStorage.Remove(`${userId}_friendLogTable`);
         await configRepository.setBool(`friendLogInit_${userId}`, true);
     }
 

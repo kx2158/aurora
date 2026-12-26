@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 
-namespace VRCX;
+namespace Neon;
 
 public partial class AppApi
 {

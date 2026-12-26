@@ -4,7 +4,7 @@
         <span v-for="code in langs" :key="code" class="lp-chip on">
             {{ nameOf(code) }}
             <button type="button" :aria-label="t('view.automations.remove')" @click="remove(code)">
-                <AuroraIcon name="close" :size="11" />
+                <NeonIcon name="close" :size="11" />
             </button>
         </span>
         <select class="a-select lp-add" :value="''" :aria-label="t('view.automations.langs_add')" @change="add">
@@ -19,8 +19,8 @@
     import { computed } from 'vue';
     import { useI18n } from 'vue-i18n';
 
-    import AuroraIcon from '../../../components/AuroraIcon.vue';
-    import { languageMatches } from '../../../services/auroraStatusRules';
+    import NeonIcon from '../../../components/NeonIcon.vue';
+    import { languageMatches } from '../../../services/neonStatusRules';
     import { languageMappings } from '../../../shared/constants/language';
     import { useUserStore } from '../../../stores';
 

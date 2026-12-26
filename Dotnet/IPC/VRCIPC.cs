@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NLog;
 
-namespace VRCX;
+namespace Neon;
 
 public class VRCIPC
 {

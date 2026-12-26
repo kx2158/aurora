@@ -26,7 +26,7 @@
     import { computed, onBeforeUnmount, ref, watch } from 'vue';
     import { storeToRefs } from 'pinia';
 
-    import { useUserStore, useAppearanceSettingsStore, useVrcxStore } from '../stores';
+    import { useUserStore, useAppearanceSettingsStore, useNeonStore } from '../stores';
 
     defineOptions({ inheritAttrs: false });
 
@@ -37,7 +37,7 @@
 
     const { cachedIconFrames, currentUserClientConfig } = storeToRefs(useUserStore());
     const { displayVRCProfileCosmetics } = storeToRefs(useAppearanceSettingsStore());
-    const { isBrowserFocused } = storeToRefs(useVrcxStore());
+    const { isBrowserFocused } = storeToRefs(useNeonStore());
 
     const isAnimated = computed(() => isBrowserFocused.value && !currentUserClientConfig.value.accessReduceDecorAnim);
 

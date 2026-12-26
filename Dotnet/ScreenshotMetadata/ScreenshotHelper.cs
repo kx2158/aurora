@@ -9,7 +9,7 @@ using System.Xml;
 using Newtonsoft.Json;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     internal static class ScreenshotHelper
     {
@@ -152,14 +152,14 @@ namespace VRCX
 
                     if (metadataString.StartsWith("{") && metadataString.EndsWith("}")) // # Professional Json Validatior© 2.0
                     {
-                        var vrcxMetadataResult = JsonConvert.DeserializeObject<ScreenshotMetadata>(metadataString);
-                        if (vrcxMetadataResult != null)
+                        var neonMetadataResult = JsonConvert.DeserializeObject<ScreenshotMetadata>(metadataString);
+                        if (neonMetadataResult != null)
                         {
-                            vrcxMetadataResult.SourceFile = path;
+                            neonMetadataResult.SourceFile = path;
                             // VRChat's own metadata comes first and has two things ours does not
-                            vrcxMetadataResult.Timestamp ??= result.Timestamp;
-                            vrcxMetadataResult.Note ??= result.Note;
-                            result = vrcxMetadataResult;
+                            neonMetadataResult.Timestamp ??= result.Timestamp;
+                            neonMetadataResult.Note ??= result.Note;
+                            result = neonMetadataResult;
 
                             if (includeJSON)
                                 result.JSON = metadataString;
@@ -231,7 +231,7 @@ namespace VRCX
             PNGHelper.DeleteTextChunk("Description", pngFile);
         }
 
-        public static bool WriteVRCXMetadata(string text, string path)
+        public static bool WriteNeonMetadata(string text, string path)
         {
             var pngFile = new PNGFile(path, true);
             var chunk = PNGHelper.GenerateTextChunk("Description", text);

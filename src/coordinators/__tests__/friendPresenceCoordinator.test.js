@@ -14,7 +14,7 @@ vi.mock('../../shared/utils', () => ({
 }));
 vi.mock('../../services/appConfig', () => ({ AppDebug: {} }));
 vi.mock('../../services/database', () => ({ database: { addOnlineOfflineToDatabase: async (f) => f } }));
-vi.mock('../../services/auroraStatusRules', () => ({ statusRuleFriendChange: vi.fn() }));
+vi.mock('../../services/neonStatusRules', () => ({ statusRuleFriendChange: vi.fn() }));
 vi.mock('../../services/autoInvite', () => ({ autoInviteFriendOnline: vi.fn() }));
 vi.mock('../../services/watchState', () => ({ watchState: { isFriendsLoaded: true } }));
 vi.mock('../searchIndexCoordinator', () => ({ syncFriendSearchIndex: vi.fn() }));

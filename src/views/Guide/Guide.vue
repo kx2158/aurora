@@ -9,7 +9,7 @@
 
             <section v-for="s in sections" :id="`guide-${s.id}`" :key="s.id" class="a-card mb-4">
                 <h2 class="a-h2 flex items-center gap-2">
-                    <AuroraIcon :name="s.icon" :size="15" />
+                    <NeonIcon :name="s.icon" :size="15" />
                     <span class="flex-1">{{ s.title }}</span>
                     <span v-if="s.vr" class="a-pill">{{ t('view.guide.in_vr') }}</span>
                 </h2>
@@ -26,7 +26,7 @@
     import { computed, ref } from 'vue';
     import { useI18n } from 'vue-i18n';
 
-    import AuroraIcon from '../../components/AuroraIcon.vue';
+    import NeonIcon from '../../components/NeonIcon.vue';
     import { searchGuide } from '../../services/neonGuide';
 
     const { t } = useI18n();

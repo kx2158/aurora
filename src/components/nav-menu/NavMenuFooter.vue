@@ -6,7 +6,7 @@
                     <DropdownMenuTrigger as-child>
                         <SidebarMenuButton :tooltip="t('nav_tooltip.manage')" :is-active="isSettingsRoute">
                             <span class="relative inline-flex size-6 items-center justify-center">
-                                <AuroraIcon name="settings" :size="18" />
+                                <NeonIcon name="settings" :size="18" />
                                 <span
                                     v-if="hasPendingUpdate || hasPendingInstall"
                                     class="absolute top-0.5 -right-1 h-1.5 w-1.5 rounded-full bg-red-500"></span>
@@ -18,7 +18,7 @@
                         <div class="flex items-center gap-2 px-2 py-1.5">
                             <img
                                 class="h-6 w-6 cursor-pointer"
-                                :src="vrcxLogo"
+                                :src="neonLogo"
                                 alt="Neon"
                                 @click="emit('open-github')" />
                             <div class="flex min-w-0 flex-col">
@@ -149,7 +149,7 @@
                 <SidebarMenuButton
                     :tooltip="isCollapsed ? t('nav_tooltip.expand_menu') : t('nav_tooltip.collapse_menu')"
                     @click="emit('toggle-nav-collapse')">
-                    <span class="inline-flex size-6 items-center justify-center"><AuroraIcon name="sidebar" :size="18" /></span>
+                    <span class="inline-flex size-6 items-center justify-center"><NeonIcon name="sidebar" :size="18" /></span>
                     <span v-show="!isCollapsed">{{ t('nav_tooltip.collapse_menu') }}</span>
                 </SidebarMenuButton>
             </SidebarMenuItem>
@@ -158,7 +158,7 @@
 </template>
 
 <script setup>
-    import AuroraIcon from '@/components/AuroraIcon.vue';
+    import NeonIcon from '@/components/NeonIcon.vue';
     import { useI18n } from 'vue-i18n';
     import { useRouter } from 'vue-router';
     import { computed, onMounted, ref, watch } from 'vue';
@@ -205,7 +205,7 @@
             type: String,
             default: '-'
         },
-        vrcxLogo: {
+        neonLogo: {
             type: String,
             required: true
         },

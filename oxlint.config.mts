@@ -102,7 +102,7 @@ export default defineConfig({
             globals: {
                 CefSharp: 'readonly',
                 VRCX: 'readonly',
-                VRCXStorage: 'readonly',
+                NeonStorage: 'readonly',
                 SQLite: 'readonly',
                 LogWatcher: 'readonly',
                 Discord: 'readonly',

@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace VRCX
+namespace Neon
 {
     public static class Wine
     {

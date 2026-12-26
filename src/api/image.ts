@@ -7,7 +7,7 @@ import type {
     UpdateWorldRequest,
     World
 } from 'vrchat';
-import type { Json } from '../types/vrcx';
+import type { Json } from '../types/neon';
 import { useAvatarStore, useWorldStore } from '../stores';
 import { applyWorld } from '../coordinators/worldCoordinator';
 import { request } from '../services/request';

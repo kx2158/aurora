@@ -4,10 +4,10 @@ using System.Net.WebSockets;
 using System.Text.Json;
 using System.Threading.Tasks;
 using NLog;
-using VRCX.Overlay;
+using Neon.Overlay;
 using Websocket.Client;
 
-namespace VRCX;
+namespace Neon;
 
 [SuppressMessage("Interoperability", "CA1416:Validate platform compatibility")]
 public static class OverlayClient
@@ -21,7 +21,7 @@ public static class OverlayClient
         _websocketClient != null && _websocketClient.IsRunning;
     public static bool ConnectedAndActive =>
         Connected &&
-        OverlayProgram.VRCXVRInstance.IsActive();
+        OverlayProgram.NeonVRInstance.IsActive();
 
     public static async Task Init()
     {
@@ -82,7 +82,7 @@ public static class OverlayClient
                 break;
 
             case OverlayMessageType.JsFunctionCall:
-                OverlayProgram.VRCXVRInstance.ExecuteVrOverlayFunction(message.FunctionName, message.Data);
+                OverlayProgram.NeonVRInstance.ExecuteVrOverlayFunction(message.FunctionName, message.Data);
                 break;
 
             case OverlayMessageType.UpdateVars:
@@ -92,7 +92,7 @@ public static class OverlayClient
                     logger.Error("UpdateVars is null");
                     return;
                 }
-                OverlayProgram.VRCXVRInstance.SetActive(overlayVars.Active, overlayVars.HmdOverlay, overlayVars.WristOverlay,
+                OverlayProgram.NeonVRInstance.SetActive(overlayVars.Active, overlayVars.HmdOverlay, overlayVars.WristOverlay,
                     overlayVars.MenuButton, overlayVars.OverlayHand);
                 break;
 

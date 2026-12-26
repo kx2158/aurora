@@ -20,7 +20,7 @@ export const useModerationStore = defineStore('Moderation', () => {
         data: [],
         search: '',
         loading: false,
-        filters: /** @type {import('@/types/vrcx').TableFilter[]} */ ([
+        filters: /** @type {import('@/types/neon').TableFilter[]} */ ([
             {
                 prop: 'type',
                 value: []

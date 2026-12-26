@@ -14,12 +14,12 @@ using System.Windows.Forms;
 using CefSharp.Internals;
 #endif
 
-namespace VRCX
+namespace Neon
 {
     internal class StartupArgs
     {
         private const string SubProcessTypeArgument = "--type";
-        public static VrcxLaunchArguments LaunchArguments = new();
+        public static NeonLaunchArguments LaunchArguments = new();
         public static string[] Args;
 
         public static void ArgsCheck(string[] args)
@@ -66,39 +66,39 @@ namespace VRCX
 #endif
         }
 
-        private static VrcxLaunchArguments ParseArgs(string[] args)
+        private static NeonLaunchArguments ParseArgs(string[] args)
         {
-            var arguments = new VrcxLaunchArguments();
+            var arguments = new NeonLaunchArguments();
             foreach (var arg in args)
             {
-                if (arg == VrcxLaunchArguments.IsStartupPrefix)
+                if (arg == NeonLaunchArguments.IsStartupPrefix)
                     arguments.IsStartup = true;
 
-                if (arg == VrcxLaunchArguments.IsUpgradePrefix)
+                if (arg == NeonLaunchArguments.IsUpgradePrefix)
                     arguments.IsUpgrade = true;
 
-                if (arg.StartsWith(VrcxLaunchArguments.IsDebugPrefix))
+                if (arg.StartsWith(NeonLaunchArguments.IsDebugPrefix))
                     arguments.IsDebug = true;
 
-                if (arg == VrcxLaunchArguments.Overlay)
+                if (arg == NeonLaunchArguments.Overlay)
                     arguments.IsOverlay = true;
 
-                if (arg.StartsWith(VrcxLaunchArguments.LaunchCommandPrefix) && arg.Length > VrcxLaunchArguments.LaunchCommandPrefix.Length)
-                    arguments.LaunchCommand = arg.Substring(VrcxLaunchArguments.LaunchCommandPrefix.Length);
+                if (arg.StartsWith(NeonLaunchArguments.LaunchCommandPrefix) && arg.Length > NeonLaunchArguments.LaunchCommandPrefix.Length)
+                    arguments.LaunchCommand = arg.Substring(NeonLaunchArguments.LaunchCommandPrefix.Length);
 
-                if (arg.StartsWith(VrcxLaunchArguments.LinuxLaunchCommandPrefix) && arg.Length > VrcxLaunchArguments.LinuxLaunchCommandPrefix.Length)
-                    arguments.LaunchCommand = arg.Substring(VrcxLaunchArguments.LinuxLaunchCommandPrefix.Length);
+                if (arg.StartsWith(NeonLaunchArguments.LinuxLaunchCommandPrefix) && arg.Length > NeonLaunchArguments.LinuxLaunchCommandPrefix.Length)
+                    arguments.LaunchCommand = arg.Substring(NeonLaunchArguments.LinuxLaunchCommandPrefix.Length);
 
-                if (arg.StartsWith(VrcxLaunchArguments.ConfigDirectoryPrefix) && arg.Length > VrcxLaunchArguments.ConfigDirectoryPrefix.Length)
-                    arguments.ConfigDirectory = arg.Substring(VrcxLaunchArguments.ConfigDirectoryPrefix.Length + 1);
+                if (arg.StartsWith(NeonLaunchArguments.ConfigDirectoryPrefix) && arg.Length > NeonLaunchArguments.ConfigDirectoryPrefix.Length)
+                    arguments.ConfigDirectory = arg.Substring(NeonLaunchArguments.ConfigDirectoryPrefix.Length + 1);
 
-                if (arg.StartsWith(VrcxLaunchArguments.ProxyUrlPrefix) && arg.Length > VrcxLaunchArguments.ProxyUrlPrefix.Length)
-                    arguments.ProxyUrl = arg.Substring(VrcxLaunchArguments.ProxyUrlPrefix.Length + 1).Replace("'", string.Empty).Replace("\"", string.Empty);
+                if (arg.StartsWith(NeonLaunchArguments.ProxyUrlPrefix) && arg.Length > NeonLaunchArguments.ProxyUrlPrefix.Length)
+                    arguments.ProxyUrl = arg.Substring(NeonLaunchArguments.ProxyUrlPrefix.Length + 1).Replace("'", string.Empty).Replace("\"", string.Empty);
             }
             return arguments;
         }
 
-        internal class VrcxLaunchArguments
+        internal class NeonLaunchArguments
         {
             public const string IsStartupPrefix = "--startup";
             public bool IsStartup { get; set; } = false;
@@ -123,7 +123,7 @@ namespace VRCX
             public string ProxyUrl { get; set; } = null;
         }
 
-        private static bool IsDuplicateProcessRunning(VrcxLaunchArguments launchArguments)
+        private static bool IsDuplicateProcessRunning(NeonLaunchArguments launchArguments)
         {
             var processes = Process.GetProcessesByName("Neon");
             var isDuplicateProcessRunning = false;
@@ -151,7 +151,7 @@ namespace VRCX
 
                 if (launchArguments.IsOverlay)
                 {
-                    if (commandLine.Contains(VrcxLaunchArguments.Overlay))
+                    if (commandLine.Contains(NeonLaunchArguments.Overlay))
                     {
                         Console.WriteLine(@"Another overlay instance is already running. Exiting this instance.");
                         Environment.Exit(0);
@@ -159,7 +159,7 @@ namespace VRCX
                     continue; // we are an overlay, ignore non-overlay instances
                 }
 
-                if (commandLine.Contains(VrcxLaunchArguments.Overlay))
+                if (commandLine.Contains(NeonLaunchArguments.Overlay))
                     continue; // we aren't an overlay, ignore overlay instances
 
                 var processArguments = ParseArgs(SplitCommandLine(commandLine));

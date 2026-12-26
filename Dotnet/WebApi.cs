@@ -21,7 +21,7 @@ using CefSharp;
 using System.Windows.Forms;
 #endif
 
-namespace VRCX
+namespace Neon
 {
     public class WebApi
     {
@@ -103,7 +103,7 @@ namespace VRCX
 
             if (string.IsNullOrEmpty(ProxyUrl))
             {
-                var proxyUrl = VRCXStorage.Instance.Get("VRCX_ProxyServer");
+                var proxyUrl = NeonStorage.Instance.Get("VRCX_ProxyServer");
                 if (!string.IsNullOrEmpty(proxyUrl))
                     ProxyUrl = proxyUrl;
             }
@@ -120,8 +120,8 @@ namespace VRCX
             }
             catch (UriFormatException)
             {
-                VRCXStorage.Instance.Set("VRCX_ProxyServer", string.Empty);
-                VRCXStorage.Instance.Save();
+                NeonStorage.Instance.Set("VRCX_ProxyServer", string.Empty);
+                NeonStorage.Instance.Save();
                 const string message =
                     "The proxy server URI you used is invalid.\nNeon will close, please correct the proxy URI.";
 #if !LINUX

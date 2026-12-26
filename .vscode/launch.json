@@ -13,7 +13,7 @@
             "name": "C#: Cef/Electron Debug",
             "type": "dotnet",
             "request": "launch",
-            "projectPath": "${workspaceFolder}/Dotnet/VRCX-Cef.csproj",
+            "projectPath": "${workspaceFolder}/Dotnet/Neon.csproj",
             "linux": {
                 "projectPath": "${workspaceFolder}/Dotnet/VRCX-Electron.csproj"
             },

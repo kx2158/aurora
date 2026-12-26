@@ -17,7 +17,7 @@ declare global {
         AppApi: AppApi;
         AppApiVr: AppApiVr;
         WebApi: WebApi;
-        VRCXStorage: VRCXStorage;
+        NeonStorage: NeonStorage;
         SQLite: SQLite;
         LogWatcher: LogWatcher;
         Discord: Discord;
@@ -96,7 +96,7 @@ declare global {
         DeleteBoundObject?: (name: string) => void;
     };
 
-    const VRCXStorage: {
+    const NeonStorage: {
         Get(key: string): Promise<string>;
         Set(key: string, value: string): Promise<void>;
         Remove(key: string): Promise<void>;

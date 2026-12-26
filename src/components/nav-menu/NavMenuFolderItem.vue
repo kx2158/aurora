@@ -14,7 +14,7 @@
                                 <i
                                     :class="navIconClass(item.icon)"
                                     class="inline-flex size-6 items-center justify-center text-lg relative"
-                                    ><AuroraIcon v-if="isAuroraIcon(item.icon)" :name="auroraIconName(item.icon)" :size="18" /><span
+                                    ><NeonIcon v-if="isNeonIcon(item.icon)" :name="neonIconName(item.icon)" :size="18" /><span
                                         v-if="isNavItemNotified(item)"
                                         class="notify-dot bg-red-500 -right-1!"
                                         aria-hidden="true"></span
@@ -33,7 +33,7 @@
                                     v-if="entry.icon"
                                     :class="navIconClass(entry.icon)"
                                     class="inline-flex size-4 items-center justify-center text-base relative"
-                                    ><AuroraIcon v-if="isAuroraIcon(entry.icon)" :name="auroraIconName(entry.icon)" :size="18" /><span
+                                    ><NeonIcon v-if="isNeonIcon(entry.icon)" :name="neonIconName(entry.icon)" :size="18" /><span
                                         v-if="isEntryNotified(entry)"
                                         class="notify-dot bg-red-500 -right-1! top-0.5!"
                                         aria-hidden="true"></span
@@ -56,7 +56,7 @@
                                     <i
                                         :class="navIconClass(item.icon)"
                                         class="inline-flex size-6 items-center justify-center text-lg relative"
-                                        ><AuroraIcon v-if="isAuroraIcon(item.icon)" :name="auroraIconName(item.icon)" :size="18" /><span
+                                        ><NeonIcon v-if="isNeonIcon(item.icon)" :name="neonIconName(item.icon)" :size="18" /><span
                                             v-if="isNavItemNotified(item)"
                                             class="notify-dot bg-red-500"
                                             aria-hidden="true"></span
@@ -83,7 +83,7 @@
                                                         v-if="entry.icon"
                                                         :class="navIconClass(entry.icon)"
                                                         class="inline-flex size-5 items-center justify-center text-base relative"
-                                                        ><AuroraIcon v-if="isAuroraIcon(entry.icon)" :name="auroraIconName(entry.icon)" :size="18" /><span
+                                                        ><NeonIcon v-if="isNeonIcon(entry.icon)" :name="neonIconName(entry.icon)" :size="18" /><span
                                                             v-if="isEntryNotified(entry)"
                                                             class="notify-dot bg-red-500 -right-0.5!"
                                                             aria-hidden="true"></span
@@ -142,8 +142,8 @@
 </template>
 
 <script setup>
-    import AuroraIcon from '@/components/AuroraIcon.vue';
-    import { auroraIconName, isAuroraIcon, navIconClass } from '@/shared/utils/navIcon';
+    import NeonIcon from '@/components/NeonIcon.vue';
+    import { neonIconName, isNeonIcon, navIconClass } from '@/shared/utils/navIcon';
     import { ChevronRight } from 'lucide-vue-next';
     import { useI18n } from 'vue-i18n';
 

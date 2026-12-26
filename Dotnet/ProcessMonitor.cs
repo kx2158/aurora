@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Timers;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     // I don't think this applies to our use case, but I'm leaving it here for reference.
     // https://stackoverflow.com/questions/2519673/process-hasexited-returns-true-even-though-process-is-running

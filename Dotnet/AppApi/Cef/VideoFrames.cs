@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using Windows.Media.Editing;
 using Windows.Storage;
 
-namespace VRCX
+namespace Neon
 {
     /// <summary>
     /// Video frames for the animated sticker maker, using Windows' own decoders (Media Foundation). Neon's browser

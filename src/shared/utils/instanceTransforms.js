@@ -22,11 +22,11 @@ export function computeDisabledContentSettings(contentSettings, settingsList) {
 /**
  * Create a default instance ref object.
  *
- * @param {Partial<import('@/types/vrcx').VrcxInstance>} json - API response to merge
- * @returns {import('@/types/vrcx').VrcxInstance}
+ * @param {Partial<import('@/types/neon').NeonInstance>} json - API response to merge
+ * @returns {import('@/types/neon').NeonInstance}
  */
 export function createDefaultInstanceRef(json) {
-    return /** @type {import('@/types/vrcx').VrcxInstance} */ ({
+    return /** @type {import('@/types/neon').NeonInstance} */ ({
         id: '',
         location: '',
         instanceId: '',

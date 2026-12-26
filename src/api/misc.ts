@@ -11,7 +11,7 @@ import type {
     UpdateUserNoteRequest,
     UpdateUserNoteResponse
 } from 'vrchat';
-import type { Json } from '../types/vrcx';
+import type { Json } from '../types/neon';
 import { queryClient, queryKeys } from '../queries';
 import { request } from '../services/request';
 import { useUserStore } from '../stores';

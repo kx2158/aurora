@@ -43,11 +43,11 @@ function throwSessionEnded(endpoint) {
 
 /**
  * @param {string} endpoint
- * @param {import('@/types/vrcx').RequestOptions} [options]
- * @returns {import('@/types/vrcx').WebApiOptions} Init object ready for webApiService.execute
+ * @param {import('@/types/neon').RequestOptions} [options]
+ * @returns {import('@/types/neon').WebApiOptions} Init object ready for webApiService.execute
  */
 export function buildRequestInit(endpoint, options) {
-    /** @type {import('@/types/vrcx').WebApiOptions} */
+    /** @type {import('@/types/neon').WebApiOptions} */
     const init = {
         url: `${AppDebug.endpointDomain}/${endpoint}`,
         method: 'GET',
@@ -100,7 +100,7 @@ export function parseResponse(response) {
 /**
  * @template [T=any]
  * @param {string} endpoint
- * @param {import('@/types/vrcx').RequestOptions} [options]
+ * @param {import('@/types/neon').RequestOptions} [options]
  * @returns {Promise<T>}
  */
 export function request(endpoint, options) {

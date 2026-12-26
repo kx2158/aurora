@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 
-namespace VRCX
+namespace Neon
 {
     public class SQLite
     {
@@ -30,7 +30,7 @@ namespace VRCX
             Instance = this;
 #endif
             var dataSource = Program.ConfigLocation;
-            var jsonDataSource = VRCXStorage.Instance.Get("VRCX_DatabaseLocation");
+            var jsonDataSource = NeonStorage.Instance.Get("VRCX_DatabaseLocation");
             if (!string.IsNullOrEmpty(jsonDataSource))
                 dataSource = jsonDataSource;
 

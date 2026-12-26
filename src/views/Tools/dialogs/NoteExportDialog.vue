@@ -64,7 +64,7 @@
     import { useFriendStore, useGalleryStore, useUserStore } from '../../../stores';
     import { createColumns } from './noteExportColumns.jsx';
     import { miscRequest } from '../../../api';
-    import { useVrcxVueTable } from '../../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../../lib/table/useNeonTable';
 
     import * as workerTimers from 'worker-timers';
     import { showUserDialog } from '../../../coordinators/userCoordinator';
@@ -101,7 +101,7 @@
         })
     );
 
-    const { table } = useVrcxVueTable({
+    const { table } = useNeonTable({
         persistKey: 'noteExportDialog',
         get data() {
             return rows.value;

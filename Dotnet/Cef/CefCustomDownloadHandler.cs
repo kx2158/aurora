@@ -1,6 +1,6 @@
 using CefSharp;
 
-namespace VRCX
+namespace Neon
 {
     public class CustomDownloadHandler : IDownloadHandler
     {

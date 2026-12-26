@@ -44,7 +44,7 @@
     import { DataTableLayout } from '@/components/ui/data-table';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
-    import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
+    import { useNeonTable } from '@/lib/table/useNeonTable';
 
     import { useGalleryStore, useInviteStore, useUserStore } from '../../../stores';
     import { createColumns } from './sendInviteResponseColumns.jsx';
@@ -90,7 +90,7 @@
         })
     );
 
-    const { table: inviteResponseTable } = useVrcxVueTable({
+    const { table: inviteResponseTable } = useNeonTable({
         persistKey: 'invite-response-message',
         get data() {
             return inviteResponseRows.value;

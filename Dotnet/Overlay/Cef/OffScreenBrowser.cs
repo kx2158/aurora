@@ -10,7 +10,7 @@ using Silk.NET.Core.Native;
 using Silk.NET.Direct3D11;
 using Range = CefSharp.Structs.Range;
 
-namespace VRCX;
+namespace Neon;
 
 public class OffScreenBrowser : ChromiumWebBrowser, IRenderHandler
 {

@@ -9,7 +9,7 @@
                 </template>
                 <template v-else>
                     <label class="nh-search">
-                        <AuroraIcon name="search" :size="17" />
+                        <NeonIcon name="search" :size="17" />
                         <input v-model="searchText" :placeholder="t('view.home.search_placeholder')" :aria-label="t('view.home.search_placeholder')" @keydown.enter.prevent="runSearch" @keydown.esc="searchText = ''" />
                     </label>
                     <button type="button" class="a-btn nh-big" @click="editing = true">{{ t('view.neon.home_edit') }}</button>
@@ -81,7 +81,7 @@
                         <b class="nh-mid">{{ sysInfo.song || t('view.neon.song_empty') }}</b>
                         <span v-if="sysInfo.artist">{{ sysInfo.artist }}</span>
                         <div v-if="sysInfo.song" class="nh-media">
-                            <button v-for="m in media" :key="m.cmd" type="button" class="a-btn" :aria-label="m.name" @click="neonCommand(m.cmd)"><AuroraIcon :name="m.icon" :size="18" /></button>
+                            <button v-for="m in media" :key="m.cmd" type="button" class="a-btn" :aria-label="m.name" @click="neonCommand(m.cmd)"><NeonIcon :name="m.icon" :size="18" /></button>
                         </div>
                     </div>
 
@@ -153,17 +153,17 @@
 
     import { showUserDialog } from '../../coordinators/userCoordinator';
     import { showWorldDialog } from '../../coordinators/worldCoordinator';
-    import { addTimer, nextAlarmTime } from '../../services/auroraAlarms';
-    import { chatboxEnabled, setChatboxEnabled, sysInfo } from '../../services/auroraChatbox';
-    import { mm, toggleMusicMic } from '../../services/auroraMusicMic';
-    import { clearPending, initPendingNotes, pendingNotes } from '../../services/auroraNotes';
-    import { dragSettings, updateDragSettings } from '../../services/auroraSpaceDrag';
-    import { fmtDuration, loadStats } from '../../services/auroraStats';
-    import { neonCommand, vrDevices } from '../../services/auroraVrBridge';
+    import { addTimer, nextAlarmTime } from '../../services/neonAlarms';
+    import { chatboxEnabled, setChatboxEnabled, sysInfo } from '../../services/neonChatbox';
+    import { mm, toggleMusicMic } from '../../services/neonMusicMic';
+    import { clearPending, initPendingNotes, pendingNotes } from '../../services/neonNotes';
+    import { dragSettings, updateDragSettings } from '../../services/neonSpaceDrag';
+    import { fmtDuration, loadStats } from '../../services/neonStats';
+    import { neonCommand, vrDevices } from '../../services/neonVrBridge';
     import { addWidget, homeLayout, loadHome, moveWidget, removeWidget, resetHome, resizeWidget } from '../../services/neonHome';
     import { moveItem, WIDGETS } from '../../services/neonSetup';
     import { allDevices, buildDevices, lowestOf, withBattery } from '../../vr/wrist/trackers';
-    import AuroraIcon from '../../components/AuroraIcon.vue';
+    import NeonIcon from '../../components/NeonIcon.vue';
     import { useFriendStore, useLocationStore } from '../../stores';
     import { useQuickSearchStore } from '../../stores/quickSearch';
 

@@ -105,12 +105,12 @@
         useGalleryStore,
         useInviteStore,
         useNotificationStore,
-        useVrcxStore
+        useNeonStore
     } from '../../stores';
     import { DataTableLayout } from '../../components/ui/data-table';
     import { convertFileUrlToImageUrl } from '../../shared/utils';
     import { createColumns } from './columns.jsx';
-    import { useVrcxVueTable } from '../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../lib/table/useNeonTable';
 
     import SendInviteRequestResponseDialog from './dialogs/SendInviteRequestResponseDialog.vue';
     import SendInviteResponseDialog from './dialogs/SendInviteResponseDialog.vue';
@@ -133,7 +133,7 @@
     } = useNotificationStore();
     const { showFullscreenImageDialog } = useGalleryStore();
     const appearanceSettingsStore = useAppearanceSettingsStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
 
     const { t } = useI18n();
 
@@ -229,7 +229,7 @@
 
     const pageSizes = computed(() => appearanceSettingsStore.tablePageSizes);
 
-    const { table, pagination } = useVrcxVueTable({
+    const { table, pagination } = useNeonTable({
         persistKey: 'notifications',
         get data() {
             return notificationDisplayData.value;
@@ -248,7 +248,7 @@
 
     const totalItems = computed(() => {
         const length = table.getFilteredRowModel().rows.length;
-        const max = vrcxStore.maxTableSize;
+        const max = neonStore.maxTableSize;
         return length > max && length < max + 51 ? max : length;
     });
 

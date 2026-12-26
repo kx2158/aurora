@@ -1,11 +1,11 @@
 /**
  * Create a default group ref object.
  *
- * @param {Partial<import('@/types/vrcx').VrcxGroup>} json - API response to merge
- * @returns {import('@/types/vrcx').VrcxGroup}
+ * @param {Partial<import('@/types/neon').NeonGroup>} json - API response to merge
+ * @returns {import('@/types/neon').NeonGroup}
  */
 export function createDefaultGroupRef(json) {
-    return /** @type {import('@/types/vrcx').VrcxGroup} */ ({
+    return /** @type {import('@/types/neon').NeonGroup} */ ({
         id: '',
         name: '',
         shortCode: '',

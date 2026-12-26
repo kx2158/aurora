@@ -27,7 +27,7 @@
                     <IntegrationsTab />
                 </template>
                 <template #aurora>
-                    <AuroraTab />
+                    <NeonTab />
                 </template>
                 <template #advanced>
                     <AdvancedTab />
@@ -42,7 +42,7 @@
     import { TabsUnderline } from '@/components/ui/tabs';
     import { useI18n } from 'vue-i18n';
 
-    import AuroraTab from './components/Tabs/AuroraTab.vue';
+    import NeonTab from './components/Tabs/NeonTab.vue';
     import AdvancedTab from './components/Tabs/AdvancedTab.vue';
     import InterfaceTab from './components/Tabs/InterfaceTab.vue';
     import IntegrationsTab from './components/Tabs/IntegrationsTab.vue';

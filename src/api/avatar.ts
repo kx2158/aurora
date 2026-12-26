@@ -10,7 +10,7 @@ import type {
     ServiceStatus,
     UpdateAvatarRequest
 } from 'vrchat';
-import type { Json } from '../types/vrcx';
+import type { Json } from '../types/neon';
 import { patchAndRefetchActiveQuery, queryKeys } from '../queries';
 import { request } from '../services/request';
 import { applyCurrentUser } from '../coordinators/userCoordinator';

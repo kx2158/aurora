@@ -13,7 +13,7 @@ using NLog;
 using CefSharp;
 #endif
 
-namespace VRCX
+namespace Neon
 {
     /// <summary>
     /// Monitors the VRChat log files for changes and provides access to the log data.
@@ -285,7 +285,7 @@ namespace VRCX
                     ParseLogAVProVideoChange(fileInfo, logContext, line, offset) ||
                     ParseLogUsharpVideoPlay(fileInfo, logContext, line, offset) ||
                     ParseLogUsharpVideoSync(fileInfo, logContext, line, offset) ||
-                    ParseLogWorldVRCX(fileInfo, logContext, line, offset) ||
+                    ParseLogWorldNeon(fileInfo, logContext, line, offset) ||
                     ParseLogOnAudioConfigurationChanged(fileInfo, logContext, line, offset) ||
                     ParseLogScreenshot(fileInfo, logContext, line, offset) ||
                     ParseLogStringDownload(fileInfo, logContext, line, offset) ||
@@ -724,7 +724,7 @@ namespace VRCX
             return false;
         }
 
-        private bool ParseLogWorldVRCX(FileInfo fileInfo, LogContext logContext, string line, int offset)
+        private bool ParseLogWorldNeon(FileInfo fileInfo, LogContext logContext, string line, int offset)
         {
             // [VRCX] LSMedia 0,6298.292,Natsumi-sama,The Outfit (2022), 1080p
 

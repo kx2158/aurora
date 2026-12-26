@@ -7,7 +7,7 @@ import type {
     Verify2FaEmailCodeResult,
     Verify2FaResult
 } from 'vrchat';
-import type { Json } from '../types/vrcx';
+import type { Json } from '../types/neon';
 import { request } from '../services/request';
 import { handleConfig } from '../coordinators/userCoordinator';
 

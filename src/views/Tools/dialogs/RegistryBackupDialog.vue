@@ -46,16 +46,16 @@
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
 
-    import { useAdvancedSettingsStore, useModalStore, useVrcxStore } from '../../../stores';
+    import { useAdvancedSettingsStore, useModalStore, useNeonStore } from '../../../stores';
     import { downloadAndSaveJson, removeFromArray } from '../../../shared/utils';
     import { Switch } from '../../../components/ui/switch';
     import { createColumns } from '../../Settings/dialogs/registryBackupColumns.jsx';
-    import { useVrcxVueTable } from '../../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../../lib/table/useNeonTable';
 
     import configRepository from '../../../services/config';
 
-    const { backupVrcRegistry } = useVrcxStore();
-    const { isRegistryBackupDialogVisible } = storeToRefs(useVrcxStore());
+    const { backupVrcRegistry } = useNeonStore();
+    const { isRegistryBackupDialogVisible } = storeToRefs(useNeonStore());
     const { vrcRegistryAutoBackup, vrcRegistryAskRestore } = storeToRefs(useAdvancedSettingsStore());
     const { setVrcRegistryAutoBackup, setVrcRegistryAskRestore } = useAdvancedSettingsStore();
     const modalStore = useModalStore();
@@ -81,7 +81,7 @@
         })
     );
 
-    const { table } = useVrcxVueTable({
+    const { table } = useNeonTable({
         persistKey: 'registryBackupDialog',
         get data() {
             return rows.value;

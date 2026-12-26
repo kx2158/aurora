@@ -139,19 +139,19 @@
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 
-    import { useAppearanceSettingsStore, useGameLogStore, useModalStore, useVrcxStore } from '../../stores';
+    import { useAppearanceSettingsStore, useGameLogStore, useModalStore, useNeonStore } from '../../stores';
     import { DataTableLayout } from '../../components/ui/data-table';
     import { InputGroupField } from '../../components/ui/input-group';
     import { TooltipWrapper } from '../../components/ui/tooltip';
     import { createColumns } from './columns.jsx';
     import { database } from '../../services/database';
-    import { useVrcxVueTable } from '../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../lib/table/useNeonTable';
     import GameLogSessions from './components/GameLogSessions.vue';
 
     const { gameLogTableLookup, setSessionsViewMode } = useGameLogStore();
     const { gameLogTable, gameLogTableData, sessionsViewMode } = storeToRefs(useGameLogStore());
     const appearanceSettingsStore = useAppearanceSettingsStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
     const modalStore = useModalStore();
 
     /**
@@ -224,7 +224,7 @@
         return `row:${row.rowId}:${row?.type ?? ''}`;
     }
 
-    const { table, pagination } = useVrcxVueTable({
+    const { table, pagination } = useNeonTable({
         persistKey: 'gameLog',
         get data() {
             return gameLogTableData.value;
@@ -243,7 +243,7 @@
 
     const totalItems = computed(() => {
         const length = table.getFilteredRowModel().rows.length;
-        const max = vrcxStore.maxTableSize;
+        const max = neonStore.maxTableSize;
         return length > max && length < max + 51 ? max : length;
     });
 

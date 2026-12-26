@@ -5,7 +5,7 @@ import type {
     SubmitModerationReportRequest,
     SuccessFlag
 } from 'vrchat';
-import type { Json } from '../types/vrcx';
+import type { Json } from '../types/neon';
 import { request } from '../services/request';
 
 const moderationReportReq = {

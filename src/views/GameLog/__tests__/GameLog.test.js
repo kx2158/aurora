@@ -24,7 +24,7 @@ vi.mock('../../../stores', () => ({
         tablePageSizes: [20, 50],
         tablePageSize: 20
     }),
-    useVrcxStore: () => ({ maxTableSize: 500 }),
+    useNeonStore: () => ({ maxTableSize: 500 }),
     useModalStore: () => ({ confirm: vi.fn() })
 }));
 vi.mock('../../../components/ui/data-table', () => ({
@@ -72,8 +72,8 @@ vi.mock('../../../services/database', () => ({
     database: { deleteGameLogEntry: vi.fn() }
 }));
 vi.mock('../../../shared/utils', () => ({ removeFromArray: vi.fn() }));
-vi.mock('../../../lib/table/useVrcxVueTable', () => ({
-    useVrcxVueTable: () => ({
+vi.mock('../../../lib/table/useNeonTable', () => ({
+    useNeonTable: () => ({
         table: { getFilteredRowModel: () => ({ rows: [] }) },
         pagination: ref({ pageIndex: 0, pageSize: 20 })
     })

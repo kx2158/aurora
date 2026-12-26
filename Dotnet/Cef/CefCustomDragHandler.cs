@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using CefSharp;
 using CefSharp.Enums;
 
-namespace VRCX
+namespace Neon
 {
     /// <summary>
     /// This class is used to 'handle' drag and drop events.

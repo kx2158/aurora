@@ -1,12 +1,12 @@
 /** Sidebar icons are either a Remix icon class ('ri-...') or one of Neon's own icons ('a:<name>'). */
-export function isAuroraIcon(icon) {
+export function isNeonIcon(icon) {
     return typeof icon === 'string' && icon.startsWith('a:');
 }
 
 export function navIconClass(icon) {
-    return isAuroraIcon(icon) ? '' : icon;
+    return isNeonIcon(icon) ? '' : icon;
 }
 
-export function auroraIconName(icon) {
-    return isAuroraIcon(icon) ? icon.slice(2) : '';
+export function neonIconName(icon) {
+    return isNeonIcon(icon) ? icon.slice(2) : '';
 }

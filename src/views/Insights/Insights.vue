@@ -105,8 +105,8 @@
     import { useI18n } from 'vue-i18n';
 
     import AChart from './AChart.vue';
-    import { fmtDuration } from '../../services/auroraStats';
-    import { loadInsights } from '../../services/auroraInsights';
+    import { fmtDuration } from '../../services/neonStats';
+    import { loadInsights } from '../../services/neonInsights';
     import { showUserDialog } from '../../coordinators/userCoordinator';
     import { showWorldDialog } from '../../coordinators/worldCoordinator';
     import { useFriendStore } from '../../stores';

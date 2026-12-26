@@ -4,16 +4,16 @@ import { useI18n } from 'vue-i18n';
 
 import { useFriendStore } from '../friend';
 import { useModalStore } from '../modal';
-import { useVRCXUpdaterStore } from '../vrcxUpdater';
-import { useVrcxStore } from '../vrcx';
+import { useNeonUpdaterStore } from '../neonUpdater';
+import { useNeonStore } from '../neon';
 
 import configRepository from '../../services/config';
 
 import * as workerTimers from 'worker-timers';
 
 export const useGeneralSettingsStore = defineStore('GeneralSettings', () => {
-    const vrcxStore = useVrcxStore();
-    const VRCXUpdaterStore = useVRCXUpdaterStore();
+    const neonStore = useNeonStore();
+    const NeonUpdaterStore = useNeonUpdaterStore();
     const friendStore = useFriendStore();
     const modalStore = useModalStore();
 
@@ -77,11 +77,11 @@ export const useGeneralSettingsStore = defineStore('GeneralSettings', () => {
             autoDeclineFriendRequestsConfig
         ] = await Promise.all([
             configRepository.getBool('VRCX_StartAtWindowsStartup', false),
-            VRCXStorage.Get('VRCX_StartAsMinimizedState'),
-            VRCXStorage.Get('VRCX_CloseToTray'),
+            NeonStorage.Get('VRCX_StartAsMinimizedState'),
+            NeonStorage.Get('VRCX_CloseToTray'),
             configRepository.getBool('VRCX_CloseToTray'),
-            VRCXStorage.Get('VRCX_DisableGpuAcceleration'),
-            VRCXStorage.Get('VRCX_DisableVrOverlayGpuAcceleration'),
+            NeonStorage.Get('VRCX_DisableGpuAcceleration'),
+            NeonStorage.Get('VRCX_DisableVrOverlayGpuAcceleration'),
             configRepository.getString('VRCX_localFavoriteFriendsGroups', '[]'),
             configRepository.getBool('VRCX_udonExceptionLogging', false),
             configRepository.getBool('VRCX_logResourceLoad', false),
@@ -113,7 +113,7 @@ export const useGeneralSettingsStore = defineStore('GeneralSettings', () => {
         if (isCloseToTrayConfigBoolConfig) {
             isCloseToTray.value = isCloseToTrayConfigBoolConfig;
 
-            await VRCXStorage.Set('VRCX_CloseToTray', isCloseToTray.value.toString());
+            await NeonStorage.Set('VRCX_CloseToTray', isCloseToTray.value.toString());
             await configRepository.remove('VRCX_CloseToTray');
         } else {
             isCloseToTray.value = isCloseToTrayConfig === 'true';
@@ -153,19 +153,19 @@ export const useGeneralSettingsStore = defineStore('GeneralSettings', () => {
     }
     function setIsStartAsMinimizedState() {
         isStartAsMinimizedState.value = !isStartAsMinimizedState.value;
-        VRCXStorage.Set('VRCX_StartAsMinimizedState', isStartAsMinimizedState.value.toString());
+        NeonStorage.Set('VRCX_StartAsMinimizedState', isStartAsMinimizedState.value.toString());
     }
     function setIsCloseToTray() {
         isCloseToTray.value = !isCloseToTray.value;
-        VRCXStorage.Set('VRCX_CloseToTray', isCloseToTray.value.toString());
+        NeonStorage.Set('VRCX_CloseToTray', isCloseToTray.value.toString());
     }
     function setDisableGpuAcceleration() {
         disableGpuAcceleration.value = !disableGpuAcceleration.value;
-        VRCXStorage.Set('VRCX_DisableGpuAcceleration', disableGpuAcceleration.value.toString());
+        NeonStorage.Set('VRCX_DisableGpuAcceleration', disableGpuAcceleration.value.toString());
     }
     function setDisableVrOverlayGpuAcceleration() {
         disableVrOverlayGpuAcceleration.value = !disableVrOverlayGpuAcceleration.value;
-        VRCXStorage.Set('VRCX_DisableVrOverlayGpuAcceleration', disableVrOverlayGpuAcceleration.value.toString());
+        NeonStorage.Set('VRCX_DisableVrOverlayGpuAcceleration', disableVrOverlayGpuAcceleration.value.toString());
     }
     /**
      * @param {string[]} value
@@ -300,26 +300,26 @@ export const useGeneralSettingsStore = defineStore('GeneralSettings', () => {
                 description: t('prompt.proxy_settings.description'),
                 confirmText: t('prompt.proxy_settings.restart'),
                 cancelText: t('prompt.proxy_settings.close'),
-                inputValue: vrcxStore.proxyServer
+                inputValue: neonStore.proxyServer
             })
             .then(async ({ ok, value }) => {
                 if (ok) {
-                    vrcxStore.setProxyServer(value);
-                    await VRCXStorage.Set('VRCX_ProxyServer', vrcxStore.proxyServer);
-                    await VRCXStorage.Save();
+                    neonStore.setProxyServer(value);
+                    await NeonStorage.Set('VRCX_ProxyServer', neonStore.proxyServer);
+                    await NeonStorage.Save();
                     await new Promise((resolve) => {
                         workerTimers.setTimeout(resolve, 100);
                     });
-                    const { restartVRCX } = VRCXUpdaterStore;
+                    const { restartNeon } = NeonUpdaterStore;
                     const isUpgrade = false;
-                    restartVRCX(isUpgrade);
+                    restartNeon(isUpgrade);
                     return;
                 }
 
                 // User clicked close/cancel, still save the value but don't restart
-                if (vrcxStore.proxyServer !== undefined) {
-                    await VRCXStorage.Set('VRCX_ProxyServer', vrcxStore.proxyServer);
-                    await VRCXStorage.Save();
+                if (neonStore.proxyServer !== undefined) {
+                    await NeonStorage.Set('VRCX_ProxyServer', neonStore.proxyServer);
+                    await NeonStorage.Save();
                     await new Promise((resolve) => {
                         workerTimers.setTimeout(resolve, 100);
                     });

@@ -50,13 +50,13 @@ vi.mock('../../../stores', () => ({
     useModalStore: () => ({
         confirm: vi.fn().mockResolvedValue({ ok: true })
     }),
-    useVrcxStore: () => ({
+    useNeonStore: () => ({
         maxTableSize: 100
     })
 }));
 
-vi.mock('../../../lib/table/useVrcxVueTable', () => ({
-    useVrcxVueTable: (options) => ({
+vi.mock('../../../lib/table/useNeonTable', () => ({
+    useNeonTable: (options) => ({
         table: {
             getFilteredRowModel: () => ({ rows: options.data })
         },

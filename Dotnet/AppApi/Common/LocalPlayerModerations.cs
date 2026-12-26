@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace VRCX
+namespace Neon
 {
     public partial class AppApi
     {

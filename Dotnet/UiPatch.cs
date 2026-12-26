@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     /// <summary>
     /// Quick UI-only updates. The "Neon UI patch" GitHub workflow publishes the built UI as a small zip on the

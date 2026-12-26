@@ -1,4 +1,4 @@
-namespace VRCX
+namespace Neon
 {
     public class IPCPacket
     {

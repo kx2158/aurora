@@ -329,7 +329,7 @@
     } from '../../ui/dropdown-menu';
     import { useGameStore, useLocationStore, useUserStore } from '../../../stores';
     import { useInviteChecks } from '../../../composables/useInviteChecks';
-    import { instanceWatch, toggleWatched } from '../../../services/auroraWatch';
+    import { instanceWatch, toggleWatched } from '../../../services/neonWatch';
     import { isActionRecent } from '../../../composables/useRecentActions';
     import { invertHexColor } from '@/shared/utils';
 

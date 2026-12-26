@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Threading;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     public class SystemMonitorCef
     {

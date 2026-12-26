@@ -19,11 +19,11 @@ export function sanitizeEntityJson(json, fields) {
 /**
  * Build a default favorite group ref from JSON data.
  *
- * @param {Partial<import('@/types/vrcx').Json<import('vrchat').FavoriteGroup>>} json
- * @returns {import('@/types/vrcx').Json<import('vrchat').FavoriteGroup>}
+ * @param {Partial<import('@/types/neon').Json<import('vrchat').FavoriteGroup>>} json
+ * @returns {import('@/types/neon').Json<import('vrchat').FavoriteGroup>}
  */
 export function createDefaultFavoriteGroupRef(json) {
-    return /** @type {import('@/types/vrcx').Json<import('vrchat').FavoriteGroup>} */ ({
+    return /** @type {import('@/types/neon').Json<import('vrchat').FavoriteGroup>} */ ({
         id: '',
         ownerId: '',
         ownerDisplayName: '',
@@ -40,11 +40,11 @@ export function createDefaultFavoriteGroupRef(json) {
  * Build a default cached favorite ref from JSON data.
  * Computes $groupKey from type and first tag.
  *
- * @param {Partial<import('@/types/vrcx').VrcxFavorite>} json
- * @returns {import('@/types/vrcx').VrcxFavorite}
+ * @param {Partial<import('@/types/neon').NeonFavorite>} json
+ * @returns {import('@/types/neon').NeonFavorite}
  */
 export function createDefaultFavoriteCachedRef(json) {
-    const ref = /** @type {import('@/types/vrcx').VrcxFavorite} */ ({
+    const ref = /** @type {import('@/types/neon').NeonFavorite} */ ({
         id: '',
         type: '',
         favoriteId: '',

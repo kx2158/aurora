@@ -3,7 +3,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 
 import { toolDefinitionMap, toolDefinitions } from '../shared/constants';
-import { useAdvancedSettingsStore, useLaunchStore, useToolsStore, useVrcxStore } from '../stores';
+import { useAdvancedSettingsStore, useLaunchStore, useToolsStore, useNeonStore } from '../stores';
 
 /**
  * @param {object} definition
@@ -13,11 +13,11 @@ import { useAdvancedSettingsStore, useLaunchStore, useToolsStore, useVrcxStore }
  * @param {object} deps.toolsStore
  * @param {object} deps.advancedSettingsStore
  * @param {object} deps.launchStore
- * @param {object} deps.vrcxStore
+ * @param {object} deps.neonStore
  */
 export async function executeToolAction(
     definition,
-    { router, t, toolsStore, advancedSettingsStore, launchStore, vrcxStore }
+    { router, t, toolsStore, advancedSettingsStore, launchStore, neonStore }
 ) {
     if (!definition?.action) {
         return;
@@ -39,7 +39,7 @@ export async function executeToolAction(
         const targetStore = {
             advancedSettings: advancedSettingsStore,
             launch: launchStore,
-            vrcx: vrcxStore
+            vrcx: neonStore
         }[action.target];
 
         targetStore?.[action.method]?.();
@@ -71,7 +71,7 @@ export function useToolActions() {
     const toolsStore = useToolsStore();
     const advancedSettingsStore = useAdvancedSettingsStore();
     const launchStore = useLaunchStore();
-    const vrcxStore = useVrcxStore();
+    const neonStore = useNeonStore();
 
     async function triggerTool(toolOrKey) {
         const definition = typeof toolOrKey === 'string' ? toolDefinitionMap.get(toolOrKey) : toolOrKey;
@@ -82,7 +82,7 @@ export function useToolActions() {
             toolsStore,
             advancedSettingsStore,
             launchStore,
-            vrcxStore
+            neonStore
         });
     }
 

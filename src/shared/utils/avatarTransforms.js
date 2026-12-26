@@ -1,11 +1,11 @@
 /**
  * Create a default avatar ref object.
  *
- * @param {Partial<import('@/types/vrcx').Json<import('vrchat').Avatar>>} json - API response to merge
- * @returns {import('@/types/vrcx').Json<import('vrchat').Avatar>}
+ * @param {Partial<import('@/types/neon').Json<import('vrchat').Avatar>>} json - API response to merge
+ * @returns {import('@/types/neon').Json<import('vrchat').Avatar>}
  */
 export function createDefaultAvatarRef(json) {
-    return /** @type {import('@/types/vrcx').Json<import('vrchat').Avatar>} */ ({
+    return /** @type {import('@/types/neon').Json<import('vrchat').Avatar>} */ ({
         acknowledgements: '',
         activeAssetReviewId: '',
         assetUrl: '',

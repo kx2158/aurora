@@ -3,22 +3,22 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using NLog;
 
-namespace VRCX.Overlay;
+namespace Neon.Overlay;
 
 internal static class OverlayProgram
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
-    public static VRCXVRInterface VRCXVRInstance;
+    public static NeonVRInterface NeonVRInstance;
 
     public static void OverlayMain()
     {
         logger.Info("Neon Overlay starting...");
         CefService.Instance.Init();
         AppApiVr.Instance = new AppApiVrCef();
-        var isLegacy = VRCXStorage.Instance.Get("VRCX_DisableVrOverlayGpuAcceleration") == "true";
-        VRCXVRInstance = new VRCXVRCef(isLegacy);
-        VRCXVRInstance.Init();
+        var isLegacy = NeonStorage.Instance.Get("VRCX_DisableVrOverlayGpuAcceleration") == "true";
+        NeonVRInstance = new NeonVRCef(isLegacy);
+        NeonVRInstance.Init();
 
         OverlayClient.Init();
 
@@ -37,7 +37,7 @@ internal static class OverlayProgram
         try
         {
             OverlayClient.Exit();
-            VRCXVRInstance.Exit();
+            NeonVRInstance.Exit();
         }
         catch (Exception e)
         {

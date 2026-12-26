@@ -53,13 +53,13 @@ vi.mock('../../../stores', () => ({
         tablePageSizes: mocks.tablePageSizes,
         tablePageSize: mocks.tablePageSize
     }),
-    useVrcxStore: () => ({
+    useNeonStore: () => ({
         maxTableSize: mocks.maxTableSize
     })
 }));
 
-vi.mock('../../../lib/table/useVrcxVueTable', () => ({
-    useVrcxVueTable: () => ({
+vi.mock('../../../lib/table/useNeonTable', () => ({
+    useNeonTable: () => ({
         table: {
             getFilteredRowModel: () => ({ rows: mocks.filteredRows })
         },

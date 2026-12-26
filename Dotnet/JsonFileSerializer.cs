@@ -4,7 +4,7 @@ using System.Text;
 using Newtonsoft.Json;
 using NLog;
 
-namespace VRCX
+namespace Neon
 {
     public static class JsonFileSerializer
     {

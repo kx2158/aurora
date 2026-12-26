@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using NLog;
 
-namespace VRCX;
+namespace Neon;
 
 public class OverlayManager
 {
@@ -72,11 +72,11 @@ public class OverlayManager
             WorkingDirectory = Program.BaseDirectory
         };
         // one by one, so a data folder with a space in its path arrives in one piece
-        startInfo.ArgumentList.Add(StartupArgs.VrcxLaunchArguments.Overlay);
+        startInfo.ArgumentList.Add(StartupArgs.NeonLaunchArguments.Overlay);
         if (Program.LaunchDebug)
-            startInfo.ArgumentList.Add(StartupArgs.VrcxLaunchArguments.IsDebugPrefix);
+            startInfo.ArgumentList.Add(StartupArgs.NeonLaunchArguments.IsDebugPrefix);
         if (StartupArgs.LaunchArguments.ConfigDirectory != null)
-            startInfo.ArgumentList.Add($"{StartupArgs.VrcxLaunchArguments.ConfigDirectoryPrefix}={StartupArgs.LaunchArguments.ConfigDirectory}");
+            startInfo.ArgumentList.Add($"{StartupArgs.NeonLaunchArguments.ConfigDirectoryPrefix}={StartupArgs.LaunchArguments.ConfigDirectory}");
 
         var startedAt = DateTime.UtcNow;
         _process?.Dispose();

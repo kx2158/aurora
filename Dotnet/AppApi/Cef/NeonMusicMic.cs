@@ -9,7 +9,7 @@ using NAudio.CoreAudioApi.Interfaces;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 
-namespace VRCX
+namespace Neon
 {
     /// <summary>
     /// Neon music to mic: takes the sound of one app (Spotify, Apple Music, a browser...), mixes it with your

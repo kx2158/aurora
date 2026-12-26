@@ -116,7 +116,7 @@
 
     import { Button } from '@/components/ui/button';
 
-    import { loadWhereMet, searchMetPeople } from '../../services/auroraPeople';
+    import { loadWhereMet, searchMetPeople } from '../../services/neonPeople';
     import { showUserDialog } from '../../coordinators/userCoordinator';
     import { useFriendStore } from '../../stores/friend';
     import { useSearchStore } from '../../stores/search';

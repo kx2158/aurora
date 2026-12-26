@@ -12,7 +12,7 @@ using NLog;
 using System.Windows.Forms;
 #endif
 
-namespace VRCX
+namespace Neon
 {
     public class Update
     {

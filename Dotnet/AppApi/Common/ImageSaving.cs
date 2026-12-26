@@ -15,7 +15,7 @@ using Point = SixLabors.ImageSharp.Point;
 using Rectangle = SixLabors.ImageSharp.Rectangle;
 using Size = SixLabors.ImageSharp.Size;
 
-namespace VRCX
+namespace Neon
 {
     public partial class AppApi
     {

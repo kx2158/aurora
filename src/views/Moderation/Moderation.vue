@@ -94,7 +94,7 @@
     import { createColumns } from './columns.jsx';
     import { moderationTypes } from '../../shared/constants';
     import { playerModerationRequest } from '../../api';
-    import { useVrcxVueTable } from '../../lib/table/useVrcxVueTable';
+    import { useNeonTable } from '../../lib/table/useNeonTable';
 
     import configRepository from '../../services/config.js';
 
@@ -194,7 +194,7 @@
 
     const pageSizes = computed(() => appearanceSettingsStore.tablePageSizes);
 
-    const { table, pagination } = useVrcxVueTable({
+    const { table, pagination } = useNeonTable({
         persistKey: 'moderation',
         get data() {
             return moderationDisplayData.value;

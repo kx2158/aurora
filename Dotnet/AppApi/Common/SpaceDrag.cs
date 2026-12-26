@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace VRCX;
+namespace Neon;
 
 /// <summary>
 /// Controls Neon's space drag helper (SpaceDrag\Neon.SpaceDrag.exe, built from the SpaceDrag folder of the source).

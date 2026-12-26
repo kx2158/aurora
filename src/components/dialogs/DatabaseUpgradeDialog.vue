@@ -35,10 +35,10 @@
     import { Spinner } from '@/components/ui/spinner';
     import { useI18n } from 'vue-i18n';
 
-    import { useVrcxStore } from '../../stores';
+    import { useNeonStore } from '../../stores';
 
     const { t } = useI18n();
-    const { databaseUpgradeState } = storeToRefs(useVrcxStore());
+    const { databaseUpgradeState } = storeToRefs(useNeonStore());
 
     const isOpen = computed(() => databaseUpgradeState.value.visible);
     const description = computed(() => {

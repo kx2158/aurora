@@ -13,7 +13,7 @@
                     </Button>
                     <span class="text-xs text-muted-foreground">{{ t('view.tools.pin_hint') }}</span>
                 </div>
-                <AuroraStealth class="mb-6" />
+                <NeonStealth class="mb-6" />
                 <div v-for="category in categories" :key="category.key" class="mb-6">
                     <div
                         class="cursor-pointer flex items-center p-2 px-3 rounded-lg mb-3 transition-all duration-200 ease-in-out"
@@ -114,7 +114,7 @@
     import { Switch } from '@/components/ui/switch';
     import { TooltipWrapper } from '@/components/ui/tooltip';
     import ToolItem from './components/ToolItem.vue';
-    import AuroraStealth from '../../components/AuroraStealth.vue';
+    import NeonStealth from '../../components/NeonStealth.vue';
     import { useToolActions } from '../../composables/useToolActions';
     import { useToolNavPinning } from '../../composables/useToolNavPinning';
     import { getToolsByCategory, toolCategories } from '../../shared/constants';

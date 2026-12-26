@@ -16,8 +16,8 @@
             <OtpDialogModal></OtpDialogModal>
             <DatabaseUpgradeDialog></DatabaseUpgradeDialog>
 
-            <VRCXUpdateDialog></VRCXUpdateDialog>
-            <AuroraLockScreen></AuroraLockScreen>
+            <UpdateDialog></UpdateDialog>
+            <NeonLockScreen></NeonLockScreen>
             <NeonSplash></NeonSplash>
             <NeonFirstStart></NeonFirstStart>
         </div>
@@ -40,21 +40,21 @@
     import { initNoty } from './plugins/noty';
     import { initBadgeGuard } from './services/badgeGuard';
     import { initStealth } from './services/stealthMode';
-    import { initChatbox } from './services/auroraChatbox';
+    import { initChatbox } from './services/neonChatbox';
     import { initDevLock } from './services/devLock';
     import { initUnmuteCounter } from './services/unmuteCounter';
-    import { initModules } from './services/auroraModules';
-    import { backupDatabase } from './services/auroraBackup';
-    import { initMusicMic, watchGameForMic } from './services/auroraMusicMic';
+    import { initModules } from './services/neonModules';
+    import { backupDatabase } from './services/neonBackup';
+    import { initMusicMic, watchGameForMic } from './services/neonMusicMic';
     import { initLook } from './services/neonLook';
-    import { initAccent } from './services/auroraAccent';
-    import { forgetOldAssistant } from './services/auroraLegacy';
-    import { initAlarms } from './services/auroraAlarms';
-    import { deskCommand, initVrBridge, neonCommand } from './services/auroraVrBridge';
-    import { initInstanceWatch } from './services/auroraWatch';
-    import { initIntegrations } from './services/auroraIntegrations';
+    import { initAccent } from './services/neonAccent';
+    import { forgetOldAssistant } from './services/neonLegacy';
+    import { initAlarms } from './services/neonAlarms';
+    import { deskCommand, initVrBridge, neonCommand } from './services/neonVrBridge';
+    import { initInstanceWatch } from './services/neonWatch';
+    import { initIntegrations } from './services/neonIntegrations';
 
-    import AuroraLockScreen from './components/AuroraLockScreen.vue';
+    import NeonLockScreen from './components/NeonLockScreen.vue';
     import NeonFirstStart from './components/NeonFirstStart.vue';
     import NeonFlow from './components/NeonFlow.vue';
     import NeonSplash from './components/NeonSplash.vue';
@@ -64,7 +64,7 @@
     import OpenExternalLinkDialog from './components/dialogs/OpenExternalLinkDialog.vue';
     import OtpDialogModal from './components/ui/dialog/OtpDialogModal.vue';
     import PromptDialogModal from './components/ui/dialog/PromptDialogModal.vue';
-    import VRCXUpdateDialog from './components/dialogs/VRCXUpdateDialog.vue';
+    import UpdateDialog from './components/dialogs/UpdateDialog.vue';
 
     import '@/styles/globals.css';
 

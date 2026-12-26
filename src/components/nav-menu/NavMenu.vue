@@ -2,7 +2,7 @@
     <Sidebar side="left" variant="sidebar" collapsible="icon">
         <SidebarHeader class="px-2 pt-3 pb-1">
             <div class="aurora-brand" :class="{ 'justify-center': isCollapsed }">
-                <AuroraLogo :size="isCollapsed ? 24 : 26" />
+                <NeonLogo :size="isCollapsed ? 24 : 26" />
                 <span v-show="!isCollapsed" class="aurora-brand-name">neon</span>
             </div>
         </SidebarHeader>
@@ -31,7 +31,7 @@
                                                     @click="handleMenuItemClick(item)">
                                                     <i
                                                         :class="navIconClass(item.icon)"
-                                                        class="inline-flex size-6 items-center justify-center text-lg relative"><AuroraIcon v-if="isAuroraIcon(item.icon)" :name="auroraIconName(item.icon)" :size="18" />
+                                                        class="inline-flex size-6 items-center justify-center text-lg relative"><NeonIcon v-if="isNeonIcon(item.icon)" :name="neonIconName(item.icon)" :size="18" />
                                                         <span
                                                             v-if="isNavItemNotified(item)"
                                                             class="notify-dot-not-collapsed bg-red-500"
@@ -120,10 +120,10 @@
         <NavMenuFooter
             :is-collapsed="isCollapsed"
             :is-dark-mode="isDarkMode"
-            :has-pending-update="pendingVRCXUpdate"
-            :has-pending-install="!!pendingVRCXInstall"
+            :has-pending-update="pendingNeonUpdate"
+            :has-pending-install="!!pendingNeonInstall"
             :version="version"
-            :vrcx-logo="vrcxLogo"
+            :vrcx-logo="neonLogo"
             :themes="themes"
             :theme-mode="themeMode"
             :table-density="tableDensity"
@@ -134,7 +134,7 @@
             @show-changelog="showChangeLogDialog"
             @support-link="handleSupportLink"
             @toggle-theme="handleThemeToggle"
-            @show-vrcx-update-dialog="showVRCXUpdateDialog"
+            @show-vrcx-update-dialog="showNeonUpdateDialog"
             @settings-click="handleSettingsClick"
             @theme-select="handleThemeSelect"
             @theme-color-select="handleThemeColorSelect"
@@ -157,9 +157,9 @@
 </template>
 
 <script setup>
-    import AuroraIcon from '@/components/AuroraIcon.vue';
-    import { auroraIconName, isAuroraIcon, navIconClass } from '@/shared/utils/navIcon';
-    import AuroraLogo from '@/components/AuroraLogo.vue';
+    import NeonIcon from '@/components/NeonIcon.vue';
+    import { neonIconName, isNeonIcon, navIconClass } from '@/shared/utils/navIcon';
+    import NeonLogo from '@/components/NeonLogo.vue';
     import { computed, h, onMounted, ref, watch } from 'vue';
 
     import { storeToRefs } from 'pinia';
@@ -168,7 +168,7 @@
     import { useRouter } from 'vue-router';
 
     import { useNavLayout } from './composables/useNavLayout';
-    import { ACCENT_PRESETS, accent, setAccent } from '@/services/auroraAccent';
+    import { ACCENT_PRESETS, accent, setAccent } from '@/services/neonAccent';
     import { useNavTheme } from './composables/useNavTheme';
     import { useToolActions } from '../../composables/useToolActions';
     import { useToolNavPinning } from '../../composables/useToolNavPinning';
@@ -198,7 +198,7 @@
         useModalStore,
         useSearchStore,
         useUiStore,
-        useVRCXUpdaterStore
+        useNeonUpdaterStore
     } from '../../stores';
     import { isEntryNotified as checkEntryNotified } from './navMenuUtils';
     import { DASHBOARD_NAV_KEY_PREFIX, links, navSections } from '../../shared/constants';
@@ -213,9 +213,9 @@
     const router = useRouter();
     const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
 
-    const VRCXUpdaterStore = useVRCXUpdaterStore();
-    const { pendingVRCXUpdate, pendingVRCXInstall, appVersion } = storeToRefs(VRCXUpdaterStore);
-    const { showVRCXUpdateDialog, showChangeLogDialog } = VRCXUpdaterStore;
+    const NeonUpdaterStore = useNeonUpdaterStore();
+    const { pendingNeonUpdate, pendingNeonInstall, appVersion } = storeToRefs(NeonUpdaterStore);
+    const { showNeonUpdateDialog, showChangeLogDialog } = NeonUpdaterStore;
 
     const dashboardStore = useDashboardStore();
     const { dashboards } = storeToRefs(dashboardStore);
@@ -299,7 +299,7 @@
 
     const hasNotifications = computed(() => notifiedMenus.value.length > 0);
     const version = computed(() => appVersion.value?.replace(/^\D+/, '') || '-');
-    const vrcxLogo = new URL('../../../images/aurora/logo.svg', import.meta.url).href;
+    const neonLogo = new URL('../../../images/aurora/logo.svg', import.meta.url).href;
 
     const isEntryNotified = (entry) => checkEntryNotified(entry, notifiedMenus.value);
 

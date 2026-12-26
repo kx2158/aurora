@@ -43,7 +43,7 @@ vi.mock('../../../stores', () => ({
     useToolsStore: () => ({ openDialog: vi.fn() }),
     useAdvancedSettingsStore: () => ({ showVRChatConfig }),
     useLaunchStore: () => ({ showLaunchOptions }),
-    useVrcxStore: () => ({ showRegistryBackupDialog })
+    useNeonStore: () => ({ showRegistryBackupDialog })
 }));
 
 vi.mock('../../../composables/useToolNavPinning', () => ({

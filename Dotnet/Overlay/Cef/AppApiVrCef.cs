@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using VRCX.Overlay;
+using Neon.Overlay;
 
-namespace VRCX
+namespace Neon
 {
     public class AppApiVrCef : AppApiVr
     {
@@ -32,7 +32,7 @@ namespace VRCX
         {
             if (command == "wristClose")
             {
-                (OverlayProgram.VRCXVRInstance as VRCXVRCef)?.CloseWrist();
+                (OverlayProgram.NeonVRInstance as NeonVRCef)?.CloseWrist();
                 return;
             }
 
@@ -64,7 +64,7 @@ namespace VRCX
         /// <returns>An array of arrays containing information about the connected VR devices.</returns>
         public override string[][] GetVRDevices()
         {
-            return OverlayProgram.VRCXVRInstance.GetDevices();
+            return OverlayProgram.NeonVRInstance.GetDevices();
         }
 
         /// <summary>

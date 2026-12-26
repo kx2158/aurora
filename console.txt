@@ -1,0 +1,188 @@
+[navigated] http://localhost:9000/preview.html
+[navigated] http://localhost:9000/preview.html#/
+[navigated] http://localhost:9000/preview.html#/login?redirect=/home
+[warning] [preview sql] duplicate column name: group_name ALTER TABLE gamelog_location ADD group_name TEXT DEFAULT ''
+[warning] [preview sql] no such column: "groupName" ALTER TABLE gamelog_location DROP COLUMN groupName
+[pageerror] Cannot read properties of undefined (reading 'updated_at')
+[error] WebSocket init error: Error: No WebSocket token
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:403:40109
+[navigated] http://localhost:9000/preview.html#/home
+[error] WebSocket init error: Error: No WebSocket token
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:403:40109
+[pageerror] e.json.instances is not iterable
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[error] WebSocket init error: Error: No WebSocket token
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:403:40109
+[error] TypeError: n is not iterable
+    at yXe.getAll (http://localhost:9000/assets/plugins-DQK4c5tU.js:306:405077)
+    at async http://localhost:9000/assets/plugins-DQK4c5tU.js:306:421616
+--- after home: http://localhost:9000/preview.html#/home
+[navigated] http://localhost:9000/preview.html#/now
+[navigated] http://localhost:9000/preview.html#/now
+[navigated] http://localhost:9000/preview.html#/home
+--- after now: http://localhost:9000/preview.html#/home
+[navigated] http://localhost:9000/preview.html#/log
+[navigated] http://localhost:9000/preview.html#/log
+--- after log: http://localhost:9000/preview.html#/log
+[navigated] http://localhost:9000/preview.html#/people
+[navigated] http://localhost:9000/preview.html#/people
+[navigated] http://localhost:9000/preview.html#/friends-locations
+[navigated] http://localhost:9000/preview.html#/friends-locations
+[navigated] http://localhost:9000/preview.html#/home
+[error] WebSocket init error: Error: No WebSocket token
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:403:40109
+--- after circle: http://localhost:9000/preview.html#/home
+[navigated] http://localhost:9000/preview.html#/friends-manager
+[navigated] http://localhost:9000/preview.html#/friends-manager
+--- after friends-mgr: http://localhost:9000/preview.html#/friends-manager
+[navigated] http://localhost:9000/preview.html#/mic
+[navigated] http://localhost:9000/preview.html#/mic
+--- after mic: http://localhost:9000/preview.html#/mic
+[navigated] http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/insights
+--- after insights: http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/automations
+[navigated] http://localhost:9000/preview.html#/automations
+--- after automations: http://localhost:9000/preview.html#/automations
+[navigated] http://localhost:9000/preview.html#/chatbox
+[navigated] http://localhost:9000/preview.html#/chatbox
+--- after chatbox: http://localhost:9000/preview.html#/chatbox
+[navigated] http://localhost:9000/preview.html#/feed
+[navigated] http://localhost:9000/preview.html#/feed
+[error] WebSocket init error: Error: No WebSocket token
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:403:40109
+--- after feed: http://localhost:9000/preview.html#/feed
+[navigated] http://localhost:9000/preview.html#/friends-locations
+[navigated] http://localhost:9000/preview.html#/friends-locations
+--- after friends: http://localhost:9000/preview.html#/friends-locations
+[navigated] http://localhost:9000/preview.html#/social/friend-list
+[navigated] http://localhost:9000/preview.html#/social/friend-list
+--- after friend-list: http://localhost:9000/preview.html#/social/friend-list
+[navigated] http://localhost:9000/preview.html#/game-log
+[navigated] http://localhost:9000/preview.html#/game-log
+--- after game-log: http://localhost:9000/preview.html#/game-log
+[navigated] http://localhost:9000/preview.html#/tools
+[navigated] http://localhost:9000/preview.html#/tools
+--- after tools: http://localhost:9000/preview.html#/tools
+[navigated] http://localhost:9000/preview.html#/settings
+[navigated] http://localhost:9000/preview.html#/settings
+--- after settings: http://localhost:9000/preview.html#/settings
+[pageerror] Cannot read properties of undefined (reading 'filter')
+[error] WebSocket init error: Error: No WebSocket token
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:403:40109
+[navigated] http://localhost:9000/preview.html#/automations
+[navigated] http://localhost:9000/preview.html#/automations
+[navigated] http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/mic
+[navigated] http://localhost:9000/preview.html#/mic
+[pageerror] Cannot read properties of undefined (reading 'updated_at')
+[navigated] http://localhost:9000/preview.html#/chatbox
+[navigated] http://localhost:9000/preview.html#/chatbox
+[error] WebSocket init error: Error: No WebSocket token
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:403:40109
+[chatbox] locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.nx-int').filter({ has: locator('.nx-int-text b').filter({ hasText: /^MediaLink$/ }) }).locator('.nx-custom')
+    - locator resolved to <button type="button" class="nx-custom" data-v-5d2e3772="">Customize ></button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button class="" type="button" data-v-4388f645="" aria-pressed="false">…</button> from <div class="fs" role="dialog" aria-modal="true" data-v-4388f645="" aria-label="What do you want Neon for?">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button class="" type="button" data-v-4388f645="" aria-pressed="false">…</button> from <div class="fs" role="dialog" aria-modal="true" data-v-4388f645="" aria-label="What do you want Neon for?">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    56 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <button class="" type="button" data-v-4388f645="" aria-pressed="false">…</button> from <div class="fs" role="dialog" aria-modal="true" data-v-4388f645="" aria-label="What do you want Neon for?">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+[navigated] http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/insights
+[navigated] http://localhost:9000/preview.html#/home
+[navigated] http://localhost:9000/preview.html#/home
+[navigated] http://localhost:9000/preview.html#/tools
+[navigated] http://localhost:9000/preview.html#/tools
+[navigated] http://localhost:9000/preview.html#/charts/mutual
+[navigated] http://localhost:9000/preview.html#/charts/mutual
+[warning] [.WebGL-0x1a94052c6000] GL_INVALID_OPERATION: glDrawArraysInstanced: Active draw buffers with missing fragment shader outputs.
+[network diag] {"appChildren":3,"canvases":2,"webgl":true,"text":"neon\nHome\nYour tools\nMic mixer\nChatbox\nSpeech to text\nWrist menu\nPlay space\nStickers\nAutomations\nVRChat\nFriends online\nAll friends\nFeed\nNotifications\nSaved worlds\nMore\nFavorites\nInsights\nGame log\nFrie"}
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[warning] status rules TypeError: Cannot read properties of undefined (reading 'includes')
+    at b7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:8028)
+    at w7 (http://localhost:9000/assets/plugins-DQK4c5tU.js:404:18972)
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:406:29332
+  
+[vr glitch] page.evaluate: TypeError: window.$vr.wristGlitch is not a function
+    at eval (eval at evaluate (:290:30), <anonymous>:1:18)
+    at UtilityScript.evaluate (<anonymous>:292:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+[error] WebSocket init error: Error: No WebSocket token
+    at http://localhost:9000/assets/plugins-DQK4c5tU.js:403:40109
+[navigated] http://localhost:9000/preview.html#/stickers
+[navigated] http://localhost:9000/preview.html#/stickers
+[stickers] no preview

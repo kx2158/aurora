@@ -180,9 +180,10 @@ for (const tab of ['Mic', 'Timers', 'Chatbox', 'Size', 'Here']) {
 const vr = await browser.newPage({ viewport: { width: 2048, height: 1536 } });
 vr.on('pageerror', (e) => logs.push(`[vr pageerror] ${e.message}`.slice(0, 300)));
 await vr.addInitScript(() => {
-    window.WINDOWS = false;
+    window.WINDOWS = true;
     window.LINUX = false;
-    window.interopApi = { callDotNetMethod: async () => null };
+    window.AppApiVr = new Proxy({}, { get: () => async () => null });
+    window.CefSharp = { PostMessage() {}, BindObjectAsync: async () => {} };
 });
 await vr.goto(`${base}/vr.html`, { waitUntil: 'load' });
 await vr.waitForTimeout(2500);

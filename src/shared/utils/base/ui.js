@@ -1,5 +1,3 @@
-import { ref } from 'vue';
-
 import {
     APP_CJK_FONT_PACK_CONFIG,
     APP_CJK_FONT_PACK_DEFAULT_KEY,
@@ -16,31 +14,17 @@ const THEME_MODE_STYLE_ID = 'app-theme-mode-style';
 const APP_FONT_LINK_ATTR = 'data-app-font';
 const APP_CJK_FONT_PACK_LINK_ATTR = 'data-app-cjk-font-pack';
 
-// The old colour packs are gone, the accent colour (services/auroraAccent.js) took over.
-// These two only stay because the sidebar and plugins/ui.js still call them.
-async function initThemeColor() {}
-
-function useThemeColor() {
-    return {
-        themeColors: [],
-        currentThemeColor: ref('default'),
-        isApplyingThemeColor: ref(false),
-        applyThemeColor: async () => {},
-        initThemeColor
-    };
-}
-
-let electronSystemIsDark = null;
+let forcedSystemDark = null;
 
 function systemIsDarkMode() {
-    if (electronSystemIsDark !== null) {
-        return electronSystemIsDark;
+    if (forcedSystemDark !== null) {
+        return forcedSystemDark;
     }
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
 function setSystemIsDarkMode(isDark) {
-    electronSystemIsDark = isDark;
+    forcedSystemDark = isDark;
 }
 
 function applyThemeModeStyle(themeMode) {
@@ -430,8 +414,6 @@ async function getThemeMode(configRepository) {
 
 export {
     changeAppThemeStyle,
-    useThemeColor,
-    initThemeColor,
     updateTrustColorClasses,
     refreshCustomCss,
     refreshCustomScript,

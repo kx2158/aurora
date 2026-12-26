@@ -124,10 +124,6 @@
     <!-- new obj file path, see Directory.Build.props -->
     <Content Remove="obj\VRCX-Electron\**" />
     <Compile Remove="obj\VRCX-Electron\**" />
-    <Content Remove="AppApi\Electron\**" />
-    <Compile Remove="AppApi\Electron\**" />
-    <Content Remove="Overlay\Electron\**" />
-    <Compile Remove="Overlay\Electron\**" />
   </ItemGroup>
 
   <Target Name="PreBuild" BeforeTargets="PreBuildEvent" Condition="$(IsWindows)">

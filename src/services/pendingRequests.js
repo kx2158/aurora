@@ -16,10 +16,9 @@ let loadedPromise = null;
 /** Reads the switch once, the first time it is needed. */
 export function ensurePendingRequestSetting() {
     if (!loadedPromise) {
-        loadedPromise = configRepository
-            .getBool(KEY, false)
+        loadedPromise = Promise.resolve(configRepository.getBool(KEY, false))
             .then((v) => {
-                pendingRequestAlert.value = v;
+                pendingRequestAlert.value = !!v;
             })
             .catch(() => {});
     }

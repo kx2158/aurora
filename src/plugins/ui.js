@@ -4,7 +4,6 @@ import {
     changeAppThemeStyle,
     changeHtmlLangAttribute,
     getThemeMode,
-    initThemeColor,
     refreshCustomCss
 } from '../shared/utils/base/ui';
 import { APP_CJK_FONT_PACK_DEFAULT_KEY, APP_FONT_DEFAULT_KEY } from '../shared/constants';
@@ -22,7 +21,6 @@ export async function initUi() {
 
         const { initThemeMode } = await getThemeMode(configRepository);
         changeAppThemeStyle(initThemeMode);
-        await initThemeColor();
     } catch (error) {
         console.error('Error initializing locale and theme:', error);
     }

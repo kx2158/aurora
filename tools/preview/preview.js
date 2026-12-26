@@ -2,7 +2,7 @@
 import initSqlJs from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 
-window.WINDOWS = false;
+window.WINDOWS = true;
 window.LINUX = false;
 
 const SQL = await initSqlJs({ locateFile: () => wasmUrl });
@@ -104,8 +104,13 @@ function native(cls, method, args) {
     }
     return null;
 }
-window.interopApi = {
-    callDotNetMethod: async (cls, method, args) => native(cls, method, args || [])
+window.CefSharp = {
+    PostMessage() {},
+    BindObjectAsync: async (...names) => {
+        for (const cls of names) {
+            window[cls] = new Proxy({}, { get: (_, method) => async (...args) => native(cls, method, args) });
+        }
+    }
 };
 
 // ---- fake history: 120 days of sessions, people, friends ----

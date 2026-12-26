@@ -129,7 +129,6 @@
             :table-density="tableDensity"
             :theme-colors="themeColors"
             :current-theme-color="currentThemeColor"
-            :is-applying-theme-color="isApplyingThemeColor"
             :theme-display-name="themeDisplayName"
             :theme-color-display-name="themeColorDisplayName"
             @show-changelog="showChangeLogDialog"
@@ -242,8 +241,6 @@
 
     const {
         themes,
-        isApplyingThemeColor,
-        initThemeColor,
         themeDisplayName,
         handleThemeSelect,
         handleThemeToggle,
@@ -464,7 +461,6 @@
     );
 
     onMounted(async () => {
-        await initThemeColor();
         await dashboardStore.loadDashboards();
         await loadNavMenuConfig();
     });

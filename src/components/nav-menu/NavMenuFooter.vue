@@ -66,7 +66,6 @@
                                             :delay-duration="600">
                                             <button
                                                 type="button"
-                                                :disabled="isApplyingThemeColor"
                                                 :aria-pressed="currentThemeColor === theme.key"
                                                 :aria-label="themeColorDisplayName(theme)"
                                                 :title="themeColorDisplayName(theme)"
@@ -229,10 +228,6 @@
         currentThemeColor: {
             type: String,
             default: ''
-        },
-        isApplyingThemeColor: {
-            type: Boolean,
-            default: false
         },
         themeDisplayName: {
             type: Function,

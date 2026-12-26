@@ -46,14 +46,6 @@
     "librsync.net": {
         "license": "MIT"
     },
-    "Microsoft.JavaScript.NodeApi": {
-        "license": "MIT",
-        "projectUrl": "https://github.com/microsoft/node-api-dotnet"
-    },
-    "Microsoft.JavaScript.NodeApi.Generator": {
-        "license": "MIT",
-        "projectUrl": "https://github.com/microsoft/node-api-dotnet"
-    },
     "Microsoft.Toolkit.Uwp.Notifications": {
         "license": "MIT",
         "projectUrl": "https://github.com/CommunityToolkit/WindowsCommunityToolkit"
@@ -78,14 +70,6 @@
         "license": "Apache-2.0",
         "projectUrl": "https://github.com/ericsink/SQLitePCL.raw"
     },
-    "sqlite-net-pcl": {
-        "license": "MIT",
-        "projectUrl": "https://github.com/praeclarum/sqlite-net"
-    },
-    "System.CommandLine": {
-        "license": "MIT",
-        "projectUrl": "https://github.com/dotnet/command-line-api"
-    },
     "System.Data.SQLite": {
         "license": "Public Domain (with MS-PL components in LINQ/EF-related code)",
         "projectUrl": "https://system.data.sqlite.org/"
@@ -97,5 +81,13 @@
     "Websocket.Client": {
         "license": "MIT",
         "projectUrl": "https://github.com/Marfusios/websocket-client"
+    },
+    "NAudio": {
+        "license": "MIT",
+        "projectUrl": "https://github.com/naudio/NAudio"
+    },
+    "org.k2fsa.sherpa.onnx": {
+        "license": "Apache-2.0",
+        "projectUrl": "https://github.com/k2-fsa/sherpa-onnx"
     }
 }

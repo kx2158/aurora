@@ -410,7 +410,7 @@ function enrichDotnetEntries(entries) {
  */
 function createThirdPartyNoticeText(frontendLicenseMarkdown, entries) {
     const lines = [
-        'VRCX Third-Party Notices',
+        'Neon Third-Party Notices',
         '',
         `Generated: ${new Date().toISOString()}`,
         '',
@@ -471,8 +471,7 @@ function main() {
     const csprojFiles = fs
         .readdirSync(dotnetDir)
         .filter((fileName) => fileName.endsWith('.csproj'))
-        .map((fileName) => path.join(dotnetDir, fileName))
-        .filter((filePath, index, filePaths) => filePaths.indexOf(filePath) === index && fs.existsSync(filePath));
+        .map((fileName) => path.join(dotnetDir, fileName));
 
     const dotnetEntries = enrichDotnetEntries(mergeDotnetEntries(csprojFiles));
     const manifest = {

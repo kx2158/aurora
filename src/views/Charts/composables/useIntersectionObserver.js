@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { onScopeDispose, ref } from 'vue';
 
 export function useIntersectionObserver() {
     const intersectionObservers = ref([]);
@@ -12,6 +12,8 @@ export function useIntersectionObserver() {
         });
         intersectionObservers.value = [];
     }
+
+    onScopeDispose(clearIntersectionObservers);
 
     function handleIntersectionObserver(activityDetailChartRef) {
         clearIntersectionObservers();

@@ -20,8 +20,8 @@ describe('wrist menu designs', () => {
                             expect(c.x >= 0 && c.y >= 0 && c.x + c.w <= 512 && c.y + c.h <= 512, at).toBe(true);
                             expect(Math.min(c.w, c.h), at).toBeGreaterThanOrEqual(24);
                         }
-                        if (id === 'bubbles') {
-                            for (const a of cells) for (const b of cells) if (a.i < b.i) expect(Math.hypot(a.x + a.r - b.x - b.r, a.y + a.r - b.y - b.r), `bubbles ${n}: ${a.i} and ${b.i}`).toBeGreaterThan(a.r + b.r - 4);
+                        if (id === 'bubbles' || id === 'record') {
+                            for (const a of cells) for (const b of cells) if (a.i < b.i) expect(Math.hypot(a.x + a.r - b.x - b.r, a.y + a.r - b.y - b.r), `${id} ${n}: ${a.i} and ${b.i}`).toBeGreaterThan(a.r + b.r - 4);
                         } else if (id !== 'halo') {
                             for (const a of cells) for (const b of cells) if (a.i < b.i) expect(hit(a, b), `${id} ${n}: ${a.cmd} and ${b.cmd}`).toBe(false);
                         }

@@ -46,6 +46,7 @@
     import { initModules } from './services/neonModules';
     import { backupDatabase } from './services/neonBackup';
     import { initMusicMic, watchGameForMic } from './services/neonMusicMic';
+    import { initCover } from './services/neonCover';
     import { initLook } from './services/neonLook';
     import { initAccent } from './services/neonAccent';
     import { forgetOldAssistant } from './services/neonLegacy';
@@ -92,6 +93,7 @@
     initIntegrations();
     initAccent();
     initLook();
+    initCover();
     initMusicMic();
     setTimeout(backupDatabase, 30000);
     setTimeout(forgetOldAssistant, 20000);

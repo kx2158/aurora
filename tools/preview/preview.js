@@ -69,6 +69,13 @@ function native(cls, method, args) {
                     outPeak: 0.7,
                     info: 'mic 48000 Hz | out CABLE Input'
                 });
+            case 'GetNeonSong':
+                return JSON.stringify({
+                    song: 'Night Drive',
+                    artist: 'xoliexen',
+                    playing: true,
+                    image: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><path fill="#1d3557" d="M0 0h400v400H0z"/><circle cx="200" cy="205" r="104" fill="#ee6c4d"/><path fill="#0b1f38" d="M0 262C90 236 150 284 240 262S360 240 400 256V400H0z"/></svg>')}`
+                });
             case 'GetNeonMedia':
             case 'GetNeonSystemInfo':
                 return JSON.stringify({

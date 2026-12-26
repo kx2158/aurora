@@ -66,6 +66,34 @@ function halo(items) {
     return { cells, hole: rings[rings.length - 1][0] };
 }
 
+/** Record: the cover in the middle like a label, the buttons around it. The place at the top belongs to the close button. */
+function record(items) {
+    const slots = items.length + 1;
+    const ring = slots > 12 ? 212 : 196;
+    const r = Math.min(50, ring * Math.sin(Math.PI / Math.max(slots, 6)) - 3, 252 - ring);
+    const cells = items.map((it, i) => {
+        const [x, y] = polar(ring, ((i + 1) * 360) / slots);
+        return { ...it, i, r, x: round(x - r), y: round(y - r), w: round(r * 2), h: round(r * 2) };
+    });
+    // no names once the buttons get too small to read them
+    return { cells, small: r < 42, close: { y: round(256 - ring) }, hole: round(ring - r - 10) };
+}
+
+/** Sleeve: the cover and its title on top, the buttons in rows below. */
+function sleeve(items) {
+    const n = items.length;
+    const cols = n <= 4 ? Math.max(2, n) : n === 5 || n === 6 || n === 9 ? 3 : 4;
+    const rows = Math.ceil(n / cols);
+    const gap = 10;
+    const top = !rows ? 472 : rows === 1 ? 330 : rows === 2 ? 224 : rows === 3 ? 158 : 116;
+    const w = (472 - gap * (cols - 1)) / cols;
+    const h = (492 - 20 - top - gap * rows) / Math.max(1, rows);
+    return {
+        card: { h: top },
+        cells: items.map((it, i) => ({ ...it, i, x: round(20 + (i % cols) * (w + gap)), y: round(20 + top + gap + Math.floor(i / cols) * (h + gap)), w: Math.floor(w), h: Math.floor(h) }))
+    };
+}
+
 /** Sign: every button is a bent glass tube. */
 function sign(items, top) {
     const n = items.length;
@@ -243,6 +271,10 @@ export function menuLayout(cfg, devices) {
     const items = cfg.items || [];
     const bats = cfg.batteries ? withBattery(devices) : [];
     switch (cfg.design) {
+        case 'record':
+            return { bats, ...record(items) };
+        case 'sleeve':
+            return { bats, ...sleeve(items) };
         case 'sign':
             return { bats, ...sign(items, bats.length ? 174 : 108) };
         case 'bubbles':

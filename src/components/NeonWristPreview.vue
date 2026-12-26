@@ -30,6 +30,8 @@
     import { computed, onBeforeUnmount, ref } from 'vue';
     import { storeToRefs } from 'pinia';
 
+    import { sysInfo } from '../services/neonChatbox';
+    import { cover } from '../services/neonCover';
     import { WRIST_BUTTONS } from '../services/neonSetup';
     import { wristMine } from '../services/neonVrStyle';
     import { useAppearanceSettingsStore } from '../stores';
@@ -40,6 +42,9 @@
     import '../vr/wrist/neonFaces.css';
 
     /** The wrist as the headset draws it, with sample numbers: a watch face, or the menu (`cfg` shows other settings than the saved ones). */
+    // shown while nothing plays
+    const SAMPLE_COVER = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><path fill="#1d3557" d="M0 0h400v400H0z"/><path fill="#274c77" d="M0 0h400v120H0z"/><circle cx="200" cy="205" r="104" fill="#ee6c4d"/><path fill="#0b1f38" d="M0 262C90 236 150 284 240 262S360 240 400 256V400H0z"/></svg>')}`;
+
     const props = defineProps({
         variant: { type: String, default: '' },
         kind: { type: String, default: 'watch' },
@@ -65,7 +70,7 @@
         ...props.cfg,
         items: (props.cfg?.buttons || wristMine.buttons).map((cmd) => ({ ...WRIST_BUTTONS.find((b) => b.cmd === cmd), on: LIT.includes(cmd), warn: false }))
     }));
-    const round = computed(() => mine.value.design === 'bubbles' || mine.value.design === 'halo');
+    const round = computed(() => ['bubbles', 'halo', 'record'].includes(mine.value.design));
     const handles = computed(() => menuLayout(mine.value, SAMPLE).cells);
     const SAMPLE = [['Headset', 'Head', 71], ['Left controller', 'L Hand', 88], ['Right controller', 'R Hand', 64], ['Hip', 'Hip', 52], ['L Foot', 'L Foot', 38], ['R Foot', 'R Foot', 17]].map(([name, short, pct]) => ({ name, short, pct, charging: false }));
 
@@ -122,6 +127,9 @@
             trk: SAMPLE,
             trkLine: 'R Foot 17%  L Foot 38%  Hip 52%',
             song: 'Now playing',
+            title: sysInfo.value.song || 'Slow Glass',
+            artist: sysInfo.value.song ? sysInfo.value.artist : 'Halden',
+            cover: sysInfo.value.song ? cover.value : SAMPLE_COVER,
             playing: true,
             afk: false,
             hudOn: true,
@@ -142,7 +150,7 @@
     /* the soft faces are white, they need something behind them */
     .nwp.night {
         border-radius: 22px;
-        background: #4a4360;
+        background: #4a4a4a;
     }
     .nwp-h {
         position: absolute;

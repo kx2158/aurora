@@ -3,25 +3,30 @@
  * that fill both (plus the sidebar) for you. Pure data and logic, no Vue, so the pages, the headset and the tests share it.
  */
 
-/** Home widgets. size: 1 small, 2 wide, 3 tall, 4 big. */
+/** Home widgets and the size they start with: columns and rows of the home grid. */
 export const WIDGETS = [
-    { id: 'switches', size: 2 },
-    { id: 'battery', size: 2 },
-    { id: 'friends', size: 3 },
-    { id: 'here', size: 1 },
-    { id: 'week', size: 2 },
-    { id: 'song', size: 1 },
-    { id: 'clock', size: 1 },
-    { id: 'timer', size: 1 },
-    { id: 'worlds', size: 3 },
-    { id: 'met', size: 3 },
-    { id: 'today', size: 1 },
-    { id: 'total', size: 1 },
-    { id: 'notes', size: 3 },
-    { id: 'memories', size: 3 }
+    { id: 'song', w: 2, h: 4 },
+    { id: 'clock', w: 2, h: 2 },
+    { id: 'switches', w: 2, h: 3 },
+    { id: 'battery', w: 2, h: 2 },
+    { id: 'here', w: 2, h: 2 },
+    { id: 'friends', w: 2, h: 4 },
+    { id: 'week', w: 2, h: 3 },
+    { id: 'timer', w: 2, h: 2 },
+    { id: 'worlds', w: 2, h: 4 },
+    { id: 'met', w: 2, h: 4 },
+    { id: 'today', w: 2, h: 2 },
+    { id: 'total', w: 2, h: 2 },
+    { id: 'notes', w: 2, h: 4 },
+    { id: 'memories', w: 2, h: 4 }
 ];
 const WIDGET_IDS = WIDGETS.map((w) => w.id);
-const defaultSize = (id) => WIDGETS.find((w) => w.id === id).size;
+/** Smallest and largest size of a widget. */
+export const TILE = { minW: 2, maxW: 6, minH: 2, maxH: 8 };
+const defaultTile = (id) => {
+    const { w, h } = WIDGETS.find((x) => x.id === id);
+    return [id, w, h];
+};
 
 /** Buttons you can put on the wrist menu. `state` is the key that lights the button up. */
 export const WRIST_BUTTONS = [
@@ -60,6 +65,8 @@ export const WRIST_MAX = 16;
 
 /** The designs of the wrist menu. `ground` is what a design stands on until you pick something else. */
 export const WRIST_MENUS = [
+    { id: 'record', name: 'Record', ground: 'glass' },
+    { id: 'sleeve', name: 'Sleeve', ground: 'glass' },
     { id: 'halo', name: 'Halo', ground: 'glass' },
     { id: 'sign', name: 'Sign', ground: 'dark' },
     { id: 'bubbles', name: 'Bubbles', ground: 'none' },
@@ -68,7 +75,7 @@ export const WRIST_MENUS = [
 ];
 export const DEFAULT_WRIST = {
     buttons: ['mmMute', 'mmMusic', 'chatbox', 'stt', 'afk', 'mPlay', 'mNext', 'timer15', 'trkOpen'],
-    design: 'halo',
+    design: 'record',
     ground: 'glass',
     corners: 'soft',
     names: true,
@@ -76,11 +83,11 @@ export const DEFAULT_WRIST = {
 };
 export const WRIST_OPTIONS = { design: WRIST_MENUS.map((m) => m.id), ground: ['glass', 'dark', 'none'], corners: ['square', 'soft', 'round'] };
 
-export const DEFAULT_HOME = ['switches', 'battery', 'friends', 'here', 'week', 'song', 'clock', 'timer'].map((id) => [id, defaultSize(id)]);
+export const DEFAULT_HOME = ['song', 'clock', 'switches', 'battery', 'here', 'friends', 'week', 'timer'].map(defaultTile);
 
 const uniq = (list) => list.filter((x, i) => list.indexOf(x) === i);
 
-/** Whatever was stored, as a valid home layout: known widgets, each once, with a size from 1 to 4. */
+/** Whatever was stored, as a valid home layout: known widgets, each once, as [id, columns, rows]. */
 export function cleanHome(raw) {
     if (!Array.isArray(raw)) return DEFAULT_HOME.map((x) => [...x]);
     const seen = new Set();
@@ -89,8 +96,11 @@ export function cleanHome(raw) {
         const id = Array.isArray(x) ? x[0] : x;
         if (!WIDGET_IDS.includes(id) || seen.has(id)) continue;
         seen.add(id);
-        const size = Array.isArray(x) && [1, 2, 3, 4].includes(x[1]) ? x[1] : defaultSize(id);
-        out.push([id, size]);
+        // layouts saved with the old four sizes have no rows: those get the widget's own size
+        const [, w, h] = defaultTile(id);
+        const own = Array.isArray(x) && Number.isInteger(x[1]) && Number.isInteger(x[2]);
+        const fit = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        out.push(own ? [id, fit(x[1], TILE.minW, TILE.maxW), fit(x[2], TILE.minH, TILE.maxH)] : [id, w, h]);
     }
     return out;
 }
@@ -130,7 +140,7 @@ export const NAV_VRCHAT = ['friends-locations', 'friend-list', 'feed', 'notifica
 export function buildSetup(goalIds) {
     const goals = GOALS.filter((g) => goalIds.includes(g.id));
     if (!goals.length) return { home: cleanHome(null), wrist: cleanWrist(null), nav: [] };
-    const home = uniq(['switches', 'battery', ...goals.flatMap((g) => g.home), 'week', 'clock']).map((id) => [id, defaultSize(id)]);
+    const home = uniq(['switches', 'battery', ...goals.flatMap((g) => g.home), 'week', 'clock']).map(defaultTile);
     let buttons = uniq(['mmMute', ...goals.flatMap((g) => g.wrist)]);
     // fill up to two full rows so the menu never looks half done
     for (const b of DEFAULT_WRIST.buttons) if (buttons.length < 6 || buttons.length % 3) buttons = uniq([...buttons, b]);

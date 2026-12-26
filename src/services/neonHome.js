@@ -25,6 +25,9 @@ export function setHome(list) {
 export const resetHome = () => setHome(null);
 export const moveWidget = (from, to) => setHome(moveItem(homeLayout.value, from, to));
 export const removeWidget = (id) => setHome(homeLayout.value.filter((x) => x[0] !== id));
-export const addWidget = (id) => setHome([...homeLayout.value, [id, WIDGETS.find((w) => w.id === id).size]]);
-/** small, wide, tall, big, and round again */
-export const resizeWidget = (id) => setHome(homeLayout.value.map((x) => (x[0] === id ? [id, (x[1] % 4) + 1] : x)));
+export const addWidget = (id) => {
+    const { w, h } = WIDGETS.find((x) => x.id === id);
+    setHome([...homeLayout.value, [id, w, h]]);
+};
+/** Size in columns and rows of the home grid. */
+export const resizeWidget = (id, w, h) => setHome(homeLayout.value.map((x) => (x[0] === id ? [id, w, h] : x)));

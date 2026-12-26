@@ -2,47 +2,42 @@
     <div class="a-page">
         <div class="a-page-inner">
             <header class="nh-head">
-                <h1 class="a-title">{{ editing ? t('view.neon.home_edit_title') : greeting }}</h1>
-                <template v-if="editing">
-                    <button type="button" class="a-btn nh-big" @click="resetHome">{{ t('view.neon.start_over') }}</button>
-                    <button type="button" class="a-btn nh-big nh-done" @click="editing = false">{{ t('view.neon.done') }}</button>
-                </template>
-                <template v-else>
-                    <label class="nh-search">
-                        <NeonIcon name="search" :size="17" />
-                        <input v-model="searchText" :placeholder="t('view.home.search_placeholder')" :aria-label="t('view.home.search_placeholder')" @keydown.enter.prevent="runSearch" @keydown.esc="searchText = ''" />
-                    </label>
-                    <button type="button" class="a-btn nh-big" @click="editing = true">{{ t('view.neon.home_edit') }}</button>
-                </template>
+                <h1 class="a-title">{{ greeting }}</h1>
+                <label class="nh-search">
+                    <NeonIcon name="search" :size="17" />
+                    <input v-model="searchText" :placeholder="t('view.home.search_placeholder')" :aria-label="t('view.home.search_placeholder')" @keydown.enter.prevent="runSearch" @keydown.esc="searchText = ''" />
+                </label>
+                <button type="button" class="a-btn nh-big" :aria-expanded="adding" @click="adding = !adding">{{ t('view.neon.home_add') }}</button>
             </header>
 
-            <section v-if="editing" class="a-card nh-tray" :aria-label="t('view.neon.add_widget')">
-                <button v-for="w in tray" :key="w.id" type="button" class="a-btn nh-big" @click="addWidget(w.id)">+ {{ t('view.neon.widget.' + w.id) }}</button>
+            <section v-if="adding" class="nh-tray" :aria-label="t('view.neon.home_add')">
+                <button v-for="w in tray" :key="w.id" type="button" class="a-btn nh-big" @click="shift(() => addWidget(w.id))">+ {{ t('view.neon.widget.' + w.id) }}</button>
                 <span v-if="!tray.length">{{ t('view.neon.home_all') }}</span>
+                <button type="button" class="a-btn nh-big nh-again" @click="shift(resetHome)">{{ t('view.neon.start_over') }}</button>
+                <p>{{ t('view.neon.home_how') }}</p>
             </section>
 
-            <div class="nh-grid" :class="{ editing }">
+            <div ref="grid" class="nh-grid" :style="{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: ROW + 'px', gap: GAP + 'px' }">
                 <section
-                    v-for="([id, size], i) in homeLayout"
+                    v-for="([id, w, h], i) in homeLayout"
                     :key="id"
+                    :data-tile="id"
                     class="a-card nh-w"
-                    :class="['s' + size, { dragging: drag === id, over: over === id && drag !== id }]"
-                    :aria-label="t('view.neon.widget.' + id)"
-                    :draggable="editing"
-                    @dragstart="onDragStart($event, id)"
-                    @dragover="onDragOver($event, id)"
-                    @drop.prevent="onDrop(i)"
-                    @dragend="drag = over = null">
-                    <h2 class="nh-h">
+                    :class="{ held: held === id, 'nh-song': id === 'song' }"
+                    :style="{ gridColumn: `span ${Math.min(w, cols)}`, gridRow: `span ${h}` }"
+                    tabindex="0"
+                    :aria-label="t('view.neon.home_tile', { name: t('view.neon.widget.' + id) })"
+                    @pointerdown="down($event, id)"
+                    @click.capture="click"
+                    @dragstart.prevent
+                    @keydown.self="(e) => onKey(e, id, i)">
+                    <h2 v-if="id !== 'song' && id !== 'clock'" class="nh-h">
                         {{ t('view.neon.widget.' + id) }}
                         <span class="nh-aside">{{ aside[id] }}</span>
                     </h2>
 
                     <div v-if="id === 'switches'" class="nh-switches">
-                        <button v-for="s in switches" :key="s.id" type="button" :class="{ on: s.on }" :aria-pressed="s.on" @click="s.flip">
-                            <span>{{ s.name }}</span>
-                            <span class="nh-state">{{ s.on ? t('view.neon.on') : t('view.neon.off') }}</span>
-                        </button>
+                        <button v-for="s in switches" :key="s.id" type="button" role="switch" :class="{ on: s.on }" :aria-checked="s.on" @click="s.flip">{{ s.name }}<i aria-hidden="true"></i></button>
                     </div>
 
                     <template v-else-if="id === 'battery'">
@@ -77,13 +72,15 @@
                         </div>
                     </div>
 
-                    <div v-else-if="id === 'song'" class="nh-bottom">
-                        <b class="nh-mid">{{ sysInfo.song || t('view.neon.song_empty') }}</b>
-                        <span v-if="sysInfo.artist">{{ sysInfo.artist }}</span>
-                        <div v-if="sysInfo.song" class="nh-media">
-                            <button v-for="m in media" :key="m.cmd" type="button" class="a-btn" :aria-label="m.name" @click="neonCommand(m.cmd)"><NeonIcon :name="m.icon" :size="18" /></button>
+                    <template v-else-if="id === 'song'">
+                        <div class="nh-cover"><img v-if="cover && sysInfo.song" :src="cover" alt="" draggable="false" /><NeonIcon v-else name="music" :size="44" :stroke="1.4" /></div>
+                        <div class="nh-playing">
+                            <span class="nh-two"><b>{{ sysInfo.song || t('view.neon.song_empty') }}</b><span>{{ sysInfo.artist }}</span></span>
+                            <template v-if="sysInfo.song">
+                                <button v-for="m in media" :key="m.cmd" type="button" :class="{ main: m.cmd === 'mPlay' }" :aria-label="m.name" @click="neonCommand(m.cmd)"><NeonIcon :name="m.icon" :size="19" /></button>
+                            </template>
                         </div>
-                    </div>
+                    </template>
 
                     <div v-else-if="id === 'clock'" class="nh-bottom"><b class="nh-huge">{{ clock }}</b><span>{{ dateText }}</span></div>
 
@@ -135,12 +132,8 @@
                         <p v-else class="nh-empty">{{ t('view.neon.memories_empty') }}</p>
                     </template>
 
-                    <div v-if="editing" class="nh-tools">
-                        <button type="button" :disabled="!i" :aria-label="t('view.neon.move_back')" @click="moveWidget(i, i - 1)">&larr;</button>
-                        <button type="button" :disabled="i === homeLayout.length - 1" :aria-label="t('view.neon.move_on')" @click="moveWidget(i, i + 1)">&rarr;</button>
-                        <button type="button" @click="resizeWidget(id)">{{ t('view.neon.size') }}</button>
-                        <button type="button" class="nh-del" @click="removeWidget(id)">{{ t('view.neon.remove') }}</button>
-                    </div>
+                    <button type="button" class="nh-x" :aria-label="t('view.neon.home_remove', { name: t('view.neon.widget.' + id) })" @click="shift(() => removeWidget(id))"><NeonIcon name="close" :size="13" :stroke="2.4" /></button>
+                    <span class="nh-corner" data-corner aria-hidden="true"></span>
                 </section>
             </div>
         </div>
@@ -159,10 +152,12 @@
     import { clearPending, initPendingNotes, pendingNotes } from '../../services/neonNotes';
     import { dragSettings, updateDragSettings } from '../../services/neonSpaceDrag';
     import { fmtDuration, loadStats } from '../../services/neonStats';
+    import { cover } from '../../services/neonCover';
     import { neonCommand, vrDevices } from '../../services/neonVrBridge';
     import { addWidget, homeLayout, loadHome, moveWidget, removeWidget, resetHome, resizeWidget } from '../../services/neonHome';
-    import { moveItem, WIDGETS } from '../../services/neonSetup';
+    import { WIDGETS } from '../../services/neonSetup';
     import { allDevices, buildDevices, lowestOf, withBattery } from '../../vr/wrist/trackers';
+    import { GAP, ROW, useTiles } from './useTiles';
     import NeonIcon from '../../components/NeonIcon.vue';
     import { useFriendStore, useLocationStore } from '../../stores';
     import { useQuickSearchStore } from '../../stores/quickSearch';
@@ -173,25 +168,26 @@
     const quickSearchStore = useQuickSearchStore();
 
     // ---- layout ----
-    const editing = ref(false);
-    const drag = ref(null);
-    const over = ref(null);
+    const adding = ref(false);
+    const grid = ref(null);
     const tray = computed(() => WIDGETS.filter((w) => !homeLayout.value.some((x) => x[0] === w.id)));
-    function onDragStart(e, id) {
-        drag.value = id;
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', id);
-    }
-    function onDragOver(e, id) {
-        if (!drag.value) return;
+    const placeOf = (id) => homeLayout.value.findIndex((x) => x[0] === id);
+    const { cols, held, down, click, shift } = useTiles({
+        grid,
+        sizeOf: (id) => homeLayout.value[placeOf(id)].slice(1),
+        move: (id, to) => moveWidget(placeOf(id), placeOf(to)),
+        resize: resizeWidget
+    });
+    /** Without a mouse: arrows move a tile, Shift and arrows change its size, Delete takes it off. */
+    function onKey(e, id, i) {
+        const [, w, h] = homeLayout.value[i];
+        const x = { ArrowLeft: -1, ArrowRight: 1 }[e.key] || 0;
+        const y = { ArrowUp: -1, ArrowDown: 1 }[e.key] || 0;
+        if (e.key === 'Delete') shift(() => removeWidget(id));
+        else if (!x && !y) return;
+        else if (e.shiftKey) shift(() => resizeWidget(id, w + x, h + y));
+        else shift(() => moveWidget(i, i + x + y));
         e.preventDefault();
-        over.value = id;
-    }
-    function onDrop(to) {
-        const from = homeLayout.value.findIndex((x) => x[0] === drag.value);
-        if (from !== -1 && moveItem(homeLayout.value, from, to) !== homeLayout.value) moveWidget(from, to);
-        drag.value = null;
-        over.value = null;
     }
 
     // ---- search ----
@@ -292,10 +288,6 @@
         padding-inline: 18px;
         font-weight: 600;
     }
-    .nh-done {
-        background: var(--foreground) !important;
-        color: var(--primary-foreground) !important;
-    }
     .nh-search {
         display: flex;
         align-items: center;
@@ -303,7 +295,7 @@
         flex: 0 1 300px;
         min-height: 42px;
         padding: 0 16px;
-        border-radius: 999px;
+        border-radius: var(--g-btn, 999px);
         background: var(--g-fill-2, var(--card));
         color: var(--a-muted);
     }
@@ -328,46 +320,122 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
-        padding: 14px;
+    }
+    .nh-again {
+        margin-left: auto;
+    }
+    .nh-tray p {
+        flex-basis: 100%;
+        color: var(--a-muted);
     }
     .nh-grid {
+        position: relative;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
-        grid-auto-rows: 172px;
         grid-auto-flow: dense;
-        gap: 14px;
     }
     .nh-w {
         position: relative;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 10px;
         min-width: 0;
         overflow: hidden;
-        padding: 18px 20px;
-    }
-    .s2,
-    .s4 {
-        grid-column: span 2;
-    }
-    .s3,
-    .s4 {
-        grid-row: span 2;
-    }
-    .editing .nh-w {
+        padding: 16px 18px;
         cursor: grab;
-        outline: 2px solid color-mix(in srgb, var(--foreground) 45%, transparent);
-        outline-offset: -2px;
+        user-select: none;
     }
-    .editing .nh-w > :not(.nh-tools, .nh-h) {
-        pointer-events: none;
+    .nh-w.held {
+        z-index: 5;
+        cursor: grabbing;
+        background: var(--popover) !important;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35) !important;
     }
-    .nh-w.dragging {
-        opacity: 0.4;
+    .nh-x,
+    .nh-corner {
+        position: absolute;
+        right: 0;
+        opacity: 0;
+        transition: opacity 0.15s;
     }
-    .nh-w.over {
-        outline: 4px solid var(--foreground);
-        outline-offset: -4px;
+    .nh-w:is(:hover, :focus-within) > :is(.nh-x, .nh-corner) {
+        opacity: 1;
+    }
+    .nh-x {
+        top: 0;
+        isolation: isolate;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+    }
+    .nh-x::before {
+        content: '';
+        position: absolute;
+        inset: 7px;
+        z-index: -1;
+        border-radius: 50%;
+        background: var(--popover);
+        box-shadow: 0 0 0 1px var(--border);
+    }
+    .nh-corner {
+        bottom: 0;
+        width: 30px;
+        height: 30px;
+        cursor: nwse-resize;
+    }
+    .nh-corner::before {
+        content: '';
+        position: absolute;
+        right: 7px;
+        bottom: 7px;
+        width: 11px;
+        height: 11px;
+        border: solid var(--a-muted);
+        border-width: 0 2px 2px 0;
+        border-radius: 0 0 9px 0;
+    }
+    .nh-w:hover .nh-aside {
+        padding-right: 20px;
+    }
+    .nh-cover {
+        display: grid;
+        flex: 1;
+        place-items: center;
+        min-height: 0;
+        margin: -16px -18px 0;
+        overflow: hidden;
+        background: var(--g-fill-2);
+        color: var(--a-muted);
+    }
+    .nh-cover img {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        object-fit: cover;
+    }
+    .nh-playing {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 2px;
+    }
+    .nh-playing .nh-two {
+        flex: 1;
+    }
+    .nh-playing button {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+    }
+    .nh-playing button:hover {
+        background: var(--accent);
+    }
+    .nh-playing .main {
+        background: var(--foreground) !important;
+        color: var(--primary-foreground);
     }
     .nh-h {
         display: flex;
@@ -404,7 +472,8 @@
         -webkit-line-clamp: 2;
     }
     .nh-huge {
-        font-size: 2.5rem;
+        font-size: 3.6rem;
+        line-height: 1 !important;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -422,39 +491,50 @@
         white-space: nowrap;
     }
     .nh-switches {
-        display: grid;
+        display: flex;
         flex: 1;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-    }
-    .s1 .nh-switches,
-    .s3 .nh-switches {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 0;
+        overflow: auto;
     }
     .nh-switches button {
         display: flex;
-        flex-direction: column;
+        align-items: center;
         justify-content: space-between;
-        min-width: 0;
-        padding: 11px 12px;
-        border-radius: calc(var(--radius) + 2px);
-        background: var(--g-fill-2, var(--secondary));
+        gap: 12px;
+        min-height: 40px;
+        color: var(--a-muted);
         text-align: left;
-        font-size: 0.95rem;
+        font-size: 0.98rem;
+    }
+    .nh-switches .on {
+        color: var(--foreground);
         font-weight: 600;
-        line-height: 1.15;
-        transition: background-color 0.15s;
     }
-    .nh-switches button.on {
+    .nh-switches i {
+        flex: none;
+        width: 42px;
+        height: 24px;
+        border-radius: 12px;
+        background: var(--input);
+    }
+    .nh-switches i::before {
+        content: '';
+        display: block;
+        width: 18px;
+        height: 18px;
+        margin: 3px;
+        border-radius: 50%;
+        background: var(--a-muted);
+        transition: transform 0.15s;
+    }
+    .nh-switches .on i {
         background: var(--foreground);
-        color: var(--primary-foreground);
     }
-    .nh-state {
-        font-size: 0.88rem;
-        font-weight: 500;
-    }
-    .s1 .nh-state {
-        display: none;
+    .nh-switches .on i::before {
+        background: var(--primary-foreground);
+        transform: translateX(18px);
     }
     .nh-batteries {
         display: grid;
@@ -576,41 +656,29 @@
         background: color-mix(in srgb, var(--foreground) 24%, transparent);
     }
     .nh-bars i.now {
-        background: var(--look-1, var(--primary));
-    }
-    .nh-tools {
-        position: absolute;
-        inset: auto 8px 8px;
-        display: flex;
-        gap: 5px;
-        padding: 5px;
-        border-radius: 999px;
-        background: var(--popover);
-        box-shadow: 0 4px 18px rgba(20, 10, 50, 0.22);
-    }
-    .nh-tools button {
-        min-width: 34px;
-        height: 34px;
-        padding: 0 11px;
-        border-radius: 999px;
-        background: var(--accent);
-        font-size: 0.9rem;
-        font-weight: 600;
-    }
-    .nh-tools button:hover:not(:disabled) {
         background: var(--foreground);
-        color: var(--primary-foreground);
     }
-    .nh-tools button:disabled {
-        opacity: 0.35;
+    /* lines: the same tiles without a pane, set larger */
+    :root[data-look-style='lines'] .nh-grid {
+        column-gap: 28px !important;
     }
-    .nh-del {
-        margin-left: auto;
+    :root[data-look-style='lines'] .nh-w {
+        padding: 14px 0 20px;
     }
-    @media (max-width: 760px) {
-        .s2,
-        .s4 {
-            grid-column: auto;
-        }
+    :root[data-look-style='lines'] .nh-cover {
+        margin: 0;
+    }
+    :root[data-look-style='lines'] .nh-huge {
+        font-size: 5rem;
+        font-weight: 400;
+        letter-spacing: -0.045em;
+    }
+    :root[data-look-style='lines'] .nh-mid {
+        font-size: 1.9rem;
+        font-weight: 500;
+    }
+    :root[data-look-style='lines'] .nh-corner {
+        right: -5px;
+        bottom: -5px;
     }
 </style>

@@ -144,6 +144,51 @@ namespace Neon
             result["sessions"] = MediaSessions();
         }
 
+        /// <summary>
+        /// { song, artist, playing, image } of what is playing now. image is a data URL of the cover the player gave Windows,
+        /// "" when it gave none, and left out when withImage is false. Nothing is looked up online.
+        /// </summary>
+        public string GetNeonSong(bool withImage)
+        {
+            var result = new Dictionary<string, object>();
+            try
+            {
+                _neonMedia ??= GlobalSystemMediaTransportControlsSessionManager.RequestAsync().GetAwaiter().GetResult();
+                var session = _neonMedia.GetCurrentSession();
+                var props = session?.TryGetMediaPropertiesAsync().GetAwaiter().GetResult();
+                result["song"] = props?.Title ?? "";
+                result["artist"] = props?.Artist ?? "";
+                result["playing"] = session?.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+                if (withImage)
+                    result["image"] = CoverOf(props);
+            }
+            catch { }
+            return JsonSerializer.Serialize(result);
+        }
+
+        private static string CoverOf(GlobalSystemMediaTransportControlsSessionMediaProperties props)
+        {
+            const uint tooBig = 8 * 1024 * 1024;
+            try
+            {
+                if (props?.Thumbnail == null)
+                    return "";
+                using var stream = props.Thumbnail.OpenReadAsync().GetAwaiter().GetResult();
+                if (stream.Size == 0 || stream.Size > tooBig)
+                    return "";
+                using var reader = new Windows.Storage.Streams.DataReader(stream.GetInputStreamAt(0));
+                reader.LoadAsync((uint)stream.Size).GetAwaiter().GetResult();
+                var bytes = new byte[reader.UnconsumedBufferLength];
+                reader.ReadBytes(bytes);
+                var type = string.IsNullOrEmpty(stream.ContentType) ? "image/png" : stream.ContentType;
+                return "data:" + type + ";base64," + Convert.ToBase64String(bytes);
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
         /// <summary>Only the media sessions, cheap enough to ask for every second (the chatbox song line).</summary>
         public string GetNeonMedia()
         {

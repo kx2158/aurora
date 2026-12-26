@@ -7,7 +7,9 @@ import { buildSetup, cleanHome, cleanWrist, DEFAULT_HOME, GOALS, moveItem, WIDGE
 describe('home layout', () => {
     it('falls back to the default and drops what it does not know', () => {
         expect(cleanHome(null)).toEqual(DEFAULT_HOME);
-        expect(cleanHome([['clock', 9], ['nope', 1], ['clock', 1], ['week', 4]])).toEqual([['clock', 1], ['week', 4]]);
+        expect(cleanHome([['clock', 4, 3], ['nope', 2, 2], ['clock', 2, 2], ['week', 99, 0]])).toEqual([['clock', 4, 3], ['week', 6, 2]]);
+        // the four sizes of older layouts
+        expect(cleanHome([['song', 1], ['clock', 2]])).toEqual([['song', 2, 4], ['clock', 2, 2]]);
         expect(cleanHome([])).toEqual([]);
     });
 });
@@ -15,7 +17,7 @@ describe('home layout', () => {
 describe('wrist menu', () => {
     it('keeps known buttons once and at most the limit', () => {
         const all = WRIST_BUTTONS.map((b) => b.cmd);
-        expect(cleanWrist({ buttons: ['stt', 'stt', 'x'], design: 'x' })).toMatchObject({ buttons: ['stt'], design: 'halo', batteries: true });
+        expect(cleanWrist({ buttons: ['stt', 'stt', 'x'], design: 'x' })).toMatchObject({ buttons: ['stt'], design: 'record', batteries: true });
         expect(cleanWrist({ buttons: all }).buttons).toHaveLength(WRIST_MAX);
     });
     it('only offers buttons the app or the wrist page really handles', () => {

@@ -11,29 +11,29 @@
     --nf-r: 78px;
 }
 .nf-light {
-    --nf-ground: #f3eeff;
+    --nf-ground: #f5f5f5;
     --nf-mix: 52%;
     --nf-rim: rgba(255, 255, 255, 0.95);
     --nf-line: rgba(255, 255, 255, 0.7);
     --nf-well: rgba(255, 255, 255, 0.62);
-    --nf-rule: rgba(23, 20, 31, 0.16);
-    --nf-softc: #3d374b;
-    --nf-on: #17141f;
+    --nf-rule: rgba(0, 0, 0, 0.16);
+    --nf-softc: #5a5a5a;
+    --nf-on: #141414;
     --nf-onink: #fff;
-    color: #17141f;
+    color: #141414;
 }
 .nf-dark,
 .nf-tube {
-    --nf-ground: #0f0c17;
+    --nf-ground: #111111;
     --nf-mix: 44%;
     --nf-rim: rgba(255, 255, 255, 0.42);
     --nf-line: rgba(255, 255, 255, 0.18);
     --nf-well: rgba(255, 255, 255, 0.14);
     --nf-rule: rgba(255, 255, 255, 0.2);
-    --nf-softc: #d6cfe8;
-    --nf-on: #f7f5ff;
-    --nf-onink: #17141f;
-    color: #f7f5ff;
+    --nf-softc: #b2b2b2;
+    --nf-on: #ededed;
+    --nf-onink: #141414;
+    color: #ededed;
 }
 .nf-pane {
     position: absolute;
@@ -53,18 +53,16 @@
     position: absolute;
     inset: -30%;
     background:
-        radial-gradient(38% 36% at 26% 26%, color-mix(in oklab, var(--nf-1) var(--nf-mix), transparent), transparent),
-        radial-gradient(40% 38% at 76% 30%, color-mix(in oklab, var(--nf-3) var(--nf-mix), transparent), transparent),
-        radial-gradient(44% 40% at 72% 78%, color-mix(in oklab, var(--nf-2) var(--nf-mix), transparent), transparent),
-        radial-gradient(36% 38% at 26% 78%, color-mix(in oklab, var(--nf-5) var(--nf-mix), transparent), transparent);
-    animation: nf-drift 36s steps(72) infinite;
+        radial-gradient(34% 26% at 66% 74%, color-mix(in srgb, var(--nf-1) var(--nf-mix), transparent), transparent),
+        radial-gradient(36% 28% at 34% 76%, color-mix(in srgb, var(--nf-2) var(--nf-mix), transparent), transparent);
+    animation: nf-drift 36s steps(72) infinite alternate;
 }
 @keyframes nf-drift {
     from {
-        transform: rotate(0deg);
+        transform: translate(-4%, 2%);
     }
     to {
-        transform: rotate(360deg);
+        transform: translate(5%, -3%) scale(1.08);
     }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -168,10 +166,10 @@
     text-align: center;
 }
 .nw-root .nf-mine.nf-l-clear .nf-btn {
-    color: #17141f !important;
+    color: #141414 !important;
 }
 .nw-root .nf-mine.nf-l-clear.nf-dark .nf-btn {
-    color: #f7f5ff !important;
+    color: #ededed !important;
 }
 .nw-root .nf-mine .nf-btn.on {
     background: var(--nf-on) !important;
@@ -205,11 +203,11 @@
     background: rgba(255, 255, 255, 0.7) !important;
     border: 0 !important;
     box-shadow: none !important;
-    color: #17141f !important;
+    color: #141414 !important;
 }
 .nw-layer-top.nw-new.nw-night button.nw-x {
     background: rgba(255, 255, 255, 0.18) !important;
-    color: #f7f5ff !important;
+    color: #ededed !important;
 }
 /* the headset page outlines all text in black for the old transparent feed; on glass that only makes ink look dirty */
 .nf,

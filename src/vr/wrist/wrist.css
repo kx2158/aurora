@@ -267,7 +267,7 @@
 }
 .nw-root .nw-banner,
 .nw-layer-top button.nw-banner {
-    background: #17141f !important;
+    background: #141414 !important;
     color: #fff !important;
     border: 2px solid var(--vr-accent, #b4b4b4) !important;
 }

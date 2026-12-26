@@ -2219,8 +2219,6 @@
             "hud_note": "Off by default. The HUD only appears while the watcher is on. Pick how it looks below."
         },
         "neon": {
-            "home_edit": "Edit home",
-            "home_edit_title": "Drag things where you want them",
             "home_all": "Every widget is on your home.",
             "add_widget": "Add a widget",
             "start_over": "Start over",
@@ -2278,6 +2276,7 @@
             "look_other_theme": "You are using an older theme, so most of this does not show.",
             "look_use": "Use the new look",
             "palette": {
+                "song": "Two colors of the cover that is playing",
                 "xenon": "Lavender, ice blue, pink",
                 "neon": "Red, orange, hot pink",
                 "argon": "Cold blues and violet",
@@ -2294,6 +2293,7 @@
                 "text": "Text size"
             },
             "look_mood": {
+                "soft": "Soft",
                 "pastel": "Pastel",
                 "pulse": "Pulse",
                 "neon": "Neon"
@@ -2366,7 +2366,20 @@
                 "host_what": "Who is here, group invites, group calendar",
                 "stats": "My VRChat in numbers",
                 "stats_what": "Time per day, streaks, who you see most"
-            }
+            },
+            "look_style": "Style",
+            "look_styles": {
+                "tiles": "Tiles",
+                "tiles_what": "Everything on quiet panes",
+                "lines": "Lines",
+                "lines_what": "No boxes, thin lines, bigger type"
+            },
+            "look_new": "Neon got quieter. How do you like it?",
+            "look_new_sub": "Pick one, it changes behind this window. You can switch any time in Look.",
+            "home_add": "Add widget",
+            "home_how": "Drag a widget anywhere, pull its lower right corner to resize it, or take it off with the x.",
+            "home_tile": "{name}. Arrow keys move it, Shift and arrow keys resize it, Delete removes it.",
+            "home_remove": "Remove {name}"
         }
     },
     "dialog": {

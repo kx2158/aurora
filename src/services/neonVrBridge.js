@@ -28,6 +28,7 @@ import { backToNormal, height, initHeight, normalHeight, setHeight, setNormalHei
 import { dragSettings, dragUiState, initSpaceDrag, resetDragSpace, setDragBase, updateDragSettings } from './neonSpaceDrag';
 import { initSpeech, sttPhaseNow, toggleStt, sttStatus } from './neonSpeech';
 import { hudLayout, loadVrStyle, vrTrackers, wristMine, wristStyle } from './neonVrStyle';
+import { feedCover } from './neonCover';
 import { look, lookColors } from './neonLook';
 import { requestersHere, pendingRequestPanel, pendingRequestAlert, ensurePendingRequestSetting, setPendingRequestAlert, setPendingRequestPanel, loadPendingRequestPanel } from './pendingRequests';
 import { useLocationStore } from '../stores/location';
@@ -452,6 +453,7 @@ export async function initVrBridge() {
     // VRChat's own mic state (over OSC), pushed as soon as it changes
     let lastMic = '';
     // the headset page started (again): it knows nothing yet, not even a mic state that has not changed since
+    feedCover(() => useVrStore().overlayStarts);
     watch(
         () => useVrStore().overlayStarts,
         () => {

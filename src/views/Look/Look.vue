@@ -9,6 +9,10 @@
                 {{ t('view.neon.look_other_theme') }}
                 <button type="button" class="a-btn ml-2" @click="setThemeMode('system')">{{ t('view.neon.look_use') }}</button>
             </p>
+            <section class="a-card">
+                <h2 class="lk-h">{{ t('view.neon.look_style') }}</h2>
+                <LookChoice />
+            </section>
             <div class="lk">
                 <section class="a-card">
                     <h2 class="lk-h">{{ t('view.neon.look_colors') }}</h2>
@@ -38,6 +42,7 @@
     import { useI18n } from 'vue-i18n';
 
     import { LOOK_OPTIONS, look, lookColors, PALETTES, resetLook } from '../../services/neonLook';
+    import LookChoice from '../../components/LookChoice.vue';
     import SegRow from '../../components/SegRow.vue';
     import { useAppearanceSettingsStore } from '../../stores';
 
@@ -50,7 +55,7 @@
     const onGlass = computed(() => days.value.some((d) => d.id === themeMode.value));
     const day = computed(() => (onGlass.value ? themeMode.value : ''));
     function swatch(p) {
-        const [a, b, c] = p.colors || lookColors({ palette: 'own', own: look.own });
+        const [a, b, c] = p.colors || lookColors({ palette: p.id, own: look.own });
         return `linear-gradient(100deg, ${a}, ${b} 48%, ${c})`;
     }
 </script>

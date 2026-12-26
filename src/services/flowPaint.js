@@ -10,12 +10,40 @@ export const FLOW_W = 72;
 export const FLOW_H = 45;
 
 /**
+ * The quiet one: a plain black or white page with two soft colours coming up from the bottom edge, drifting slowly.
+ * A grain of half a step hides the bands that so weak a gradient would show.
+ */
+function paintSoft(d, time, colors, dark) {
+    const t = time * 0.09;
+    const spots = [
+        { x: 0.76 + 0.1 * Math.sin(t), y: 1.02 + 0.06 * Math.cos(t * 1.3), c: colors[0], k: 0.92 },
+        { x: 0.24 + 0.1 * Math.cos(t * 0.8), y: 1.06 + 0.06 * Math.sin(t * 1.1), c: colors[1], k: 1 }
+    ];
+    const base = dark ? 17 : 250;
+    for (let y = 0, k = 0; y < FLOW_H; y++) {
+        for (let x = 0; x < FLOW_W; x++, k += 4) {
+            const out = [base, base, base];
+            for (const s of spots) {
+                const dx = (x / FLOW_W - s.x) / 0.36;
+                const dy = (y / FLOW_H - s.y) / 0.4;
+                const m = Math.exp(-(dx * dx + dy * dy)) * (dark ? 0.23 : 0.27) * s.k;
+                for (let i = 0; i < 3; i++) out[i] += (s.c[i] - out[i]) * m;
+            }
+            const grain = ((x * 7 + y * 13 + ((x * y) % 5) * 3) % 16) / 16 - 0.5;
+            for (let i = 0; i < 3; i++) d[k + i] = out[i] + grain;
+            d[k + 3] = 255;
+        }
+    }
+}
+
+/**
  * @param {Uint8ClampedArray} d RGBA pixels, FLOW_W x FLOW_H
  * @param {number} time seconds
  * @param {number[][]} colors five [r, g, b]
- * @param {{ mood: 'pastel'|'pulse'|'neon', dark: boolean }} opts
+ * @param {{ mood: 'soft'|'pastel'|'pulse'|'neon', dark: boolean }} opts
  */
 export function paintFlow(d, time, colors, { mood = 'pulse', dark = false } = {}) {
+    if (mood === 'soft') return paintSoft(d, time, colors, dark);
     const t = time * 0.16;
     const px = [];
     const py = [];

@@ -1,0 +1,101 @@
+/**
+ * The song that is playing and its cover, from the Windows media controls (Spotify, a browser, anything that shows up
+ * there). Nothing is looked up online. The picture is shrunk once per song; the home page, the wrist menu and the
+ * colours behind the app all use that one copy.
+ */
+import { ref, watch } from 'vue';
+
+import { coverPalette } from './coverColors';
+import { sysInfo } from './neonChatbox';
+import { songColors } from './neonLook';
+
+const SIZE = 320;
+/** A data URL, or '' when the player shares no cover. */
+export const cover = ref('');
+
+let timer = null;
+let song = null;
+let shown = ''; // the picture as it came, to notice a new one
+let again = 0; // players often change the title a moment before the cover
+
+function shrink(src) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+            const side = Math.min(img.naturalWidth, img.naturalHeight);
+            const c = document.createElement('canvas');
+            c.width = c.height = Math.min(SIZE, side);
+            const g = c.getContext('2d', { willReadFrequently: true });
+            g.imageSmoothingQuality = 'high';
+            // the middle square: video players share wide pictures
+            g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, c.width, c.height);
+            const url = c.toDataURL('image/jpeg', 0.85);
+            const s = document.createElement('canvas');
+            s.width = s.height = 32;
+            const h = s.getContext('2d', { willReadFrequently: true });
+            h.drawImage(c, 0, 0, 32, 32);
+            resolve({ url, colors: coverPalette(h.getImageData(0, 0, 32, 32).data) });
+        };
+        img.onerror = reject;
+        img.src = src;
+    });
+}
+
+async function look() {
+    let now;
+    try {
+        now = JSON.parse((await AppApi.GetNeonSong(again > 0 || song === null)) || '{}');
+    } catch {
+        return;
+    }
+    const name = `${now.song || ''}\n${now.artist || ''}`;
+    if (name !== song) {
+        song = name;
+        again = 3;
+        // the slower system info would show the old name for a while
+        sysInfo.value = { ...sysInfo.value, song: now.song || '', artist: now.artist || '', musicPlaying: !!now.playing };
+        if (now.image === undefined) return;
+    } else if (!!sysInfo.value.musicPlaying !== !!now.playing) {
+        sysInfo.value = { ...sysInfo.value, musicPlaying: !!now.playing };
+    }
+    if (now.image === undefined) return;
+    again--;
+    if (now.image === shown) return;
+    // no picture yet: keep the old one until the last try, so nothing blinks
+    if (!now.image && now.song && again > 0) return;
+    shown = now.image;
+    if (!shown) {
+        cover.value = '';
+        songColors.value = null;
+        return;
+    }
+    try {
+        const out = await shrink(shown);
+        cover.value = out.url;
+        songColors.value = out.colors;
+    } catch {
+        cover.value = '';
+        songColors.value = null;
+    }
+}
+
+export function initCover() {
+    if (timer) return;
+    const run = async () => {
+        await look();
+        timer = setTimeout(run, 3000);
+    };
+    timer = setTimeout(run, 0);
+}
+
+/** Sends the cover to the headset: when it changes, and again whenever the headset page starts. */
+export function feedCover(overlayStarts) {
+    const send = () => {
+        try {
+            AppApi.ExecuteVrOverlayFunction('neonCover', JSON.stringify(cover.value));
+        } catch {
+            // VR is not running
+        }
+    };
+    watch([cover, overlayStarts], send);
+}

@@ -332,6 +332,8 @@
         });
     }
 
+    /** The cover of the song that plays, a small picture from the app. */
+    const songCover = ref('');
     let lastWatchAt = 0;
     function neonStateUpdate(json) {
         Object.assign(neonState, { watchAlert: null }, JSON.parse(json));
@@ -585,6 +587,9 @@
             devices: all,
             trk: charged.length ? charged : null,
             song: musicLine.value,
+            title: neonState.song,
+            artist: neonState.artist,
+            cover: songCover.value,
             afk: neonState.afk
         };
     });
@@ -744,6 +749,7 @@
         window.$vr.wristFeedUpdate = wristFeedUpdate;
         window.$vr.neonAlarm = neonAlarm;
         window.$vr.neonState = neonStateUpdate;
+        window.$vr.neonCover = (json) => (songCover.value = JSON.parse(json) || '');
         window.$vr.neonMic = (json) => Object.assign(neonState, JSON.parse(json));
         window.$vr.wristShown = wristShown;
         window.$vr.wristFace = wristFace;

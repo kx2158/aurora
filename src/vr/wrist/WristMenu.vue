@@ -24,6 +24,41 @@
             </button>
         </template>
 
+        <!-- Record: the cover of the song in a ring of buttons -->
+        <template v-else-if="m.design === 'record'">
+            <div class="wm-label" :style="{ width: lay.hole * 2 + 'px', height: lay.hole * 2 + 'px' }">
+                <img v-if="w.cover" :src="w.cover" alt="" />
+                <span v-else class="wm-nocover"><NeonIcon name="music" :size="58" :stroke="1.4" /></span>
+                <div>
+                    <b :style="{ fontSize: fitText(title, lay.hole * 1.25, 24, 15, 1) + 'px' }">{{ title }}</b>
+                    <span>{{ under }}</span>
+                </div>
+            </div>
+            <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b wm-key" :class="{ on: b.on, warn: b.warn }" :style="box(b)" :aria-label="b.label" @click="press(b)">
+                <b v-if="b.big" class="wm-num" :style="{ fontSize: b.r * (named ? 0.62 : 0.85) + 'px' }">{{ b.big }}</b>
+                <NeonIcon v-else :name="b.icon" :size="b.r * (named ? 0.66 : 0.95)" :stroke="1.9" />
+                <span v-if="named" class="wm-name" :style="{ fontSize: fitText(shown(b), b.r * 1.62, 18, 13) + 'px' }"><i v-for="l in twoLines(shown(b))" :key="l">{{ l }}</i></span>
+            </button>
+        </template>
+
+        <!-- Sleeve: the cover with its title, the buttons below -->
+        <template v-else-if="m.design === 'sleeve'">
+            <div class="wm-card" :style="{ height: lay.card.h + 'px' }">
+                <img v-if="w.cover" :src="w.cover" alt="" :style="{ width: Math.min(236, lay.card.h) + 'px' }" />
+                <span v-else class="wm-nocover" :style="{ width: Math.min(236, lay.card.h) + 'px' }"><NeonIcon name="music" :size="Math.min(64, lay.card.h * 0.4)" :stroke="1.4" /></span>
+                <div>
+                    <b :style="{ fontSize: fitText(title, 440 - Math.min(236, lay.card.h) - (lay.card.h < 180 ? 60 : 0), 32, 18, lay.card.h < 150 ? 1 : 2) + 'px' }">{{ title }}</b>
+                    <span>{{ w.artist }}</span>
+                    <span v-if="lay.card.h > 130">{{ w.hm }}<template v-if="low">, {{ low.short }} {{ low.pct }}%</template></span>
+                </div>
+            </div>
+            <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b wm-key" :class="{ on: b.on, warn: b.warn }" :style="box(b)" :aria-label="b.label" @click="press(b)">
+                <b v-if="b.big" class="wm-num" :style="{ fontSize: Math.min(40, b.h * 0.42) + 'px' }">{{ b.big }}</b>
+                <NeonIcon v-else :name="b.icon" :size="Math.min(40, b.h * (m.names ? 0.4 : 0.55))" :stroke="1.9" />
+                <span v-if="m.names" class="wm-name" :style="{ fontSize: fitText(shown(b), b.w - 14, 19, 13, 1) + 'px' }"><i>{{ shown(b) }}</i></span>
+            </button>
+        </template>
+
         <!-- Sign: icons bent from glass tube, lit when they are on -->
         <template v-else-if="m.design === 'sign'">
             <div v-if="ground === 'none'" class="wm-strip" :class="{ low: !lay.bats.length }"></div>
@@ -88,7 +123,7 @@
             </button>
         </template>
 
-        <button type="button" class="wm-x" :class="'wm-x-' + m.design" aria-label="Close" @click="emit('press', 'wristClose')"><NeonIcon name="close" :size="28" :stroke="2.2" /></button>
+        <button type="button" class="wm-x" :class="'wm-x-' + m.design" :style="m.design === 'record' ? { top: lay.close.y - 28 + 'px' } : null" aria-label="Close" @click="emit('press', 'wristClose')"><NeonIcon name="close" :size="28" :stroke="2.2" /></button>
     </div>
 </template>
 
@@ -103,7 +138,7 @@
     import './wristMenu.css';
 
     /**
-     * The menu on the left wrist, in five designs that all carry the buttons you picked. In the headset it is drawn twice:
+     * The menu on the left wrist, in seven designs that all carry the buttons you picked. In the headset it is drawn twice:
      * a base that catches the laser, and the buttons again on a layer that floats in front of it.
      */
     const props = defineProps({ w: { type: Object, required: true } });
@@ -120,6 +155,11 @@
     });
     const lay = computed(() => menuLayout(m.value, props.w.trk));
     const low = computed(() => lowestOf(lay.value.bats));
+
+    // the middle of the record and the sleeve: the song, or the time when nothing plays
+    const title = computed(() => props.w.title || props.w.hm);
+    const under = computed(() => (props.w.title ? props.w.artist : low.value ? `${low.value.short} ${low.value.pct}%` : ''));
+    const named = computed(() => m.value.names && !lay.value.small);
 
     const tint = (i) => `var(--nf-${(i % 5) + 1})`;
     // a timer already shows its number large, so only the unit goes under it

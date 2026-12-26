@@ -7,7 +7,7 @@
     import { storeToRefs } from 'pinia';
 
     import { FLOW_H, FLOW_W, paintFlow } from '../services/flowPaint';
-    import { hexRgb, look, lookColors } from '../services/neonLook';
+    import { hexRgb, look, lookColors, songColors } from '../services/neonLook';
     import { useAppearanceSettingsStore, useGameStore } from '../stores';
 
     const { themeMode, isDarkMode } = storeToRefs(useAppearanceSettingsStore());
@@ -22,6 +22,15 @@
     const img = sctx.createImageData(FLOW_W, FLOW_H);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    // what is on screen now: a new song or palette fades in instead of jumping
+    let shown = null;
+    function colorsNow(jump) {
+        const goal = lookColors().map(hexRgb);
+        if (!shown || jump) shown = goal;
+        else shown = shown.map((c, i) => c.map((v, k) => (Math.abs(goal[i][k] - v) < 0.5 ? goal[i][k] : v + (goal[i][k] - v) * 0.06)));
+        return shown;
+    }
+
     let time = 40 + Math.random() * 200;
     let last = 0;
     let timer = null;
@@ -30,7 +39,7 @@
     function draw() {
         const el = cv.value;
         if (!el) return;
-        paintFlow(img.data, time, lookColors().map(hexRgb), { mood: look.mood, dark: isDarkMode.value });
+        paintFlow(img.data, time, colorsNow(!pace()), { mood: look.mood, dark: isDarkMode.value });
         sctx.putImageData(img, 0, 0);
         const g = el.getContext('2d');
         g.imageSmoothingQuality = 'high';
@@ -66,7 +75,7 @@
         step();
     }
 
-    watch([glass, isDarkMode, look], () => nextTick(wake), { deep: true });
+    watch([glass, isDarkMode, look, songColors], () => nextTick(wake), { deep: true });
     onMounted(() => {
         wake();
         for (const e of ['focus', 'blur']) window.addEventListener(e, wake);

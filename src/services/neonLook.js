@@ -2,12 +2,18 @@
  * How Neon looks: which colours flow behind the app, how strong they get, how they move, and the shape of the glass.
  * Light or dark is not decided here, that follows Windows (or the theme picked in Settings).
  */
-import { reactive, watch } from 'vue';
+import { reactive, ref, watch } from 'vue';
 
 import configRepository from './config';
 
+/** What the ombre shows while no song with a cover is playing. */
+const QUIET = ['#c96a86', '#5a6fc0', '#d99aac', '#93a1d8', '#a78bb8'];
+/** Two colours of the cover that is playing (and shades of them), null without one. Filled by neonCover.js. */
+export const songColors = ref(null);
+
 /** Named after the gases in glowing tubes. Five colours each; the first one is also the accent. */
 export const PALETTES = [
+    { id: 'song', name: 'Song', colors: null },
     { id: 'xenon', name: 'Xenon', colors: ['#9678ff', '#5ad7ff', '#ff78e1', '#c8aaff', '#78ffe1'] },
     { id: 'neon', name: 'Neon', colors: ['#ff603c', '#ff4696', '#ffbe3c', '#ff826e', '#e16eff'] },
     { id: 'argon', name: 'Argon', colors: ['#6e82ff', '#46c8ff', '#aa6eff', '#78ebff', '#8ca0ff'] },
@@ -17,8 +23,11 @@ export const PALETTES = [
     { id: 'own', name: 'Your own', colors: null }
 ];
 
+/** The two ways the whole app can be drawn: on quiet tiles, or on the bare page with thin lines. */
+export const LOOK_STYLES = ['tiles', 'lines'];
+
 export const LOOK_OPTIONS = {
-    mood: ['pastel', 'pulse', 'neon'],
+    mood: ['soft', 'pastel', 'pulse', 'neon'],
     motion: ['still', 'slow', 'lively'],
     glass: ['clear', 'frosted', 'solid'],
     corners: ['square', 'soft', 'round'],
@@ -26,9 +35,10 @@ export const LOOK_OPTIONS = {
 };
 
 export const LOOK_DEFAULT = {
-    palette: 'xenon',
+    style: 'tiles',
+    palette: 'song',
     own: ['#9678ff', '#5ad7ff', '#ff78e1', '#c8aaff', '#78ffe1'],
-    mood: 'pulse',
+    mood: 'soft',
     motion: 'slow',
     glass: 'frosted',
     corners: 'soft',
@@ -45,18 +55,27 @@ export function cleanLook(raw) {
     if (PALETTES.some((p) => p.id === raw.palette)) out.palette = raw.palette;
     if (Array.isArray(raw.own) && raw.own.length === 5 && raw.own.every((c) => HEX.test(c))) out.own = [...raw.own];
     for (const [k, vals] of Object.entries(LOOK_OPTIONS)) if (vals.includes(raw[k])) out[k] = raw[k];
+    if (LOOK_STYLES.includes(raw.style)) {
+        out.style = raw.style;
+    } else {
+        // saved before the quiet look: colours you mixed yourself stay, everything starts calm
+        if (raw.palette !== 'own') out.palette = LOOK_DEFAULT.palette;
+        out.mood = LOOK_DEFAULT.mood;
+    }
     return out;
 }
 
 export const look = reactive(cleanLook(null));
 
 export function lookColors(l = look) {
+    if (l.palette === 'song') return songColors.value || QUIET;
     return l.palette === 'own' ? l.own : PALETTES.find((p) => p.id === l.palette).colors;
 }
 export const hexRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 function apply() {
     const root = document.documentElement;
+    root.dataset.lookStyle = look.style;
     root.dataset.lookGlass = look.glass;
     root.dataset.lookCorners = look.corners;
     root.dataset.lookText = look.text;
@@ -81,6 +100,7 @@ export function initLook() {
                     // keep the default look
                 }
                 apply();
+                watch(songColors, apply);
                 let timer = null;
                 watch(
                     look,

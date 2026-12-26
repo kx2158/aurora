@@ -1,13 +1,12 @@
 /*
- * Neon's panel in the SteamVR dashboard, 1024 x 1024. The same rules as the wrist menu: off is a tint of the button's own
- * colour, on is that colour at full strength with dark ink.
+ * Neon's panel in the SteamVR dashboard, 1024 x 1024. The same rules as the wrist menu: off is a soft pane, on is
+ * white (black by day).
  */
 .vr-dash {
-    --ground: #0d0a15;
-    --fg: #f7f5ff;
-    --soft: #d6cfe8;
+    --ground: #111111;
+    --fg: #ededed;
+    --soft: #b2b2b2;
     --fill: color-mix(in srgb, #fff 13%, transparent);
-    --off: 40%;
     position: absolute;
     left: 1024px;
     top: 0;
@@ -31,11 +30,10 @@
     text-shadow: none !important;
 }
 .vr-dash.vr-day {
-    --ground: #f4f0ff;
-    --fg: #17141f;
-    --soft: #3d374b;
-    --fill: rgba(255, 255, 255, 0.72);
-    --off: 42%;
+    --ground: #fafafa;
+    --fg: #141414;
+    --soft: #5a5a5a;
+    --fill: rgba(0, 0, 0, 0.06);
 }
 .vr-dash::before {
     content: '';
@@ -43,15 +41,16 @@
     inset: -30%;
     z-index: -1;
     background:
-        radial-gradient(38% 36% at 26% 26%, color-mix(in oklab, var(--nf-1) 46%, transparent), transparent),
-        radial-gradient(40% 38% at 76% 30%, color-mix(in oklab, var(--nf-3) 46%, transparent), transparent),
-        radial-gradient(44% 40% at 72% 78%, color-mix(in oklab, var(--nf-2) 46%, transparent), transparent),
-        radial-gradient(36% 38% at 26% 78%, color-mix(in oklab, var(--nf-5) 46%, transparent), transparent);
-    animation: vr-dash-drift 40s steps(80) infinite;
+        radial-gradient(34% 26% at 66% 74%, color-mix(in srgb, var(--nf-1) 38%, transparent), transparent),
+        radial-gradient(36% 28% at 34% 76%, color-mix(in srgb, var(--nf-2) 38%, transparent), transparent);
+    animation: vr-dash-drift 40s steps(80) infinite alternate;
 }
 @keyframes vr-dash-drift {
+    from {
+        transform: translate(-4%, 2%);
+    }
     to {
-        transform: rotate(360deg);
+        transform: translate(5%, -3%) scale(1.08);
     }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -133,7 +132,7 @@
     gap: 6px;
     min-width: 0;
     border-radius: 32px;
-    background: color-mix(in oklab, var(--c, var(--nf-1)) var(--off), var(--ground));
+    background: color-mix(in srgb, var(--fg) 11%, transparent);
     text-align: center;
 }
 .vr-tile.third {
@@ -150,8 +149,8 @@
     grid-column: span 12;
 }
 .vr-tile.on {
-    background: color-mix(in oklab, var(--c, var(--nf-1)) 88%, #fff);
-    color: #17141f;
+    background: var(--fg);
+    color: var(--ground);
 }
 .vr-tile.warn {
     background: #b00036;
@@ -252,8 +251,8 @@
     color: var(--ground);
 }
 .vr-mbtn.on {
-    background: var(--nf-1);
-    color: #17141f;
+    background: var(--fg);
+    color: var(--ground);
 }
 .vr-mbadge {
     position: absolute;

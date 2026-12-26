@@ -40,8 +40,7 @@ const mutualGraph = {
         const linkTable = `${dbVars.userPrefix}_mutual_graph_links`;
         const metaTable = `${dbVars.userPrefix}_mutual_graph_meta`;
         const pairs = entries instanceof Map ? entries : new Map();
-        await sqliteService.executeNonQuery('BEGIN');
-        try {
+        await sqliteService.transaction(async () => {
             await sqliteService.executeNonQuery(
                 `DELETE FROM ${linkTable} WHERE friend_id NOT IN (SELECT friend_id FROM ${metaTable} WHERE opted_out = 1)`
             );
@@ -49,7 +48,6 @@ const mutualGraph = {
                 `DELETE FROM ${friendTable} WHERE friend_id NOT IN (SELECT friend_id FROM ${metaTable} WHERE opted_out = 1)`
             );
             if (pairs.size === 0) {
-                await sqliteService.executeNonQuery('COMMIT');
                 return;
             }
             // Also clean links for friends in the new entries even if they
@@ -99,11 +97,7 @@ const mutualGraph = {
                     `INSERT OR REPLACE INTO ${linkTable} (friend_id, mutual_id) VALUES ${edgeValues}`
                 );
             }
-            await sqliteService.executeNonQuery('COMMIT');
-        } catch (err) {
-            await sqliteService.executeNonQuery('ROLLBACK');
-            throw err;
-        }
+        });
     },
 
     async updateMutualsForFriend(friendId, mutualIds) {

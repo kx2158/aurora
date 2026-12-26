@@ -53,7 +53,3 @@ export function isActionRecent(userId, actionType) {
     delete recentActions.value[key];
     return false;
 }
-
-export function clearRecentActions() {
-    recentActions.value = {};
-}

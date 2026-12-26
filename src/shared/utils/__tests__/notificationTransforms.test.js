@@ -208,4 +208,11 @@ describe('applyBoopLegacyHandling', () => {
         expect(ref.message).toBe('Boop!');
         expect(ref.imageUrl).toBe('https://api.example.com/file/emj_123/5');
     });
+
+    it('should not invent an image for a boop without emoji', () => {
+        const ref = { type: 'boop', title: 'Boop!', message: '', imageUrl: '', details: {} };
+        applyBoopLegacyHandling(ref, 'https://api.example.com');
+        expect(ref.message).toBe('Boop!');
+        expect(ref.imageUrl).toBe('');
+    });
 });

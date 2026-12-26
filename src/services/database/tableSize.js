@@ -99,14 +99,6 @@ const tableSize = {
         return size;
     },
 
-    async getResourceLoadTableSize() {
-        var size = 0;
-        await sqliteService.execute((row) => {
-            size = row[0];
-        }, `SELECT COUNT(*) FROM gamelog_resource_load`);
-        return size;
-    },
-
     async getEventTableSize() {
         var size = 0;
         await sqliteService.execute((row) => {

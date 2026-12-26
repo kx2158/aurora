@@ -226,7 +226,7 @@ const feed = {
                 avatarQuery = 'OR user_id != owner_id';
             }
             selects.push(
-                `SELECT * FROM (SELECT id, created_at, user_id, display_name, 'Avatar' AS type, NULL AS location, NULL AS world_name, NULL AS previous_location, NULL AS time, NULL AS group_name, NULL AS status, NULL AS status_description, NULL AS previous_status, NULL AS previous_status_description, NULL AS bio, NULL AS previous_bio, owner_id, avatar_name, current_avatar_image_url, current_avatar_thumbnail_image_url, previous_current_avatar_image_url, previous_current_avatar_thumbnail_image_url, NULL AS bio_links, NULL AS previous_bio_links FROM ${dbVars.userPrefix}_feed_avatar WHERE (display_name LIKE @searchLike OR avatar_name LIKE @searchLike) ${avatarQuery} ${dateQuery} ${vipQuery} ORDER BY created_at DESC, id DESC LIMIT @perTable)`
+                `SELECT * FROM (SELECT id, created_at, user_id, display_name, 'Avatar' AS type, NULL AS location, NULL AS world_name, NULL AS previous_location, NULL AS time, NULL AS group_name, NULL AS status, NULL AS status_description, NULL AS previous_status, NULL AS previous_status_description, NULL AS bio, NULL AS previous_bio, owner_id, avatar_name, current_avatar_image_url, current_avatar_thumbnail_image_url, previous_current_avatar_image_url, previous_current_avatar_thumbnail_image_url, NULL AS bio_links, NULL AS previous_bio_links FROM ${dbVars.userPrefix}_feed_avatar WHERE (display_name LIKE @searchLike OR avatar_name LIKE @searchLike ${avatarQuery}) ${dateQuery} ${vipQuery} ORDER BY created_at DESC, id DESC LIMIT @perTable)`
             );
         }
         if (online || offline) {
@@ -630,7 +630,7 @@ const feed = {
                 COUNT(DISTINCT user_id) AS unique_friends,
                 MAX(created_at) AS last_visited
             FROM ${dbVars.userPrefix}_feed_gps
-            WHERE created_at >= datetime('now', @daysOffset)
+            WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', @daysOffset)
                 AND location LIKE 'wrld_%'
                 AND INSTR(location, ':') > 0
                 AND world_name IS NOT NULL AND world_name != ''
@@ -652,8 +652,8 @@ const feed = {
                 SUBSTR(location, 1, INSTR(location, ':') - 1) AS world_id,
                 COUNT(DISTINCT user_id) AS unique_friends
             FROM ${dbVars.userPrefix}_feed_gps
-            WHERE created_at >= datetime('now', @daysOffset)
-                AND created_at < datetime('now', @halfOffset)
+            WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', @daysOffset)
+                AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', @halfOffset)
                 AND location LIKE 'wrld_%'
                 AND INSTR(location, ':') > 0
                 AND world_name IS NOT NULL AND world_name != ''
@@ -673,7 +673,7 @@ const feed = {
                 SUBSTR(location, 1, INSTR(location, ':') - 1) AS world_id,
                 COUNT(DISTINCT user_id) AS unique_friends
             FROM ${dbVars.userPrefix}_feed_gps
-            WHERE created_at >= datetime('now', @halfOffset)
+            WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', @halfOffset)
                 AND location LIKE 'wrld_%'
                 AND INSTR(location, ':') > 0
                 AND world_name IS NOT NULL AND world_name != ''
@@ -721,7 +721,7 @@ const feed = {
                 MAX(created_at) AS last_visit
             FROM ${dbVars.userPrefix}_feed_gps
             WHERE SUBSTR(location, 1, INSTR(location, ':') - 1) = @worldId
-                AND created_at >= datetime('now', @daysOffset)
+                AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', @daysOffset)
             GROUP BY user_id
             ORDER BY visit_count DESC`,
             {

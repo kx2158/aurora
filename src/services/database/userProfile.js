@@ -53,12 +53,6 @@ const userProfile = {
                 '@updated_at': new Date().toJSON()
             }
         );
-    },
-
-    deleteUserProfile(userId) {
-        sqliteService.executeNonQuery(`DELETE FROM ${dbVars.userPrefix}_user_profile WHERE user_id = @user_id`, {
-            '@user_id': userId
-        });
     }
 };
 

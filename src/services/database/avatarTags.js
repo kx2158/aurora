@@ -1,20 +1,6 @@
 import sqliteService from '../sqlite.js';
 
 const avatarTags = {
-    async getAvatarTags(avatarId) {
-        const tags = [];
-        await sqliteService.execute(
-            (dbRow) => {
-                tags.push({ tag: dbRow[0], color: dbRow[1] || null });
-            },
-            `SELECT tag, color FROM avatar_tags WHERE avatar_id = @avatar_id`,
-            {
-                '@avatar_id': avatarId
-            }
-        );
-        return tags;
-    },
-
     async getAllAvatarTags() {
         const map = new Map();
         await sqliteService.execute((dbRow) => {
@@ -27,14 +13,6 @@ const avatarTags = {
             map.get(avatarId).push({ tag, color });
         }, `SELECT avatar_id, tag, color FROM avatar_tags`);
         return map;
-    },
-
-    async getAllDistinctTags() {
-        const tags = [];
-        await sqliteService.execute((dbRow) => {
-            tags.push(dbRow[0]);
-        }, `SELECT DISTINCT tag FROM avatar_tags ORDER BY tag`);
-        return tags;
     },
 
     async addAvatarTag(avatarId, tag, color = null) {
@@ -63,12 +41,6 @@ const avatarTags = {
         await sqliteService.executeNonQuery(`DELETE FROM avatar_tags WHERE avatar_id = @avatar_id AND tag = @tag`, {
             '@avatar_id': avatarId,
             '@tag': tag
-        });
-    },
-
-    async removeAllAvatarTags(avatarId) {
-        await sqliteService.executeNonQuery(`DELETE FROM avatar_tags WHERE avatar_id = @avatar_id`, {
-            '@avatar_id': avatarId
         });
     }
 };

@@ -29,8 +29,12 @@ export function getCleanupCategories(keepDays = 90) {
         resourceLoads: [['gamelog_resource_load', '1=1']],
         portalSpawns: [['gamelog_portal_spawn', '1=1']],
         cache: [
-            ['cache_avatar', '1=1'],
-            ['cache_world', '1=1']
+            // local favorites get their name and picture from the cache, so theirs stay
+            [
+                'cache_avatar',
+                'id NOT IN (SELECT avatar_id FROM favorite_avatar WHERE avatar_id IS NOT NULL)'
+            ],
+            ['cache_world', 'id NOT IN (SELECT world_id FROM favorite_world WHERE world_id IS NOT NULL)']
         ],
         oldFeed: [
             [`${p}_feed_gps`, old],
@@ -92,7 +96,8 @@ export async function cleanCategories(keys, keepDays) {
         }
     }
     if (removed > 0) {
-        await sqliteService.executeNonQuery('VACUUM'); // give the freed space back to the disk
+        // give the freed space back to the disk
+        await sqliteService.exclusive(() => sqliteService.executeNonQuery('VACUUM'));
     }
     return removed;
 }

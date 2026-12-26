@@ -177,34 +177,16 @@ function formatFileSize(bytes) {
 }
 
 /**
- * @param {string} duration
- * @returns {number}
+ * @param {string} duration - ISO 8601 duration from the YouTube API, e.g. PT1H30M
+ * @returns {number} Seconds
  */
 function convertYoutubeTime(duration) {
-    let a = duration.match(/\d+/g);
-    if (duration.indexOf('M') >= 0 && duration.indexOf('H') === -1 && duration.indexOf('S') === -1) {
-        a = ['0', a[0], '0'];
+    const match = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(duration);
+    if (!match) {
+        return 0;
     }
-    if (duration.indexOf('H') >= 0 && duration.indexOf('M') === -1) {
-        a = [a[0], '0', a[1]];
-    }
-    if (duration.indexOf('H') >= 0 && duration.indexOf('M') === -1 && duration.indexOf('S') === -1) {
-        a = [a[0], '0', '0'];
-    }
-    let length = 0;
-    if (a.length === 3) {
-        length += parseInt(a[0], 10) * 3600;
-        length += parseInt(a[1], 10) * 60;
-        length += parseInt(a[2], 10);
-    }
-    if (a.length === 2) {
-        length += parseInt(a[0], 10) * 60;
-        length += parseInt(a[1], 10);
-    }
-    if (a.length === 1) {
-        length += parseInt(a[0], 10);
-    }
-    return length;
+    const [days, hours, minutes, seconds] = match.slice(1).map((value) => parseInt(value || '0', 10));
+    return days * 86400 + hours * 3600 + minutes * 60 + seconds;
 }
 
 export { timeToText, timeAgo, formatSeconds, formatFileSize, convertYoutubeTime };

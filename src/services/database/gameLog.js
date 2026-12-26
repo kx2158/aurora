@@ -361,36 +361,6 @@ const gameLog = {
         return data;
     },
 
-    async getLastSeen(input, inCurrentWorld) {
-        const count = inCurrentWorld ? 2 : 1;
-        let ref = {
-            created_at: '',
-            userId: ''
-        };
-        await sqliteService.execute(
-            (row) => {
-                if (row[1]) {
-                    ref = {
-                        created_at: row[0],
-                        userId: row[1]
-                    };
-                } else {
-                    ref = {
-                        created_at: row[0],
-                        userId: input.id
-                    };
-                }
-            },
-            `SELECT created_at, user_id FROM gamelog_join_leave WHERE user_id = @userId OR display_name = @displayName ORDER BY id DESC LIMIT @count`,
-            {
-                '@userId': input.id,
-                '@displayName': input.displayName,
-                '@count': count
-            }
-        );
-        return ref;
-    },
-
     async getJoinCount(input) {
         var ref = {
             joinCount: '',
@@ -411,26 +381,6 @@ const gameLog = {
                 }
             },
             `SELECT COUNT(DISTINCT location) FROM gamelog_join_leave WHERE (type = 'OnPlayerJoined') AND (user_id = @userId OR display_name = @displayName)`,
-            {
-                '@userId': input.id,
-                '@displayName': input.displayName
-            }
-        );
-        return ref;
-    },
-
-    async getTimeSpent(input) {
-        var ref = {
-            timeSpent: 0,
-            userId: input.id
-        };
-        await sqliteService.execute(
-            (row) => {
-                if (typeof row[0] === 'number') {
-                    ref.timeSpent += row[0];
-                }
-            },
-            `SELECT time FROM gamelog_join_leave WHERE (type = 'OnPlayerLeft') AND (user_id = @userId OR display_name = @displayName)`,
             {
                 '@userId': input.id,
                 '@displayName': input.displayName
@@ -1214,8 +1164,10 @@ const gameLog = {
             },
             `
             WITH grouped_locations AS (
-                SELECT DISTINCT location, world_name, group_name
+                -- one row per instance: a visit can be stored both with and without its group name
+                SELECT location, MAX(world_name) AS world_name, MAX(group_name) AS group_name
                 FROM gamelog_location
+                GROUP BY location
             )
             SELECT gamelog_join_leave.created_at, strftime('%s', gamelog_join_leave.created_at) * 1000 created_at_ts, gamelog_join_leave.location, gamelog_join_leave.time, grouped_locations.world_name, grouped_locations.group_name, gamelog_join_leave.id, gamelog_join_leave.type
             FROM gamelog_join_leave
@@ -1325,29 +1277,6 @@ const gameLog = {
         return entries;
     },
 
-    async getPreviousDisplayNamesByUserId(ref) {
-        var data = new Map();
-        await sqliteService.execute(
-            (dbRow) => {
-                var row = {
-                    created_at: dbRow[0],
-                    displayName: dbRow[1]
-                };
-                if (ref.displayName !== row.displayName) {
-                    data.set(row.displayName, row.created_at);
-                }
-            },
-            `SELECT created_at, display_name
-            FROM gamelog_join_leave
-            WHERE user_id = @userId
-            ORDER BY id DESC`,
-            {
-                '@userId': ref.id
-            }
-        );
-        return data;
-    },
-
     async getGameLogInstancesTime() {
         var instances = new Map();
         await sqliteService.execute((dbRow) => {
@@ -1366,71 +1295,6 @@ const gameLog = {
     },
 
     /**
-     * Get current user's online sessions from gamelog_location
-     * Each row has created_at (leave time) and time (duration in ms)
-     * Session start = created_at - time, Session end = created_at
-     *
-     * @param {number} [fromDays=0] - How many days back to start (0 = all time). Default is `0`
-     * @param {number} [toDays=0] - How many days back to stop (0 = now). Default is `0`
-     * @returns {Promise<{ created_at: string; time: number }[]>}
-     */
-    async getCurrentUserOnlineSessions(fromDays = 0, toDays = 0) {
-        const data = [];
-        const now = new Date();
-        const params = {};
-        const where = [];
-
-        if (fromDays > 0) {
-            const fromDate = new Date(now.getTime() - fromDays * 86400000).toISOString();
-            params['@fromDate'] = fromDate;
-            where.push('created_at >= @fromDate');
-
-            await sqliteService.execute(
-                (dbRow) => {
-                    data.push({ created_at: dbRow[0], time: dbRow[1] || 0 });
-                },
-                'SELECT created_at, time FROM gamelog_location WHERE created_at < @fromDate ORDER BY created_at DESC LIMIT 1',
-                { '@fromDate': fromDate }
-            );
-        }
-        if (toDays > 0) {
-            const toDate = new Date(now.getTime() - toDays * 86400000).toISOString();
-            params['@toDate'] = toDate;
-            where.push('created_at < @toDate');
-        }
-
-        const dateClause = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
-        await sqliteService.execute(
-            (dbRow) => {
-                data.push({ created_at: dbRow[0], time: dbRow[1] || 0 });
-            },
-            `SELECT created_at, time FROM gamelog_location ${dateClause} ORDER BY created_at`,
-            params
-        );
-        return data;
-    },
-
-    /**
-     * Get current user's online sessions after a given timestamp (incremental).
-     *
-     * @param {string} afterCreatedAt - Only return rows created after this timestamp
-     * @param {boolean} [inclusive=false] - If true, use >= instead of > to re-read the last record. Default is `false`
-     * @returns {Promise<{ created_at: string; time: number }[]>}
-     */
-    async getCurrentUserOnlineSessionsAfter(afterCreatedAt, inclusive = false) {
-        const data = [];
-        const op = inclusive ? '>=' : '>';
-        await sqliteService.execute(
-            (dbRow) => {
-                data.push({ created_at: dbRow[0], time: dbRow[1] || 0 });
-            },
-            `SELECT created_at, time FROM gamelog_location WHERE created_at ${op} @after ORDER BY created_at`,
-            { '@after': afterCreatedAt }
-        );
-        return data;
-    },
-
-    /**
      * Get current user's top visited worlds from gamelog_location.
      * Groups by world_id and aggregates visit count and total time.
      *
@@ -1442,7 +1306,7 @@ const gameLog = {
      */
     async getMyTopWorlds(days = 0, limit = 5, sortBy = 'time', excludeWorldId = '') {
         const results = [];
-        const whereClause = days > 0 ? `AND created_at >= datetime('now', @daysOffset)` : '';
+        const whereClause = days > 0 ? `AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', @daysOffset)` : '';
         const excludeClause = excludeWorldId ? 'AND world_id != @excludeWorldId' : '';
         const orderBy = sortBy === 'count' ? 'visit_count DESC' : 'total_time DESC';
         const params = { '@limit': limit };
@@ -1480,20 +1344,6 @@ const gameLog = {
         return results;
     },
 
-    async getUserIdFromDisplayName(displayName) {
-        var userId = '';
-        await sqliteService.execute(
-            (row) => {
-                userId = row[0];
-            },
-            `SELECT user_id FROM gamelog_join_leave WHERE display_name = @displayName AND user_id != '' ORDER BY id DESC LIMIT 1`,
-            {
-                '@displayName': displayName
-            }
-        );
-        return userId;
-    },
-
     /**
      * @param {string} startDate: Utc string of startOfDay
      * @param {string} endDate: Utc string endOfDay
@@ -1525,14 +1375,18 @@ const gameLog = {
                     currentUserData.push(rowData);
                 }
                 const instanceData = detailData.get(rowData.location);
-
-                detailData.set(rowData.location, [...(instanceData || []), rowData]);
+                if (instanceData) {
+                    instanceData.push(rowData);
+                } else {
+                    detailData.set(rowData.location, [rowData]);
+                }
             },
             `SELECT
                      *
                 FROM
                     gamelog_join_leave
                 WHERE type = 'OnPlayerLeft'
+                    AND created_at >= @utc_start_date
                     AND (
                         strftime('%Y-%m-%dT%H:%M:%SZ', created_at, '-' || (time * 1.0 / 1000) || ' seconds') BETWEEN @utc_start_date AND @utc_end_date
                         OR created_at BETWEEN @utc_start_date AND @utc_end_date
@@ -1655,7 +1509,6 @@ const gameLog = {
             {
                 '@created_at': input.created_at,
                 '@resource_url': input.resourceUrl,
-                '@type': input.type,
                 '@location': input.location
             }
         );

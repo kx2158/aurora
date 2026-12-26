@@ -1,12 +1,11 @@
-import { describe, expect, test } from 'vitest';
 import {
-    buildSessionsFromEvents,
+    buildSessionsFromEvents as engineSessionsFromEvents,
     buildSessionsFromGamelog,
-    filterSessionsByPeriod,
-    calculateOverlapGrid,
-    aggregateSessionsToGrid,
-    findBestOverlapTime
-} from '../overlapCalculator.js';
+    clipSessionsToRange
+} from '../activityEngine.js';
+
+const buildSessionsFromEvents = (events) => engineSessionsFromEvents(events).sessions;
+const filterSessionsByPeriod = (sessions, cutoffMs) => clipSessionsToRange(sessions, cutoffMs, Date.now());
 
 // Helper: create a UTC date string
 function utc(dateStr) {
@@ -155,7 +154,7 @@ describe('buildSessionsFromGamelog', () => {
     });
 });
 
-describe('filterSessionsByPeriod', () => {
+describe('clipSessionsToRange', () => {
     const sessions = [
         { start: ts('2025-01-01T00:00:00Z'), end: ts('2025-01-01T02:00:00Z') },
         { start: ts('2025-01-10T00:00:00Z'), end: ts('2025-01-10T02:00:00Z') },
@@ -188,201 +187,5 @@ describe('filterSessionsByPeriod', () => {
         const cutoff = ts('2025-02-01T00:00:00Z');
         const result = filterSessionsByPeriod(sessions, cutoff);
         expect(result).toHaveLength(0);
-    });
-});
-
-describe('calculateOverlapGrid', () => {
-    test('returns zero overlap for non-overlapping sessions', () => {
-        const sessionsA = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T12:00:00Z')
-            }
-        ];
-        const sessionsB = [
-            {
-                start: ts('2025-01-06T14:00:00Z'),
-                end: ts('2025-01-06T16:00:00Z')
-            }
-        ];
-        const result = calculateOverlapGrid(sessionsA, sessionsB);
-        expect(result.overlapPercent).toBe(0);
-        expect(result.totalOverlapMs).toBe(0);
-        expect(result.maxVal).toBe(0);
-    });
-
-    test('calculates full overlap for identical sessions', () => {
-        const sessionsA = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T12:00:00Z')
-            }
-        ];
-        const sessionsB = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T12:00:00Z')
-            }
-        ];
-        const result = calculateOverlapGrid(sessionsA, sessionsB);
-        expect(result.overlapPercent).toBe(100);
-        expect(result.totalOverlapMs).toBe(2 * 3600000);
-    });
-
-    test('calculates partial overlap', () => {
-        // A: 10:00-14:00 (4h), B: 12:00-16:00 (4h)
-        // Overlap: 12:00-14:00 (2h) = 50%
-        const sessionsA = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T14:00:00Z')
-            }
-        ];
-        const sessionsB = [
-            {
-                start: ts('2025-01-06T12:00:00Z'),
-                end: ts('2025-01-06T16:00:00Z')
-            }
-        ];
-        const result = calculateOverlapGrid(sessionsA, sessionsB);
-        expect(result.overlapPercent).toBe(50);
-        expect(result.totalOverlapMs).toBe(2 * 3600000);
-    });
-
-    test('returns correct grid dimensions', () => {
-        const sessionsA = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T12:00:00Z')
-            }
-        ];
-        const sessionsB = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T12:00:00Z')
-            }
-        ];
-        const result = calculateOverlapGrid(sessionsA, sessionsB);
-        expect(result.grid).toHaveLength(7);
-        for (const row of result.grid) {
-            expect(row).toHaveLength(24);
-        }
-    });
-
-    test('populates grid at correct day/hour slots', () => {
-        // 2025-01-06 is Monday, getDay()=1
-        const sessionsA = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T12:00:00Z')
-            }
-        ];
-        const sessionsB = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T12:00:00Z')
-            }
-        ];
-        const result = calculateOverlapGrid(sessionsA, sessionsB);
-        // day=1 (Monday), hours 10 and 11 should have value
-        // Note: getDay() returns local day, getHours() returns local hour
-        // Using UTC dates, so the actual slot depends on timezone
-        expect(result.maxVal).toBeGreaterThan(0);
-    });
-
-    test('handles empty sessionsA', () => {
-        const sessionsB = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T12:00:00Z')
-            }
-        ];
-        const result = calculateOverlapGrid([], sessionsB);
-        expect(result.overlapPercent).toBe(0);
-        expect(result.totalOverlapMs).toBe(0);
-    });
-
-    test('handles empty sessionsB', () => {
-        const sessionsA = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T12:00:00Z')
-            }
-        ];
-        const result = calculateOverlapGrid(sessionsA, []);
-        expect(result.overlapPercent).toBe(0);
-        expect(result.totalOverlapMs).toBe(0);
-    });
-
-    test('overlap percent is based on the shorter online time', () => {
-        // A: 2h online, B: 4h online, overlap: 2h → 2/2 = 100%
-        const sessionsA = [
-            {
-                start: ts('2025-01-06T12:00:00Z'),
-                end: ts('2025-01-06T14:00:00Z')
-            }
-        ];
-        const sessionsB = [
-            {
-                start: ts('2025-01-06T10:00:00Z'),
-                end: ts('2025-01-06T14:00:00Z')
-            }
-        ];
-        const result = calculateOverlapGrid(sessionsA, sessionsB);
-        expect(result.overlapPercent).toBe(100);
-        expect(result.totalUserAMs).toBe(2 * 3600000);
-        expect(result.totalUserBMs).toBe(4 * 3600000);
-    });
-});
-
-describe('aggregateSessionsToGrid', () => {
-    test('returns empty grid for no sessions', () => {
-        const result = aggregateSessionsToGrid([]);
-        expect(result.maxVal).toBe(0);
-        expect(result.grid).toHaveLength(7);
-        for (const row of result.grid) {
-            expect(row.every((v) => v === 0)).toBe(true);
-        }
-    });
-});
-
-describe('findBestOverlapTime', () => {
-    const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-    test('returns empty string for all-zero grid', () => {
-        const grid = Array.from({ length: 7 }, () => new Array(24).fill(0));
-        expect(findBestOverlapTime(grid, dayLabels)).toBe('');
-    });
-
-    test('returns time range for adjacent high hours', () => {
-        const grid = Array.from({ length: 7 }, () => new Array(24).fill(0));
-        // Saturday (6) has strong activity at 20, 21, 22
-        grid[6][20] = 10;
-        grid[6][21] = 10;
-        grid[6][22] = 10;
-        const result = findBestOverlapTime(grid, dayLabels);
-        expect(result).toContain('Sat');
-        expect(result).toContain('20:00');
-        expect(result).toContain('23:00');
-    });
-
-    test('picks the day with highest overlap in peak hours', () => {
-        const grid = Array.from({ length: 7 }, () => new Array(24).fill(0));
-        // Mon(1) and Fri(5) both have activity at hour 20, but Fri is stronger
-        grid[1][20] = 3;
-        grid[5][20] = 8;
-        const result = findBestOverlapTime(grid, dayLabels);
-        expect(result).toContain('Fri');
-    });
-
-    test('handles activity spread across all days equally', () => {
-        const grid = Array.from({ length: 7 }, () => new Array(24).fill(0));
-        for (let d = 0; d < 7; d++) {
-            grid[d][15] = 5;
-        }
-        const result = findBestOverlapTime(grid, dayLabels);
-        // Should pick Sunday (index 0) since it's first with equal values
-        expect(result).toContain('Sun');
-        expect(result).toContain('15:00');
     });
 });

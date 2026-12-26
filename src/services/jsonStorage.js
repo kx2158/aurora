@@ -18,25 +18,5 @@ export default class {
             }
             return [];
         };
-
-        VRCXStorage.SetArray = function (key, value) {
-            this.Set(key, JSON.stringify(value));
-        };
-
-        VRCXStorage.GetObject = async function (key) {
-            try {
-                var object = JSON.parse(await this.Get(key));
-                if (object === Object(object)) {
-                    return object;
-                }
-            } catch (err) {
-                console.error(err);
-            }
-            return {};
-        };
-
-        VRCXStorage.SetObject = function (key, value) {
-            this.Set(key, JSON.stringify(value));
-        };
     }
 }

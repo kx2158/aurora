@@ -131,7 +131,7 @@ export function applyBoopLegacyHandling(ref, endpointDomain) {
     if (ref.details?.emojiId?.startsWith('default_')) {
         ref.imageUrl = ref.details.emojiId;
         ref.message += ` ${ref.details.emojiId.replace('default_', '')}`;
-    } else {
+    } else if (ref.details?.emojiId) {
         ref.imageUrl = `${endpointDomain}/file/${ref.details.emojiId}/${ref.details.emojiVersion}`;
     }
 }

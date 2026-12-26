@@ -78,8 +78,7 @@ async function applyThemeColor(themeKey, { persist = true } = {}) {
 }
 
 async function initThemeColor() {
-    const storedKey = await configRepository.getString(THEME_COLOR_STORAGE_KEY);
-    void storedKey; // Neon uses its own accent colour, the old colour packs would fight it
+    // Neon uses its own accent colour, the old colour packs would fight it
     const resolved = resolveThemeColor(DEFAULT_THEME_COLOR_KEY);
     applyThemeColorStyle(resolved);
     currentThemeColor.value = resolved.key;
@@ -257,7 +256,7 @@ function changeAppThemeStyle(themeMode) {
         console.error('Invalid theme mode:', themeMode);
         configRepository.setString('VRCX_ThemeMode', 'system');
         isSystemMode = true;
-        themeMode = systemIsDarkMode() ? 'dark' : 'light';
+        themeMode = systemIsDarkMode() ? 'glassdark' : 'glass';
         themeConfig = THEME_CONFIG[themeMode];
     }
 
@@ -289,23 +288,6 @@ function changeAppThemeStyle(themeMode) {
     }
 
     return { isDark: themeConfig.isDark };
-
-    // let $appThemeDarkStyle = document.getElementById('app-theme-dark-style');
-    // const darkThemeCssPath = `${filePathPrefix}theme.dark.css`;
-    // const shouldApplyDarkBase = themeConfig.isDark;
-    // if (shouldApplyDarkBase) {
-    //     if (!$appThemeDarkStyle) {
-    //         $appThemeDarkStyle = document.createElement('link');
-    //         $appThemeDarkStyle.setAttribute('id', 'app-theme-dark-style');
-    //         $appThemeDarkStyle.rel = 'stylesheet';
-    //         $appThemeDarkStyle.href = darkThemeCssPath;
-    //         document.head.insertBefore($appThemeDarkStyle, $appThemeStyle);
-    //     } else if ($appThemeDarkStyle.href !== darkThemeCssPath) {
-    //         $appThemeDarkStyle.href = darkThemeCssPath;
-    //     }
-    // } else {
-    //     $appThemeDarkStyle && $appThemeDarkStyle.remove();
-    // }
 }
 
 /**

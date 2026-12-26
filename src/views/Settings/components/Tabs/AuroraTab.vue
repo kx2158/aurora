@@ -39,7 +39,7 @@
                             @keydown.prevent="captureKey" />
                         <Button size="sm" variant="outline" @click="toggleDeskOverlay">{{ t('view.settings.aurora.desk_open') }}</Button>
                     </div>
-                    <span class="text-xs text-muted-foreground">{{ t('view.settings.aurora.desk_hotkey_hint') }}</span>
+                    <span class="max-w-72 text-right text-xs text-muted-foreground">{{ t('view.settings.aurora.desk_hotkey_hint') }}</span>
                 </div>
             </SettingsItem>
         </SettingsGroup>

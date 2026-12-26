@@ -49,8 +49,7 @@
                         size="sm"
                         :type="item.type ? item.type : 'text'"
                         :min="item.min"
-                        :max="item.max"
-                        @input="refreshDialogValues">
+                        :max="item.max">
                         <template #actions>
                             <Button
                                 v-if="item.folderBrowser"
@@ -120,12 +119,11 @@
 
                 <label class="flex w-fit cursor-pointer items-center gap-2 text-sm">
                     <Checkbox
-                        v-model="VRChatConfigFile.picture_output_split_by_date"
-                        @update:modelValue="refreshDialogValues" />
+                        v-model="VRChatConfigFile.picture_output_split_by_date" />
                     {{ t('dialog.config_json.picture_sort_by_date') }}
                 </label>
                 <label class="flex w-fit cursor-pointer items-center gap-2 text-sm">
-                    <Checkbox v-model="VRChatConfigFile.disableRichPresence" @update:modelValue="refreshDialogValues" />
+                    <Checkbox v-model="VRChatConfigFile.disableRichPresence" />
                     {{ t('dialog.config_json.disable_discord_presence') }}
                 </label>
             </FieldGroup>
@@ -154,7 +152,7 @@
         DialogHeader,
         DialogTitle
     } from '@/components/ui/dialog';
-    import { Field, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
+    import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
     import { computed, ref, watch } from 'vue';
     import { FolderOpen, RefreshCw } from 'lucide-vue-next';
     import { Button } from '@/components/ui/button';
@@ -205,18 +203,6 @@
                 default: `%UserProfile%\\Pictures\\VRChat`,
                 folderBrowser: true
             },
-            // dynamic_bone_max_affected_transform_count: {
-            //     name: 'Dynamic Bones Limit Max Transforms (0 disable all transforms)',
-            //     default: '32',
-            //     type: 'number',
-            //     min: 0
-            // },
-            // dynamic_bone_max_collider_check_count: {
-            //     name: 'Dynamic Bones Limit Max Collider Collisions (0 disable all colliders)',
-            //     default: '8',
-            //     type: 'number',
-            //     min: 0
-            // },
             fpv_steadycam_fov: {
                 name: t('dialog.config_json.fpv_steadycam_fov'),
                 default: '50',
@@ -341,13 +327,7 @@
         const newPath = await folderSelectorDialog(oldPath);
         if (newPath) {
             VRChatConfigFile.value[value] = newPath;
-            refreshDialogValues();
         }
-    }
-
-    function refreshDialogValues() {
-        loading.value = true;
-        loading.value = false;
     }
 
     /**
@@ -356,7 +336,6 @@
     function setVRChatSpoutResolution(res) {
         VRChatConfigFile.value.camera_spout_res_height = res.height;
         VRChatConfigFile.value.camera_spout_res_width = res.width;
-        refreshDialogValues();
     }
 
     /**
@@ -365,7 +344,6 @@
     function setVRChatCameraResolution(res) {
         VRChatConfigFile.value.camera_res_height = res.height;
         VRChatConfigFile.value.camera_res_width = res.width;
-        refreshDialogValues();
     }
 
     /**
@@ -374,7 +352,6 @@
     function setVRChatScreenshotResolution(res) {
         VRChatConfigFile.value.screenshot_res_height = res.height;
         VRChatConfigFile.value.screenshot_res_width = res.width;
-        refreshDialogValues();
     }
 
     function getVRChatCameraResolution() {
@@ -430,10 +407,12 @@
 
     async function readVRChatConfigFile() {
         const config = await AppApi.ReadConfigFileSafe();
+        // start from the file, not from edits that were cancelled last time
+        VRChatConfigFile.value = {};
         if (config) {
             try {
                 const parsedConfig = JSON.parse(config);
-                VRChatConfigFile.value = { ...VRChatConfigFile.value, ...parsedConfig };
+                VRChatConfigFile.value = parsedConfig ?? {};
             } catch {
                 toast.error(t('message.cache.invalid_config'));
                 throw new Error('Invalid JSON in config.json');

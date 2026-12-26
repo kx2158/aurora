@@ -68,7 +68,9 @@
                 <Button
                     variant="default"
                     v-if="VRCXUpdateDialog.release !== pendingVRCXInstall"
-                    :disabled="updateInProgress"
+                    :disabled="
+                        updateInProgress || !VRCXUpdateDialog.release || VRCXUpdateDialog.release === appVersion
+                    "
                     @click="installVRCXUpdate">
                     {{ t('dialog.vrcx_updater.download') }}
                 </Button>
@@ -99,7 +101,6 @@
     const {
         appVersion,
         branch,
-        checkingForVRCXUpdate,
         VRCXUpdateDialog,
         pendingVRCXInstall,
         updateInProgress,

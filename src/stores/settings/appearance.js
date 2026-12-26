@@ -12,7 +12,8 @@ import {
     SEARCH_LIMIT_MIN,
     TABLE_MAX_SIZE_MAX,
     TABLE_MAX_SIZE_MIN,
-    THEME_CONFIG
+    THEME_CONFIG,
+    THEME_COUNTERPART
 } from '../../shared/constants';
 import {
     applyAppCjkFontPack,
@@ -125,6 +126,22 @@ export const useAppearanceSettingsStore = defineStore(
         const clampInt = (value, min, max) => {
             const n = parseInt(value, 10);
             return Math.min(max, Math.max(min, n));
+        };
+
+        /** What was saved, with the default for every rank that is missing or not a colour */
+        const parseTrustColor = (json) => {
+            const colors = { ...TRUST_COLOR_DEFAULTS };
+            try {
+                const saved = JSON.parse(json) ?? {};
+                for (const rank in colors) {
+                    if (/^#[0-9a-f]{6}$/i.test(saved[rank])) {
+                        colors[rank] = saved[rank];
+                    }
+                }
+            } catch {
+                // keep the defaults
+            }
+            return colors;
         };
 
         const resolveLastDarkTheme = (value, fallback = 'dark') => {
@@ -278,10 +295,7 @@ export const useAppearanceSettingsStore = defineStore(
                 sidebarSortMethod3.value = sidebarSortMethods.value[2];
             }
 
-            if (trustColorConfig !== JSON.stringify(TRUST_COLOR_DEFAULTS)) {
-                await configRepository.setString('VRCX_trustColor', JSON.stringify(TRUST_COLOR_DEFAULTS));
-            }
-            trustColor.value = { ...TRUST_COLOR_DEFAULTS };
+            trustColor.value = parseTrustColor(trustColorConfig);
             navWidth.value = clampInt(navWidthConfig, 64, 480);
             isSidebarGroupByInstance.value = isSidebarGroupByInstanceConfig;
             isHideFriendsInSameInstance.value = isHideFriendsInSameInstanceConfig;
@@ -469,8 +483,10 @@ export const useAppearanceSettingsStore = defineStore(
         }
 
         function toggleThemeMode() {
-            const nextMode = isDarkMode.value ? 'light' : resolveLastDarkTheme(lastDarkTheme.value);
-            setThemeMode(nextMode);
+            // stay in the same look; 'system' is always one of the two Neon ones
+            const current = themeMode.value === 'system' ? (isDarkMode.value ? 'glassdark' : 'glass') : themeMode.value;
+            const fallback = isDarkMode.value ? 'light' : resolveLastDarkTheme(lastDarkTheme.value);
+            setThemeMode(THEME_COUNTERPART[current] ?? fallback);
         }
 
         /**
@@ -527,6 +543,9 @@ export const useAppearanceSettingsStore = defineStore(
         }
 
         function setProfileBackgroundOpacity(value) {
+            if (!Number.isFinite(value)) {
+                return; // the field was emptied
+            }
             profileBackgroundOpacity.value = value;
             configRepository.setFloat('VRCX_profileBackgroundOpacity', value);
         }
@@ -993,22 +1012,17 @@ export const useAppearanceSettingsStore = defineStore(
             setHideUserNotes,
             setHideUserMemos,
             setHideUnfriends,
-            setRandomUserColours,
             toggleStripedDataTable,
             toggleAccessibleStatusIndicators,
             setShowNewDashboardButton,
             setTableDensity,
-            setTrustColor,
-            tryInitUserColours,
             updateTrustColor,
-            userColourInit,
             applyUserTrustLevel,
             changeAppLanguage,
             showTableLimitsDialog,
             closeTableLimitsDialog,
             saveTableLimitsDialog,
             setNotificationIconDot,
-            applyTableDensity,
             setNavCollapsed,
             toggleNavCollapsed,
             setAppFontFamily,

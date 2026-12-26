@@ -68,7 +68,6 @@
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
 
-    import { Badge } from '../../../components/ui/badge';
     import { openExternalLink } from '../../../shared/utils';
     import { useLaunchStore } from '../../../stores';
 
@@ -88,7 +87,7 @@
 
     function init() {
         configRepository
-            .getString('launchArguments')
+            .getString('launchArguments', '')
             .then((launchArguments) => (launchOptionsDialog.value.launchArguments = launchArguments));
 
         configRepository.getString('vrcLaunchPathOverride').then((vrcLaunchPathOverride) => {

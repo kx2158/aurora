@@ -238,7 +238,7 @@ body {
 
 ::-webkit-scrollbar-thumb {
     background-color: var(--border);
-    border-radius: var(--rounded-full);
+    border-radius: 999px;
     border: 2px solid transparent;
     background-clip: content-box;
 }
@@ -265,7 +265,7 @@ body {
 }
 
 /* ==========================================================================
- * VRCX UI Standards
+ * Neon UI standards
  * These are project-wide conventions.
  * Use them when building new components.
  * ==========================================================================*/
@@ -280,9 +280,8 @@ body {
 
 /* Hover Transitions
  * Smooth hover state changes to avoid harsh flickering.
- *   x-hover-card — Cards & panels (0.2s, bg + shadow)
- *   x-hover-list — List items     (0.15s, bg). Skip for high-density lists (e.g. friend sidebar).
- *   x-hover-icon — Icon buttons   (0.1s, bg + color)
+ *   x-hover-card - Cards & panels (0.2s, bg + shadow)
+ *   x-hover-list - List items     (0.15s, bg). Skip for high-density lists (e.g. friend sidebar).
  */
 .x-hover-card {
     transition:
@@ -292,10 +291,4 @@ body {
 
 .x-hover-list {
     transition: background-color 0.15s ease;
-}
-
-.x-hover-icon {
-    transition:
-        background-color 0.1s ease,
-        color 0.1s ease;
 }

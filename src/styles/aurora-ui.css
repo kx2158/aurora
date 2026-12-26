@@ -56,9 +56,6 @@
 :root[data-theme='auroralight'] [data-slot='popover-content'] {
     border-color: var(--neon-soft);
     border-radius: 0;
-    box-shadow:
-        0 0 0 1px var(--neon-soft),
-        0 18px 50px -18px var(--neon-glow);
 }
 
 /* ---------- buttons and badges ---------- */
@@ -72,9 +69,7 @@
 }
 :root[data-theme='aurora'] [data-slot='badge'],
 :root[data-theme='auroralight'] [data-slot='badge'] {
-    border-radius: 0;
     border-color: var(--neon-soft);
-    letter-spacing: 0.02em;
 }
 
 /* ---------- tables and the feed: airy rows with a neon edge on hover ---------- */
@@ -91,10 +86,6 @@
     transition:
         background-color 0.15s ease,
         box-shadow 0.15s ease;
-}
-:root[data-theme='aurora'] [data-slot='table-row']:hover,
-:root[data-theme='auroralight'] [data-slot='table-row']:hover {
-    box-shadow: inset 3px 0 0 var(--neon);
 }
 
 /* ---------- inputs ---------- */
@@ -163,7 +154,6 @@
         transform: none !important;
     }
 }
-
 
 /* ---------- Neon cyberpunk layer: sharp corners, cut corners, grid, hazard stripe ---------- */
 :root[data-theme='aurora'],

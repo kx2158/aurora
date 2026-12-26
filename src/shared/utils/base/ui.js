@@ -1,95 +1,31 @@
 import { ref } from 'vue';
-import { toast } from 'vue-sonner';
 
 import {
     APP_CJK_FONT_PACK_CONFIG,
     APP_CJK_FONT_PACK_DEFAULT_KEY,
     APP_FONT_CONFIG,
     APP_FONT_DEFAULT_KEY,
-    THEME_COLORS,
     THEME_CONFIG
 } from '../../constants';
-import { i18n } from '../../../plugins/i18n';
-import { router } from '../../../plugins/router';
 import { textToHex } from './string';
 
 import configRepository from '../../../services/config.js';
 
-const THEME_COLOR_STORAGE_KEY = 'VRCX_themeColor';
-const THEME_COLOR_STYLE_ID = 'app-theme-color-style';
 const THEME_MODE_STYLE_ID = 'app-theme-mode-style';
-const DEFAULT_THEME_COLOR_KEY = 'default';
 
 const APP_FONT_LINK_ATTR = 'data-app-font';
 const APP_CJK_FONT_PACK_LINK_ATTR = 'data-app-cjk-font-pack';
 
-const themeColors = THEME_COLORS.map((theme) => ({
-    ...theme,
-    href: theme.file ? new URL(`../../../styles/themes/${theme.file}`, import.meta.url).href : null
-}));
-
-const currentThemeColor = ref(DEFAULT_THEME_COLOR_KEY);
-const isApplyingThemeColor = ref(false);
-
-function resolveThemeColor(themeKey) {
-    const normalized = String(themeKey).trim().toLowerCase();
-    return (
-        themeColors.find((theme) => theme.key === normalized) ||
-        themeColors.find((theme) => theme.key === DEFAULT_THEME_COLOR_KEY)
-    );
-}
-
-function applyThemeColorStyle(theme) {
-    const root = document.documentElement;
-    root.setAttribute('data-theme-color', theme.key);
-
-    let styleEl = document.getElementById(THEME_COLOR_STYLE_ID);
-    if (!theme.href) {
-        styleEl?.remove();
-        return;
-    }
-
-    if (!styleEl) {
-        styleEl = document.createElement('link');
-        styleEl.id = THEME_COLOR_STYLE_ID;
-        styleEl.setAttribute('rel', 'stylesheet');
-        document.head.appendChild(styleEl);
-    }
-
-    if (styleEl.getAttribute('href') !== theme.href) {
-        styleEl.setAttribute('href', theme.href);
-    }
-}
-
-async function applyThemeColor(themeKey, { persist = true } = {}) {
-    const resolved = resolveThemeColor(themeKey);
-    isApplyingThemeColor.value = true;
-    applyThemeColorStyle(resolved);
-    currentThemeColor.value = resolved.key;
-    if (persist) {
-        try {
-            await configRepository.setString(THEME_COLOR_STORAGE_KEY, resolved.key);
-        } catch (error) {
-            console.warn('Failed to persist theme color', error);
-        }
-    }
-    isApplyingThemeColor.value = false;
-    return resolved;
-}
-
-async function initThemeColor() {
-    // Neon uses its own accent colour, the old colour packs would fight it
-    const resolved = resolveThemeColor(DEFAULT_THEME_COLOR_KEY);
-    applyThemeColorStyle(resolved);
-    currentThemeColor.value = resolved.key;
-}
+// The old colour packs are gone, the accent colour (services/auroraAccent.js) took over.
+// These two only stay because the sidebar and plugins/ui.js still call them.
+async function initThemeColor() {}
 
 function useThemeColor() {
     return {
-        themeColors,
-        currentThemeColor,
-        isApplyingThemeColor,
-        applyThemeColor,
+        themeColors: [],
+        currentThemeColor: ref('default'),
+        isApplyingThemeColor: ref(false),
+        applyThemeColor: async () => {},
         initThemeColor
     };
 }
@@ -105,26 +41,6 @@ function systemIsDarkMode() {
 
 function setSystemIsDarkMode(isDark) {
     electronSystemIsDark = isDark;
-}
-
-function applyThemeFonts(themeKey, fontLinks = []) {
-    document.querySelectorAll('link[data-theme-font]').forEach((linkEl) => linkEl.remove());
-
-    if (!fontLinks?.length) {
-        return;
-    }
-
-    const head = document.head;
-    fontLinks.forEach((href) => {
-        if (!href) {
-            return;
-        }
-        const fontLink = document.createElement('link');
-        fontLink.rel = 'stylesheet';
-        fontLink.href = href;
-        fontLink.dataset.themeFont = themeKey;
-        head.appendChild(fontLink);
-    });
 }
 
 function applyThemeModeStyle(themeMode) {
@@ -260,7 +176,6 @@ function changeAppThemeStyle(themeMode) {
         themeConfig = THEME_CONFIG[themeMode];
     }
 
-    applyThemeFonts(themeMode, themeConfig.fontLinks);
     applyThemeModeStyle(themeMode);
 
     document.documentElement.setAttribute('data-theme', themeMode);
@@ -275,7 +190,7 @@ function changeAppThemeStyle(themeMode) {
         AppApi.ChangeTheme(3);
     } else if (themeMode === 'auradark') {
         AppApi.ChangeTheme(4);
-    } else if (themeConfig.name === 'Midnight') {
+    } else if (themeMode === 'midnight') {
         AppApi.ChangeTheme(2);
     } else if (themeConfig.isDark) {
         AppApi.ChangeTheme(1);
@@ -513,16 +428,9 @@ async function getThemeMode(configRepository) {
     return { initThemeMode, isDarkMode };
 }
 
-function redirectToToolsTab() {
-    router.push({ name: 'tools' });
-    toast(i18n.global.t('view.tools.redirect_message'), { duration: 3000 });
-}
-
 export {
-    systemIsDarkMode,
     changeAppThemeStyle,
     useThemeColor,
-    applyThemeColor,
     initThemeColor,
     updateTrustColorClasses,
     refreshCustomCss,
@@ -530,10 +438,8 @@ export {
     applyAppFontFamily,
     applyAppCjkFontPack,
     HueToHex,
-    HSVtoRGB,
     formatJsonVars,
     changeHtmlLangAttribute,
     getThemeMode,
-    setSystemIsDarkMode,
-    redirectToToolsTab
+    setSystemIsDarkMode
 };

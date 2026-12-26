@@ -56,11 +56,11 @@
 }
 
 /* ---------- the shell ---------- */
-:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='sidebar-wrapper'], [data-slot='sidebar-inset'], [data-slot='sidebar-container']) {
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='sidebar-wrapper'], [data-slot='sidebar-inset']) {
     background: transparent;
     border: 0;
 }
-:root:is([data-theme='glass'], [data-theme='glassdark']) [data-slot='sidebar-inner'] {
+:root:is([data-theme='glass'], [data-theme='glassdark']) [data-sidebar='sidebar'] {
     background: var(--g-bar);
 }
 :root:is([data-theme='glass'], [data-theme='glassdark']) .x-container {
@@ -131,7 +131,7 @@
     background: var(--foreground);
     color: var(--primary-foreground);
 }
-:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], [data-slot='input-group'], [data-slot='number-field-input'], .a-input, .a-select) {
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], [data-slot='input-group'], .a-input, .a-select) {
     background: var(--g-fill-2);
     border-color: transparent;
     box-shadow: none;
@@ -185,6 +185,6 @@
 }
 
 /* the small bar at the bottom */
-:root:is([data-theme='glass'], [data-theme='glassdark']) .status-bar {
+:root:is([data-theme='glass'], [data-theme='glassdark']) .aurora-statusbar {
     background: var(--g-bar);
 }

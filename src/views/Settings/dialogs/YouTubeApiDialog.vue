@@ -7,7 +7,7 @@
             <div class="text-xs">{{ t('dialog.youtube_api.description') }} <br /></div>
 
             <InputGroupTextareaField
-                v-model="youTubeApiKey"
+                v-model="keyInput"
                 :placeholder="t('dialog.youtube_api.placeholder')"
                 :maxlength="39"
                 :rows="2"
@@ -30,6 +30,7 @@
     import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
     import { Button } from '@/components/ui/button';
     import { InputGroupTextareaField } from '@/components/ui/input-group';
+    import { ref, watch } from 'vue';
     import { storeToRefs } from 'pinia';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
@@ -45,7 +46,7 @@
 
     const { t } = useI18n();
 
-    defineProps({
+    const props = defineProps({
         isYouTubeApiDialogVisible: {
             type: Boolean,
             default: false
@@ -54,19 +55,31 @@
 
     const emit = defineEmits(['update:isYouTubeApiDialogVisible']);
 
+    const keyInput = ref('');
+    watch(
+        () => props.isYouTubeApiDialogVisible,
+        (visible) => {
+            if (visible) {
+                keyInput.value = youTubeApiKey.value;
+            }
+        },
+        { immediate: true }
+    );
+
     async function testYouTubeApiKey() {
         const previousKey = youTubeApiKey.value;
+        await setYouTubeApiKey(keyInput.value.trim());
         if (!youTubeApiKey.value) {
             toast.success('YouTube API key removed');
             closeDialog();
             return;
         }
+        // the lookup uses the stored key
         const data = await lookupYouTubeVideo('dQw4w9WgXcQ');
         if (!data) {
-            setYouTubeApiKey(previousKey);
+            await setYouTubeApiKey(previousKey);
             toast.error('Invalid YouTube API key');
         } else {
-            setYouTubeApiKey(youTubeApiKey.value);
             toast.success('YouTube API key valid!');
             closeDialog();
         }

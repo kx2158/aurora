@@ -13,13 +13,9 @@
 :root:is([data-theme='aura'], [data-theme='auradark']) *::after {
     border-color: transparent !important;
 }
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='separator'] {
-    background: var(--aura-hover);
-}
 
 /* ---------- paper ---------- */
 :root:is([data-theme='aura'], [data-theme='auradark']) body {
-    font-family: var(--aura-font);
     font-weight: 300;
     color: var(--aura-ink);
     background:
@@ -46,9 +42,6 @@
     width: 8px;
     height: 8px;
 }
-:root:is([data-theme='aura'], [data-theme='auradark']) ::-webkit-scrollbar-thumb {
-    background: var(--aura-rule);
-}
 :root:is([data-theme='aura'], [data-theme='auradark']) ::-webkit-scrollbar-track {
     background: transparent;
 }
@@ -68,23 +61,13 @@
 
 /* ---------- buttons: outlined, square, small and spaced ---------- */
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='button'] {
-    border-radius: 0;
-    box-shadow: none;
     font-weight: 400;
     letter-spacing: 0.2em;
     font-size: 11px;
     text-transform: uppercase;
     border: 0;
-    background: var(--aura-tint);
-    background: transparent;
-    color: var(--aura-ink);
-    transition:
-        background-color 0.15s,
-        color 0.15s,
-        border-color 0.15s;
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='button']:hover {
-    background: var(--aura-ink);
     color: var(--aura-paper);
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='button']:focus-visible {
@@ -108,7 +91,6 @@
     color: var(--aura-mute);
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='button'][data-variant='ghost']:hover {
-    background: var(--aura-hover);
     color: var(--aura-ink);
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='button'][data-variant='link'] {
@@ -170,9 +152,7 @@
 
 /* ---------- panels, menus, dialogs ---------- */
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='card'] {
-    background: transparent;
     border: 0;
-    box-shadow: none;
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='dialog-content'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='alert-dialog-content'],
@@ -183,10 +163,7 @@
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='select-content'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='hover-card-content'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='command'] {
-    border-radius: 0;
-    background: var(--aura-paper);
     border: 0;
-    box-shadow: 0 18px 50px -24px var(--aura-shadow);
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='dialog-title'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='alert-dialog-title'] {
@@ -200,10 +177,6 @@
     backdrop-filter: blur(6px);
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='tooltip-content'] {
-    border-radius: 0;
-    background: var(--aura-ink);
-    color: var(--aura-paper);
-    font-size: 11px;
     letter-spacing: 0.06em;
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot$='-item'][data-highlighted],
@@ -214,49 +187,28 @@
 /* ---------- tabs: text with an underline, like the concept's nav ---------- */
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='tabs-list'] {
     background: transparent;
-    border-radius: 0;
     gap: 28px;
     padding: 0;
     height: auto;
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='tabs-trigger'] {
-    border-radius: 0;
-    background: transparent !important;
-    box-shadow: none !important;
     border: 0;
     border-bottom: 0;
-    padding: 0 0 8px;
     font-size: 12px;
     letter-spacing: 0.14em;
     font-weight: 400;
-    color: var(--aura-mute);
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='tabs-trigger'][data-state='active'] {
-    color: var(--aura-ink);
     border-bottom-color: var(--aura-ink);
 }
 
 /* ---------- small things ---------- */
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='badge'] {
-    border-radius: 0;
-    background: transparent;
     border: 0;
     color: var(--aura-mute);
     font-weight: 400;
     letter-spacing: 0.1em;
     font-size: 10.5px;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='avatar'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='avatar-image'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='avatar-fallback'] {
-    border-radius: 0;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='table-head'] {
-    font-size: 10.5px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    font-weight: 400;
-    color: var(--aura-mute);
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='table-row'] {
     border-color: transparent;
@@ -266,9 +218,6 @@
 }
 
 /* ---------- the shell ---------- */
-:root:is([data-theme='aura'], [data-theme='auradark']) .aura-shell {
-    background: transparent;
-}
 :root:is([data-theme='aura'], [data-theme='auradark']) .aura-label {
     font-size: 10.5px;
     letter-spacing: 0.24em;
@@ -279,49 +228,11 @@
 
 /* ---------- Now, feed and people: big thin type, rows separated by space, no lines ---------- */
 .au-page {
-    display: flex;
-    flex-wrap: wrap;
     height: 100%;
     min-height: 0;
     overflow-y: auto;
-    padding: 0 56px;
     font-family: var(--aura-font, 'Helvetica Neue', Helvetica, Arial, sans-serif);
     color: var(--aura-ink, inherit);
-}
-.au-main {
-    flex: 1 1 460px;
-    min-width: 0;
-    max-width: 820px;
-    padding: 48px 48px 64px 0;
-}
-.au-side {
-    position: relative;
-    flex: 1 1 320px;
-    min-width: 0;
-    min-height: 420px;
-    overflow: hidden;
-    background: var(--aura-tint, transparent);
-}
-.au-side span {
-    position: absolute;
-    left: 12%;
-    top: 10px;
-    writing-mode: vertical-rl;
-    font-size: 300px;
-    font-weight: 300;
-    line-height: 1;
-    opacity: 0.9;
-}
-.au-big {
-    margin: 22px 0 14px;
-    font-size: 104px;
-    font-weight: 200;
-    letter-spacing: -0.03em;
-    line-height: 1;
-}
-.au-mid {
-    font-size: 84px;
-    margin-bottom: 28px;
 }
 .au-sub {
     margin: 0;
@@ -350,20 +261,12 @@
     color: var(--aura-mute);
     font-size: 13px;
 }
-.au-item,
-.au-line {
+.au-item {
     display: flex;
     align-items: baseline;
     gap: 20px;
-    padding: 18px 12px;
-    margin: 0 -12px;
 }
-.au-item:nth-child(odd),
-.au-line:nth-child(even) {
-    background: var(--aura-tint);
-}
-.au-num,
-.au-time {
+.au-num {
     width: 40px;
     flex: none;
     font-size: 12px;
@@ -381,60 +284,6 @@
 .au-meta {
     font-size: 12px;
     color: var(--aura-mute);
-}
-.au-people {
-    display: flex;
-    flex-direction: column;
-    text-align: right;
-    font-size: 13px;
-}
-.au-link,
-.au-name {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: inherit;
-    cursor: pointer;
-    font: inherit;
-}
-.au-link {
-    font-size: 11px;
-    letter-spacing: 0.26em;
-    text-transform: uppercase;
-    color: var(--aura-mute);
-}
-.au-link:hover {
-    color: var(--aura-ink);
-}
-.au-name {
-    font-size: 16px;
-    font-weight: 300;
-}
-.au-tabs {
-    display: flex;
-    gap: 32px;
-    font-size: 12px;
-    letter-spacing: 0.1em;
-}
-.au-tabs button {
-    background: none;
-    border: 0;
-    padding: 0 0 6px;
-    color: var(--aura-mute);
-    cursor: pointer;
-    font: inherit;
-}
-.au-tabs button.on {
-    color: var(--aura-ink);
-    font-weight: 500;
-}
-.au-list {
-    flex: 0 1 420px;
-    min-width: 0;
-    padding: 48px 40px 0 0;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
 }
 .au-search {
     margin: 20px 0 12px;
@@ -466,9 +315,6 @@
 .au-person.dim {
     color: var(--aura-mute);
 }
-.au-person.on {
-    background: var(--aura-tint);
-}
 .au-pname {
     flex: 1;
     font-size: 22px;
@@ -498,50 +344,6 @@
     border-radius: 0 !important;
     background: var(--aura-mute);
 }
-.au-detail {
-    flex: 1 1 460px;
-    min-width: 0;
-    padding: 48px 0 64px 48px;
-    background: var(--aura-tint);
-    overflow-y: auto;
-}
-.au-name-big {
-    margin: 22px 0 40px;
-    font-size: 96px;
-    font-weight: 200;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    overflow-wrap: anywhere;
-}
-.au-facts > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 14px 0;
-    font-size: 14px;
-}
-.au-facts span {
-    color: var(--aura-mute);
-}
-.au-facts b {
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-}
-.au-actions {
-    display: flex;
-    gap: 16px;
-    margin: 36px 0 8px;
-}
-
-/* =====================================================================
-   Frosted glass over Japanese characters.
-   A huge character sits behind everything, and every panel is a sheet of
-   frosted glass over it, so the letters blur and sharpen as panels pass over them.
-   ===================================================================== */
-:root:is([data-theme='aura'], [data-theme='auradark']) {
-    --aura-glass-bg: var(--aura-glass);
-}
 
 /* the characters, behind the whole app */
 :root:is([data-theme='aura'], [data-theme='auradark'])::before {
@@ -569,47 +371,13 @@
 }
 
 /* every surface that used to be a flat colour becomes glass */
-:root:is([data-theme='aura'], [data-theme='auradark']) .bg-background,
-:root:is([data-theme='aura'], [data-theme='auradark']) .bg-card,
-:root:is([data-theme='aura'], [data-theme='auradark']) .bg-sidebar,
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inner'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='card'],
-:root:is([data-theme='aura'], [data-theme='auradark']) .a-card,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-glass {
-    background: var(--aura-glass) !important;
-    /* no backdrop blur here: the page behind is a flat colour, so it showed nothing but cost the GPU on every card */
-    box-shadow:
-        inset 0 1px 0 var(--aura-edge),
-        0 24px 60px -34px var(--aura-shadow) !important;
-}
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inset'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-wrapper'],
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-muted\/30,
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-muted\/50 {
     background: transparent !important;
 }
-/* menus and dialogs: thicker glass so text stays easy to read */
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='dialog-content'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='alert-dialog-content'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sheet-content'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='popover-content'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='dropdown-menu-content'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='context-menu-content'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='select-content'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='hover-card-content'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='command'] {
-    background: var(--aura-glass-strong) !important;
-    -webkit-backdrop-filter: blur(34px) saturate(1.6);
-    backdrop-filter: blur(34px) saturate(1.6);
-    box-shadow:
-        inset 0 1px 0 var(--aura-edge),
-        0 30px 80px -30px var(--aura-shadow);
-}
-
 /* sidebar: the categories, every button, and the theme menu all stay */
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inner'] {
-    font-weight: 300;
-}
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-group-label'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-sidebar='group-label'] {
     font-size: 10px;
@@ -619,67 +387,14 @@
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-menu-button'] {
     font-size: 13.5px;
-    font-weight: 300;
-    letter-spacing: 0.04em;
-    background: transparent;
     border: 0;
     text-transform: none;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-menu-button']:hover {
-    background: var(--aura-hover);
-    color: var(--aura-ink);
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-menu-button'][data-active='true'] {
-    background: var(--aura-glass-strong);
-    color: var(--aura-ink);
-    font-weight: 500;
-    box-shadow: inset 0 1px 0 var(--aura-edge);
 }
 
 /* ---------- pages: panels of glass over the big letters ---------- */
 .au-page {
     position: relative;
-    gap: 28px;
-    padding: 28px 32px 36px;
     align-content: flex-start;
-}
-.au-kanji {
-    display: none;
-}
-.au-glass {
-    position: relative;
-    z-index: 1;
-    padding: 40px 44px 52px !important;
-}
-.au-main {
-    max-width: 780px;
-    margin-right: auto;
-}
-.au-list {
-    flex: 0 1 400px;
-    max-height: calc(100vh - 120px);
-    padding: 36px 24px 12px 28px !important;
-}
-.au-detail {
-    flex: 1 1 480px;
-    min-width: 0;
-    padding: 40px 48px 52px !important;
-    background: var(--aura-glass-strong) !important;
-}
-.au-big {
-    font-size: clamp(56px, 8vw, 112px);
-    font-weight: 200;
-}
-.au-name-big {
-    font-size: clamp(48px, 6vw, 88px);
-}
-.au-item:nth-child(odd),
-.au-line:nth-child(even) {
-    background: var(--aura-hover);
-}
-.au-person.on {
-    background: var(--aura-glass-strong);
-    box-shadow: inset 0 1px 0 var(--aura-edge);
 }
 
 /* =====================================================================
@@ -717,74 +432,12 @@
     letter-spacing: -0.03em;
     line-height: 1;
 }
-.au-mid {
-    font-size: clamp(56px, 6.4vw, 84px);
-    margin-bottom: 28px;
-}
-.au-item,
-.au-line {
+.au-item {
     padding: 20px 14px;
     margin: 0 -14px;
 }
-.au-item:nth-child(odd),
-.au-line:nth-child(odd) {
-    background: var(--aura-hover);
-}
-.au-item:nth-child(even),
-.au-line:nth-child(even) {
+.au-item:nth-child(even) {
     background: transparent;
-}
-
-/* stage drawings */
-.stage .s-line {
-    stroke: var(--aura-ink);
-    stroke-width: 0.9;
-    opacity: 0.55;
-}
-.stage .s-dash {
-    stroke: var(--aura-ink);
-    stroke-width: 0.8;
-    stroke-dasharray: 2 5;
-    opacity: 0.5;
-}
-.stage .s-node {
-    fill: var(--aura-paper);
-    stroke: var(--aura-ink);
-    stroke-width: 1;
-}
-.stage .s-dot {
-    fill: var(--aura-ink);
-}
-.stage .s-rim {
-    stroke: #fff;
-    stroke-opacity: 0.7;
-    stroke-width: 1.2;
-}
-.stage .s-orb-kanji {
-    font-size: 150px;
-    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
-    font-weight: 300;
-    letter-spacing: 0;
-    fill: var(--aura-ink);
-    opacity: 0.55;
-}
-.orb-pulse {
-    animation: orb-breathe 7s ease-in-out infinite;
-    transform-origin: 300px 400px;
-}
-@keyframes orb-breathe {
-    0%,
-    100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.025);
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .orb-pulse {
-        animation: none;
-    }
 }
 
 /* ---------- a person ---------- */
@@ -942,7 +595,6 @@
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-background,
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-card,
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-sidebar,
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inner'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='card'],
 :root:is([data-theme='aura'], [data-theme='auradark']) .a-card,
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='dialog-content'],
@@ -952,30 +604,6 @@
     background-image:
         linear-gradient(125deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 34%),
         linear-gradient(315deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 30%);
-}
-/* a slow sheen drifting across the sidebar, like light moving over glass */
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inner']::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
-    background-size: 260% 100%;
-    animation: glass-sheen 14s ease-in-out infinite;
-}
-@keyframes glass-sheen {
-    0%,
-    100% {
-        background-position: 100% 0;
-    }
-    50% {
-        background-position: 0 0;
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inner']::after {
-        animation: none;
-    }
 }
 
 /* =====================================================================
@@ -991,32 +619,11 @@
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
 }
 
-/* panels: no box, no fill, no shadow, just a hairline on the side they face */
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-glass,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-list,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-detail,
-:root:is([data-theme='aura'], [data-theme='auradark']) .a-card,
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='card'] {
-    background: transparent !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none !important;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-detail,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-list + .au-detail {
-    box-shadow: inset 1px 0 0 var(--aura-line) !important;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='card'] {
-    box-shadow: inset 0 1px 0 var(--aura-line) !important;
-}
-
 /* no stripes, no selected blocks: rows are split by a hairline and the chosen one gets an ink rule */
-.au-item:nth-child(odd),
-.au-line:nth-child(even) {
+.au-item:nth-child(odd) {
     background: transparent;
 }
 .au-item,
-.au-line,
 .au-person {
     box-shadow: inset 0 -1px 0 var(--aura-line);
 }
@@ -1026,103 +633,13 @@
         inset 0 -1px 0 var(--aura-line),
         inset 2px 0 0 var(--aura-ink);
 }
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-menu-button']:hover {
-    background: transparent;
-    letter-spacing: 0.08em;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-menu-button'][data-active='true'] {
-    background: transparent;
-    box-shadow: inset 2px 0 0 var(--aura-ink);
-    font-weight: 400;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inner'] {
-    box-shadow: inset -1px 0 0 var(--aura-line) !important;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-group-label'] {
-    box-shadow: inset 0 -1px 0 var(--aura-line);
-    padding-bottom: 6px;
-}
 /* tables and lists: selected, hovered and striped rows lose their fill */
-:root:is([data-theme='aura'], [data-theme='auradark']) tr,
-:root:is([data-theme='aura'], [data-theme='auradark']) [role='row'] {
-    background: transparent !important;
-    box-shadow: inset 0 -1px 0 var(--aura-line);
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) tr[data-state='selected'],
-:root:is([data-theme='aura'], [data-theme='auradark']) tr:hover {
-    box-shadow:
-        inset 0 -1px 0 var(--aura-ink),
-        inset 0 1px 0 var(--aura-line);
-}
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-muted,
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-accent,
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-secondary,
 :root:is([data-theme='aura'], [data-theme='auradark']) .hover\:bg-accent:hover,
 :root:is([data-theme='aura'], [data-theme='auradark']) .hover\:bg-muted\/50:hover {
     background: transparent !important;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='tabs-trigger'][data-state='active'] {
-    background: transparent !important;
-    box-shadow: inset 0 -1px 0 var(--aura-ink);
-}
-
-/* the Now stage: a node for you, thin lines, and a patch of frost with no edge at each instance */
-.stage .s-line {
-    vector-effect: non-scaling-stroke;
-    stroke-width: 1;
-    opacity: 0.45;
-}
-.stage .s-dash {
-    vector-effect: non-scaling-stroke;
-    opacity: 0.4;
-}
-.stage .s-me {
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    margin: -4.5px 0 0 -4.5px;
-    border-radius: 50% !important;
-    background: var(--aura-ink);
-    box-shadow: 0 0 0 7px var(--aura-pane);
-    animation: orb-breathe 7s ease-in-out infinite;
-}
-.stage .s-pane {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 150px;
-    max-width: 240px;
-    padding: 16px 28px 16px 22px;
-    transform: translate(0, -50%);
-    background: var(--aura-pane);
-    -webkit-backdrop-filter: blur(22px) saturate(1.5);
-    backdrop-filter: blur(22px) saturate(1.5);
-    /* the frost fades out at its edges, so it never reads as a rectangle */
-    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-}
-.stage .s-pane b {
-    font-size: 17px;
-    font-weight: 300;
-    letter-spacing: 0.01em;
-    color: var(--aura-ink);
-}
-.stage .s-pane small {
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: var(--aura-mute);
-}
-.stage .s-pane-dot {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 7px;
-    height: 7px;
-    margin: -3.5px 0 0 -3.5px;
-    border-radius: 50% !important;
-    background: var(--aura-paper);
-    box-shadow: 0 0 0 1px var(--aura-ink);
 }
 
 /* =====================================================================
@@ -1137,30 +654,18 @@
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-muted,
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-accent,
 :root:is([data-theme='aura'], [data-theme='auradark']) .bg-secondary,
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inner'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='card'],
-:root:is([data-theme='aura'], [data-theme='auradark']) .a-card,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-glass {
+:root:is([data-theme='aura'], [data-theme='auradark']) .a-card {
     background: transparent !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     box-shadow: none !important;
     background-image: none !important;
 }
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inner']::after {
-    display: none;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inner'] {
-    border-radius: 0 !important;
-    margin: 0;
-    width: 100% !important;
-    height: 100% !important;
-}
 
 /* buttons: quiet capsules with one thin line, no fill, no shadow */
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='button'],
 :root:is([data-theme='aura'], [data-theme='auradark']) .a-btn,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-link,
 :root:is([data-theme='aura'], [data-theme='auradark']) .nx-chip,
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='toggle-group-item'] {
     border-radius: 999px !important;
@@ -1176,7 +681,6 @@
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='button']:hover,
 :root:is([data-theme='aura'], [data-theme='auradark']) .a-btn:hover,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-link:hover,
 :root:is([data-theme='aura'], [data-theme='auradark']) .nx-chip:hover,
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='toggle-group-item']:hover {
     background: var(--aura-hover) !important;
@@ -1184,8 +688,7 @@
     transform: none;
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='button']:active,
-:root:is([data-theme='aura'], [data-theme='auradark']) .a-btn:active,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-link:active {
+:root:is([data-theme='aura'], [data-theme='auradark']) .a-btn:active {
     background: var(--aura-tint) !important;
     transform: none;
 }
@@ -1211,7 +714,6 @@
 
 /* tabs and segmented switches: text, the chosen one has an ink underline */
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='tabs-trigger'] {
-    border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
     color: var(--aura-mute);
@@ -1227,7 +729,6 @@
     box-shadow: none !important;
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='badge'] {
-    border-radius: 999px !important;
     background: transparent !important;
     box-shadow: inset 0 0 0 1px var(--aura-line) !important;
 }
@@ -1267,7 +768,6 @@
     box-shadow: none !important;
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='switch-thumb'] {
-    border-radius: 999px !important;
     background: var(--aura-mute) !important;
     box-shadow: none !important;
 }
@@ -1280,7 +780,6 @@
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='avatar'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='avatar-image'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='avatar-fallback'] {
-    border-radius: 999px !important;
     box-shadow: 0 0 0 1px var(--aura-line);
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='avatar']::after {
@@ -1303,15 +802,12 @@
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-menu-button']:hover {
     color: var(--aura-ink);
-    background: transparent !important;
     transform: none;
     letter-spacing: 0.03em;
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-menu-button'][data-active='true'] {
     color: var(--aura-ink);
     font-weight: 400;
-    background: transparent !important;
-    box-shadow: none !important;
 }
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-menu-button'][data-active='true']::before {
     content: '';
@@ -1340,7 +836,6 @@
 :root:is([data-theme='aura'], [data-theme='auradark']) tr,
 :root:is([data-theme='aura'], [data-theme='auradark']) [role='row'],
 :root:is([data-theme='aura'], [data-theme='auradark']) .au-item,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-line,
 :root:is([data-theme='aura'], [data-theme='auradark']) .au-person {
     background: transparent !important;
     box-shadow: inset 0 -1px 0 var(--aura-line);
@@ -1368,16 +863,6 @@
     backdrop-filter: blur(30px) saturate(1.6) !important;
     box-shadow: var(--lg-rim), 0 24px 60px -28px var(--aura-shadow) !important;
 }
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='dropdown-menu-item'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='dropdown-menu-checkbox-item'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='select-item'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='dropdown-menu-sub-trigger'] {
-    border-radius: 999px !important;
-}
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='tooltip-content'] {
-    border-radius: 999px !important;
-    color: var(--aura-ink) !important;
-}
 :root:is([data-theme='aura'], [data-theme='auradark']) ::-webkit-scrollbar-thumb {
     border-radius: 999px;
     background: var(--aura-line);
@@ -1388,7 +873,6 @@
     }
 }
 
-
 /* ---------- round two: nothing keeps a grey block behind it ---------- */
 :root:is([data-theme='aura'], [data-theme='auradark']) [class*='bg-background'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [class*='bg-card'],
@@ -1397,8 +881,7 @@
 :root:is([data-theme='aura'], [data-theme='auradark']) [class*='bg-accent'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [class*='bg-secondary'],
 :root:is([data-theme='aura'], [data-theme='auradark']) main,
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inset'],
-:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-container'] {
+:root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sidebar-inset'] {
     background: transparent !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -1433,11 +916,6 @@
     background: transparent !important;
     box-shadow: none !important;
 }
-
-/* a little room between a name and what it did */
-.au-name + .au-meta {
-    margin-left: 10px;
-}
 /* on a narrower window the big character sits quietly behind the text instead of dropping below it */
 @media (max-width: 1700px) {
     .au-page > .stage {
@@ -1452,8 +930,7 @@
 
 /* no characters anywhere: plain, clean background */
 .stage-kanji,
-.stage-frost,
-.au-kanji {
+.stage-frost {
     display: none !important;
 }
 :root:is([data-theme='aura']) body,
@@ -1478,9 +955,6 @@
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='toggle'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='table-row'],
 :root:is([data-theme='aura'], [data-theme='auradark']) .a-card,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-glass,
-:root:is([data-theme='aura'], [data-theme='auradark']) .au-pane,
-:root:is([data-theme='aura'], [data-theme='auradark']) .s-pane,
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='dialog-content'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='alert-dialog-content'],
 :root:is([data-theme='aura'], [data-theme='auradark']) [data-slot='sheet-content'],
@@ -1757,7 +1231,6 @@
 }
 
 /* Decorative loops stop while Neon is not the window you are using (for example while you play), so they cost nothing then. */
-:root[data-aura-away] .orb-pulse,
 :root[data-aura-away] .aura-login-bg i,
 :root[data-aura-away] .aura-login-star,
 :root[data-aura-away] .aura-login-spark,

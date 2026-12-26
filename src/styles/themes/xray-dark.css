@@ -1,9 +1,6 @@
 /* Neon Dark: the same x-ray look in a dark room. Graphite blue-grey, pale text, aurora tint on the accents. */
 :root[data-theme='xraydark'] {
     --ax: oklch(0.8 calc(0.13 * var(--axk, 1)) var(--axh, 160));
-    --ax-line: oklch(0.93 0.004 265 / 10%);
-    --ax-glow: oklch(0.8 calc(0.14 * var(--axk, 1)) var(--axh, 160) / 35%);
-    --ax-fog: oklch(0.5 calc(0.1 * var(--axk, 1)) var(--axh, 160) / 30%);
     --radius: 0.5rem;
 
     --background: oklch(0.15 0.004 265);

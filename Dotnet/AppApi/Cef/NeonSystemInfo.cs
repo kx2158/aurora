@@ -158,14 +158,17 @@ namespace Neon
         /// </summary>
         public string GetNeonSong(bool withImage)
         {
+            var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             var result = new Dictionary<string, object>();
             try
             {
                 lock (SongLock)
                 {
+                    _calls++;
                     WatchSong();
                     if (_songChanged || Environment.TickCount64 - _songReadAt > SongMaxAgeMs)
                     {
+                        _reads++; if (_songChanged) _dirty++;
                         _songChanged = false; // first, so a change while reading is not lost
                         _songReadAt = Environment.TickCount64;
                         _songProps = _songSession?.TryGetMediaPropertiesAsync().GetAwaiter().GetResult();
@@ -189,8 +192,12 @@ namespace Neon
                 CoverNote("song: " + ex.Message);
             }
 
-            return JsonSerializer.Serialize(result);
+            var json = JsonSerializer.Serialize(result);
+            _ticks += System.Diagnostics.Stopwatch.GetTimestamp() - t0;
+            if (_calls % 60 == 0) logger.Info($"PROBE calls {_calls} reads {_reads} dirty {_dirty} wall ms/call {_ticks * 1000.0 / System.Diagnostics.Stopwatch.Frequency / _calls:n2} cpu {System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds:n1}s up {(DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalSeconds:n0}s");
+            return json;
         }
+        private static long _calls, _reads, _dirty, _ticks;
 
         // Every read of the media session makes Windows objects the garbage collector is slow to notice. Neon asks for the song
         // every second, so it is only read again when Windows says that something changed (and now and then, in case it did not).

@@ -1,0 +1,26 @@
+name: Cover probe
+on:
+  push:
+    branches: ['wip/cover-fix']
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - shell: pwsh
+        run: |
+          dotnet build tools/coverprobe -c Release -o probe 2>&1 | Select-Object -Last 5
+          $page = "file:///" + ((Resolve-Path tools/coverprobe/page.html).Path -replace '\\','/')
+          Start-Process "C:\Program Files\Google\Chrome\Application\chrome.exe" "--autoplay-policy=no-user-gesture-required --no-first-run --user-data-dir=$env:RUNNER_TEMP\c $page"
+          Start-Sleep 12
+          ./probe/coverprobe.exe | Select-Object -First 6
+          foreach ($q in 'Bohemian Rhapsody Queen','Hyperballad Björk','Windowlicker Aphex Twin') {
+            $r = curl.exe -s -w "`n%{http_code}" ("https://itunes.apple.com/search?media=music&entity=song&limit=15&term=" + [uri]::EscapeDataString($q))
+            $code = $r[-1]; $j = ($r[0..($r.Count-2)] -join "`n") | ConvertFrom-Json
+            "$q -> $code, $($j.resultCount) results"
+            $j.results | Select-Object -First 3 | ForEach-Object { "   $($_.trackName) | $($_.artistName) | $($_.collectionName) | $($_.artworkUrl100)" }
+            if ($j.results) { $u = $j.results[0].artworkUrl100 -replace '100x100bb','600x600bb'; curl.exe -s -o NUL -w "   picture %{http_code} %{content_type} %{size_download}`n" $u }
+          }

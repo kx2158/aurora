@@ -454,3 +454,80 @@ describe('useAuthStore login failure toast policy', () => {
         expect(mocks.toast.warning).toHaveBeenCalledTimes(1);
     });
 });
+
+describe('saved accounts', () => {
+    let config;
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.request.mockReset();
+        mocks.authRequest.getConfig.mockReset().mockResolvedValue({ json: {} });
+        mocks.advancedSettingsStore.enablePrimaryPassword = false;
+        mockWatchState.isLoggedIn = false;
+        config = {
+            lastUserLoggedIn: 'usr_a',
+            savedCredentials: JSON.stringify({
+                usr_a: { user: { id: 'usr_a' }, loginParams: { username: 'a', password: 'pa' }, cookies: 'ca' },
+                usr_b: { user: { id: 'usr_b' }, loginParams: { username: 'b', password: 'pb' }, cookies: 'cb' }
+            })
+        };
+        mocks.configRepository.getString.mockImplementation(async (key, fallback = null) => config[key] ?? fallback);
+        mocks.configRepository.setString.mockImplementation(async (key, value) => {
+            config[key] = value;
+        });
+        mocks.webApiService.getCookies.mockResolvedValue('new cookies');
+    });
+
+    const saved = () => JSON.parse(config.savedCredentials);
+
+    test('a primary password encrypts each account with its own password', async () => {
+        const store = await createAuthStore();
+        mocks.advancedSettingsStore.enablePrimaryPassword = true;
+        mocks.security.encrypt.mockImplementation(async (password) => `enc(${password})`);
+        await store.setPrimaryPassword();
+
+        expect(saved().usr_a.loginParams).toMatchObject({ username: 'a', password: 'enc(pa)' });
+        expect(saved().usr_b.loginParams).toMatchObject({ username: 'b', password: 'enc(pb)' });
+        expect(saved().usr_a.cookies).toBe('ca');
+        expect(config.lastUserLoggedIn).toBe('usr_a');
+    });
+
+    test('a failed typed login is not saved for the next account', async () => {
+        const store = await createAuthStore();
+        store.loginForm.username = 'wrong';
+        store.loginForm.password = 'wrong';
+        mocks.request.mockRejectedValueOnce(makeAuthError('Invalid Username/Email or Password'));
+        await store.login().catch(() => {});
+        await store.updateStoredUser({ id: 'usr_b' });
+
+        expect(saved().usr_b.loginParams).toMatchObject({ username: 'b', password: 'pb' });
+        expect(saved().usr_b.cookies).toBe('new cookies');
+    });
+
+    test('auto login waits for the network instead of giving up', async () => {
+        vi.useFakeTimers();
+        const timers = await import('worker-timers');
+        timers.setTimeout.mockImplementation((fn, ms) => setTimeout(fn, ms));
+        const offline = Object.assign(new Error('offline'), { status: 0 });
+        mocks.authRequest.getConfig.mockRejectedValueOnce(offline).mockRejectedValueOnce(offline);
+        mocks.getCurrentUser.mockReset().mockResolvedValue({});
+        const store = await createAuthStore();
+
+        const done = store.autoLoginAfterMounted();
+        await vi.advanceTimersByTimeAsync(15000);
+        await done;
+        expect(mocks.authRequest.getConfig).toHaveBeenCalledTimes(3);
+        expect(mocks.getCurrentUser).toHaveBeenCalledTimes(1);
+        expect(store.loginForm.loading).toBe(false);
+        vi.useRealTimers();
+    });
+
+    test('reads the limits out of the permissions answer', async () => {
+        mocks.authRequest.getPermissions = vi
+            .fn()
+            .mockResolvedValue({ json: { 'permission-user-prints': { max: 128 } } });
+        const store = await createAuthStore();
+        await store.getPermissions();
+        expect(store.cachedPermissions.maxUserPrints).toBe(128);
+    });
+});

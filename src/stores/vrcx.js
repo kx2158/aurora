@@ -355,7 +355,7 @@ export const useVrcxStore = defineStore('Vrcx', () => {
                 console.error('Failed to add screenshot metadata', e);
                 if (e.message?.includes('UnauthorizedAccessException')) {
                     toast.error(
-                        'Failed to add screenshot metadata, access denied. Make sure VRCX has permission to access the screenshot folder.',
+                        'Failed to add screenshot metadata, access denied. Make sure Neon has permission to access the screenshot folder.',
                         { duration: 10000 }
                     );
                 }
@@ -519,25 +519,7 @@ export const useVrcxStore = defineStore('Vrcx', () => {
         }
         if (command.startsWith('crash/')) {
             const crashMessage = command.replace('crash/', '');
-            console.error('VRCX recovered from crash:', crashMessage);
-
-            if (advancedSettingsStore.sentryErrorReporting) {
-                try {
-                    import('@sentry/vue').then((Sentry) => {
-                        Sentry.withScope((scope) => {
-                            scope.setLevel('fatal');
-                            scope.setTag('reason', 'crash-recovery');
-                            scope.setContext('session', {
-                                sessionTime: performance.now() / 1000 / 60
-                            });
-                            Sentry.captureMessage(`crash message: ${crashMessage}`);
-                        });
-                    });
-                } catch (error) {
-                    console.error('Error setting up Sentry feedback:', error);
-                }
-            }
-
+            console.error('Neon recovered from crash:', crashMessage);
             toast.success(t('message.crash.vrcx_reload'));
             return;
         }
@@ -603,7 +585,7 @@ export const useVrcxStore = defineStore('Vrcx', () => {
             case 'switchavatar':
                 const avatarId = commandArg;
                 const regexAvatarId = /avtr_[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}/g;
-                if (!avatarId.match(regexAvatarId) || avatarId.length !== 41) {
+                if (!avatarId?.match(regexAvatarId) || avatarId.length !== 41) {
                     toast.error('Invalid Avatar ID');
                     break;
                 }

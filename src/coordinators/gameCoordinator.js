@@ -51,12 +51,12 @@ export async function runGameRunningChangedFlow(isGameRunning) {
                 configRepository.setString('VRCX_lastGameOfflineAt', String(offlineAt))
             ]);
         }
+        addAvatarWearTime(userStore.currentUser.currentAvatar); // needs $previousAvatarSwapTime, reset on the next line
         userStore.markCurrentUserGameStopped();
         instanceStore.removeAllQueuedInstances();
         runAutoVRChatCacheManagementFlow();
         runCheckIfGameCrashedFlow();
         updateLoopStore.setIpcTimeout(0);
-        addAvatarWearTime(userStore.currentUser.currentAvatar);
     }
 
     await runLastLocationResetFlow();

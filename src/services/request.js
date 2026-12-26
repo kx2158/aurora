@@ -1,3 +1,4 @@
+import { watch } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { useAuthStore, useModalStore, useNotificationStore, useUpdateLoopStore } from '../stores';
@@ -13,6 +14,32 @@ const pendingGetRequests = new Map();
 export let failedGetRequests = new Map();
 
 const t = i18n.global.t;
+
+let sessionId = 0;
+
+// what one account asked for must never end up in the next one
+watch(
+    () => watchState.isLoggedIn,
+    () => {
+        sessionId++;
+        pendingGetRequests.clear();
+        failedGetRequests.clear();
+    },
+    { flush: 'sync' }
+);
+
+/**
+ * @param {string} endpoint
+ * @returns {never}
+ */
+function throwSessionEnded(endpoint) {
+    /** @type {any} */
+    const err = new Error(`Logged out while waiting for: ${endpoint}`);
+    err.status = -1;
+    err.endpoint = endpoint;
+    err.sessionEnded = true;
+    throw err;
+}
 
 /**
  * @param {string} endpoint
@@ -81,12 +108,18 @@ export function request(endpoint, options) {
     const modalStore = useModalStore();
     const notificationStore = useNotificationStore();
     const updateLoopStore = useUpdateLoopStore();
-    if (!watchState.isLoggedIn && endpoint.startsWith('/auth') && endpoint !== 'config') {
-        throw `API request blocked while logged out: ${endpoint}`;
-    }
     let req;
+    const requestSession = watchState.isLoggedIn ? sessionId : null;
+    const isSessionEnded = () => requestSession !== null && requestSession !== sessionId;
     const init = buildRequestInit(endpoint, options);
-    if (init.method === 'GET') {
+    // uploads come without a method, two of them at once must not be merged into one
+    const isRead =
+        init.method === 'GET' &&
+        !init.uploadImage &&
+        !init.uploadImageLegacy &&
+        !init.uploadImagePrint &&
+        !init.uploadFilePUT;
+    if (isRead) {
         // don't retry recent 404/403
         if (failedGetRequests.has(endpoint)) {
             const lastRun = failedGetRequests.get(endpoint);
@@ -109,11 +142,14 @@ export function request(endpoint, options) {
     req = webApiService
         .execute(init)
         .catch((err) => {
+            if (isSessionEnded()) {
+                throwSessionEnded(endpoint);
+            }
             $throw(0, err, endpoint);
         })
         .then((response) => {
-            if (!watchState.isLoggedIn && endpoint.startsWith('/auth') && endpoint !== 'config') {
-                throw `API request blocked while logged out: ${endpoint}`;
+            if (isSessionEnded()) {
+                throwSessionEnded(endpoint);
             }
             const parsed = parseResponse(response);
             if (!isApiLogSuppressed()) {
@@ -140,12 +176,18 @@ export function request(endpoint, options) {
                         authStore.handleAutoLogin();
                         $throw(401, t('api.error.message.missing_credentials'), endpoint);
                     } else if (parsed.data.error.message === '"Unauthorized"' && endpoint !== 'auth/user') {
-                        // trigger 2FA dialog                }
+                        // trigger 2FA dialog
                         if (!authStore.twoFactorAuthDialogVisible) {
-                            getCurrentUser();
+                            getCurrentUser().catch(console.error);
                         }
                         $throw(401, t('api.status_code.401'), endpoint);
                     }
+                }
+                if (parsed.status === 404 && endpoint.endsWith('/persist/exists')) {
+                    return { status: 200, data: false };
+                }
+                if (parsed.status === 404 && endpoint.startsWith('invite/') && init.inviteId) {
+                    notificationStore.expireNotification(init.inviteId);
                 }
                 $throw(parsed.data.error.status_code || 0, parsed.data.error.message, endpoint);
             }
@@ -184,7 +226,7 @@ export function request(endpoint, options) {
                 }
                 return data;
             }
-            if (init.method === 'GET' && status === 404 && endpoint?.startsWith('avatars/')) {
+            if (isRead && status === 404 && endpoint?.startsWith('avatars/')) {
                 $throw(404, data.error?.message || '', endpoint);
             }
             if (status === 404 && endpoint.endsWith('/persist/exists')) {
@@ -194,11 +236,11 @@ export function request(endpoint, options) {
                 // ignore when responding to expired notification
                 return null;
             }
-            if (init.method === 'GET' && (status === 404 || status === 403) && !endpoint.startsWith('auth/user')) {
+            if (isRead && (status === 404 || status === 403) && !endpoint.startsWith('auth/user')) {
                 failedGetRequests.set(endpoint, Date.now());
             }
             if (
-                init.method === 'GET' &&
+                isRead &&
                 status === 404 &&
                 endpoint.startsWith('users/') &&
                 endpoint.split('/').length - 1 === 1
@@ -215,14 +257,18 @@ export function request(endpoint, options) {
             }
             $throw(status, data, endpoint);
         });
-    if (init.method === 'GET') {
-        req.finally(() => {
-            pendingGetRequests.delete(init.url);
-        });
-        pendingGetRequests.set(init.url, {
+    if (isRead) {
+        const pending = {
             req,
             time: Date.now()
-        });
+        };
+        const forget = () => {
+            if (pendingGetRequests.get(init.url) === pending) {
+                pendingGetRequests.delete(init.url);
+            }
+        };
+        req.then(forget, forget);
+        pendingGetRequests.set(init.url, pending);
     }
     return req;
 }

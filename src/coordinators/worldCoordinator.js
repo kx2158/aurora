@@ -115,11 +115,13 @@ export function showWorldDialog(tag, shortName = null, options = {}) {
     });
     loadWorldRequest
         .catch((err) => {
-            nextTick(() => (D.loading = false));
-            D.id = null;
-            D.visible = false;
-            uiStore.jumpBackDialogCrumb();
-            toast.error(t('message.world.load_failed'));
+            if (D.id === L.worldId) {
+                nextTick(() => (D.loading = false));
+                D.id = null;
+                D.visible = false;
+                uiStore.jumpBackDialogCrumb();
+                toast.error(t('message.world.load_failed'));
+            }
             throw err;
         })
         .then((args) => {

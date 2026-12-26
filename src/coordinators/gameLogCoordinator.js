@@ -19,7 +19,6 @@ import { runGameLaunchSeenFlow, runGameQuitSeenFlow } from './gameCoordinator';
 import { runLastLocationResetFlow, runUpdateCurrentUserLocationFlow } from './locationCoordinator';
 import { getGroupName } from '../shared/utils';
 import { userRequest } from '../api';
-import { watchState } from '../services/watchState';
 import { toast } from 'vue-sonner';
 
 import { useAdvancedSettingsStore } from '../stores/settings/advanced';
@@ -66,7 +65,7 @@ export async function tryLoadPlayerList() {
     if (data.length === 0) {
         return;
     }
-    let length = 0;
+    let length = -1;
     for (i = data.length - 1; i > -1; i--) {
         ctx = data[i];
         if (ctx.type === 'Location') {
@@ -81,7 +80,7 @@ export async function tryLoadPlayerList() {
             break;
         }
     }
-    if (length > 0) {
+    if (length >= 0) {
         for (i = length + 1; i < data.length; i++) {
             ctx = data[i];
             if (ctx.type === 'OnPlayerJoined') {
@@ -290,7 +289,11 @@ export async function addGameLogEntry(gameLog, location) {
             if (gameLogStore.hasNowPlayingProducer()) {
                 break;
             }
-            gameLog.videoUrl = decodeURI(gameLog.videoUrl);
+            try {
+                gameLog.videoUrl = decodeURI(gameLog.videoUrl);
+            } catch {
+                // a stray % in the url, use it as it is
+            }
             if (gameLogStore.lastVideoUrl === gameLog.videoUrl) {
                 break;
             }
@@ -361,30 +364,6 @@ export async function addGameLogEntry(gameLog, location) {
                 await gameLogStore.addGameLogLSMedia(gameLog, location);
             } else if (type === 'VideoPlay(PopcornPalace)') {
                 await gameLogStore.addGameLogPopcornPalace(gameLog, location);
-            }
-            break;
-        case 'photon-id':
-            if (!gameStore.isGameRunning || !watchState.isFriendsLoaded) {
-                break;
-            }
-            const photonId = parseInt(gameLog.photonId, 10);
-            const ref2 = photonStore.photonLobby.get(photonId);
-            if (typeof ref2 === 'undefined') {
-                const foundUser = findUserByDisplayName(
-                    userStore.cachedUsers,
-                    gameLog.displayName,
-                    userStore.cachedUserIdsByDisplayName
-                );
-                if (foundUser) {
-                    photonStore.photonLobby.set(photonId, foundUser);
-                    photonStore.photonLobbyCurrent.set(photonId, foundUser);
-                }
-                const ctx1 = {
-                    displayName: gameLog.displayName
-                };
-                photonStore.photonLobby.set(photonId, ctx1);
-                photonStore.photonLobbyCurrent.set(photonId, ctx1);
-                instanceStore.getCurrentInstanceUserList();
             }
             break;
         case 'notification':
@@ -526,7 +505,6 @@ async function processGameLogEvent(json) {
     const gameLog = gameLogService.parseRawGameLog(rawLogs[1], rawLogs[2], rawLogs.slice(3));
     if (
         AppDebug.debugGameLog &&
-        gameLog.type !== 'photon-id' &&
         gameLog.type !== 'api-request' &&
         gameLog.type !== 'udon-exception'
     ) {
@@ -559,7 +537,12 @@ async function updateGameLog(dateTill) {
             if (gameLog.type === 'location') {
                 location = gameLog.location;
             }
-            await addGameLogEntry(gameLog, location);
+            try {
+                await addGameLogEntry(gameLog, location);
+            } catch (err) {
+                // one bad line must not drop everything that was logged after it
+                console.error('Failed to process game log entry', gameLog, err);
+            }
         }
     });
 }

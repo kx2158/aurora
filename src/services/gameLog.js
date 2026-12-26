@@ -66,11 +66,6 @@ class GameLogService {
                 gameLog.avatarName = args[1];
                 break;
 
-            case 'photon-id':
-                gameLog.displayName = args[0];
-                gameLog.photonId = args[1];
-                break;
-
             case 'screenshot':
                 gameLog.screenshotPath = args[0];
                 break;
@@ -120,10 +115,6 @@ class GameLogService {
 
     async setDateTill(dateTill) {
         await LogWatcher.SetDateTill(dateTill);
-    }
-
-    async reset() {
-        await LogWatcher.Reset();
     }
 }
 

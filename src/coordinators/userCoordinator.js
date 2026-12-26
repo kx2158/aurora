@@ -436,11 +436,13 @@ export function showUserDialog(userId) {
             userId
         })
         .catch((err) => {
-            D.loading = false;
-            D.id = null;
-            D.visible = false;
-            uiStore.jumpBackDialogCrumb();
-            toast.error(t('message.user.load_failed'));
+            if (D.id === userId) {
+                D.loading = false;
+                D.id = null;
+                D.visible = false;
+                uiStore.jumpBackDialogCrumb();
+                toast.error(t('message.user.load_failed'));
+            }
             throw err;
         })
         .then((args) => {
@@ -568,9 +570,10 @@ export function updateUserDialogProfile() {
     const userStore = useUserStore();
     const D = userStore.userDialog;
     const appearanceSettingsStore = useAppearanceSettingsStore();
-    D.publicProfileRef = userStore.cachedProfiles.get(D.id);
+    const userId = D.id;
+    D.publicProfileRef = userStore.cachedProfiles.get(userId);
     userRequest
-        .getPublicProfile({ userId: D.id })
+        .getPublicProfile({ userId })
         .then((args1) => {
             if (args1.params.userId !== D.id) {
                 return;
@@ -598,7 +601,9 @@ export function updateUserDialogProfile() {
         })
         .catch((err) => {
             console.error('Failed to fetch public profile', err);
-            D.publicProfileRef = {};
+            if (D.id === userId) {
+                D.publicProfileRef = {};
+            }
         });
 }
 
@@ -1060,7 +1065,14 @@ export function addCustomTag(data) {
     sharedFeedStore.addTag(data.UserId, data.TagColour);
 }
 
+const AUTO_STATE_RETRY_MS = 60 * 1000;
+let autoStatePending = false;
+let autoStateBlockedUntil = 0;
+
 export function updateAutoStateChange() {
+    if (autoStatePending || Date.now() < autoStateBlockedUntil) {
+        return;
+    }
     const userStore = useUserStore();
     const generalSettingsStore = useGeneralSettingsStore();
     const gameStore = useGameStore();
@@ -1146,12 +1158,23 @@ export function updateAutoStateChange() {
         params.statusDescription = generalSettingsStore.autoStateChangeAloneDesc;
     }
 
-    userRequest.saveCurrentUser(params).then(() => {
-        const text = `Status automatically changed to ${newStatus}`;
-        if (AppDebug.errorNoty) {
-            toast.dismiss(AppDebug.errorNoty);
-        }
-        AppDebug.errorNoty = toast.info(text);
-        console.log(text);
-    });
+    autoStatePending = true;
+    userRequest
+        .saveCurrentUser(params)
+        .then(() => {
+            const text = `Status automatically changed to ${newStatus}`;
+            if (AppDebug.errorNoty) {
+                toast.dismiss(AppDebug.errorNoty);
+            }
+            AppDebug.errorNoty = toast.info(text);
+            console.log(text);
+        })
+        .catch((err) => {
+            // this runs every 3 seconds, so don't keep asking when VRChat says no
+            console.error('Automatic status change failed', err);
+            autoStateBlockedUntil = Date.now() + AUTO_STATE_RETRY_MS;
+        })
+        .finally(() => {
+            autoStatePending = false;
+        });
 }

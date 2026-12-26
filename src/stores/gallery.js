@@ -90,6 +90,8 @@ export const useGalleryStore = defineStore('Gallery', () => {
             stickerTable.value = [];
             printTable.value = [];
             emojiTable.value = [];
+            inventoryTable.value = [];
+            favoritePrintIds.value = new Set();
             galleryDialogVisible.value = false;
             fullscreenImageDialog.value.visible = false;
             if (isLoggedIn) {
@@ -343,9 +345,12 @@ export const useGalleryStore = defineStore('Gallery', () => {
         if (!state.printQueueWorker) {
             state.printQueueWorker = workerTimers.setInterval(() => {
                 const printId = state.printQueue.shift();
-                if (printId) {
-                    trySavePrintToFile(printId);
+                if (!printId) {
+                    workerTimers.clearInterval(state.printQueueWorker);
+                    state.printQueueWorker = null;
+                    return;
                 }
+                trySavePrintToFile(printId).catch(console.error);
             }, 2_500);
         }
     }
@@ -391,11 +396,6 @@ export const useGalleryStore = defineStore('Gallery', () => {
             }
         } catch (e) {
             handleFileSaveError(e, 'print');
-        }
-
-        if (state.printQueue.length === 0) {
-            workerTimers.clearInterval(state.printQueueWorker);
-            state.printQueueWorker = null;
         }
     }
 
@@ -529,9 +529,12 @@ export const useGalleryStore = defineStore('Gallery', () => {
         if (!state.instanceInventoryQueueWorker) {
             state.instanceInventoryQueueWorker = workerTimers.setInterval(() => {
                 const item = state.instanceInventoryQueue.shift();
-                if (item?.inventoryId) {
-                    trySaveEmojiToFile(item.inventoryId, item.userId);
+                if (!item) {
+                    workerTimers.clearInterval(state.instanceInventoryQueueWorker);
+                    state.instanceInventoryQueueWorker = null;
+                    return;
                 }
+                trySaveEmojiToFile(item.inventoryId, item.userId).catch(console.error);
             }, 2_500);
         }
     }
@@ -576,11 +579,6 @@ export const useGalleryStore = defineStore('Gallery', () => {
             }
         } catch (e) {
             handleFileSaveError(e, 'emoji');
-        }
-
-        if (state.instanceInventoryQueue.length === 0) {
-            workerTimers.clearInterval(state.instanceInventoryQueueWorker);
-            state.instanceInventoryQueueWorker = null;
         }
     }
 

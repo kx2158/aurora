@@ -61,16 +61,15 @@ export const useLaunchStore = defineStore('Launch', () => {
 
         // fetch shortName
         let newShortName = '';
-        const response = await instanceRequest.getInstanceShortName({
-            worldId: L.worldId,
-            instanceId: L.instanceId
-        });
-        if (response.json) {
-            if (response.json.shortName) {
-                newShortName = response.json.shortName;
-            } else {
-                newShortName = response.json.secureName;
-            }
+        try {
+            const response = await instanceRequest.getInstanceShortName({
+                worldId: L.worldId,
+                instanceId: L.instanceId
+            });
+            newShortName = response.json?.shortName || response.json?.secureName || '';
+        } catch (e) {
+            // still launch, VRChat asks for access itself
+            console.error('Failed to get instance short name', e);
         }
         if (newShortName) {
             return `vrchat://launch?ref=vrcx.app&id=${location}&shortName=${newShortName}`;

@@ -18,7 +18,6 @@ import { getCurrentUser } from '../coordinators/userCoordinator';
 import { useAdvancedSettingsStore } from './settings/advanced';
 import { useGeneralSettingsStore } from './settings/general';
 import { useModalStore } from './modal';
-import { useUpdateLoopStore } from './updateLoop';
 import { useUserStore } from './user';
 import { useVrcxStore } from './vrcx';
 import { watchState } from '../services/watchState';
@@ -35,7 +34,6 @@ export const useAuthStore = defineStore('Auth', () => {
     const advancedSettingsStore = useAdvancedSettingsStore();
     const generalSettingsStore = useGeneralSettingsStore();
     const userStore = useUserStore();
-    const updateLoopStore = useUpdateLoopStore();
     const modalStore = useModalStore();
     const vrcxStore = useVrcxStore();
     const activityStore = useActivityStore();
@@ -199,33 +197,75 @@ export const useAuthStore = defineStore('Auth', () => {
                 AppDebug.websocketDomain = user.loginParams.websocket;
             }
             await applyAutoLoginDelay();
+            if (!(await waitForVrchatReachable())) {
+                return;
+            }
             // a chosen main account wins over the last used one
             const mainUserId = await configRepository.getString('AccountSync_mainUserId', '');
             if (mainUserId && mainUserId !== loginForm.value.lastUserLoggedIn) {
                 const mainUser = await getSavedCredentials(mainUserId);
                 if (mainUser?.loginParams) {
-                    await relogin(mainUser);
+                    await relogin(mainUser).catch(console.error);
                     return;
                 }
             }
             // login at startup
             loginForm.value.loading = true;
             try {
-                await authRequest.getConfig();
-                try {
-                    await getCurrentUser();
-                } catch (err) {
-                    updateLoopStore.setNextCurrentUserRefresh(60); // 1min
-                    console.error(err);
-                }
+                await getCurrentUser();
+            } catch (err) {
+                console.error(err);
             } finally {
                 loginForm.value.loading = false;
             }
         }
     }
 
+    /**
+     * Neon often starts together with Windows, before the network is up. Wait for it instead of leaving the
+     * user on the login page (or, worse, forgetting the last login).
+     *
+     * @returns {Promise<boolean>} false when VRChat still can't be reached
+     */
+    async function waitForVrchatReachable() {
+        const delays = [5000, 10000, 20000, 30000];
+        loginForm.value.loading = true;
+        try {
+            for (let attempt = 0; ; attempt++) {
+                try {
+                    await authRequest.getConfig();
+                    return true;
+                } catch (err) {
+                    console.error(err);
+                    const isTemporary = !err?.status || err.status >= 500;
+                    if (!isTemporary || attempt >= delays.length) {
+                        return false;
+                    }
+                }
+                await new Promise((resolve) => {
+                    workerTimers.setTimeout(resolve, delays[attempt]);
+                });
+            }
+        } finally {
+            loginForm.value.loading = false;
+        }
+    }
+
+    /**
+     * A login with typed credentials isn't saved yet while its 2FA step is open, so it is sent again from the form.
+     *
+     * @returns {boolean} true when the form holds a login to repeat
+     */
+    function canRepeatTypedLogin() {
+        return !loginForm.value.lastUserLoggedIn && !!loginForm.value.username && !!loginForm.value.password;
+    }
+
     async function clearCookiesTryLogin() {
         await webApiService.clearCookies();
+        if (canRepeatTypedLogin()) {
+            await login();
+            return;
+        }
         if (loginForm.value.lastUserLoggedIn) {
             const user = await getSavedCredentials(loginForm.value.lastUserLoggedIn);
             if (user) {
@@ -238,6 +278,15 @@ export const useAuthStore = defineStore('Auth', () => {
     }
 
     async function resendEmail2fa() {
+        if (canRepeatTypedLogin()) {
+            try {
+                await login();
+                toast.success(t('message.auth.email_2fa_resent'));
+            } catch (err) {
+                console.error(err);
+            }
+            return;
+        }
         if (loginForm.value.lastUserLoggedIn) {
             const user = await getSavedCredentials(loginForm.value.lastUserLoggedIn);
             if (user) {
@@ -245,9 +294,13 @@ export const useAuthStore = defineStore('Auth', () => {
                 delete user.cookies;
                 relogin(user, {
                     shouldTrackLoginNetworkIssueHint: false
-                }).then(() => {
-                    toast.success(t('message.auth.email_2fa_resent'));
-                });
+                })
+                    .then(() => {
+                        toast.success(t('message.auth.email_2fa_resent'));
+                    })
+                    .catch((err) => {
+                        console.error(err);
+                    });
                 return;
             }
         }
@@ -347,55 +400,74 @@ export const useAuthStore = defineStore('Auth', () => {
                         return;
                     }
 
-                    const savedCredentials = JSON.parse(await configRepository.getString('savedCredentials', '{}'));
-                    for (const userId in savedCredentials) {
-                        if (!savedCredentials[userId].loginParams.password) continue;
-                        security
-                            .decrypt(savedCredentials[userId].loginParams.password, value)
-                            .then(async (pt) => {
-                                credentialsToSave.value = {
-                                    username: savedCredentials[userId].loginParams.username,
-                                    password: pt
-                                };
-                                await updateStoredUser(savedCredentials[userId].user);
-                                await configRepository.setBool('enablePrimaryPassword', false);
-                            })
-                            .catch(async () => {
-                                advancedSettingsStore.setEnablePrimaryPassword(true);
-                                advancedSettingsStore.setEnablePrimaryPasswordConfigRepository(true);
-                            });
-                    }
+                    // all or nothing: a wrong password throws before anything is written
+                    await convertSavedPasswords((password) => security.decrypt(password, value));
+                    advancedSettingsStore.setEnablePrimaryPasswordConfigRepository(false);
                 })
                 .catch((err) => {
                     console.error(err);
+                    toast.error(t('message.auth.incorrect_primary_password'));
                     advancedSettingsStore.setEnablePrimaryPassword(true);
                     advancedSettingsStore.setEnablePrimaryPasswordConfigRepository(true);
                 });
         }
     }
+
+    /**
+     * Runs every saved account password through `convert` and writes them back in one go.
+     *
+     * @param {(password: string) => Promise<string>} convert
+     */
+    function convertSavedPasswords(convert) {
+        return queueStoredUserWrite(async () => {
+            const savedCredentials = await getAllSavedCredentials();
+            for (const { loginParams } of Object.values(savedCredentials)) {
+                if (loginParams.password) {
+                    loginParams.password = await convert(loginParams.password);
+                }
+            }
+            await configRepository.setString('savedCredentials', JSON.stringify(savedCredentials));
+        });
+    }
+
     async function setPrimaryPassword() {
-        await configRepository.setBool('enablePrimaryPassword', advancedSettingsStore.enablePrimaryPassword);
         enablePrimaryPasswordDialog.value.visible = false;
         if (advancedSettingsStore.enablePrimaryPassword) {
             const key = enablePrimaryPasswordDialog.value.password;
-            const savedCredentials = await getAllSavedCredentials();
-            for (const userId in savedCredentials) {
-                if (!savedCredentials[userId].loginParams.password) continue;
-                security.encrypt(savedCredentials[userId].loginParams.password, key).then((ct) => {
-                    credentialsToSave.value = {
-                        username: savedCredentials[userId].loginParams.username,
-                        password: ct
-                    };
-                    updateStoredUser(savedCredentials[userId].user);
-                });
-            }
+            await convertSavedPasswords((password) => security.encrypt(password, key));
         }
+        await configRepository.setBool('enablePrimaryPassword', advancedSettingsStore.enablePrimaryPassword);
+    }
+
+    let storedUserQueue = Promise.resolve();
+
+    /**
+     * The saved accounts are one JSON value, so changes to it have to run one after the other.
+     *
+     * @template T
+     * @param {() => Promise<T>} write
+     * @returns {Promise<T>}
+     */
+    function queueStoredUserWrite(write) {
+        const result = storedUserQueue.then(write);
+        storedUserQueue = result.then(
+            () => {},
+            () => {}
+        );
+        return result;
     }
 
     /**
      * @param user
      */
-    async function updateStoredUser(user) {
+    function updateStoredUser(user) {
+        return queueStoredUserWrite(() => writeStoredUser(user));
+    }
+
+    async function writeStoredUser(user) {
+        if (!user?.id) {
+            return;
+        }
         const savedCredentials = await getAllSavedCredentials();
         if (credentialsToSave.value) {
             savedCredentials[user.id] = {
@@ -407,7 +479,8 @@ export const useAuthStore = defineStore('Auth', () => {
                     websocket: '',
                     ...savedCredentials[user.id]?.loginParams,
                     ...credentialsToSave.value
-                }
+                },
+                cookies: await webApiService.getCookies()
             };
             credentialsToSave.value = null;
         } else if (typeof savedCredentials[user.id] !== 'undefined') {
@@ -493,6 +566,7 @@ export const useAuthStore = defineStore('Auth', () => {
      */
     async function relogin(user, { shouldTrackLoginNetworkIssueHint = !attemptingAutoLogin.value } = {}) {
         const { loginParams } = user;
+        credentialsToSave.value = null; // left over from a typed login that never finished
         if (user.cookies) {
             await webApiService.setCookies(user.cookies);
         }
@@ -569,22 +643,24 @@ export const useAuthStore = defineStore('Auth', () => {
      * @param userId
      */
     async function deleteSavedLogin(userId) {
-        const savedCredentials = await getAllSavedCredentials();
-        delete savedCredentials[userId];
-        // Disable primary password when no account is available.
-        if (Object.keys(savedCredentials).length === 0) {
-            advancedSettingsStore.setEnablePrimaryPassword(false);
-            advancedSettingsStore.setEnablePrimaryPasswordConfigRepository(false);
-        }
-        await configRepository.setString('savedCredentials', JSON.stringify(savedCredentials));
+        await queueStoredUserWrite(async () => {
+            const savedCredentials = await getAllSavedCredentials();
+            delete savedCredentials[userId];
+            // Disable primary password when no account is available.
+            if (Object.keys(savedCredentials).length === 0) {
+                advancedSettingsStore.setEnablePrimaryPassword(false);
+                advancedSettingsStore.setEnablePrimaryPasswordConfigRepository(false);
+            }
+            await configRepository.setString('savedCredentials', JSON.stringify(savedCredentials));
+        });
         toast.success(t('message.auth.account_removed'));
     }
 
     async function login() {
         // TODO: remove/refactor saveCredentials & primaryPassword (security)
-        await webApiService.clearCookies();
         if (!loginForm.value.loading) {
             loginForm.value.loading = true;
+            loginForm.value.lastUserLoggedIn = ''; // a 2FA retry must not fall back to the previous account
             resetLoginNetworkIssueHintStateIfCredentialsChanged({
                 username: loginForm.value.username,
                 password: loginForm.value.password,
@@ -599,6 +675,7 @@ export const useAuthStore = defineStore('Auth', () => {
                 AppDebug.websocketDomain = AppDebug.websocketDomainVrchat;
             }
             try {
+                await webApiService.clearCookies();
                 await authRequest.getConfig();
                 if (loginForm.value.saveCredentials && advancedSettingsStore.enablePrimaryPassword) {
                     try {
@@ -609,12 +686,17 @@ export const useAuthStore = defineStore('Auth', () => {
                             pattern: /[\s\S]{1,32}/
                         });
                         if (ok) {
-                            const savedCredentials = JSON.parse(await configRepository.getString('savedCredentials'));
+                            const savedCredentials = await getAllSavedCredentials();
                             const saveCredential = Object.values(savedCredentials).find(
                                 (credential) => credential.loginParams.password
                             );
                             if (saveCredential) {
-                                await security.decrypt(saveCredential.loginParams.password, value);
+                                try {
+                                    await security.decrypt(saveCredential.loginParams.password, value);
+                                } catch (err) {
+                                    toast.error(t('message.auth.incorrect_primary_password'));
+                                    throw err;
+                                }
                             }
                             const pwd = await security.encrypt(loginForm.value.password, value);
                             try {
@@ -688,13 +770,11 @@ export const useAuthStore = defineStore('Auth', () => {
                     .verifyTOTP({
                         code: value.trim()
                     })
-                    .catch((err) => {
+                    .then(getCurrentUser, (err) => {
                         console.error(err);
-                        clearCookiesTryLogin();
+                        return clearCookiesTryLogin();
                     })
-                    .then(() => {
-                        getCurrentUser();
-                    });
+                    .catch(console.error);
             })
             .catch(() => {
                 twoFactorAuthDialogVisible.value = false;
@@ -727,13 +807,11 @@ export const useAuthStore = defineStore('Auth', () => {
                     .verifyOTP({
                         code: `${value.slice(0, 4)}-${value.slice(4)}`
                     })
-                    .catch((err) => {
+                    .then(getCurrentUser, (err) => {
                         console.error(err);
-                        clearCookiesTryLogin();
+                        return clearCookiesTryLogin();
                     })
-                    .then(() => {
-                        getCurrentUser();
-                    });
+                    .catch(console.error);
             })
             .catch(() => {
                 twoFactorAuthDialogVisible.value = false;
@@ -767,13 +845,11 @@ export const useAuthStore = defineStore('Auth', () => {
                     .verifyEmailOTP({
                         code: value.trim()
                     })
-                    .catch((err) => {
+                    .then(getCurrentUser, (err) => {
                         console.error(err);
                         promptEmailOTP();
                     })
-                    .then(() => {
-                        getCurrentUser();
-                    });
+                    .catch(console.error);
             })
             .catch(() => {
                 twoFactorAuthDialogVisible.value = false;
@@ -812,14 +888,21 @@ export const useAuthStore = defineStore('Auth', () => {
             headers: {
                 Authorization: `Basic ${auth}`
             }
-        }).then((json) => {
-            const args = {
-                json,
-                origin: true
-            };
-            handleCurrentUserUpdate(json);
-            return args;
-        });
+        }).then(
+            (json) => {
+                const args = {
+                    json,
+                    origin: true
+                };
+                handleCurrentUserUpdate(json);
+                return args;
+            },
+            (err) => {
+                // or the next account to log in would be saved with this wrong password
+                credentialsToSave.value = null;
+                throw err;
+            }
+        );
     }
 
     /**
@@ -901,7 +984,8 @@ export const useAuthStore = defineStore('Auth', () => {
     }
 
     async function getPermissions() {
-        const permissions = await authRequest.getPermissions();
+        const { json } = await authRequest.getPermissions();
+        const permissions = json ?? {};
         if (permissions['permission-user-stickers']?.max) {
             cachedPermissions.value.maxUserStickers = permissions['permission-user-stickers'].max;
         }

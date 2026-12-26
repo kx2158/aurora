@@ -63,7 +63,7 @@ export const useInstanceStore = defineStore('Instance', () => {
 
     function cleanInstanceCache() {
         const friendLocationTags = new Set(
-            [...friendStore.friends.values()].map((f) => f.$location?.tag).filter(Boolean)
+            [...friendStore.friends.values()].map((f) => f.ref?.$location?.tag).filter(Boolean)
         );
         evictMapCache(cachedInstances, 200, (_value, key) => friendLocationTags.has(key), {
             sortFn: (a, b) => (Date.parse(a.value.$fetchedAt) || 0) - (Date.parse(b.value.$fetchedAt) || 0),
@@ -172,6 +172,8 @@ export const useInstanceStore = defineStore('Instance', () => {
             instanceJoinHistory.clear();
             hidePreviousInstancesDialogs();
             cachedInstances.clear();
+            dialogInstanceAttempts.clear();
+            queuedInstances.forEach((ref) => ref.$msgBox && toast.dismiss(ref.$msgBox));
             queuedInstances.clear();
             if (isLoggedIn) {
                 getInstanceJoinHistory();
@@ -389,11 +391,15 @@ export const useInstanceStore = defineStore('Instance', () => {
             };
             L = parseLocation(instanceId);
             currentInstanceLocation.value = L;
+            const tag = L.tag;
             worldRequest
                 .getWorld({
                     worldId: L.worldId
                 })
                 .then((args) => {
+                    if (currentInstanceLocation.value.tag !== tag) {
+                        return args; // already in the next world
+                    }
                     currentInstanceWorld.value.ref = args.ref;
                     const { isPC, isQuest, isIos } = getAvailablePlatforms(args.ref.unityPackages);
                     currentInstanceWorld.value.isPC = isPC;
@@ -452,7 +458,9 @@ export const useInstanceStore = defineStore('Instance', () => {
                             instanceId: L.instanceId
                         })
                         .then((args) => {
-                            currentInstanceWorld.value.instance = args.ref;
+                            if (currentInstanceLocation.value.tag === instanceId) {
+                                currentInstanceWorld.value.instance = args.ref;
+                            }
                         })
                         .catch((error) => {
                             console.error('Error fetching instance data:', error);
@@ -537,6 +545,11 @@ export const useInstanceStore = defineStore('Instance', () => {
 
         const L = parseLocation(location);
         if (L.isRealInstance && L.worldId && L.instanceId) {
+            // asked for every join and leave, so a full instance would mean dozens of requests in a row
+            const cached = cachedInstances.get(L.tag);
+            if (cached && Date.now() - Date.parse(cached.$fetchedAt) < INSTANCE_NAME_CACHE_MS) {
+                return cached.displayName;
+            }
             try {
                 const args = await instanceRequest.getInstance({
                     worldId: L.worldId,
@@ -655,30 +668,31 @@ export const useInstanceStore = defineStore('Instance', () => {
     }
 
     const DIALOG_INSTANCE_STALE_MS = 60_000;
-    const inflightDialogInstances = new Set();
+    const INSTANCE_NAME_CACHE_MS = 10 * 60_000;
+    /** @type {Map<string, number>} last try per instance, closed ones keep failing and never get into the cache */
+    const dialogInstanceAttempts = new Map();
 
     async function refreshStaleDialogInstance(tag, cachedRef) {
-        if (!isRealInstance(tag) || inflightDialogInstances.has(tag)) {
+        if (!isRealInstance(tag) || Date.now() - (dialogInstanceAttempts.get(tag) ?? 0) < DIALOG_INSTANCE_STALE_MS) {
             return;
         }
         const fetchedAt = Date.parse(cachedRef?.$fetchedAt) || 0;
         if (Date.now() - fetchedAt < DIALOG_INSTANCE_STALE_MS) {
             return;
         }
-        inflightDialogInstances.add(tag);
+        if (dialogInstanceAttempts.size > 500) {
+            dialogInstanceAttempts.clear();
+        }
+        dialogInstanceAttempts.set(tag, Date.now());
         const L = parseLocation(tag);
         try {
             await instanceRequest.getInstance({ worldId: L.worldId, instanceId: L.instanceId });
         } catch {
             // ignored
-        } finally {
-            inflightDialogInstances.delete(tag);
         }
     }
 
-    function applyWorldDialogInstances() {
-        debounce(applyWorldDialogInstancesDebounced, 100)();
-    }
+    const applyWorldDialogInstances = debounce(applyWorldDialogInstancesDebounced, 100);
 
     function applyWorldDialogInstancesDebounced() {
         let ref;
@@ -1156,14 +1170,21 @@ export const useInstanceStore = defineStore('Instance', () => {
         ref.position = position;
         ref.queueSize = queueSize;
         ref.updatedAt = Date.now();
+        // before the names are loaded, or a second update makes its own entry and its message never goes away
+        queuedInstances.set(instanceId, ref);
         if (!ref.$groupName) {
             ref.$groupName = await getGroupName(instanceId);
         }
         if (!ref.$worldName) {
             ref.$worldName = await getWorldName(instanceId);
         }
+        if (!queuedInstances.has(instanceId)) {
+            return; // left the queue in the meantime
+        }
         const location = displayLocation(instanceId, ref.$worldName, ref.$groupName);
-        toast.dismiss(ref.$msgBox ?? undefined);
+        if (ref.$msgBox) {
+            toast.dismiss(ref.$msgBox);
+        }
         ref.$msgBox = toast.info(
             `You are in position ${ref.position} of ${ref.queueSize} in the queue for ${location} `,
             {
@@ -1173,8 +1194,6 @@ export const useInstanceStore = defineStore('Instance', () => {
                 class: 'vrc-instance-queue-message'
             }
         );
-        queuedInstances.set(instanceId, ref);
-        // workerTimers.setTimeout(this.instanceQueueTimeout, 3600000);
     }
 
     function getCurrentInstanceUserList() {
@@ -1239,13 +1258,6 @@ export const useInstanceStore = defineStore('Instance', () => {
                 groupOnNameplate = lobbyJointime.groupOnNameplate;
                 isModerator = lobbyJointime.canModerateInstance;
             }
-            // if (groupOnNameplate) {
-            //     API.getCachedGroup({
-            //         groupId: groupOnNameplate
-            //     }).then((args) => {
-            //         groupOnNameplate = args.ref.name;
-            //     });
-            // }
             let timeoutTime = 0;
             if (typeof ref.id !== 'undefined') {
                 isFriend = ref.isFriend;
@@ -1330,14 +1342,6 @@ export const useInstanceStore = defineStore('Instance', () => {
         }
         currentInstanceUsersData.value = users;
     }
-
-    // $app.methods.instanceQueueClear = function () {
-    //     // remove all instances from queue
-    //     queuedInstances.forEach((ref) => {
-    //         toast.dismiss(ref.$msgBox);
-    //         queuedInstances.delete(ref.location);
-    //     });
-    // };
 
     return {
         state,

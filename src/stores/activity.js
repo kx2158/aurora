@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import { database } from '../services/database';
 import { mergeSessions } from '../shared/utils/activityEngine.js';
 import { runActivityWorkerTask } from '../workers/activityWorkerRunner.js';
+import { watchState } from '../services/watchState';
 
 const snapshotMap = new Map();
 const inFlightJobs = new Map();
@@ -110,8 +111,20 @@ function pairCursor(leftCursor, rightCursor) {
 
 export const useActivityStore = defineStore('Activity', () => {
     const fullCacheReady = ref(false);
-    let fullCacheBuildRunning = false;
-    let fullCacheBuildAborted = false;
+    let fullCacheBuildId = 0;
+
+    watch(
+        () => watchState.isLoggedIn,
+        (isLoggedIn) => {
+            if (!isLoggedIn) {
+                // the sessions live in per account tables
+                fullCacheBuildId++;
+                fullCacheReady.value = false;
+                snapshotMap.clear();
+            }
+        },
+        { flush: 'sync' }
+    );
 
     const userActivity = ref({
         lastLoadedUserId: '',
@@ -376,16 +389,16 @@ export const useActivityStore = defineStore('Activity', () => {
     }
 
     async function startFullCacheBuild(userId) {
-        if (fullCacheBuildRunning) {
-            return;
-        }
-        fullCacheBuildRunning = true;
-        fullCacheBuildAborted = false;
+        const buildId = ++fullCacheBuildId;
+        const isAborted = () => buildId !== fullCacheBuildId;
         fullCacheReady.value = false;
 
         try {
             const snapshot = await hydrateSnapshot(userId, true);
 
+            if (isAborted()) {
+                return;
+            }
             if (!snapshot.sync.updatedAt) {
                 await fullRefresh(snapshot, 90);
             }
@@ -399,9 +412,11 @@ export const useActivityStore = defineStore('Activity', () => {
                 toDays: currentDays
             });
 
+            if (isAborted()) {
+                return;
+            }
             if (probeItems.length === 0) {
                 fullCacheReady.value = true;
-                fullCacheBuildRunning = false;
                 return;
             }
 
@@ -409,18 +424,20 @@ export const useActivityStore = defineStore('Activity', () => {
             const totalDays = Math.ceil((Date.now() - earliestDate.getTime()) / 86400000);
 
             let targetDays = currentDays;
-            while (targetDays < totalDays && !fullCacheBuildAborted) {
+            while (targetDays < totalDays && !isAborted()) {
                 targetDays = Math.min(targetDays + FULL_CACHE_BATCH_DAYS, totalDays);
                 const nextTarget = targetDays;
 
                 await new Promise((resolve) => {
                     const callback = async () => {
                         try {
+                            if (isAborted()) return;
                             await expandRange(snapshot, nextTarget);
                         } catch (error) {
                             console.error('[Activity] full cache batch failed:', error);
+                        } finally {
+                            resolve();
                         }
-                        resolve();
                     };
                     if (typeof requestIdleCallback === 'function') {
                         requestIdleCallback(callback);
@@ -430,18 +447,12 @@ export const useActivityStore = defineStore('Activity', () => {
                 });
             }
 
-            if (!fullCacheBuildAborted) {
+            if (!isAborted()) {
                 fullCacheReady.value = true;
             }
         } catch (error) {
             console.error('[Activity] full cache build error:', error);
-        } finally {
-            fullCacheBuildRunning = false;
         }
-    }
-
-    function stopFullCacheBuild() {
-        fullCacheBuildAborted = true;
     }
 
     /**
@@ -479,7 +490,6 @@ export const useActivityStore = defineStore('Activity', () => {
         refreshActivity,
         invalidateUser,
         startFullCacheBuild,
-        stopFullCacheBuild,
         getDailySummary,
         workerCall: runActivityWorkerTask
     };

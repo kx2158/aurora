@@ -150,12 +150,18 @@ export const useNotificationStore = defineStore('Notification', () => {
     const hasUnseenNotifications = computed(() => unseenNotifications.value.length > 0);
 
     const notyMap = {};
+    const seeQueue = [];
+    const seenIds = new Set();
+    let seeProcessing = false;
 
     watch(
         () => watchState.isLoggedIn,
         (isLoggedIn) => {
             isNotificationsLoading.value = false;
             notificationTable.value.data = [];
+            unseenNotifications.value = [];
+            seeQueue.length = 0;
+            seenIds.clear();
             inventoryBundleDialog.value.visible = false;
             freeStoreItemDialog.value.visible = false;
             if (isLoggedIn) {
@@ -439,10 +445,6 @@ export const useNotificationStore = defineStore('Notification', () => {
         database.seenNotificationV2(notificationId);
     }
 
-    const seeQueue = [];
-    const seenIds = new Set();
-    let seeProcessing = false;
-
     async function processSeeQueue() {
         if (seeProcessing) return;
         seeProcessing = true;
@@ -473,7 +475,10 @@ export const useNotificationStore = defineStore('Notification', () => {
                         shouldRetry: (err) => err?.status === 429 || (err?.message || '').includes('429')
                     }
                 );
-            } catch {
+            } catch (err) {
+                if (err?.sessionEnded) {
+                    continue;
+                }
                 console.warn('Failed to mark notification as seen:', id);
                 if (version >= 2) {
                     handleNotificationV2Hide(id);

@@ -24,6 +24,9 @@ namespace VRCX
                 }
                 var dir = Path.Join(newRoot, "auto");
                 Directory.CreateDirectory(dir);
+                // the installer makes Neon-backups itself, so most of the time both exist: move what is missing
+                if (Directory.Exists(oldRoot))
+                    MoveMissing(oldRoot, newRoot);
                 foreach (var oldFile in new DirectoryInfo(dir).GetFiles("Aurora-*.sqlite3"))
                 {
                     try { oldFile.MoveTo(Path.Join(dir, "Neon-" + oldFile.Name.Substring(7))); } catch { }
@@ -38,6 +41,29 @@ namespace VRCX
             catch
             {
                 return "";
+            }
+        }
+
+        private static void MoveMissing(string from, string to)
+        {
+            try
+            {
+                foreach (var file in Directory.GetFiles(from))
+                {
+                    var target = Path.Join(to, Path.GetFileName(file));
+                    if (!File.Exists(target)) File.Move(file, target);
+                }
+                foreach (var folder in Directory.GetDirectories(from))
+                {
+                    var target = Path.Join(to, Path.GetFileName(folder));
+                    if (Directory.Exists(target)) MoveMissing(folder, target);
+                    else Directory.Move(folder, target);
+                }
+                if (!Directory.EnumerateFileSystemEntries(from).Any()) Directory.Delete(from);
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Could not move the old backups");
             }
         }
     }

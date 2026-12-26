@@ -77,9 +77,9 @@ namespace VRCX
                 {
                     if (monitoredProcess.Process == null || WinApi.HasProcessExited(monitoredProcess.Process.Id))
                     {
+                        logger.Info($"Monitored process {monitoredProcess.ProcessName} (PID: {(monitoredProcess.Process?.Id.ToString() ?? "null")}) exited.");
                         monitoredProcess.ProcessExited();
                         ProcessExited?.Invoke(monitoredProcess);
-                        logger.Info($"Monitored process {monitoredProcess.ProcessName} (PID: {(monitoredProcess.Process?.Id.ToString() ?? "null")}) exited.");
                     }
                 }
                 else
@@ -101,9 +101,9 @@ namespace VRCX
                 if (process == null || WinApi.HasProcessExited(process.Id))
                     continue;
 
+                logger.Info($"Monitored process {monitoredProcess.ProcessName} (PID: {process.Id}) started.");
                 monitoredProcess.ProcessStarted(process);
                 ProcessStarted?.Invoke(monitoredProcess);
-                logger.Info($"Monitored process {monitoredProcess.ProcessName} (PID: {process.Id}) started.");
             }
         }
 
@@ -136,20 +136,6 @@ namespace VRCX
         /// <summary>
         ///     Adds a process to be monitored.
         /// </summary>
-        /// <param name="process"></param>
-        public void AddProcess(Process process)
-        {
-            var processName = process.ProcessName.ToLower();
-            if (monitoredProcesses.ContainsKey(processName))
-                return;
-
-            monitoredProcesses.Add(processName, new MonitoredProcess(process));
-            logger.Debug($"Added process {processName} to process monitor.");
-        }
-
-        /// <summary>
-        ///     Adds a process to be monitored.
-        /// </summary>
         /// <param name="processName"></param>
         public void AddProcess(string processName)
         {
@@ -160,30 +146,10 @@ namespace VRCX
             monitoredProcesses.Add(processName, new MonitoredProcess(processName));
             logger.Debug($"Added process {processName} to process monitor.");
         }
-
-        /// <summary>
-        ///     Removes a process from being monitored.
-        /// </summary>
-        /// <param name="processName"></param>
-        public void RemoveProcess(string processName)
-        {
-            processName = processName.ToLower();
-            monitoredProcesses.Remove(processName);
-            logger.Debug($"Removed process {processName} from process monitor.");
-        }
     }
 
     public class MonitoredProcess
     {
-        public MonitoredProcess(Process process)
-        {
-            Process = process;
-            ProcessName = process.ProcessName.ToLower();
-
-            if (!WinApi.HasProcessExited(process.Id))
-                IsRunning = true;
-        }
-
         public MonitoredProcess(string processName)
         {
             ProcessName = processName;

@@ -119,7 +119,7 @@ namespace VRCX
 
             var lii = new LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf<LASTINPUTINFO>() };
             if (GetLastInputInfo(ref lii))
-                result["idleSeconds"] = (int)((Environment.TickCount64 - lii.dwTime) / 1000);
+                result["idleSeconds"] = (int)(unchecked((uint)Environment.TickCount - lii.dwTime) / 1000); // both wrap after 49 days
         }
 
         private static void AddMedia(Dictionary<string, object> result)

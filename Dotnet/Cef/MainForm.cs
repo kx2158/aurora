@@ -122,7 +122,9 @@ namespace VRCX
                 {
                     Location = location;
                 }
-                Size = new Size(1920, 1080);
+                // first start: big, but never bigger than the screen
+                var area = Screen.FromPoint(Location).WorkingArea;
+                Size = new Size(Math.Min(1920, area.Width), Math.Min(1080, area.Height));
                 if (size.Width > 0 && size.Height > 0)
                 {
                     Size = size;

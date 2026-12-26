@@ -27,7 +27,7 @@ namespace VRCX
 
                 var userId = line.Substring(0, index);
                 var type = short.Parse(line.Substring(line.Length - 3));
-                output.Add(userId, type);
+                output[userId] = type;
             }
 
             return output;

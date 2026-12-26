@@ -124,7 +124,7 @@ namespace VRCX
         public override void SetVRChatRegistryKey(string key, byte[] value)
         {
             var keyName = AddHashToKeyName(key);
-            var hKey = (UIntPtr)0x80000001; // HKEY_LOCAL_MACHINE
+            var hKey = (UIntPtr)0x80000001; // HKEY_CURRENT_USER
             const int keyWrite = 0x20006;
             const string keyFolder = @"SOFTWARE\VRChat\VRChat";
             var openKeyResult = RegOpenKeyEx(hKey, keyFolder, 0, keyWrite, out var folderPointer);
@@ -132,10 +132,9 @@ namespace VRCX
                 throw new Exception("Error opening registry key. Error code: " + openKeyResult);
 
             var setKeyResult = RegSetValueEx(folderPointer, keyName, 0, RegistryValueKind.DWord, value, value.Length);
+            RegCloseKey(folderPointer);
             if (setKeyResult != 0)
                 throw new Exception("Error setting registry value. Error code: " + setKeyResult);
-
-            RegCloseKey(hKey);
         }
 
         public override Dictionary<string, Dictionary<string, object>> GetVRChatRegistry()

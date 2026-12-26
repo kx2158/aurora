@@ -87,6 +87,17 @@ namespace VRCX
             }
         }
 
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            // Alt+F4 only puts it away: a closed window could not be shown again by the hotkey
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                HideOverlay(true);
+            }
+            base.OnFormClosing(e);
+        }
+
         private void ApplyRoundCorners()
         {
             try

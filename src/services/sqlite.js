@@ -1,23 +1,70 @@
 import { i18n } from '../plugins/i18n';
-import { openExternalLink } from '../shared/utils';
 import { useModalStore } from '../stores';
+
+/** Opens the automatic backups and the data folder next to each other, so a copy can be put back. */
+async function openRestoreFolders() {
+    await AppApi.OpenVrcxAppDataFolder();
+    const dir = await AppApi.GetNeonBackupFolder?.(30);
+    if (dir) {
+        await AppApi.OpenFolderAndSelectItem(dir, true);
+    }
+}
 
 // requires binding of SQLite
 class SQLiteService {
+    #queue = Promise.resolve();
+
+    /**
+     * Runs one task at a time. The whole app shares one connection, so a second BEGIN or a VACUUM
+     * fails while a transaction is open.
+     *
+     * @template T
+     * @param {() => Promise<T>} task
+     * @returns {Promise<T>}
+     */
+    exclusive(task) {
+        const run = this.#queue.then(task);
+        this.#queue = run.catch(() => {});
+        return run;
+    }
+
+    /**
+     * Runs a task inside BEGIN / COMMIT and rolls back when it throws. Do not nest.
+     *
+     * @template T
+     * @param {() => Promise<T>} task
+     * @returns {Promise<T>}
+     */
+    transaction(task) {
+        return this.exclusive(async () => {
+            await this.executeNonQuery('BEGIN');
+            try {
+                const result = await task();
+                await this.executeNonQuery('COMMIT');
+                return result;
+            } catch (err) {
+                // SQLite may have rolled back by itself already, keep the first error
+                await this.executeNonQuery('ROLLBACK').catch(() => {});
+                throw err;
+            }
+        });
+    }
+
     handleSQLiteError(e) {
         if (typeof e.message === 'string' && !window.isVrOverlay) {
             const modalStore = useModalStore();
             if (e.message.includes('database disk image is malformed')) {
                 modalStore
                     .confirm({
-                        description: 'Please repair or delete your database file by following these instructions.',
+                        description:
+                            'Neon keeps a copy of every day in Documents\\Neon-backups\\auto. Close Neon, delete Neon.sqlite3 and any Neon.sqlite3-wal and Neon.sqlite3-shm in the data folder, copy the newest backup there and rename it to Neon.sqlite3. Confirm to open both folders.',
                         title: 'Your database is corrupted'
                     })
                     .then(({ ok }) => {
                         if (!ok) return;
-                        openExternalLink('https://github.com/vrcx-team/VRCX/wiki#how-to-repair-vrcx-database');
+                        return openRestoreFolders();
                     })
-                    .catch(() => {});
+                    .catch(console.error);
             }
             if (e.message.includes('database or disk is full')) {
                 modalStore.alert({

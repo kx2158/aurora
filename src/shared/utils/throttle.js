@@ -2,15 +2,19 @@ export function createRateLimiter({ limitPerInterval, intervalMs }) {
     const stamps = [];
 
     async function throttle() {
-        const now = Date.now();
-        while (stamps.length && now - stamps[0] > intervalMs) {
-            stamps.shift();
-        }
-        if (stamps.length >= limitPerInterval) {
+        while (true) {
+            const now = Date.now();
+            while (stamps.length && now - stamps[0] >= intervalMs) {
+                stamps.shift();
+            }
+            if (stamps.length < limitPerInterval) {
+                stamps.push(now);
+                return;
+            }
+            // look again after waiting: several callers can wait for the same free slot
             const wait = intervalMs - (now - stamps[0]);
             await new Promise((resolve) => setTimeout(resolve, wait));
         }
-        stamps.push(Date.now());
     }
 
     return {

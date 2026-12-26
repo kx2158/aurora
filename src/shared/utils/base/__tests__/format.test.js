@@ -75,13 +75,12 @@ describe('Format Utils', () => {
         });
 
         test('converts hours and minutes, no seconds (PT1H30M)', () => {
-            // H present, M present, S missing → a = [1, 30]
-            // length === 2 → 1*60 + 30 = 90... but that's wrong for the intent
-            // Actually looking at the code: H>=0 && M present && S missing
-            // doesn't hit any special case, so a = ['1','30'] from match
-            // length 2 → 1*60 + 30 = 90
-            // This is a known quirk of the parser
-            expect(convertYoutubeTime('PT1H30M')).toBe(90);
+            expect(convertYoutubeTime('PT1H30M')).toBe(5400);
+        });
+
+        test('converts streams longer than a day and live streams', () => {
+            expect(convertYoutubeTime('P1DT2H')).toBe(93600);
+            expect(convertYoutubeTime('P0D')).toBe(0);
         });
     });
 });

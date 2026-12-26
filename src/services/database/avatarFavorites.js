@@ -122,7 +122,10 @@ const avatarFavorites = {
 
     clearAvatarHistory() {
         sqliteService.executeNonQuery(`DELETE FROM ${dbVars.userPrefix}_avatar_history`);
-        sqliteService.executeNonQuery('DELETE FROM cache_avatar');
+        // local favorites get their name and picture from this cache
+        sqliteService.executeNonQuery(
+            'DELETE FROM cache_avatar WHERE id NOT IN (SELECT avatar_id FROM favorite_avatar WHERE avatar_id IS NOT NULL)'
+        );
     },
 
     addAvatarToFavorites(avatarId, groupName) {

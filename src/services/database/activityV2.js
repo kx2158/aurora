@@ -249,22 +249,16 @@ const activityV2 = {
     },
 
     async replaceActivitySessionsV2(userId, sessions = []) {
-        await sqliteService.executeNonQuery('BEGIN');
-        try {
+        await sqliteService.transaction(async () => {
             await sqliteService.executeNonQuery(`DELETE FROM ${sessionsTable()} WHERE user_id = @userId`, {
                 '@userId': userId
             });
             await insertSessions(userId, sessions);
-            await sqliteService.executeNonQuery('COMMIT');
-        } catch (error) {
-            await sqliteService.executeNonQuery('ROLLBACK');
-            throw error;
-        }
+        });
     },
 
     async appendActivitySessionsV2({ userId, sessions = [], replaceFromStartAt = null }) {
-        await sqliteService.executeNonQuery('BEGIN');
-        try {
+        await sqliteService.transaction(async () => {
             if (replaceFromStartAt !== null) {
                 await sqliteService.executeNonQuery(
                     `DELETE FROM ${sessionsTable()}
@@ -276,11 +270,7 @@ const activityV2 = {
                 );
             }
             await insertSessions(userId, sessions);
-            await sqliteService.executeNonQuery('COMMIT');
-        } catch (error) {
-            await sqliteService.executeNonQuery('ROLLBACK');
-            throw error;
-        }
+        });
     },
 
     async getActivityBucketCacheV2({ ownerUserId, targetUserId = '', rangeDays, viewKind, excludeKey = '' }) {

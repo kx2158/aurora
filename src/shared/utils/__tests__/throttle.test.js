@@ -51,4 +51,20 @@ describe('createRateLimiter', () => {
         });
         await expect(limiter.wait()).resolves.toBeUndefined();
     });
+
+    test('keeps the limit when several callers wait at the same time', async () => {
+        vi.useFakeTimers();
+        const limiter = createRateLimiter({ limitPerInterval: 2, intervalMs: 1000 });
+        let done = 0;
+        for (let i = 0; i < 6; i++) {
+            limiter.wait().then(() => done++);
+        }
+        await vi.advanceTimersByTimeAsync(0);
+        expect(done).toBe(2);
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(done).toBe(4);
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(done).toBe(6);
+        vi.useRealTimers();
+    });
 });

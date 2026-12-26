@@ -432,7 +432,16 @@ export function useVrcxVueTable(options) {
         { immediate: true }
     );
 
-    const persistWrite = debounce((payload) => writePersisted(payload), persistDebounceMs);
+    // collect the changes, two of them within the delay must not drop the first one
+    let pendingPatch = {};
+    const flushPersist = debounce(() => {
+        writePersisted(pendingPatch);
+        pendingPatch = {};
+    }, persistDebounceMs);
+    const persistWrite = (patch) => {
+        Object.assign(pendingPatch, patch);
+        flushPersist();
+    };
 
     if (storageKey && persistColumnSizing) {
         watch(

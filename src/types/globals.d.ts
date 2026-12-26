@@ -105,9 +105,6 @@ declare global {
         Save(): Promise<void>;
         Load(): Promise<void>;
         GetArray(key: string): Promise<any[]>;
-        SetArray(key: string, value: any[]): Promise<void>;
-        GetObject(key: string): Promise<object>;
-        SetObject(key: string, value: object): Promise<void>;
     };
 
     const SQLite: {

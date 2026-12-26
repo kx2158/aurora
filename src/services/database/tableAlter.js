@@ -5,7 +5,7 @@ const tableAlter = {
         await this.initTables();
         await this.cleanLegendFromFriendLog(); // fix friendLog spammed with crap
         await this.fixGameLogTraveling(); // fix bug with gameLog location being set as traveling
-        await this.fixNegativeGPS(); // fix GPS being a negative value due to VRCX bug with traveling
+        await this.fixNegativeGPS(); // fix GPS being a negative value due to an old bug with traveling
         await this.fixBrokenLeaveEntries(); // fix user instance timer being higher than current user location timer
         await this.fixBrokenGroupInvites(); // fix notification v2 in wrong table
         await this.fixBrokenNotifications(); // fix notifications being null

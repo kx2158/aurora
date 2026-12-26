@@ -14,7 +14,7 @@ export async function backupDatabase() {
         const file = `${dir}\\Neon-${day}.sqlite3`.replaceAll("'", "''");
         // VACUUM INTO makes a consistent copy even while the app is running. It refuses to overwrite,
         // so a second start on the same day just does nothing.
-        await sqliteService.executeNonQuery(`VACUUM INTO '${file}'`);
+        await sqliteService.exclusive(() => sqliteService.executeNonQuery(`VACUUM INTO '${file}'`));
     } catch (e) {
         console.warn('Neon backup skipped', e?.message || e);
     }

@@ -232,16 +232,8 @@ const database = {
         );
     },
 
-    begin() {
-        sqliteService.executeNonQuery('BEGIN');
-    },
-
-    commit() {
-        sqliteService.executeNonQuery('COMMIT');
-    },
-
     async vacuum() {
-        await sqliteService.executeNonQuery('VACUUM');
+        await sqliteService.exclusive(() => sqliteService.executeNonQuery('VACUUM'));
     },
 
     async optimize() {

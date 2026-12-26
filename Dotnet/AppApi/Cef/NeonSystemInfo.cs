@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using CefSharp;
 using Windows.Media.Control;
 
 namespace Neon
@@ -192,8 +193,8 @@ namespace Neon
             return JsonSerializer.Serialize(result);
         }
 
-        // Every read of the media session makes Windows objects the garbage collector is slow to notice. Neon asks for the song
-        // every second, so it is only read again when Windows says that something changed (and now and then, in case it did not).
+        // Windows says when the song changes, and the page is told right then, so nobody has to keep asking. Every read makes Windows
+        // objects the garbage collector is slow to notice: it is only read again after a change (and now and then, in case one was missed).
         private const long SongMaxAgeMs = 10_000;
         private static readonly object SongLock = new();
         private static GlobalSystemMediaTransportControlsSession _songSession;
@@ -211,7 +212,11 @@ namespace Neon
             if (!_songWatched)
             {
                 _songWatched = true;
-                _neonMedia.CurrentSessionChanged += (_, _) => _songSessionChanged = true;
+                _neonMedia.CurrentSessionChanged += (_, _) =>
+                {
+                    _songSessionChanged = true;
+                    TellPage();
+                };
             }
 
             if (!_songSessionChanged)
@@ -231,8 +236,30 @@ namespace Neon
             _songSession.PlaybackInfoChanged += OnSongPlayback;
         }
 
-        private static void OnSongChanged(GlobalSystemMediaTransportControlsSession s, MediaPropertiesChangedEventArgs e) => _songChanged = true;
-        private static void OnSongPlayback(GlobalSystemMediaTransportControlsSession s, PlaybackInfoChangedEventArgs e) => _songChanged = true;
+        private static void OnSongChanged(GlobalSystemMediaTransportControlsSession s, MediaPropertiesChangedEventArgs e)
+        {
+            _songChanged = true;
+            TellPage();
+        }
+        private static void OnSongPlayback(GlobalSystemMediaTransportControlsSession s, PlaybackInfoChangedEventArgs e)
+        {
+            _songChanged = true;
+            TellPage();
+        }
+
+        private static void TellPage()
+        {
+            try
+            {
+                var browser = MainForm.Instance?.Browser;
+                if (browser is { IsDisposed: false, IsLoading: false, CanExecuteJavascriptInMainFrame: true })
+                    browser.ExecuteScriptAsync("window?.$bridge?.songChanged");
+            }
+            catch (Exception ex)
+            {
+                CoverNote("could not tell the page: " + ex.Message);
+            }
+        }
 
         private const int MaxCover = 8 * 1024 * 1024;
         private static string _lastCoverNote;

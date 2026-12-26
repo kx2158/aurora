@@ -20,8 +20,16 @@ let song = null;
 let sharp = false; // this song has its cover
 let shown = ''; // the picture as it came, to notice a new one
 let again = 0; // players often change the title a moment before the cover
-const EVERY = 1000;
-const TRIES = 30; // half a minute of asking
+/** Seconds between the tries for a cover that is not there yet: half a minute in all. */
+const WAITS = [1, 1, 2, 3, 5, 8, 10];
+const TRIES = WAITS.length;
+/**
+ * Windows tells Neon when the song changes and Neon tells this page (songChanged), so there is nothing to ask for in between.
+ * This is only the safety net for a change nobody heard of. Asking every second would keep the processor awake all day.
+ */
+const REST = 15;
+let told = false; // something changed since the last look
+let looking = false;
 const BLANK_AT = TRIES - 3; // how long the last picture may stay while the new one is on its way
 /** Covers Apple's search found, so going back to a song shows it at once. */
 const found = new Map();
@@ -51,8 +59,10 @@ function shrink(src) {
 
 async function look() {
     let now;
+    const withImage = told || again > 0 || song === null;
+    told = false;
     try {
-        now = JSON.parse((await AppApi.GetNeonSong(again > 0 || song === null)) || '{}');
+        now = JSON.parse((await AppApi.GetNeonSong(withImage)) || '{}');
     } catch {
         return;
     }
@@ -63,7 +73,7 @@ async function look() {
         sharp = false;
         // the slower system info would show the old name for a while
         sysInfo.value = { ...sysInfo.value, song: now.song || '', artist: now.artist || '', musicPlaying: !!now.playing };
-        if (now.image === undefined) return;
+        if (now.image === undefined) told = true; // look again right away, this time with the picture
     } else if (!!sysInfo.value.musicPlaying !== !!now.playing) {
         sysInfo.value = { ...sysInfo.value, musicPlaying: !!now.playing };
     }
@@ -120,13 +130,23 @@ async function show(image, name) {
     songColors.value = out?.colors || null;
 }
 
+async function turn() {
+    clearTimeout(timer);
+    looking = true;
+    await look();
+    looking = false;
+    const wait = told ? 0 : again <= 0 ? REST : sharp ? 1 : WAITS[TRIES - again];
+    timer = setTimeout(turn, wait * 1000);
+}
+
 export function initCover() {
-    if (timer) return;
-    const run = async () => {
-        await look();
-        timer = setTimeout(run, EVERY);
-    };
-    timer = setTimeout(run, 0);
+    if (!timer) timer = setTimeout(turn, 0);
+}
+
+/** Called by the Windows side when the player changed the song, its cover, or started or stopped. */
+export function songChanged() {
+    told = true;
+    if (!looking && timer) turn();
 }
 
 /** Sends the cover to the headset: when it changes, and again whenever the headset page starts. */

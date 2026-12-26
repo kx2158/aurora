@@ -46,7 +46,7 @@
     import { initModules } from './services/neonModules';
     import { backupDatabase } from './services/neonBackup';
     import { initMusicMic, watchGameForMic } from './services/neonMusicMic';
-    import { initCover } from './services/neonCover';
+    import { initCover, songChanged } from './services/neonCover';
     import { initLook } from './services/neonLook';
     import { initAccent } from './services/neonAccent';
     import { forgetOldAssistant } from './services/neonLegacy';
@@ -120,6 +120,7 @@
             updateIsHmdAfk: runUpdateIsHmdAfkFlow,
             neonCommand,
             deskCommand,
+            songChanged,
             addGameLogEvent
         };
     }

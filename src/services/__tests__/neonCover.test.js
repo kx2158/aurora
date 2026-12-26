@@ -56,36 +56,62 @@ describe('the cover of the song', () => {
     });
     const wait = (s) => vi.advanceTimersByTimeAsync(s * 1000);
 
-    it('shows what the player shares, also when it comes late, and rests afterwards', async () => {
-        await wait(13);
+    it('shows what the player shares, also when it comes late', async () => {
+        await wait(6);
         expect(mod.cover.value).toBe('');
         now.image = 'data:one';
-        await wait(4);
+        await wait(6);
         expect(mod.cover.value).toBe('data:one');
-        await wait(12);
-        api.GetNeonSong.mockClear();
-        await wait(10);
-        expect(api.GetNeonSong.mock.calls.every(([withImage]) => !withImage)).toBe(true);
         expect(api.FindAppleSong).not.toHaveBeenCalled();
-        now = { ...now, song: 'Next', image: 'data:two' };
-        await wait(7);
+    });
+    it('shows the next song as soon as Windows tells, and takes a picture that is corrected a moment later', async () => {
+        now.image = 'data:one';
+        await wait(1);
+        now = { ...now, song: 'Next', image: 'data:one' };
+        mod.songChanged();
+        await wait(0.1);
+        now.image = 'data:two';
+        await wait(2);
         expect(mod.cover.value).toBe('data:two');
     });
-    it('asks Apple once, and only for Apple Music', async () => {
+    it('notices a change nobody told it about', async () => {
+        now.image = 'data:one';
+        await wait(60);
+        now = { ...now, song: 'Next', image: 'data:two' };
+        await wait(16);
+        expect(mod.cover.value).toBe('data:two');
+    });
+    it('leaves the processor alone while a song plays: a few calls a minute, without the picture', async () => {
+        now.image = 'data:one';
+        await wait(60);
+        api.GetNeonSong.mockClear();
+        await wait(600);
+        expect(api.GetNeonSong.mock.calls.length).toBeLessThanOrEqual(41);
+        expect(api.GetNeonSong.mock.calls.every(([withImage]) => !withImage)).toBe(true);
+        // and with nothing playing or no cover to find, it stops trying too
+        now = { ...now, song: 'No cover', image: '' };
+        mod.songChanged();
+        await wait(60);
+        api.GetNeonSong.mockClear();
+        await wait(600);
+        expect(api.GetNeonSong.mock.calls.length).toBeLessThanOrEqual(41);
+    });
+    it('asks Apple once, right away, and only for Apple Music', async () => {
         now.app = 'AppleInc.AppleMusicWin_nzyj5cx40ttqa!App';
         await wait(1);
         expect(mod.cover.value).toBe('data:apple');
         await wait(40);
         expect(api.FindAppleSong).toHaveBeenCalledTimes(1);
         expect(api.FindAppleSong).toHaveBeenCalledWith('Kerosene Moon Night Ferry');
-        expect(mod.cover.value).toBe('data:apple');
         // a song Apple does not know must not keep the picture of the last one, and going back must not ask again
         now = { ...now, song: 'My own upload' };
+        mod.songChanged();
         await wait(6);
         expect(mod.cover.value).toBe('');
         api.FindAppleSong.mockClear();
         now = { ...now, song: 'Kerosene Moon' };
-        await wait(2);
+        mod.songChanged();
+        await wait(0.5);
         expect(mod.cover.value).toBe('data:apple');
         expect(api.FindAppleSong).not.toHaveBeenCalled();
     });

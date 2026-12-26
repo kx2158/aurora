@@ -1,18 +1,13 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 import { sharedFeedFiltersDefaults } from '../../shared/constants';
-import { useModalStore } from '../modal';
 import { useVrStore } from '../vr';
 
 import configRepository from '../../services/config';
 
 export const useNotificationsSettingsStore = defineStore('NotificationsSettings', () => {
     const vrStore = useVrStore();
-    const modalStore = useModalStore();
-
-    const { t } = useI18n();
 
     const overlayToast = ref('Game Running');
     const openVR = ref(true);
@@ -27,96 +22,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
     const notificationTTSNickName = ref(false);
     const inventoryBundleNotifications = ref(true);
     const freeStoreItemNotifications = ref(true);
-    const sharedFeedFilters = ref({
-        noty: {
-            Location: 'Off',
-            OnPlayerJoined: 'VIP',
-            OnPlayerLeft: 'VIP',
-            OnPlayerJoining: 'VIP',
-            Online: 'VIP',
-            Offline: 'VIP',
-            GPS: 'Off',
-            Status: 'Off',
-            invite: 'Friends',
-            requestInvite: 'Friends',
-            inviteResponse: 'Friends',
-            requestInviteResponse: 'Friends',
-            boop: 'Friends',
-            friendRequest: 'On',
-            Friend: 'On',
-            Unfriend: 'On',
-            DisplayName: 'VIP',
-            TrustLevel: 'VIP',
-            groupChange: 'On',
-            'group.announcement': 'On',
-            'group.event.created': 'On',
-            'group.event.starting': 'On',
-            'group.informative': 'On',
-            'group.invite': 'On',
-            'group.joinRequest': 'Off',
-            'group.transfer': 'On',
-            'group.queueReady': 'On',
-            'instance.closed': 'On',
-            PortalSpawn: 'Everyone',
-            Event: 'On',
-            External: 'On',
-            VideoPlay: 'Off',
-            BlockedOnPlayerJoined: 'Off',
-            BlockedOnPlayerLeft: 'Off',
-            MutedOnPlayerJoined: 'Off',
-            MutedOnPlayerLeft: 'Off',
-            AvatarChange: 'Off',
-            ChatBoxMessage: 'Off',
-            Blocked: 'Off',
-            Unblocked: 'Off',
-            Muted: 'Off',
-            Unmuted: 'Off'
-        },
-        wrist: {
-            Location: 'On',
-            OnPlayerJoined: 'Everyone',
-            OnPlayerLeft: 'Everyone',
-            OnPlayerJoining: 'Friends',
-            Online: 'Friends',
-            Offline: 'Friends',
-            GPS: 'Friends',
-            Status: 'Friends',
-            invite: 'Friends',
-            requestInvite: 'Friends',
-            inviteResponse: 'Friends',
-            requestInviteResponse: 'Friends',
-            boop: 'Friends',
-            friendRequest: 'On',
-            Friend: 'On',
-            Unfriend: 'On',
-            DisplayName: 'Friends',
-            TrustLevel: 'Friends',
-            groupChange: 'On',
-            'group.announcement': 'On',
-            'group.event.created': 'On',
-            'group.event.starting': 'On',
-            'group.informative': 'On',
-            'group.invite': 'On',
-            'group.joinRequest': 'On',
-            'group.transfer': 'On',
-            'group.queueReady': 'On',
-            'instance.closed': 'On',
-            PortalSpawn: 'Everyone',
-            Event: 'On',
-            External: 'On',
-            VideoPlay: 'On',
-            BlockedOnPlayerJoined: 'Off',
-            BlockedOnPlayerLeft: 'Off',
-            MutedOnPlayerJoined: 'Off',
-            MutedOnPlayerLeft: 'Off',
-            AvatarChange: 'Everyone',
-            ChatBoxMessage: 'Off',
-            Blocked: 'On',
-            Unblocked: 'On',
-            Muted: 'On',
-            Unmuted: 'On'
-        }
-    });
+    const sharedFeedFilters = ref(structuredClone(sharedFeedFiltersDefaults));
     const isTestTTSVisible = ref(false);
     const notificationTTSVoice = ref(0);
     const TTSvoices = ref([]);
@@ -203,18 +109,6 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
     function setOpenVR() {
         openVR.value = !openVR.value;
         configRepository.setBool('openVR', openVR.value);
-    }
-    function setXsNotifications() {
-        xsNotifications.value = !xsNotifications.value;
-        configRepository.setBool('VRCX_xsNotifications', xsNotifications.value);
-    }
-    function setOvrtHudNotifications() {
-        ovrtHudNotifications.value = !ovrtHudNotifications.value;
-        configRepository.setBool('VRCX_ovrtHudNotifications', ovrtHudNotifications.value);
-    }
-    function setOvrtWristNotifications() {
-        ovrtWristNotifications.value = !ovrtWristNotifications.value;
-        configRepository.setBool('VRCX_ovrtWristNotifications', ovrtWristNotifications.value);
     }
     function setImageNotifications() {
         imageNotifications.value = !imageNotifications.value;
@@ -361,9 +255,9 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
             TTSvoices.value = uniqueVoices;
         }
     }
-    async function saveNotificationTTS(value) {
+    function saveNotificationTTS(value) {
         speechSynthesis.cancel();
-        if ((await configRepository.getString('VRCX_notificationTTS')) === 'Never' && value !== 'Never') {
+        if (notificationTTS.value === 'Never' && value !== 'Never') {
             speak('Notification text-to-speech enabled');
         }
         setNotificationTTS(value);
@@ -400,28 +294,6 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         vrStore.updateVRConfigVars();
     }
 
-    function promptNotificationTimeout() {
-        modalStore
-            .prompt({
-                title: t('prompt.notification_timeout.header'),
-                description: t('prompt.notification_timeout.description'),
-                confirmText: t('prompt.notification_timeout.ok'),
-                cancelText: t('prompt.notification_timeout.cancel'),
-                inputValue: String(notificationTimeout.value / 1000),
-                pattern: /\d+$/,
-                errorMessage: t('prompt.notification_timeout.input_error')
-            })
-            .then(async ({ ok, value }) => {
-                if (!ok) return;
-                if (value && !isNaN(Number(value))) {
-                    notificationTimeout.value = Math.trunc(Number(value) * 1000);
-                    await configRepository.setString('VRCX_notificationTimeout', notificationTimeout.value.toString());
-                    vrStore.updateVRConfigVars();
-                }
-            })
-            .catch(() => {});
-    }
-
     return {
         overlayToast,
         openVR,
@@ -447,13 +319,9 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         setOverlayToast,
         setOpenVR,
         setOverlayNotifications,
-        setXsNotifications,
-        setOvrtHudNotifications,
-        setOvrtWristNotifications,
         setImageNotifications,
         setDesktopToast,
         setAfkDesktopToast,
-        setNotificationTTS,
         setNotificationTTSNickName,
         setInventoryBundleNotifications,
         setFreeStoreItemNotifications,
@@ -463,7 +331,6 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         testNotificationTTS,
         speak,
         changeNotificationPosition,
-        setNotificationTimeout,
-        promptNotificationTimeout
+        setNotificationTimeout
     };
 });

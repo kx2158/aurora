@@ -141,7 +141,7 @@
                     :label="t('view.settings.appearance.appearance.vrc_profile_backgrounds_opacity')"
                     :description="t('view.settings.appearance.appearance.vrc_profile_backgrounds_opacity_description')">
                     <NumberField
-                        v-model="profileBackgroundOpacity"
+                        :model-value="profileBackgroundOpacity"
                         :step="0.1"
                         :min="0"
                         :max="1"
@@ -447,7 +447,7 @@
             <div class="settings-item">
                 <div class="flex flex-col gap-2 py-2">
                     <div v-for="colorEntry in trustColorEntries" :key="colorEntry.key" class="flex items-center gap-3">
-                        <span :class="colorEntry.tagClass">{{ t(colorEntry.labelKey) }}</span>
+                        <span class="w-32 text-sm">{{ t(colorEntry.labelKey) }}</span>
                         <ColorPickerButton
                             :model-value="trustColor[colorEntry.key]"
                             :presets="colorEntry.presets"
@@ -591,43 +591,36 @@
     const trustColorEntries = [
         {
             key: 'untrusted',
-            tagClass: 'x-tag-untrusted',
             labelKey: 'view.settings.appearance.user_colors.trust_levels.visitor',
             presets: ['#CCCCCC']
         },
         {
             key: 'basic',
-            tagClass: 'x-tag-basic',
             labelKey: 'view.settings.appearance.user_colors.trust_levels.new_user',
             presets: ['#1778ff']
         },
         {
             key: 'known',
-            tagClass: 'x-tag-known',
             labelKey: 'view.settings.appearance.user_colors.trust_levels.user',
             presets: ['#2bcf5c']
         },
         {
             key: 'trusted',
-            tagClass: 'x-tag-trusted',
             labelKey: 'view.settings.appearance.user_colors.trust_levels.known_user',
             presets: ['#ff7b42']
         },
         {
             key: 'veteran',
-            tagClass: 'x-tag-veteran',
             labelKey: 'view.settings.appearance.user_colors.trust_levels.trusted_user',
             presets: ['#b18fff', '#8143e6', '#ff69b4', '#b52626', '#ffd000', '#abcdef']
         },
         {
             key: 'vip',
-            tagClass: 'x-tag-vip',
             labelKey: 'view.settings.appearance.user_colors.trust_levels.vrchat_team',
             presets: ['#ff2626']
         },
         {
             key: 'troll',
-            tagClass: 'x-tag-troll',
             labelKey: 'view.settings.appearance.user_colors.trust_levels.nuisance',
             presets: ['#782f2f']
         }
@@ -808,6 +801,9 @@
     }
 
     function setZoomLevel() {
+        if (!Number.isFinite(zoomLevel.value)) {
+            return; // the field was emptied
+        }
         AppApi.SetZoom(zoomLevel.value / 10 - 10);
     }
 </script>

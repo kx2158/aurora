@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 
 import { logWebRequest } from '../../services/appConfig';
 import { database } from '../../services/database';
+import { FORK } from '../../shared/constants/fork';
 import { languageCodes } from '../../localization';
 import { useGameStore } from '../game';
 import { useModalStore } from '../modal';
@@ -215,7 +216,11 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
         handleSetAppLauncherSettings();
 
         setTimeout(() => {
-            if (VRCXUpdaterStore.branch === 'Nightly' && sentryErrorReportingConfig === '') {
+            if (
+                FORK.telemetryEnabled &&
+                VRCXUpdaterStore.branch === 'Nightly' &&
+                sentryErrorReportingConfig === ''
+            ) {
                 checkSentryConsent();
             }
         }, 2000);
@@ -867,21 +872,20 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
     }
 
     async function folderSelectorDialog(oldPath) {
-        if (state.folderSelectorDialogVisible) return;
         if (!oldPath) {
             oldPath = '';
         }
+        if (state.folderSelectorDialogVisible) return oldPath;
 
         state.folderSelectorDialogVisible = true;
-        let newFolder = '';
-        if (WINDOWS) {
-            newFolder = await AppApi.OpenFolderSelectorDialog(oldPath);
-        } else {
-            newFolder = await window.electron.openDirectoryDialog();
+        try {
+            if (WINDOWS) {
+                return await AppApi.OpenFolderSelectorDialog(oldPath);
+            }
+            return await window.electron.openDirectoryDialog();
+        } finally {
+            state.folderSelectorDialogVisible = false;
         }
-
-        state.folderSelectorDialogVisible = false;
-        return newFolder;
     }
 
     async function openUGCFolderSelector() {
@@ -997,12 +1001,9 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
         setAvatarAutoCleanup,
         purgeAvatarFeedData,
         runAvatarAutoCleanup,
-        setUGCFolderPath,
-        cropPrintsChanged,
         setAutoDeleteOldPrints,
         setNotificationOpacity,
         getSqliteTableSizes,
-        handleSetAppLauncherSettings,
         lookupYouTubeVideo,
         translateText,
         fetchAvailableModels,
@@ -1016,7 +1017,6 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
         setVrcRegistryAutoBackup,
         setVrcRegistryAskRestore,
         setSentryErrorReporting,
-        checkSentryConsent,
         askDeleteAllScreenshotMetadata
     };
 });

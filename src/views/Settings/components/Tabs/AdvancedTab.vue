@@ -42,14 +42,14 @@
             </SettingsItem>
         </SettingsGroup>
 
-        <SettingsGroup :title="t('view.settings.advanced_groups.security.header')">
+        <!-- only an old primary password can still be switched off, new ones cannot be made (the app lock replaced it) -->
+        <SettingsGroup v-if="enablePrimaryPassword" :title="t('view.settings.advanced_groups.security.header')">
             <SettingsItem
                 :label="t('view.settings.advanced.advanced.primary_password.header')"
                 :description="t('view.settings.advanced.advanced.primary_password.description')"
                 toggle>
                 <Switch
                     :model-value="enablePrimaryPassword"
-                    :disabled="!enablePrimaryPassword"
                     :ariaLabel="t('view.settings.advanced.advanced.primary_password.header')"
                     @update:modelValue="enablePrimaryPasswordChange" />
             </SettingsItem>
@@ -407,7 +407,7 @@
                 show-icon />
         </SettingsGroup>
 
-        <template v-if="branch === 'Nightly'">
+        <template v-if="FORK.telemetryEnabled && branch === 'Nightly'">
             <SettingsGroup :title="t('view.settings.advanced_groups.nightly.header')">
                 <SettingsItem
                     :label="t('view.settings.advanced.advanced.anonymous_error_reporting.header')"
@@ -451,6 +451,7 @@
         useWorldStore
     } from '@/stores';
     import { authRequest, queryRequest } from '@/api';
+    import { FORK } from '@/shared/constants/fork';
     import { disableGameLogDialog } from '@/coordinators/gameLogCoordinator';
     import { clearVRCXCache } from '@/coordinators/vrcxCoordinator';
     import { openExternalLink } from '@/shared/utils';

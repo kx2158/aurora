@@ -16,10 +16,12 @@
                     <template #actions>
                         <Button
                             variant="outline"
+                            :ariaLabel="t('common.actions.delete')"
                             @click="
                                 chatboxBlacklist.splice(index, 1);
                                 saveChatboxBlacklist();
                             ">
+                            <Trash2 class="size-4" />
                         </Button>
                     </template>
                 </InputGroupAction>
@@ -59,7 +61,7 @@
     import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
     import { Button } from '@/components/ui/button';
     import { InputGroupAction } from '@/components/ui/input-group';
-    import { X } from 'lucide-vue-next';
+    import { Trash2, X } from 'lucide-vue-next';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 

@@ -417,8 +417,7 @@
         showWorldImportDialog,
         localWorldFavGroupLength,
         deleteLocalWorldFavoriteGroup,
-        handleFavoriteGroup,
-        localWorldFavoritesList
+        handleFavoriteGroup
     } = favoriteStore;
 
     const {
@@ -751,8 +750,6 @@
         }
     );
 
-    onMounted(() => {});
-
     /**
      * @param type
      * @param key
@@ -832,9 +829,8 @@
         const total = selectedFavoriteWorlds.value.length;
         modalStore
             .confirm({
-                description: `Are you sure you want to unfavorite ${total} favorites?
-                This action cannot be undone.`,
-                title: `Delete ${total} favorites?`
+                description: t('confirm.bulk_unfavorite', { count: total }),
+                title: t('confirm.bulk_unfavorite_title', { count: total })
             })
             .then(({ ok }) => {
                 if (ok) {
@@ -1080,7 +1076,7 @@
         };
         refreshCancelToken.value = token;
         try {
-            for (const worldId of localWorldFavoritesList) {
+            for (const worldId of favoriteStore.localWorldFavoritesList) {
                 if (token.cancelled) {
                     break;
                 }

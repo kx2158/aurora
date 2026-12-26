@@ -153,8 +153,8 @@
     function deletePlayerModerationPrompt(row) {
         modalStore
             .confirm({
-                description: `Continue? Moderation ${row.type}`,
-                title: 'Confirm'
+                description: t('confirm.delete_type', { type: `${t('view.moderation.filters.' + row.type)} - ${row.targetDisplayName}` }),
+                title: t('confirm.title')
             })
             .then(({ ok }) => ok && deletePlayerModeration(row))
             .catch(() => {});

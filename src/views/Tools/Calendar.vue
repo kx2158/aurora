@@ -181,7 +181,7 @@
 </template>
 
 <script setup>
-    import { computed, onMounted, reactive, ref } from 'vue';
+    import { computed, onActivated, reactive, ref } from 'vue';
     import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-vue-next';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
@@ -206,9 +206,10 @@
     const router = useRouter();
     const { currentUser } = storeToRefs(useUserStore());
 
-    const now = new Date();
-    const viewYear = ref(now.getFullYear());
-    const viewMonth = ref(now.getMonth());
+    // Neon stays open for days, so today moves on each time the page is opened
+    const now = ref(new Date());
+    const viewYear = ref(now.value.getFullYear());
+    const viewMonth = ref(now.value.getMonth());
     const bounds = ref({ first: null, last: null });
     const days = ref(new Map());
     const loading = ref(false);
@@ -216,7 +217,7 @@
     const earlier = ref([]);
     const expanded = reactive({});
     const peopleLimit = ref(30);
-    const todayKey = dayKey(now);
+    const todayKey = computed(() => dayKey(now.value));
     let loadToken = 0;
 
     const selfName = () => currentUser.value?.displayName || '';
@@ -229,8 +230,8 @@
         Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 2 + i).toLocaleDateString(locale.value, { weekday: 'short' }))
     );
     const years = computed(() => {
-        const from = bounds.value.first ? bounds.value.first.getFullYear() : now.getFullYear();
-        const to = Math.max(now.getFullYear(), bounds.value.last ? bounds.value.last.getFullYear() : 0);
+        const from = bounds.value.first ? bounds.value.first.getFullYear() : now.value.getFullYear();
+        const to = Math.max(now.value.getFullYear(), bounds.value.last ? bounds.value.last.getFullYear() : 0);
         const list = [];
         for (let y = to; y >= Math.min(from, to); y--) list.push(y);
         return list;
@@ -241,7 +242,7 @@
         if (!bounds.value.first) return false;
         return monthIndex(viewYear.value, viewMonth.value) > monthIndex(bounds.value.first.getFullYear(), bounds.value.first.getMonth());
     });
-    const canGoNext = computed(() => monthIndex(viewYear.value, viewMonth.value) < monthIndex(now.getFullYear(), now.getMonth()));
+    const canGoNext = computed(() => monthIndex(viewYear.value, viewMonth.value) < monthIndex(now.value.getFullYear(), now.value.getMonth()));
 
     const leadingBlanks = computed(() => (new Date(viewYear.value, viewMonth.value, 1).getDay() + 6) % 7);
     const maxMs = computed(() => Math.max(1, ...[...days.value.values()].map((d) => d.ms)));
@@ -367,7 +368,7 @@
             );
             if (!inView) {
                 // pick the busiest day of the month, or today when it is the current month
-                const today = result.has(todayKey) ? todayKey : '';
+                const today = result.has(todayKey.value) ? todayKey.value : '';
                 const busiest = [...result.values()].sort((a, b) => b.ms - a.ms)[0]?.key || '';
                 selectedKey.value = '';
                 if (today || busiest) await selectDay(today || busiest);
@@ -388,8 +389,9 @@
     }
 
     function goToday() {
-        viewYear.value = now.getFullYear();
-        viewMonth.value = now.getMonth();
+        now.value = new Date();
+        viewYear.value = now.value.getFullYear();
+        viewMonth.value = now.value.getMonth();
         selectedKey.value = '';
         loadView();
     }
@@ -398,7 +400,9 @@
         router.push({ name: 'tools' });
     }
 
-    onMounted(async () => {
+    // also runs when you come back to the page: the game log has grown since
+    onActivated(async () => {
+        now.value = new Date();
         try {
             bounds.value = await loadBounds();
         } catch (err) {

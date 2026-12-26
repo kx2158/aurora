@@ -39,8 +39,11 @@ export function useSearchUser() {
      */
     async function handleMoreSearchUser(go = null) {
         isSearchUserLoading.value = true;
-        await moreSearchUser(go, searchUserParams.value);
-        isSearchUserLoading.value = false;
+        try {
+            await moreSearchUser(go, searchUserParams.value);
+        } finally {
+            isSearchUserLoading.value = false;
+        }
     }
 
     function clearUserSearch() {

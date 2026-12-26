@@ -361,7 +361,12 @@
         }
     }
 
+    // events are collected first: two loads at once must not both add to the list
+    const shownMonth = () => dayjs(selectedDay.value).format('YYYY-MM');
+
     async function getCalendarData() {
+        const month = shownMonth();
+        const events = [];
         calendar.value = [];
         try {
             await processBulk({
@@ -379,15 +384,18 @@
                         applyGroupEvent(event);
                         await getGroupNameFromCache(event.ownerId);
                     }
-                    calendar.value.push(...args.results);
+                    events.push(...args.results);
                 }
             });
+            if (month === shownMonth()) calendar.value = events;
         } catch (error) {
             console.error('Error fetching calendars:', error);
         }
     }
 
     async function getFollowingCalendarData() {
+        const month = shownMonth();
+        const events = [];
         followingCalendar.value = [];
         try {
             await processBulk({
@@ -403,15 +411,18 @@
                         applyGroupEvent(event);
                         await getGroupNameFromCache(event.ownerId);
                     }
-                    followingCalendar.value.push(...args.results);
+                    events.push(...args.results);
                 }
             });
+            if (month === shownMonth()) followingCalendar.value = events;
         } catch (error) {
             console.error('Error fetching following calendars:', error);
         }
     }
 
     async function getFeaturedCalendarData() {
+        const month = shownMonth();
+        const events = [];
         featuredCalendar.value = [];
         try {
             await processBulk({
@@ -427,9 +438,10 @@
                         applyGroupEvent(event);
                         await getGroupNameFromCache(event.ownerId);
                     }
-                    featuredCalendar.value.push(...args.results);
+                    events.push(...args.results);
                 }
             });
+            if (month === shownMonth()) featuredCalendar.value = events;
         } catch (error) {
             console.error('Error fetching featured calendars:', error);
         }

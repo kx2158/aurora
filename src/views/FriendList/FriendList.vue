@@ -139,7 +139,7 @@
 <script setup>
     import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-    import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+    import { computed, nextTick, onActivated, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
     import { Button } from '@/components/ui/button';
     import { InputGroupField } from '@/components/ui/input-group';
     import { Progress } from '@/components/ui/progress';
@@ -147,7 +147,6 @@
     import { storeToRefs } from 'pinia';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
-    import { useRoute } from 'vue-router';
     import { Loader2 } from 'lucide-vue-next';
 
     import {
@@ -171,10 +170,13 @@
     import { confirmDeleteFriend, handleFriendDelete } from '../../coordinators/friendRelationshipCoordinator';
     import { useUserDisplay } from '../../composables/useUserDisplay';
     import { database } from '../../services/database';
+    import { initFriendLocks, isLocked } from '../../services/friendLocks';
 
     const { t } = useI18n();
 
     const emit = defineEmits(['lookup-user']);
+
+    initFriendLocks();
 
     const { friends, allFavoriteFriendIds } = storeToRefs(useFriendStore());
     const modalStore = useModalStore();
@@ -226,7 +228,7 @@
         })
     );
 
-    const { table, sorting, pagination } = useVrcxVueTable({
+    const { table, pagination } = useVrcxVueTable({
         persistKey: 'friendList',
         get data() {
             return friendsListDisplayData.value;
@@ -281,17 +283,12 @@
         { immediate: true }
     );
 
-    const route = useRoute();
-
-    watch(
-        () => route.path,
-        () => {
-            refreshFriendStats();
-            loadFriendProfiles();
-            nextTick(() => applyFriendsListSearchChange());
-        },
-        { immediate: true }
-    );
+    // runs on the first visit and each time you come back, the page is kept alive in between
+    onActivated(() => {
+        refreshFriendStats();
+        loadFriendProfiles();
+        nextTick(() => applyFriendsListSearchChange());
+    });
 
     watch(
         () => friends.value.size,
@@ -452,8 +449,6 @@
         }
         friendsListDisplayData.value = results;
         table.setPageIndex(0);
-        table.setSorting([...defaultSorting]);
-        sorting.value = [...defaultSorting];
         nextTick(() => {
             friendsListLoading.value = false;
         });
@@ -477,40 +472,43 @@
     }
 
     function showBulkUnfriendSelectionConfirm() {
-        const pending = friendsListDisplayData.value
-            .filter((item) => selectedFriends.value.has(item.id))
-            .map((item) => item.displayName);
+        const picked = friendsListDisplayData.value.filter((item) => selectedFriends.value.has(item.id));
+        // friends locked in the Friends manager are never unfriended in bulk
+        const locked = picked.filter((item) => isLocked(item.id)).map((item) => item.displayName);
+        if (locked.length) {
+            toast.warning(t('view.friends_manager.names_locked', { list: locked.join(', ') }));
+        }
+        const pending = picked.filter((item) => !isLocked(item.id));
         if (!pending.length) return;
-        const description =
-            `Are you sure you want to delete ${pending.length} friends?\n` +
-            'This can negatively affect your trust rank,\n' +
-            'This action cannot be undone.\n\n' +
-            pending.join('\n');
 
         modalStore
             .confirm({
-                description,
-                title: `Delete ${pending.length} friends?`
+                description: t('view.friends_manager.confirm_many', {
+                    list: pending.map((item) => item.displayName).join('\n')
+                }),
+                title: t('view.friends_manager.confirm_title', { n: pending.length })
             })
-            .then(({ ok }) => ok && bulkUnfriendSelection())
+            .then(({ ok }) => ok && bulkUnfriendSelection(pending))
             .catch(() => {});
     }
 
-    async function bulkUnfriendSelection() {
-        if (!selectedFriends.value.size) return;
-        const selectedFriendsCount = selectedFriends.value.size;
-        for (const item of friendsListDisplayData.value) {
-            if (selectedFriends.value.has(item.id)) {
+    /**
+     * @param {{ id: string, displayName: string }[]} items the friends named in the confirm dialog
+     */
+    async function bulkUnfriendSelection(items) {
+        let done = 0;
+        try {
+            for (const item of items) {
                 console.log(`Unfriending ${item.displayName} (${item.id})`);
-                await friendRequest.deleteFriend({ userId: item.id }).then((args) => handleFriendDelete(args));
+                handleFriendDelete(await friendRequest.deleteFriend({ userId: item.id }));
                 selectedFriends.value.delete(item.id);
+                done++;
             }
+        } catch (err) {
+            console.error(err);
+            toast.error(t('view.friends_manager.failed'));
         }
-        modalStore.alert({
-            description: `Unfriended ${selectedFriendsCount} friends.`,
-            title: 'Bulk Unfriend Complete'
-        });
-        selectedFriends.value.clear();
+        if (done) toast.success(t('view.friends_manager.done', { n: done }));
     }
 
     async function friendsListLoadUsers() {

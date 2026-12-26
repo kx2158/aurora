@@ -46,13 +46,12 @@
     const message = ref('');
 
     watch(
-        () => props.inviteMessage,
-        (inviteMessage) => {
-            if (inviteMessage) {
-                message.value = inviteMessage.message;
+        () => props.isEditInviteMessageDialogVisible,
+        (visible) => {
+            if (visible) {
+                message.value = props.inviteMessage?.message ?? '';
             }
-        },
-        { deep: true }
+        }
     );
 
     function saveEditInviteMessage() {
@@ -74,7 +73,7 @@
                         toast.error(errorMessage);
                         throw new Error(errorMessage);
                     } else {
-                        toast.success('Invite message updated');
+                        toast.success(t('message.invite.message_updated'));
                         emit('updateInviteMessages', messageType);
                     }
                     return args;

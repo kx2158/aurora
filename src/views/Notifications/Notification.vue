@@ -90,7 +90,7 @@
 
 <script setup>
     import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-    import { computed, onMounted, ref, watch } from 'vue';
+    import { computed, onActivated, ref, watch } from 'vue';
     import { Button } from '@/components/ui/button';
     import { InputGroupField } from '@/components/ui/input-group';
     import { RefreshCw } from 'lucide-vue-next';
@@ -313,7 +313,8 @@
         sendInviteRequestResponseDialogVisible.value = true;
     }
 
-    onMounted(() => {
+    // also when you come back to the page, which is kept alive
+    onActivated(() => {
         markAllAsSeen();
     });
 </script>

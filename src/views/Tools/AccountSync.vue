@@ -205,9 +205,7 @@
     async function reload() {
         accounts.value = await listSavedAccounts();
         snapshots.value = await getSnapshots();
-        const wanted = route.query.from;
-        if (typeof wanted === 'string' && snapshots.value[wanted]) sourceId.value = wanted;
-        else if (!sourceId.value) sourceId.value = sources.value[0]?.userId || '';
+        if (!sourceId.value) sourceId.value = sources.value[0]?.userId || '';
     }
 
     async function savePrompt() {
@@ -309,6 +307,8 @@
         if (busy.value) return;
         promptOnSwitch.value = await getPromptOnSwitch();
         await reload();
+        const wanted = route.query.from;
+        if (typeof wanted === 'string' && snapshots.value[wanted]) sourceId.value = wanted;
     });
 
     onBeforeUnmount(() => abortController?.abort());

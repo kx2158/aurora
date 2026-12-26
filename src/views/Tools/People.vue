@@ -108,7 +108,7 @@
 </template>
 
 <script setup>
-    import { computed, onMounted, reactive, ref, watch } from 'vue';
+    import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
     import { ArrowLeft } from 'lucide-vue-next';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
@@ -224,6 +224,7 @@
         onlineLoading.value = true;
         try {
             await searchStore.searchUserByDisplayName(q);
+            if (q !== query.value.trim()) return;
             onlineRows.value = searchUserResults.value.map((ref) => ({ id: ref.id, name: ref.displayName, ref }));
             onlineSearched.value = true;
         } catch (err) {
@@ -253,4 +254,17 @@
             if (route.query.online === '1') await searchOnline();
         }
     });
+
+    // the page is kept alive, so a second quick search only changes the address
+    watch(
+        () => (route.name === 'people-search' ? route.query.q : undefined),
+        async (q) => {
+            if (typeof q !== 'string' || q === query.value) return;
+            query.value = q;
+            await nextTick();
+            if (route.query.online === '1') await searchOnline();
+        }
+    );
+
+    onBeforeUnmount(() => clearTimeout(timer));
 </script>

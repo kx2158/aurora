@@ -373,20 +373,6 @@
         }
     );
 
-    // onActivated(() => {
-    //     // first time also call activated
-    //     if (echartsInstance) {
-    //         reloadData();
-    //     }
-    // });
-
-    // onDeactivated(() => {
-    //     // prevent resize animation when switch tab
-    //     if (resizeObserver.value) {
-    //         resizeObserver.value.disconnect();
-    //     }
-    // });
-
     onBeforeMount(() => {
         initializeSettings();
     });
@@ -428,7 +414,7 @@
 
             await nextTick();
 
-            echartsInstance.off('click');
+            echartsInstance?.off('click');
 
             if (echartsInstance && activityData.value.length) {
                 const chartsHeight = activityData.value.length * (barWidth.value + 10) + 200;
@@ -506,6 +492,8 @@
     function initEcharts() {
         const chartsHeight = activityData.value.length * (barWidth.value + 10) + 200;
         const chartDom = activityChartRef.value;
+        // the page was closed while the data was loading
+        if (!chartDom) return;
 
         const afterInit = () => {
             if (!echartsInstance) {

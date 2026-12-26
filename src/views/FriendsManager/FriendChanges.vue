@@ -181,7 +181,7 @@
         const blob = new Blob([changesFileText(list)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `aurora-friend-changes-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `neon-friend-changes-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -253,16 +253,6 @@
         align-items: center;
         flex-wrap: wrap;
     }
-    .fm-search {
-        flex: 1;
-        min-width: 180px;
-        padding: 7px 12px;
-        border-radius: 10px;
-        border: 1px solid var(--a-line);
-        background: transparent;
-        color: var(--foreground);
-        font-size: 0.86rem;
-    }
     .fm-group {
         display: flex;
         flex-wrap: wrap;
@@ -294,31 +284,6 @@
     }
     .fm-row {
         gap: 10px;
-    }
-    .fm-who {
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        text-align: left;
-    }
-    .fm-avatar {
-        flex: none;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        object-fit: cover;
-    }
-    .fm-names {
-        width: 100%;
-        padding: 8px 12px;
-        border-radius: 10px;
-        border: 1px solid var(--a-line);
-        background: transparent;
-        color: var(--foreground);
-        font-size: 0.86rem;
-        resize: vertical;
     }
     .fm-more {
         margin-top: 12px;

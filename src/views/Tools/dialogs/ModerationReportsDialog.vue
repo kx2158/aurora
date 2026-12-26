@@ -65,7 +65,7 @@
 
 <script setup>
     import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-    import { RefreshCw, Trash2 } from 'lucide-vue-next';
+    import { RefreshCw } from 'lucide-vue-next';
     import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { computed, ref, watch } from 'vue';
     import { Badge } from '@/components/ui/badge';
@@ -74,7 +74,7 @@
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 
-    import { useAuthStore, useModalStore, useUserStore } from '../../../stores';
+    import { useAuthStore, useUserStore } from '../../../stores';
     import { formatDateFilter } from '../../../shared/utils';
     import { moderationReportRequest } from '../../../api';
     import { showAvatarDialog } from '../../../coordinators/avatarCoordinator';
@@ -94,7 +94,6 @@
     const emit = defineEmits(['close']);
 
     const { t } = useI18n();
-    const modalStore = useModalStore();
     const { currentUser } = storeToRefs(useUserStore());
     const { cachedConfig } = storeToRefs(useAuthStore());
 

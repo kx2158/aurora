@@ -25,6 +25,8 @@
   <ItemGroup>
     <!-- the same OpenVR bindings Neon's overlay already uses -->
     <Compile Include="..\Dotnet\Overlay\OpenVR\openvr_api.cs" Link="openvr_api.cs" />
+    <!-- the grip buttons Neon passes on -->
+    <Compile Include="..\Dotnet\Overlay\GripLink.cs" Link="GripLink.cs" />
     <None Include="..\Dotnet\libs\openvr_api.dll" Link="openvr_api.dll" CopyToOutputDirectory="PreserveNewest" TargetPath="openvr_api.dll" />
     <!-- the action manifest and default bindings SteamVR reads, kept in a folder next to the exe -->
     <None Include="openvr\**" CopyToOutputDirectory="PreserveNewest" TargetPath="openvr\%(RecursiveDir)%(Filename)%(Extension)" />

@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading;
+using Neon;
 using Valve.VR;
 
 namespace AuroraSpaceDrag;
@@ -54,6 +55,7 @@ internal static class Program
 
         Directory.CreateDirectory(Path.GetDirectoryName(_statusPath)!);
         Directory.CreateDirectory(Path.GetDirectoryName(_basePath)!);
+        _logPath = Path.Join(Path.GetDirectoryName(_statusPath)!, "spacedrag.log");
         var status = new Status();
         try
         {
@@ -61,6 +63,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
+            Log("stopped by an error: " + ex);
             status.Error = ex.Message;
             status.Running = false;
             WriteStatus(status);
@@ -76,8 +79,12 @@ internal static class Program
     {
         public bool Running { get; set; } = true;
         public bool SteamVr { get; set; }
-        /// <summary>SteamVR hands us the buttons (the default bindings are loaded).</summary>
+        /// <summary>We can read the grab buttons, from our own SteamVR binding or passed on by Neon.</summary>
         public bool Bound { get; set; }
+        /// <summary>Where the buttons come from right now: "steamvr", "neon" or null.</summary>
+        public string Input { get; set; }
+        /// <summary>Grab presses seen in this run, whether or not they started a drag.</summary>
+        public int Presses { get; set; }
         public bool Enabled { get; set; } = true;
         public bool Dragging { get; set; }
         /// <summary>A base position is saved, and a reset goes back to it.</summary>
@@ -113,6 +120,37 @@ internal static class Program
         {
             // Neon may be reading the file right now; the next write will do
         }
+    }
+
+    private static string _logPath;
+
+    /// <summary>Short log of connects, button sources, presses and drags, so "it does nothing" can be traced afterwards.</summary>
+    private static void Log(string text)
+    {
+        try
+        {
+            var info = new FileInfo(_logPath);
+            if (info.Exists && info.Length > 200_000) File.Move(_logPath, _logPath + ".old", true);
+            File.AppendAllText(_logPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {text}{Environment.NewLine}");
+        }
+        catch
+        {
+            // never let the log get in the way
+        }
+    }
+
+    /// <summary>
+    /// True when the SteamVR binding of an action is the grip. Then Neon's grip is the same button and may always help out;
+    /// if you moved the drag to another button in SteamVR, the grip must stay free.
+    /// </summary>
+    private static bool IsOnGrip(ulong action)
+    {
+        var info = new InputBindingInfo_t[4];
+        uint count = 0;
+        OpenVR.Input.GetActionBindingInfo(action, info, (uint)Marshal.SizeOf<InputBindingInfo_t>(), ref count);
+        for (var i = 0; i < Math.Min(count, info.Length); i++)
+            if (info[i].rchInputPathName.TrimEnd('\0').EndsWith("/grip", StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 
     private static bool IsRunning(string name)
@@ -208,7 +246,24 @@ internal static class Program
         var initWait = 5;
         var nextAliveCheck = DateTime.MinValue;
         ulong setHandle = 0, leftAction = 0, rightAction = 0;
-        var boundUntil = DateTime.MinValue;
+        var boundUntil = DateTime.MinValue; // our own SteamVR binding is alive
+        var neonUntil = DateTime.MinValue; // Neon can read the controllers
+        var nextBindingCheck = DateTime.MinValue;
+        bool gripLeft = false, gripRight = false; // the binding of that hand sits on the grip
+        bool wasLeft = false, wasRight = false;
+        string lastInput = "";
+        string lastError = null;
+        string loggedHand = null;
+        GripLink link = null;
+        try
+        {
+            link = new GripLink();
+        }
+        catch (Exception ex)
+        {
+            Log("no grip link to Neon: " + ex.Message);
+        }
+
 
         // drag state
         string hand = null; // "left", "right" or null
@@ -303,6 +358,8 @@ internal static class Program
                 if (err != EVRInitError.None || OpenVR.System == null)
                 {
                     status.Error = "OpenVR init: " + err;
+                    if (status.Error != lastError) Log(status.Error);
+                    lastError = status.Error;
                     WriteStatus(status);
                     continue;
                 }
@@ -317,6 +374,8 @@ internal static class Program
                 if (inErr != EVRInputError.None)
                 {
                     status.Error = "SteamVR Input: " + inErr;
+                    if (status.Error != lastError) Log(status.Error);
+                    lastError = status.Error;
                     OpenVR.Shutdown();
                     WriteStatus(status);
                     continue;
@@ -326,6 +385,8 @@ internal static class Program
                 OpenVR.Input.GetActionHandle(ActionLeft, ref leftAction);
                 OpenVR.Input.GetActionHandle(ActionRight, ref rightAction);
                 inited = true;
+                lastError = null;
+                Log($"connected to SteamVR, drag {(settings.Enabled ? "on" : "off")}, hand {settings.Hand}, double press {(settings.DoubleGrab ? "on" : "off")}");
                 origin = null;
                 wantBase = baseMatrix != null;
                 status.SteamVr = true;
@@ -485,6 +546,7 @@ internal static class Program
 
             // buttons
             bool left = false, right = false;
+            bool leftActive = false, rightActive = false;
             if (settings.Enabled)
             {
                 var active = new[] { new VRActiveActionSet_t { ulActionSet = setHandle, ulRestrictedToDevice = OpenVR.k_ulInvalidInputValueHandle, nPriority = 0 } };
@@ -495,10 +557,38 @@ internal static class Program
                     OpenVR.Input.GetDigitalActionData(leftAction, ref l, dataSize, OpenVR.k_ulInvalidInputValueHandle);
                     OpenVR.Input.GetDigitalActionData(rightAction, ref r, dataSize, OpenVR.k_ulInvalidInputValueHandle);
                     if (l.bActive || r.bActive) boundUntil = now.AddSeconds(3);
+                    leftActive = l.bActive;
+                    rightActive = r.bActive;
                     left = l.bActive && l.bState;
                     right = r.bActive && r.bState;
                 }
+
+                if (now >= nextBindingCheck)
+                {
+                    nextBindingCheck = now.AddSeconds(2);
+                    gripLeft = IsOnGrip(leftAction);
+                    gripRight = IsOnGrip(rightAction);
+                }
+
+                // SteamVR can leave our binding without any input. Neon reads the grip on its own and passes it on:
+                // use that for a hand whose binding is silent, or whose binding is the grip anyway.
+                if (link != null && link.Read(out var neonLeft, out var neonRight))
+                {
+                    neonUntil = now.AddSeconds(3);
+                    var silent = now >= boundUntil;
+                    left |= neonLeft && (gripLeft || (silent && !leftActive));
+                    right |= neonRight && (gripRight || (silent && !rightActive));
+                }
             }
+
+            if ((left && !wasLeft) || (right && !wasRight))
+            {
+                status.Presses++;
+                Log($"press {(left && !wasLeft ? "left" : "right")}");
+            }
+
+            wasLeft = left;
+            wasRight = right;
 
             // optional: a drag starts only after a double press of the grab button (press, let go, press again and hold)
             var clock = (now - DateTime.UnixEpoch).TotalSeconds;
@@ -510,7 +600,13 @@ internal static class Program
                 right = gatedRight;
             }
 
-            status.Bound = now < boundUntil;
+            status.Input = now < boundUntil ? "steamvr" : now < neonUntil ? "neon" : null;
+            status.Bound = status.Input != null;
+            if (status.Input != lastInput)
+            {
+                lastInput = status.Input;
+                Log("buttons from: " + (lastInput ?? "nobody"));
+            }
 
             var driver = DragMath.PickHand(left, right, hand, settings.Hand);
             if (driver != hand)
@@ -549,6 +645,11 @@ internal static class Program
 
             status.Dragging = hand != null;
             status.Hand = hand;
+            if (hand != loggedHand)
+            {
+                loggedHand = hand;
+                Log(hand == null ? "let go" : "dragging with the " + hand + " hand");
+            }
 
             if (hand != null && basis != null)
             {

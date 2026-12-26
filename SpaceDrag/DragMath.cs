@@ -11,9 +11,9 @@ namespace AuroraSpaceDrag;
 public sealed class DoubleGrabGate
 {
     /// <summary>The second press has to start within this long after the first one was let go.</summary>
-    public const double WindowSeconds = 0.45;
+    public const double WindowSeconds = 0.6;
     /// <summary>The first press has to be a tap: held longer than this, it is a grab, not half of a double press.</summary>
-    public const double MaxTapSeconds = 0.35;
+    public const double MaxTapSeconds = 0.5;
     /// <summary>A grip that lets go for less than this is the button chattering, not a release.</summary>
     public const double DebounceSeconds = 0.07;
 

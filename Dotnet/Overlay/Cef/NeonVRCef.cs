@@ -332,6 +332,7 @@ namespace Neon
                             }
 
                             PollWristToggle(system);
+                            ShareGrips(system);
                             if (_wristToggle && _wristPinned)
                             {
                                 // every round, so a menu that just opened is on the hand before it is shown
@@ -1353,6 +1354,41 @@ namespace Neon
             }
 
             _buttonDown[left] = menuDown;
+        }
+
+        private GripLink _gripLink;
+        private bool _gripLinkFailed;
+
+        /// <summary>Passes the grip of both hands to the space drag helper, which uses it when its own SteamVR binding stays silent.</summary>
+        private void ShareGrips(CVRSystem system)
+        {
+            if (_gripLinkFailed)
+                return;
+            try
+            {
+                _gripLink ??= new GripLink();
+                var left = ReadGrip(system, ETrackedControllerRole.LeftHand, out var leftDown);
+                var right = ReadGrip(system, ETrackedControllerRole.RightHand, out var rightDown);
+                _gripLink.Write(left || right, leftDown, rightDown);
+            }
+            catch (Exception ex)
+            {
+                _gripLinkFailed = true; // the helper still has its own binding
+                logger.Error(ex, "Could not share the grip buttons with space drag");
+            }
+        }
+
+        private static bool ReadGrip(CVRSystem system, ETrackedControllerRole role, out bool down)
+        {
+            down = false;
+            var index = system.GetTrackedDeviceIndexForControllerRole(role);
+            if (index == OpenVR.k_unTrackedDeviceIndexInvalid || !system.IsTrackedDeviceConnected(index))
+                return false;
+            var state = new VRControllerState_t();
+            if (!system.GetControllerState(index, ref state, (uint)Marshal.SizeOf(state)))
+                return false;
+            down = (state.ulButtonPressed & (1UL << (int)EVRButtonId.k_EButton_Grip)) != 0;
+            return true;
         }
 
         /// <summary>Laser pointer on an overlay -> mouse events for the shared page.</summary>

@@ -22,6 +22,9 @@ namespace VRCX
         private static string PatchRoot => Path.Join(Program.AppDataDirectory, "ui-patch");
         private static string ActiveDir => Path.Join(PatchRoot, "html");
         private static string InfoFile => Path.Join(PatchRoot, "ui-patch.json");
+        // a finished download waits here until the next start
+        private static string PendingDir => Path.Join(PatchRoot, "html.new");
+        private static string PendingInfoFile => Path.Join(PatchRoot, "ui-patch.new.json");
 
         private static string InstalledVersion()
         {
@@ -32,6 +35,10 @@ namespace VRCX
         /// <summary>Returns the folder the UI should be served from.</summary>
         public static string ResolveHtmlRoot(string installedHtml)
         {
+            // the overlay process starts while the app is already reading these files
+            if (!StartupArgs.LaunchArguments.IsOverlay)
+                ApplyPending();
+
             try
             {
                 if (!File.Exists(InfoFile) || !File.Exists(Path.Join(ActiveDir, "index.html")))
@@ -51,6 +58,33 @@ namespace VRCX
                 logger.Warn(ex, "UI patch check failed, using the installed UI");
                 return installedHtml;
             }
+        }
+
+        /// <summary>Swaps in the patch that an earlier run downloaded, before anything reads the UI files.</summary>
+        private static void ApplyPending()
+        {
+            try
+            {
+                if (!File.Exists(PendingInfoFile) || !File.Exists(Path.Join(PendingDir, "index.html")))
+                    return;
+
+                // without the info file the installed UI is used, so a failure halfway is harmless
+                File.Delete(InfoFile);
+                if (Directory.Exists(ActiveDir))
+                    Directory.Delete(ActiveDir, true);
+                Directory.Move(PendingDir, ActiveDir);
+                File.Move(PendingInfoFile, InfoFile, true);
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Could not apply the downloaded UI patch");
+            }
+        }
+
+        private static bool Have(string infoFile, string dir, string id)
+        {
+            return File.Exists(infoFile) && File.Exists(Path.Join(dir, "index.html"))
+                && JObject.Parse(File.ReadAllText(infoFile)).Value<string>("id") == id;
         }
 
         public static void CheckInBackground()
@@ -85,16 +119,11 @@ namespace VRCX
             var remoteBase = remote.Value<string>("baseVersion") ?? "";
             if (remoteId.Length == 0 || remoteBase != installed) return; // not for this installer
 
-            if (File.Exists(InfoFile))
-            {
-                var local = JObject.Parse(File.ReadAllText(InfoFile));
-                if (local.Value<string>("id") == remoteId && File.Exists(Path.Join(ActiveDir, "index.html")))
-                    return; // already have it
-            }
+            if (Have(InfoFile, ActiveDir, remoteId) || Have(PendingInfoFile, PendingDir, remoteId))
+                return; // already have it
 
             Directory.CreateDirectory(PatchRoot);
             var zipPath = Path.Join(PatchRoot, "download.zip");
-            var stagingDir = Path.Join(PatchRoot, "html.new");
 
             using (var response = await http.GetAsync(zipUrl))
             {
@@ -103,22 +132,18 @@ namespace VRCX
                 await response.Content.CopyToAsync(file);
             }
 
-            if (Directory.Exists(stagingDir)) Directory.Delete(stagingDir, true);
-            ZipFile.ExtractToDirectory(zipPath, stagingDir);
+            File.Delete(PendingInfoFile);
+            if (Directory.Exists(PendingDir)) Directory.Delete(PendingDir, true);
+            ZipFile.ExtractToDirectory(zipPath, PendingDir);
             File.Delete(zipPath);
-            if (!File.Exists(Path.Join(stagingDir, "index.html")))
+            if (!File.Exists(Path.Join(PendingDir, "index.html")))
             {
-                Directory.Delete(stagingDir, true);
+                Directory.Delete(PendingDir, true);
                 throw new InvalidDataException("UI patch has no index.html");
             }
 
-            // the running app may be reading ActiveDir, so keep the swap quick and leave the old one for later cleanup
-            var oldDir = Path.Join(PatchRoot, "html.old");
-            if (Directory.Exists(oldDir)) { try { Directory.Delete(oldDir, true); } catch { } }
-            if (Directory.Exists(ActiveDir)) Directory.Move(ActiveDir, oldDir);
-            Directory.Move(stagingDir, ActiveDir);
-            File.WriteAllText(InfoFile, remote.ToString());
-            if (Directory.Exists(oldDir)) { try { Directory.Delete(oldDir, true); } catch { } }
+            // the running app loads pages from ActiveDir while you use it, so the swap waits for the next start
+            File.WriteAllText(PendingInfoFile, remote.ToString());
             logger.Info("UI patch {0} downloaded, it applies the next time the app starts", remoteId);
         }
     }

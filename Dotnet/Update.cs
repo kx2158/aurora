@@ -17,7 +17,7 @@ namespace VRCX
     public class Update
     {
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
-        private static readonly string VrcxSetupExecutable = Path.Join(Program.AppDataDirectory, "Neon_Setup.exe");
+        private static readonly string SetupExecutable = Path.Join(Program.AppDataDirectory, "Neon_Setup.exe");
         private static readonly string UpdateExecutable = Path.Join(Program.AppDataDirectory, "update.exe");
         private static readonly string UpdateVersionFile = Path.Join(Program.AppDataDirectory, "update.version");
         private static readonly string TempDownload = Path.Join(Program.AppDataDirectory, "tempDownload");
@@ -55,10 +55,9 @@ namespace VRCX
             if (Process.GetProcessesByName("Neon_Setup").Length > 0)
                 Environment.Exit(0);
 
-            if (File.Exists(TempDownload))
-                File.Delete(TempDownload);
-            if (File.Exists(VrcxSetupExecutable))
-                File.Delete(VrcxSetupExecutable);
+            // leftovers; a virus scanner can still hold one for a moment, that must never stop Neon from starting
+            TryDelete(TempDownload);
+            TryDelete(SetupExecutable);
 
             if (File.Exists(UpdateExecutable))
             {
@@ -73,19 +72,22 @@ namespace VRCX
             }
         }
 
-        private static void DeleteStagedUpdate()
+        private static void TryDelete(string path)
         {
             try
             {
-                if (File.Exists(UpdateExecutable))
-                    File.Delete(UpdateExecutable);
-                if (File.Exists(UpdateVersionFile))
-                    File.Delete(UpdateVersionFile);
+                File.Delete(path);
             }
             catch (Exception e)
             {
-                logger.Warn(e, "Failed to delete the staged update");
+                logger.Warn(e, "Failed to delete {0}", path);
             }
+        }
+
+        private static void DeleteStagedUpdate()
+        {
+            TryDelete(UpdateExecutable);
+            TryDelete(UpdateVersionFile);
         }
 
         private static long[] VersionNumbers(string version)
@@ -123,14 +125,22 @@ namespace VRCX
             }
         }
 
-        /// <summary>Installs the downloaded update right now, silently, and closes this app so the installer can replace it.</summary>
+        /// <summary>
+        /// Installs the downloaded update right now, silently, and closes this app so the installer can replace it.
+        /// Throws when it can't, so the page can say so instead of doing nothing.
+        /// </summary>
         public static void InstallNow()
         {
 #if !LINUX
-            if (!File.Exists(UpdateExecutable) || !IsStagedUpdateNewer())
-                return;
+            if (!File.Exists(UpdateExecutable))
+                throw new InvalidOperationException("There is no downloaded update.");
+            if (!IsStagedUpdateNewer())
+            {
+                DeleteStagedUpdate();
+                throw new InvalidOperationException("That version is not newer than the one you have.");
+            }
             if (!StartInstaller())
-                return;
+                throw new InvalidOperationException("The installer could not be started.");
             try
             {
                 Application.Exit();
@@ -146,14 +156,12 @@ namespace VRCX
         {
             try
             {
-                if (File.Exists(VrcxSetupExecutable))
-                    File.Delete(VrcxSetupExecutable);
-                File.Move(UpdateExecutable, VrcxSetupExecutable);
+                File.Move(UpdateExecutable, SetupExecutable, true);
                 if (File.Exists(UpdateVersionFile))
                     File.Delete(UpdateVersionFile);
                 Process.Start(new ProcessStartInfo
                 {
-                    FileName = VrcxSetupExecutable,
+                    FileName = SetupExecutable,
                     Arguments = "/S",
                     UseShellExecute = true,
                     WorkingDirectory = Program.AppDataDirectory
@@ -234,12 +242,17 @@ namespace VRCX
                 }
             }
 
-            throw new Exception("Unable to extract file name from content-disposition header.");
+            // no such header: the last part of the address the download ended up at
+            var name = Path.GetFileName(response.RequestMessage?.RequestUri?.LocalPath ?? string.Empty);
+            if (string.IsNullOrEmpty(name))
+                throw new Exception("Unable to work out the file name of the download.");
+            return name;
         }
 
         public static async Task DownloadUpdate(string fileUrl, string hashString, int downloadSize)
         {
             _cancellationToken = CancellationToken.None;
+            UpdateProgress = 0;
             const int chunkSize = 8192;
 
             if (File.Exists(TempDownload))
@@ -247,6 +260,7 @@ namespace VRCX
 
             await using var destination = File.OpenWrite(TempDownload);
             using var response = await httpClient.GetAsync(fileUrl, HttpCompletionOption.ResponseHeadersRead, _cancellationToken);
+            response.EnsureSuccessStatusCode();
             await using var download = await response.Content.ReadAsStreamAsync(_cancellationToken);
             var contentLength = response.Content.Headers.ContentLength;
             var buffer = new byte[chunkSize];
@@ -309,10 +323,13 @@ namespace VRCX
                 if (File.Exists(UpdateExecutable))
                     File.Delete(UpdateExecutable);
                 File.Move(TempDownload, UpdateExecutable);
-                // release urls look like .../releases/download/v2026.11.05.12/Neon_Setup_x64.exe
-                var match = System.Text.RegularExpressions.Regex.Match(fileUrl, @"/download/v?([\d.]+)/");
+                // release urls look like .../releases/download/v2026.11.05.12/Neon_Setup_x64.exe,
+                // nightlies like .../releases/download/v2026.11.05.12-nightly/Neon_Setup_x64.exe
+                var match = System.Text.RegularExpressions.Regex.Match(fileUrl, @"/download/v?([\d.]+)(?:-[^/]*)?/");
                 if (match.Success)
                     File.WriteAllText(UpdateVersionFile, match.Groups[1].Value);
+                else
+                    TryDelete(UpdateVersionFile);
             }
             else
             {

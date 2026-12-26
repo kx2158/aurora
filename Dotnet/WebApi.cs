@@ -115,13 +115,15 @@ namespace VRCX
             {
                 ProxySet = true;
                 Proxy = new WebProxy(ProxyUrl);
+                // also for the clients that are not ours to configure one by one (updater, UI patch, speech model)
+                HttpClient.DefaultProxy = Proxy;
             }
             catch (UriFormatException)
             {
                 VRCXStorage.Instance.Set("VRCX_ProxyServer", string.Empty);
                 VRCXStorage.Instance.Save();
                 const string message =
-                    "The proxy server URI you used is invalid.\nVRCX will close, please correct the proxy URI.";
+                    "The proxy server URI you used is invalid.\nNeon will close, please correct the proxy URI.";
 #if !LINUX
                 System.Windows.Forms.MessageBox.Show(message, "Invalid Proxy URI", MessageBoxButtons.OK, MessageBoxIcon.Error);
 #endif
@@ -157,12 +159,16 @@ namespace VRCX
                     { "@key", "default" }
                 }
             );
+            if (values.Length == 0)
+                return; // first start
+
             try
             {
                 var item = values[0];
                 using var stream = new MemoryStream(Convert.FromBase64String((string)item[0]));
-                CookieContainer = new CookieContainer();
-                CookieContainer.Add(System.Text.Json.JsonSerializer.Deserialize<CookieCollection>(stream));
+                var container = new CookieContainer();
+                container.Add(System.Text.Json.JsonSerializer.Deserialize<CookieCollection>(stream));
+                CookieContainer = container;
                 InitializeHttpClient();
             }
             catch (Exception e)

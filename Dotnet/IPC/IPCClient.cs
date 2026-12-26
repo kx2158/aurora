@@ -1,6 +1,4 @@
 using System;
-using System.Globalization;
-using System.IO;
 using System.IO.Pipes;
 using System.Text;
 using Newtonsoft.Json;
@@ -17,40 +15,32 @@ namespace VRCX
         private static readonly UTF8Encoding noBomEncoding = new UTF8Encoding(false, false);
         private readonly NamedPipeServerStream _ipcServer;
         private readonly byte[] _recvBuffer = new byte[1024 * 8];
-        private readonly MemoryStream memoryStream;
-        private readonly byte[] packetBuffer = new byte[1024 * 1024];
-        private readonly Newtonsoft.Json.JsonSerializer serializer = new Newtonsoft.Json.JsonSerializer();
-        private string _currentPacket;
+        private readonly Decoder _decoder = noBomEncoding.GetDecoder(); // keeps a character that is split over two reads
+        private string _currentPacket = string.Empty;
 
         public IPCClient(NamedPipeServerStream ipcServer)
         {
-            memoryStream = new MemoryStream(packetBuffer);
-            serializer.Culture = CultureInfo.InvariantCulture;
-            serializer.Formatting = Formatting.None;
-
             _ipcServer = ipcServer;
         }
 
         public void BeginRead()
         {
-            _ipcServer.BeginRead(_recvBuffer, 0, _recvBuffer.Length, OnRead, _ipcServer);
+            try
+            {
+                _ipcServer.BeginRead(_recvBuffer, 0, _recvBuffer.Length, OnRead, null);
+            }
+            catch
+            {
+                Close(); // the other side is gone; thrown on a pool thread this would take Neon down
+            }
         }
 
         public void Send(IPCPacket ipcPacket)
         {
             try
             {
-                memoryStream.Seek(0, SeekOrigin.Begin);
-                using (var streamWriter = new StreamWriter(memoryStream, noBomEncoding, 65535, true))
-                using (var writer = new JsonTextWriter(streamWriter))
-                {
-                    serializer.Serialize(writer, ipcPacket);
-                    streamWriter.Write((char)0x00);
-                    streamWriter.Flush();
-                }
-
-                var length = (int)memoryStream.Position;
-                _ipcServer?.BeginWrite(packetBuffer, 0, length, OnSend, null);
+                var bytes = noBomEncoding.GetBytes(JsonConvert.SerializeObject(ipcPacket, Formatting.None) + (char)0x00);
+                _ipcServer.BeginWrite(bytes, 0, bytes.Length, OnSend, null);
             }
             catch
             {
@@ -60,20 +50,30 @@ namespace VRCX
 
         private void OnRead(IAsyncResult asyncResult)
         {
+            int bytesRead;
             try
             {
-                var bytesRead = _ipcServer.EndRead(asyncResult);
+                bytesRead = _ipcServer.EndRead(asyncResult);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                bytesRead = 0;
+            }
 
-                if (bytesRead <= 0)
-                {
-                    IPCServer.Clients.TryRemove(this, out _);
-                    _ipcServer.Close();
-                    return;
-                }
+            if (bytesRead <= 0)
+            {
+                Close();
+                return;
+            }
 
-                _currentPacket += Encoding.UTF8.GetString(_recvBuffer, 0, bytesRead);
+            try
+            {
+                var chars = new char[_decoder.GetCharCount(_recvBuffer, 0, bytesRead)];
+                _decoder.GetChars(_recvBuffer, 0, bytesRead, chars, 0);
+                _currentPacket += new string(chars);
 
-                if (_currentPacket[_currentPacket.Length - 1] == (char)0x00)
+                if (_currentPacket.EndsWith((char)0x00))
                 {
                     var packets = _currentPacket.Split((char)0x00);
 
@@ -99,17 +99,22 @@ namespace VRCX
             BeginRead();
         }
 
-        public static void OnSend(IAsyncResult asyncResult)
+        private void OnSend(IAsyncResult asyncResult)
         {
-            var ipcClient = (NamedPipeClientStream)asyncResult.AsyncState;
-            ipcClient?.EndWrite(asyncResult);
+            try
+            {
+                _ipcServer.EndWrite(asyncResult);
+            }
+            catch
+            {
+                IPCServer.Clients.TryRemove(this, out _);
+            }
         }
 
-        public static void Close(IAsyncResult asyncResult)
+        private void Close()
         {
-            var ipcClient = (NamedPipeClientStream)asyncResult.AsyncState;
-            ipcClient?.EndWrite(asyncResult);
-            ipcClient?.Close();
+            IPCServer.Clients.TryRemove(this, out _);
+            _ipcServer.Dispose();
         }
     }
 }

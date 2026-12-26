@@ -28,7 +28,12 @@ let webSocket = null;
 let lastWebSocketMessage = '';
 let webSocketClosedGracefully = true;
 
-const refreshOwnedItems = debounce(() => useUserStore().getAllProductPurchases(), 5000);
+// made on first use: this file is part of an import circle, debounce may not be there yet while it loads
+let ownedItemsDebounced = null;
+function refreshOwnedItems() {
+    ownedItemsDebounced ??= debounce(() => useUserStore().getAllProductPurchases(), 5000);
+    ownedItemsDebounced();
+}
 
 /**
  * Reactive WebSocket state for status bar telemetry.

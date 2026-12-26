@@ -28,11 +28,8 @@
 .gitignore                  text eol=lf
 .npmrc                      text eol=lf
 
-# VRCX specific
+# app version
 Version                     text eol=lf
-
-# linux specific
-*.sh                        text eol=lf
 
 # cross platform
 *.ps1                       text eol=lf

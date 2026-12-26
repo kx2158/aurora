@@ -8,8 +8,7 @@
         "src/**/*.ts",
         "src/**/*.jsx",
         "src/**/*.vue",
-        "src/types/**/*.d.ts",
-        "src-electron/**/*.js"
+        "src/types/**/*.d.ts"
     ],
     "exclude": [
         "node_modules",

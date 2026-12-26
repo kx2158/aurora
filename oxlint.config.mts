@@ -136,9 +136,8 @@ export default defineConfig({
             }
         },
         {
-            // electron build, and util and build scripts that run on node, excluding tests
+            // util and build scripts that run on node, excluding tests
             files: [
-                'src-electron/**',
                 'src/localization/**',
                 'src/shared/utils/localizationHelperCLI.*',
                 'build-scripts/**'

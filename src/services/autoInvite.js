@@ -17,11 +17,14 @@ export const DEFAULT_MAX = 3;
 
 /** { enabled, people: [{ id, name, max, sent }] } */
 export const autoInvite = ref({ enabled: false, people: [] });
-let loaded = false;
+let ready = null;
 
-export async function initAutoInvite() {
-    if (loaded) return;
-    loaded = true;
+export function initAutoInvite() {
+    ready ??= load();
+    return ready;
+}
+
+async function load() {
     try {
         const saved = JSON.parse(await configRepository.getString(KEY, ''));
         if (saved && typeof saved === 'object') {
@@ -74,12 +77,14 @@ export async function autoInviteFriendOnline(userId) {
     if (lastLocation.friendList?.has?.(userId) || lastLocation.playerList?.has?.(userId)) return;
 
     const L = parseLocation(location);
+    // counted before sending, so someone who drops and comes back meanwhile does not get one more than allowed
+    person.sent = (person.sent || 0) + 1;
     try {
         const args = await queryRequest.fetch('world.location', { worldId: L.worldId });
         await notificationRequest.sendInvite({ instanceId: L.tag, worldId: L.tag, worldName: args.ref.name }, userId);
-        person.sent = (person.sent || 0) + 1;
         toast.success(`Invited ${person.name} (${person.sent}/${person.max || DEFAULT_MAX})`);
     } catch (err) {
+        person.sent = Math.max(0, person.sent - 1);
         console.error('Auto invite failed', err);
     }
 }

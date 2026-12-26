@@ -93,7 +93,7 @@
 </template>
 
 <script setup>
-    import { computed, onBeforeUnmount, onMounted } from 'vue';
+    import { computed, onMounted } from 'vue';
     import { useI18n } from 'vue-i18n';
 
     import AuroraIcon from './AuroraIcon.vue';
@@ -106,7 +106,6 @@
         openSteamVrBindings,
         resetDragSpace,
         setDragBase,
-        stopSpaceDrag,
         updateDragSettings
     } from '../services/auroraSpaceDrag';
     import { DRAG_LIMITS, HANDS } from '../services/spaceDragCore';
@@ -140,7 +139,6 @@
     });
 
     onMounted(initSpaceDrag);
-    onBeforeUnmount(stopSpaceDrag);
 </script>
 
 <style scoped>

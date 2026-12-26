@@ -39,9 +39,9 @@ export const GUIDE_SECTIONS = [
         steps: [
             'Press Y on the left controller to open or close the menu, then click it with the laser of your other hand.',
             'Hold A/X (or grip on Vive) to see the watch on your right wrist: time, frame rate and the pulse graph. Under 30 FPS the number turns red.',
-            'The menu and the watch have separate looks. Pick each one in Settings, VR tab. The cute faces (pet, cloud, charm) are watch only.',
-            'If clicks land in the wrong place, use Pointer calibration in Settings, VR tab and try the options one by one.',
-            'Colours: Settings, VR tab, Colours. Pick an accent, Rainbow, or your own four-colour gradient. It colours the wrist, watch, dashboard and request HUD.'
+            'The menu and the watch have separate looks. Pick each one under Wrist menu in the sidebar. The cute faces (pet, cloud, charm) are watch only.',
+            'If clicks land in the wrong place, use Pointer calibration under Wrist menu and try the options one by one.',
+            'Colours: pick them under Look in the sidebar. The wrist menu, the watch and the dashboard follow. The classic wrist menus have their own colours, under Wrist menu.'
         ],
         vr: true
     },
@@ -53,7 +53,7 @@ export const GUIDE_SECTIONS = [
         steps: [
             'It does not work together with OpenVR Advanced Settings (OVR). If OVR is running, leave space drag off, or close OVR first.',
             'Turn it on in Play space in the sidebar, or with the Space drag button on the Space tab of the SteamVR dashboard. You can switch it off the same way in VR.',
-            'First time only: SteamVR needs a grab button for it. In Tools press Open SteamVR controller bindings, pick Neon Space Drag and keep the default.',
+            'First time only: SteamVR needs a grab button for it. In Play space press Open SteamVR controller bindings, pick Neon Space Drag and keep the default.',
             'Hold the grip on your left controller and pull. Put your hand where you want to start, grab, then pull towards you. Let go to stop.',
             'Double grab (optional): press grab, let go, press again and hold. A stray single press then does nothing.',
             'Set as base: stand how you want your play space, press Set as base. Reset space then always puts you back there.',
@@ -108,7 +108,7 @@ export const GUIDE_SECTIONS = [
         title: 'Avatar height',
         about: 'Sets your eye height in VRChat over OSC.',
         steps: [
-            'Open Tools and use the height card, or use the slider on the Space tab of the SteamVR dashboard.',
+            'Open Play space in the sidebar and use the height card, or use the slider on the Space tab of the SteamVR dashboard.',
             'It needs OSC on in VRChat. Some worlds block scaling.',
             'You can set it automatically every time you enter an instance.'
         ],
@@ -120,7 +120,7 @@ export const GUIDE_SECTIONS = [
         title: 'Friend request alerts',
         about: 'A small panel in the corner of your view when someone sends you a friend request. Both parts are off by default.',
         steps: [
-            'Watcher: switch it on in Settings, VR tab. It checks for new requests.',
+            'Watcher: switch it on under Wrist menu. It checks for new requests.',
             'HUD: the panel only appears while the watcher is on. Pick how it looks (there are several designs with previews).',
             'The Request panel button on the Main tab of the dashboard turns the HUD on and off from VR.'
         ],

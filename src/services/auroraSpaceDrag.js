@@ -7,7 +7,7 @@
 import { ref, watch } from 'vue';
 
 import configRepository from './config';
-import { defaultDragSettings, dragState, enabledFromStatus, helperAction, inVrchatVr, sanitizeDragSettings } from './spaceDragCore';
+import { defaultDragSettings, dragState, helperAction, inVrchatVr, sanitizeDragSettings } from './spaceDragCore';
 import { useGameStore } from '../stores/game';
 
 const KEY = 'Aurora_spacedrag';
@@ -17,9 +17,8 @@ export const dragStatus = ref(null);
 export const dragUiState = ref('off');
 
 let loaded = false;
-let timer = null;
 let applying = false;
-let lastLocalChange = 0;
+let changed = false;
 let lastStart = -Infinity;
 
 const inVr = () => inVrchatVr(useGameStore());
@@ -34,13 +33,10 @@ const parse = (text) => {
     }
 };
 
-export async function refreshDragStatus() {
+async function refreshDragStatus() {
     const get = api('GetSpaceDragStatus');
     if (!get) return dragUiState.value;
     dragStatus.value = parse(await get());
-    // the switch in the SteamVR dashboard may have flipped it
-    const adopt = enabledFromStatus(dragStatus.value, dragSettings.value, Date.now() - lastLocalChange);
-    if (adopt !== null) dragSettings.value = sanitizeDragSettings({ ...dragSettings.value, enabled: adopt });
     dragUiState.value = dragState(dragStatus.value, dragSettings.value, inVr());
     return dragUiState.value;
 }
@@ -63,11 +59,17 @@ async function syncHelper() {
 
 /** Saves the settings for the helper and starts it if it should be running. */
 async function apply() {
-    if (applying) return;
+    changed = true;
+    if (applying) return; // the running one picks up the newest settings when it is done
     applying = true;
     try {
         const set = api('SetSpaceDragSettings');
-        if (set) await set(JSON.stringify(dragSettings.value));
+        while (changed) {
+            changed = false;
+            if (set) await set(JSON.stringify(dragSettings.value));
+        }
+    } catch (e) {
+        console.error('space drag settings', e);
     } finally {
         applying = false;
     }
@@ -94,7 +96,6 @@ export async function openSteamVrBindings() {
 }
 
 export function updateDragSettings(patch) {
-    lastLocalChange = Date.now();
     dragSettings.value = sanitizeDragSettings({ ...dragSettings.value, ...patch });
 }
 
@@ -115,7 +116,7 @@ export async function initSpaceDrag() {
         { deep: true }
     );
     await apply();
-    timer = setInterval(async () => {
+    setInterval(async () => {
         await refreshDragStatus();
         await syncHelper();
     }, 3000);
@@ -125,10 +126,4 @@ export async function initSpaceDrag() {
         await refreshDragStatus();
         await syncHelper();
     });
-}
-
-export function stopSpaceDrag() {
-    clearInterval(timer);
-    timer = null;
-    loaded = false;
 }

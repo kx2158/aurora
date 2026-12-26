@@ -7,7 +7,7 @@ import { ref, watch } from 'vue';
 
 import configRepository from './config';
 import { animFrame, hasAnimation } from './chatboxAnim';
-import { moveItem, needsKeepAlive, normalizeHidden, visibleIndexes } from './chatboxPages';
+import { needsKeepAlive, normalizeHidden, visibleIndexes } from './chatboxPages';
 import { clampMs, revealText, TYPEOUT_DEFAULTS, typewriterPlan } from './chatboxTypeout';
 import { unmuteCount, unmuteEnabled } from './unmuteCounter';
 import { useFriendStore, useGameStore, useLocationStore } from '../stores';
@@ -32,19 +32,22 @@ export const chatboxEraseMs = ref(TYPEOUT_DEFAULTS.eraseMs);
 let twTimers = [];
 let twActive = false;
 let liveTimer = null;
-let liveAt = 0;
 export const chatboxPad = ref(0);
+/** Cuts to a length without leaving half an emoji behind (VRChat shows that as a broken character). */
+function cut(text, limit = 144) {
+    const t = text.slice(0, limit);
+    return t.length < text.length && /[\uD800-\uDBFF]$/.test(t) ? t.slice(0, -1) : t;
+}
 /** Spaces in front of the text, then the no-background marker when that is on; always within 144 characters. */
 export function withBackgroundSetting(text, noBg, pad = chatboxPad.value) {
     const lead = ' '.repeat(Math.max(0, Math.min(30, Number(pad) || 0)));
     const room = 144 - (noBg ? NO_BG_SUFFIX.length : 0);
-    const body = (lead + String(text ?? '')).slice(0, room);
+    const body = cut(lead + String(text ?? ''), room);
     return noBg ? body + NO_BG_SUFFIX : body;
 }
 export const chatboxPreview = ref('');
 /** Pages rotate every interval, like a slideshow of lines. */
 export const chatboxPages = ref(['{time} | {world} | {friends} friends online']);
-export const chatboxPageIndex = ref(0);
 /** Where each page sits: 'top' and 'bottom' are always shown, 'rotate' pages take turns in the middle. */
 export const chatboxPageSlots = ref(['rotate']);
 /** One flag per page: true hides it (it stays saved, just not shown in the chatbox). */
@@ -66,6 +69,8 @@ let loaded = false;
 let timer = null;
 let lastSent = '';
 let lastSentAt = 0;
+/** The bubble shows something Neon put there, so it has to be cleared when there is nothing left to say. */
+let onScreen = false;
 let keepTimer = null;
 let nudgeTimer = null;
 // VRChat rate-limits chatbox updates (about 5 per 5 seconds, and stricter since 2024), so under about 1.1 s updates may be dropped
@@ -170,6 +175,9 @@ export function setChatboxNoBg(v) {
     lastSent = '';
 }
 export function setChatboxTwIndicator(v) {
+    if (!v && twActive && chatboxTwIndicator.value) {
+        setTyping(false);
+    }
     chatboxTwIndicator.value = !!v;
     configRepository.setBool('Aura_chatboxTwIndicator', chatboxTwIndicator.value);
     if (loaded) {
@@ -190,10 +198,6 @@ export function setChatboxEnabled(v) {
     chatboxEnabled.value = v;
     configRepository.setBool('Neon_chatboxEnabled', v);
 }
-export function setChatboxTemplate(v) {
-    chatboxTemplate.value = String(v).slice(0, 300);
-    configRepository.setString('Neon_chatboxTemplate', chatboxTemplate.value);
-}
 export function setChatboxInterval(v) {
     chatboxInterval.value = Math.min(60, Math.max(3, Number(v) || 5));
     configRepository.setInt('Neon_chatboxInterval', chatboxInterval.value);
@@ -208,21 +212,19 @@ export function setChatboxPages(pages, slots, hidden) {
     configRepository.setString('Neon_chatboxPageSlots', JSON.stringify(chatboxPageSlots.value));
     chatboxPageHidden.value = normalizeHidden(hidden || chatboxPageHidden.value, chatboxPages.value.length);
     configRepository.setString('Aura_chatboxPageHidden', JSON.stringify(chatboxPageHidden.value));
-    chatboxPageIndex.value = 0;
     configRepository.setString('Neon_chatboxPages', JSON.stringify(chatboxPages.value));
     lastSent = '';
 }
 
-/** Sends one line right now (for the manual box). */
 /** How many characters of your own text fit once the padding and the no-background marker are counted. */
 export function chatboxRoom() {
     return Math.max(40, 144 - Math.max(0, Math.min(30, Number(chatboxPad.value) || 0)) - (chatboxNoBg.value ? NO_BG_SUFFIX.length : 0));
 }
 
-/** playSound: true also plays VRChat's message sound for this line (on top of the general chatbox sound setting). */
-export function sendChatboxNow(text, typingFirst = false, holdMs = HOLD_MS, playSound = false) {
+/** Sends one line right now. playSound: true also plays VRChat's message sound for it (on top of the general chatbox sound setting). */
+export function sendChatboxNow(text, holdMs = HOLD_MS, playSound = false) {
     clearTimeout(liveTimer);
-    const line = String(text || '').slice(0, 144);
+    const line = cut(String(text || ''));
     if (!line) {
         return;
     }
@@ -231,7 +233,9 @@ export function sendChatboxNow(text, typingFirst = false, holdMs = HOLD_MS, play
     const wait = MIN_GAP() - (Date.now() - lastSentAt);
     if (wait > 0) {
         holdUntil = Date.now() + wait + (Number(holdMs) > 0 ? Number(holdMs) : HOLD_MS);
-        liveTimer = setTimeout(() => sendChatboxNow(line, typingFirst, holdMs, playSound), wait);
+        // the message before this one is not kept alive any more, or it would push this one back again and again
+        heldLine = '';
+        liveTimer = setTimeout(() => sendChatboxNow(line, holdMs, playSound), wait);
         return;
     }
     AppApi.SendOscChatbox(withBackgroundSetting(renderChatbox(line), chatboxNoBg.value), true, chatboxNotify.value || playSound, 9000);
@@ -240,9 +244,7 @@ export function sendChatboxNow(text, typingFirst = false, holdMs = HOLD_MS, play
     heldLine = line;
     lastSentAt = Date.now();
     lastSent = '';
-    if (typingFirst) {
-        AppApi.SendOscTyping(false, 9000);
-    }
+    onScreen = !!line.trim();
 }
 
 /**
@@ -256,16 +258,18 @@ export function liveTypeSend(text) {
         return;
     }
     const send = () => {
-        liveAt = Date.now();
+        lastSentAt = Date.now();
         holdUntil = Date.now() + HOLD_MS;
+        heldLine = t;
         lastSent = '';
+        onScreen = true;
         try {
-            AppApi.SendOscChatbox(withBackgroundSetting(t, chatboxNoBg.value), true, false, 9000);
+            AppApi.SendOscChatbox(withBackgroundSetting(renderChatbox(t), chatboxNoBg.value), true, false, 9000);
         } catch (e) {
             console.error('live typing failed', e);
         }
     };
-    const wait = chatboxAnimMs.value - (Date.now() - liveAt);
+    const wait = MIN_GAP() - (Date.now() - lastSentAt);
     if (wait <= 0) {
         send();
     } else {
@@ -344,7 +348,7 @@ export function renderChatbox(template) {
         cursor: animFrame('cursor', frame),
         spin: animFrame('spin', frame)
     };
-    return String(template).replace(/\{(\w+)\}/g, (m, key) => (key in values ? values[key] : m)).slice(0, 144);
+    return cut(String(template).replace(/\{(\w+)\}/g, (m, key) => (Object.hasOwn(values, key) ? values[key] : m)));
 }
 
 /**
@@ -413,6 +417,7 @@ function twStep(st, counter) {
     }
     lastSent = text;
     lastSentAt = Date.now();
+    onScreen = !!text.trim();
     try {
         // an erased status with nothing else on screen is sent as a single space so the old text goes away
         AppApi.SendOscChatbox(withBackgroundSetting(text || ' ', chatboxNoBg.value), true, chatboxNotify.value && st.fraction === 1 && st.typing !== false, 9000);
@@ -441,13 +446,32 @@ function tick(advance = true) {
         return;
     }
     const text = chatboxPreview.value;
-    if (!text || text === lastSent) {
+    if (!text) {
+        // nothing to show any more (the song ended, every line is off): take the old text away instead of keeping it alive
+        lastSent = '';
+        if (onScreen) {
+            onScreen = false;
+            lastSentAt = Date.now();
+            sendLine(' ', false);
+        }
+        return;
+    }
+    if (text === lastSent) {
         return; // do not spam VRChat with identical text
     }
+    if (Date.now() - lastSentAt < ANIM_MIN_MS) {
+        chatboxNudge(); // something else was sent a moment ago: VRChat would drop this one
+        return;
+    }
     lastSent = text;
+    onScreen = true;
     lastSentAt = Date.now();
+    sendLine(text, chatboxNotify.value);
+}
+
+function sendLine(text, notify) {
     try {
-        AppApi.SendOscChatbox(withBackgroundSetting(text, chatboxNoBg.value), true, chatboxNotify.value, 9000);
+        AppApi.SendOscChatbox(withBackgroundSetting(text, chatboxNoBg.value), true, notify, 9000);
     } catch (e) {
         console.error('Neon chatbox failed', e);
     }
@@ -486,6 +510,12 @@ function restart() {
     clearInterval(keepTimer);
     keepTimer = setInterval(keepAlive, 500);
     lastSent = '';
+    if (!chatboxEnabled.value && onScreen && Date.now() >= holdUntil && useGameStore().isGameRunning) {
+        // switched off: do not leave the last line above your head
+        onScreen = false;
+        lastSentAt = Date.now();
+        sendLine(' ', false);
+    }
     timer = setInterval(tick, chatboxInterval.value * 1000);
     clearInterval(animTimer);
     // animated pieces move on every send; VRChat allows about one send per 1.5 s, so that is the fastest it can go

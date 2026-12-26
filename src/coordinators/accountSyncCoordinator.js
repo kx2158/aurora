@@ -127,9 +127,12 @@ export async function captureSnapshot() {
         }
     }
 
+    // you switched accounts while this was reading: part of it belongs to the other one
+    if (userStore.currentUser?.id !== snapshot.userId) throw new Error('The account changed while it was being saved');
+
     const all = await getSnapshots();
     // keep the old part of a section if fetching it failed this time
-    const previous = all[user.id];
+    const previous = all[snapshot.userId];
     if (previous) {
         if (snapshot.errors.some((e) => e.startsWith('groups'))) snapshot.groups = previous.groups || [];
         if (snapshot.errors.some((e) => e.startsWith('moderations'))) {
@@ -142,7 +145,7 @@ export async function captureSnapshot() {
             snapshot.favoriteAvatars = previous.favoriteAvatars || [];
         }
     }
-    all[user.id] = snapshot;
+    all[snapshot.userId] = snapshot;
     await configRepository.setObject(SNAPSHOTS_KEY, all);
     return snapshot;
 }
@@ -170,7 +173,9 @@ export async function applySnapshot(sourceUserId, what, { onProgress, signal } =
     if (!snap) throw new Error('No saved data for that account');
 
     const log = (msg) => onProgress?.(msg);
-    const cancelled = () => signal?.aborted;
+    // never go on writing to another account when you switch in the middle of it
+    const myId = me.id;
+    const cancelled = () => signal?.aborted || userStore.currentUser?.id !== myId;
     const summary = {};
 
     // profile

@@ -171,4 +171,3 @@ export function guessType(name, type) {
 }
 
 export const isVideoType = (type) => String(type || '').startsWith('video/');
-export const isAnimatedKind = (type) => isVideoType(type) || type === 'image/gif' || type === 'image/webp' || type === 'image/png';

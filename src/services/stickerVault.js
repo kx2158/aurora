@@ -58,12 +58,14 @@ export function paramsFor(file) {
  *
  * @param {Set<string>} presentIds file ids VRChat currently lists
  * @param {(record: object) => Promise<string>} reupload uploads the stored copy, returns the new file id
+ * @param {string} userId the account that is logged in: stickers kept from another account stay where they are
  * @returns {Promise<number>} how many were put back
  */
-export async function restoreMissing(presentIds, reupload) {
+export async function restoreMissing(presentIds, reupload, userId = '') {
     let restored = 0;
     for (const record of await listVault()) {
         if (!record.locked || !record.fileId || presentIds.has(record.fileId)) continue;
+        if (record.ownerId && userId && record.ownerId !== userId) continue;
         try {
             const fileId = await reupload(record);
             await saveVault({ ...record, fileId, restoredAt: Date.now() });

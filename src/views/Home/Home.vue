@@ -148,12 +148,12 @@
 </template>
 
 <script setup>
-    import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+    import { computed, onActivated, onDeactivated, onMounted, ref, watch } from 'vue';
     import { useI18n } from 'vue-i18n';
 
     import { showUserDialog } from '../../coordinators/userCoordinator';
     import { showWorldDialog } from '../../coordinators/worldCoordinator';
-    import { addTimer, alarms } from '../../services/auroraAlarms';
+    import { addTimer, nextAlarmTime } from '../../services/auroraAlarms';
     import { chatboxEnabled, setChatboxEnabled, sysInfo } from '../../services/auroraChatbox';
     import { mm, toggleMusicMic } from '../../services/auroraMusicMic';
     import { clearPending, initPendingNotes, pendingNotes } from '../../services/auroraNotes';
@@ -216,15 +216,23 @@
     onMounted(() => {
         loadHome();
         initPendingNotes();
+    });
+    // the page is kept when you leave it: only read the database and move the clock while it is on screen
+    onActivated(() => {
+        now.value = new Date();
         refreshStats();
         let ticks = 0;
+        clearInterval(timer);
         timer = setInterval(() => {
             now.value = new Date();
             if (++ticks % 12 === 0) refreshStats();
         }, 5000);
     });
-    onBeforeUnmount(() => clearInterval(timer));
-    watch(() => locationStore.lastLocation?.location, refreshStats);
+    onDeactivated(() => {
+        clearInterval(timer);
+        timer = null;
+    });
+    watch(() => locationStore.lastLocation?.location, () => timer && refreshStats());
 
     const clock = computed(() => now.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     const dateText = computed(() => now.value.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }));
@@ -239,7 +247,7 @@
     const maxBar = computed(() => Math.max(1, ...stats.value.bars.map((b) => b.ms)));
     const barHeight = (ms) => (ms ? Math.max(5, Math.round((ms / maxBar.value) * 100)) : 2);
     const devices = computed(() => allDevices(buildDevices(vrDevices.value)));
-    const nextAlarm = computed(() => alarms.value.filter((a) => a.enabled).map((a) => a.time).sort()[0] || '');
+    const nextAlarm = computed(() => nextAlarmTime(undefined, now.value));
     const media = computed(() => [
         { cmd: 'mPrev', icon: 'prev', name: t('view.neon.prev') },
         { cmd: 'mPlay', icon: sysInfo.value.musicPlaying ? 'pause' : 'play', name: t('view.neon.play') },

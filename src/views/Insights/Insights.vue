@@ -101,7 +101,7 @@
 </template>
 
 <script setup>
-    import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+    import { computed, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue';
     import { useI18n } from 'vue-i18n';
 
     import AChart from './AChart.vue';
@@ -138,19 +138,24 @@
         growth: []
     });
 
+    let run = 0;
     async function refresh() {
+        const mine = ++run;
         try {
             const friends = friendStore.friends;
-            data.value = await loadInsights({
+            const loaded = await loadInsights({
                 rangeDays: range.value,
                 friendIds: new Set(friends ? friends.keys() : []),
                 friendCount: friends ? friends.size : 0
             });
+            // a slower answer for a range you already left must not replace the newer one
+            if (mine === run) data.value = loaded;
         } catch (e) {
             console.error('Insights', e);
         }
     }
-    onMounted(refresh);
+    // the page is kept when you leave it, so read again every time it is shown
+    onActivated(refresh);
     watch(range, refresh);
 
     // ---- colours come from the active theme, so charts follow light, dark and the accent ----

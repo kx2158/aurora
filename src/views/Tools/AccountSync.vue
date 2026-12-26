@@ -121,7 +121,7 @@
 </template>
 
 <script setup>
-    import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+    import { computed, onActivated, onBeforeUnmount, reactive, ref, watch } from 'vue';
     import { ArrowLeft } from 'lucide-vue-next';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
@@ -304,7 +304,9 @@
         }
     }
 
-    onMounted(async () => {
+    // the page is kept when you leave it: the saved data and the account to copy from can be new every time
+    onActivated(async () => {
+        if (busy.value) return;
         promptOnSwitch.value = await getPromptOnSwitch();
         await reload();
     });

@@ -124,6 +124,8 @@
                         <div class="a-field-control">
                             <select class="a-select" :value="mm.app" @change="(e) => setMm('app', e.target.value)">
                                 <option value="">{{ t('view.mic.no_music') }}</option>
+                                <!-- the app you picked stays in the list while it is closed -->
+                                <option v-if="mm.app && !audioApps.includes(mm.app)" :value="mm.app">{{ mm.app }}</option>
                                 <option v-for="a in audioApps" :key="a" :value="a">{{ a }}</option>
                             </select>
                         </div>

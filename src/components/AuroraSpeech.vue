@@ -158,7 +158,7 @@
 </template>
 
 <script setup>
-    import { computed, onBeforeUnmount, onMounted } from 'vue';
+    import { computed, onMounted } from 'vue';
     import { useI18n } from 'vue-i18n';
 
     import {
@@ -217,7 +217,6 @@
     });
 
     onMounted(initSpeech);
-    onBeforeUnmount(() => {});
 </script>
 
 <style scoped>

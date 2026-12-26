@@ -28,24 +28,6 @@
             </button>
         </div>
 
-        <details class="mt-5">
-            <summary class="a-label cursor-pointer">{{ t('view.neon.wrist_classic_menus') }}</summary>
-        <div class="wrist-grid">
-            <button
-                v-for="s in menuStyles"
-                :key="'m-' + s.id"
-                type="button"
-                class="a-chip wrist-pick"
-                :class="{ on: menuStyle === s.id }"
-                @click="setMenuStyle(s.id)">
-                <NeonWristPreview :variant="s.id" kind="menu" :size="150" />
-                <strong>{{ s.name }}</strong>
-            </button>
-        </div>
-
-            <NeonWristColors class="mt-4" />
-        </details>
-
         <details class="mt-4">
             <summary class="a-label cursor-pointer">{{ t('view.wrist.pointer') }}</summary>
             <p class="a-note mb-2">{{ t('view.wrist.pointer_note') }}</p>
@@ -68,20 +50,13 @@
     import { useI18n } from 'vue-i18n';
 
     import NeonHudPreview from './NeonHudPreview.vue';
-    import NeonWristColors from './NeonWristColors.vue';
-    import NeonWristPreview from './NeonWristPreview.vue';
     import {
         HUD_LAYOUTS,
-        MENU_ONLY,
         POINTER_MODES,
-        WATCH_ONLY,
-        WRIST_STYLES,
         hudLayout,
         loadVrStyle,
-        menuStyle,
         pointerMode,
         setHudLayout,
-        setMenuStyle,
         setPointerMode
     } from '../services/neonVrStyle';
     import {
@@ -94,8 +69,6 @@
     } from '../services/pendingRequests';
 
     const { t } = useI18n();
-    // the cute watch faces have no menu of their own
-    const menuStyles = WRIST_STYLES.filter((s) => !WATCH_ONLY.includes(s.id) && !MENU_ONLY.includes(s.id));
     loadVrStyle();
     loadPendingRequestPanel();
     ensurePendingRequestSetting();

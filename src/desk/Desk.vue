@@ -2,7 +2,7 @@
     <div class="desk" @keydown.esc="hide">
         <header class="desk-head">
             <AuroraLogo :size="22" />
-            <span class="desk-name">aurora</span>
+            <span class="desk-name">neon</span>
             <span class="desk-hint">{{ hotkey ? t('view.desk.hint', { key: hotkey }) : '' }}</span>
             <button type="button" class="a-btn icon desk-x" :aria-label="t('view.desk.close')" @click="hide">
                 <AuroraIcon name="close" :size="14" />

@@ -55,7 +55,7 @@
             </Alert>
             <div class="mb-6 flex flex-col items-center gap-3">
                 <AuroraLogo :size="56" />
-                <span class="text-xl font-medium tracking-tight">aurora</span>
+                <span class="text-xl font-medium tracking-tight">neon</span>
             </div>
             <div class="flex flex-col gap-2 sm:flex-row">
                 <div class="flex min-w-0 flex-col p-4 sm:flex-1">

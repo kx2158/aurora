@@ -13,9 +13,9 @@ export const GUIDE_SECTIONS = [
             'Start Neon first, then SteamVR, then VRChat. Neon connects to SteamVR on its own once it is up.',
             'In VRChat, turn on OSC (action menu, Options, OSC, Enabled). The chatbox, speech to text and avatar height all need it.',
             'In VR, open the SteamVR dashboard (the system button). Neon has its own panel there with three tabs: Space, Main and More. That panel is your remote control for everything below.',
-            'Your wrist: the watch shows on your right wrist while you hold A/X (or grip on Vive). The Neon menu opens on your left wrist with the Y button.',
-            'Settings, VR tab: pick the look of the watch, the menu, the colours and the friend request HUD. Rainbow and your own gradient are there too.',
-            'Batteries show on the watch on their own: headset, controllers and trackers (green from 40%, amber from 20, red under 20). The Batteries button on the left wrist menu opens the full list. You can switch this off in Settings, VR tab. The friend request count only shows on the watch when the friend request watcher is on.'
+            'Your wrist: the watch shows on your right wrist when you look at it. The Neon menu opens on your left wrist with the Y button.',
+            'Wrist menu in the sidebar: pick the clock face and put your own menu together. Look in the sidebar: the colours of everything, light or dark, and how much moves.',
+            'Batteries show on the watch on their own: headset, controllers and trackers (green from 40%, amber from 20, red under 20). The Batteries button on the left wrist menu opens the full list. You can switch this off in Wrist menu. The friend request count only shows on the watch when the friend request watcher is on.'
         ]
     },
     {
@@ -52,7 +52,7 @@ export const GUIDE_SECTIONS = [
         about: 'Grab the air with a controller and pull your whole play space around. It is OFF by default because it moves things.',
         steps: [
             'It does not work together with OpenVR Advanced Settings (OVR). If OVR is running, leave space drag off, or close OVR first.',
-            'Turn it on in Tools, Space drag, or with the Space drag button on the Space tab of the SteamVR dashboard. You can switch it off the same way in VR.',
+            'Turn it on in Play space in the sidebar, or with the Space drag button on the Space tab of the SteamVR dashboard. You can switch it off the same way in VR.',
             'First time only: SteamVR needs a grab button for it. In Tools press Open SteamVR controller bindings, pick Neon Space Drag and keep the default.',
             'Hold the grip on your left controller and pull. Put your hand where you want to start, grab, then pull towards you. Let go to stop.',
             'Double grab (optional): press grab, let go, press again and hold. A stray single press then does nothing.',

@@ -22,7 +22,8 @@ const branches = {
     Nightly: {
         name: 'Nightly',
         urlReleases: 'https://api.github.com/repos/kx2158/aurora/releases',
-        urlLatest: 'https://api.github.com/repos/kx2158/aurora/releases/latest'
+        // the list, because "latest" never includes a prerelease
+        urlLatest: 'https://api.github.com/repos/kx2158/aurora/releases?per_page=20'
     }
     // LinuxTest: {
     //     name: 'LinuxTest',

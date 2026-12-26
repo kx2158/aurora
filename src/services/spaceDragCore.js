@@ -39,12 +39,15 @@ export function sanitizeDragSettings(input) {
 
 /**
  * Turns the AppApi status into one state for the card.
- * 'missing' (build has no helper), 'off', 'starting' (helper not up yet), 'no-steamvr', 'unbound' (SteamVR has no
+ * 'missing' (build has no helper), 'off', 'waiting' (on, but VRChat is not running in VR), 'starting' (helper not up yet), 'no-steamvr', 'unbound' (SteamVR has no
  * grab binding for it yet), 'ready', 'dragging', 'error'.
  */
-export function dragState(status, settings) {
+export function dragState(status, settings, inVr = true) {
     if (!status) return 'off';
     if (!status.installed) return 'missing';
+    // the helper only runs while you are in VRChat in VR: before that there is nothing to report
+    if (!inVr) return settings?.enabled ? 'waiting' : 'off';
+    if (!settings?.enabled && !status.running) return 'off';
     if (!status.running) return 'starting';
     if (!settings?.enabled || status.enabled === false) return 'off';
     if (status.error) return 'error';
@@ -63,4 +66,20 @@ export function enabledFromStatus(status, settings, msSinceLocalChange) {
     if (!status || !status.running || typeof status.enabled !== 'boolean') return null;
     if (msSinceLocalChange < 3000) return null;
     return status.enabled === settings?.enabled ? null : status.enabled;
+}
+
+/** Space drag only makes sense while VRChat itself is running in VR: not on the desktop, not with SteamVR alone. */
+export function inVrchatVr(game) {
+    return !!(game && game.isGameRunning && !game.isGameNoVR && game.isSteamVRRunning);
+}
+
+/**
+ * What to do with the helper process: 'start', 'stop' or null (leave it alone).
+ * Outside VRChat VR it must not exist at all: it talks to SteamVR, and that alone can keep a sleeping headset busy.
+ * Switching the drag off in VR leaves it running until VRChat closes, so "Reset space" still works.
+ */
+export function helperAction({ inVr, enabled, running, msSinceStart = Infinity }) {
+    if (!inVr) return running ? 'stop' : null;
+    if (enabled && !running && msSinceStart > 15000) return 'start';
+    return null;
 }

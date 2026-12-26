@@ -1,41 +1,6 @@
 <template>
     <section class="a-card">
-        <h2 class="a-h2"><AuroraIcon name="heart" :size="15" /> {{ t('view.wrist.title') }}</h2>
-        <p class="a-note mb-3">{{ t('view.wrist.desc') }}</p>
-
-        <div class="a-label">{{ t('view.wrist.style') }}</div>
-        <div class="wrist-grid">
-            <button
-                v-for="s in WRIST_STYLES"
-                :key="s.id"
-                type="button"
-                class="a-chip wrist-pick"
-                :class="{ on: wristStyle === s.id }"
-                @click="setWristStyle(s.id)">
-                <NeonWristPreview :variant="s.id" :size="150" />
-                <strong>{{ s.name }}</strong>
-                <small>{{ s.note }}</small>
-            </button>
-        </div>
-
-        <div class="a-label mt-4">{{ t('view.wrist.menu_style') }}</div>
-        <p class="a-note mb-2">{{ t('view.wrist.menu_style_note') }}</p>
-        <div class="wrist-grid">
-            <button
-                v-for="s in menuStyles"
-                :key="'m-' + s.id"
-                type="button"
-                class="a-chip wrist-pick"
-                :class="{ on: menuStyle === s.id }"
-                @click="setMenuStyle(s.id)">
-                <NeonWristPreview :variant="s.id" kind="menu" :size="150" />
-                <strong>{{ s.name }}</strong>
-            </button>
-        </div>
-
-        <NeonWristColors class="mt-4" />
-
-        <div class="a-label mt-4">{{ t('view.wrist.hud') }}</div>
+        <h2 class="a-h2">{{ t('view.neon.requests_vr') }}</h2>
         <label class="a-row mt-2">
             <input type="checkbox" :checked="pendingRequestAlert" @change="(e) => setPendingRequestAlert(e.target.checked)" />
             <span>{{ t('view.wrist.watcher') }}</span>
@@ -63,19 +28,23 @@
             </button>
         </div>
 
-        <label class="a-row mt-3">
-            <input type="checkbox" :checked="rightWatch" @change="(e) => setRightWatch(e.target.checked)" />
-            <span>{{ t('view.wrist.watch') }}</span>
-        </label>
-        <label class="a-row mt-3">
-            <input type="checkbox" :checked="vrTrackers" @change="(e) => setVrTrackers(e.target.checked)" />
-            <span>{{ t('view.wrist.trackers') }}</span>
-        </label>
-        <label class="a-row mt-3">
-            <input type="checkbox" :checked="wristMenu" @change="(e) => setWristMenu(e.target.checked)" />
-            <span>{{ t('view.wrist.menu') }}</span>
-        </label>
-        <p class="a-note mt-1">{{ t('view.wrist.menu_note') }}</p>
+        <details class="mt-5">
+            <summary class="a-label cursor-pointer">{{ t('view.neon.wrist_classic_menus') }}</summary>
+        <div class="wrist-grid">
+            <button
+                v-for="s in menuStyles"
+                :key="'m-' + s.id"
+                type="button"
+                class="a-chip wrist-pick"
+                :class="{ on: menuStyle === s.id }"
+                @click="setMenuStyle(s.id)">
+                <NeonWristPreview :variant="s.id" kind="menu" :size="150" />
+                <strong>{{ s.name }}</strong>
+            </button>
+        </div>
+
+            <NeonWristColors class="mt-4" />
+        </details>
 
         <details class="mt-4">
             <summary class="a-label cursor-pointer">{{ t('view.wrist.pointer') }}</summary>
@@ -98,12 +67,12 @@
 <script setup>
     import { useI18n } from 'vue-i18n';
 
-    import AuroraIcon from './AuroraIcon.vue';
     import NeonHudPreview from './NeonHudPreview.vue';
     import NeonWristColors from './NeonWristColors.vue';
     import NeonWristPreview from './NeonWristPreview.vue';
     import {
         HUD_LAYOUTS,
+        MENU_ONLY,
         POINTER_MODES,
         WATCH_ONLY,
         WRIST_STYLES,
@@ -111,17 +80,9 @@
         loadVrStyle,
         menuStyle,
         pointerMode,
-        rightWatch,
-        vrTrackers,
         setHudLayout,
         setMenuStyle,
-        setPointerMode,
-        setRightWatch,
-        setVrTrackers,
-        setWristMenu,
-        setWristStyle,
-        wristMenu,
-        wristStyle
+        setPointerMode
     } from '../services/neonVrStyle';
     import {
         ensurePendingRequestSetting,
@@ -134,7 +95,7 @@
 
     const { t } = useI18n();
     // the cute watch faces have no menu of their own
-    const menuStyles = WRIST_STYLES.filter((s) => !WATCH_ONLY.includes(s.id));
+    const menuStyles = WRIST_STYLES.filter((s) => !WATCH_ONLY.includes(s.id) && !MENU_ONLY.includes(s.id));
     loadVrStyle();
     loadPendingRequestPanel();
     ensurePendingRequestSetting();

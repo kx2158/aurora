@@ -1,5 +1,17 @@
 <template>
     <div class="flex flex-col gap-10 py-2">
+        <SettingsGroup :title="t('view.neon.contact')">
+            <SettingsItem :label="t('view.neon.contact_mail')" description="xenia@crave.sk">
+                <Button size="sm" variant="outline" @click="copyText('xenia@crave.sk')">{{ t('view.neon.copy') }}</Button>
+            </SettingsItem>
+            <SettingsItem :label="t('view.neon.contact_discord')" description="xoliexen">
+                <Button size="sm" variant="outline" @click="copyText('xoliexen')">{{ t('view.neon.copy') }}</Button>
+            </SettingsItem>
+            <SettingsItem :label="t('view.neon.first_again')">
+                <Button size="sm" variant="outline" @click="openFirstStart">{{ t('view.neon.open') }}</Button>
+            </SettingsItem>
+        </SettingsGroup>
+
         <SettingsGroup :title="t('view.settings.general.general.header')">
             <div class="flex flex-col gap-0.5 px-1 py-1">
                 <div class="flex-1">
@@ -144,12 +156,15 @@
     import { useI18n } from 'vue-i18n';
 
     import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+    import { copyToClipboard } from '@/shared/utils';
     import { useGeneralSettingsStore, useVRCXUpdaterStore } from '@/stores';
 
     import SettingsGroup from '../SettingsGroup.vue';
     import SettingsItem from '../SettingsItem.vue';
 
     const { t } = useI18n();
+    const copyText = (text) => copyToClipboard(text, t('view.neon.copied'));
+    const openFirstStart = () => window.dispatchEvent(new Event('neon-first-start'));
 
     const generalSettingsStore = useGeneralSettingsStore();
     const vrcxUpdaterStore = useVRCXUpdaterStore();

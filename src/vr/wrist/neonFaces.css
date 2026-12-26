@@ -1,0 +1,228 @@
+/*
+ * The wrist in Neon's glass look. The pane is lit from inside by the colours picked in the app (--nf-1 to --nf-5),
+ * pastel by day and deep by night. Movement is stepped: the page is repainted into a shared texture, a few steps a second
+ * look alive without keeping the GPU busy.
+ */
+.nf {
+    position: absolute;
+    inset: 0;
+    font-family: 'Atkinson Hyperlegible Next Variable', var(--font-western), sans-serif;
+    font-variant-numeric: tabular-nums;
+    --nf-r: 78px;
+}
+.nf-light {
+    --nf-ground: #f3eeff;
+    --nf-mix: 52%;
+    --nf-rim: rgba(255, 255, 255, 0.95);
+    --nf-line: rgba(255, 255, 255, 0.7);
+    --nf-well: rgba(255, 255, 255, 0.62);
+    --nf-rule: rgba(23, 20, 31, 0.16);
+    --nf-softc: #3d374b;
+    --nf-on: #17141f;
+    --nf-onink: #fff;
+    color: #17141f;
+}
+.nf-dark,
+.nf-tube {
+    --nf-ground: #0f0c17;
+    --nf-mix: 44%;
+    --nf-rim: rgba(255, 255, 255, 0.42);
+    --nf-line: rgba(255, 255, 255, 0.18);
+    --nf-well: rgba(255, 255, 255, 0.14);
+    --nf-rule: rgba(255, 255, 255, 0.2);
+    --nf-softc: #d6cfe8;
+    --nf-on: #f7f5ff;
+    --nf-onink: #17141f;
+    color: #f7f5ff;
+}
+.nf-pane {
+    position: absolute;
+    inset: 8px;
+    overflow: hidden;
+    border-radius: var(--nf-r);
+    background: var(--nf-ground);
+}
+.nf-pane::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 3px 1px var(--nf-rim), inset 0 0 0 1.5px var(--nf-line), inset 0 -26px 44px -26px var(--nf-line);
+}
+.nf-flow {
+    position: absolute;
+    inset: -30%;
+    background:
+        radial-gradient(38% 36% at 26% 26%, color-mix(in oklab, var(--nf-1) var(--nf-mix), transparent), transparent),
+        radial-gradient(40% 38% at 76% 30%, color-mix(in oklab, var(--nf-3) var(--nf-mix), transparent), transparent),
+        radial-gradient(44% 40% at 72% 78%, color-mix(in oklab, var(--nf-2) var(--nf-mix), transparent), transparent),
+        radial-gradient(36% 38% at 26% 78%, color-mix(in oklab, var(--nf-5) var(--nf-mix), transparent), transparent);
+    animation: nf-drift 36s steps(72) infinite;
+}
+@keyframes nf-drift {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nf-flow {
+        animation: none;
+    }
+}
+.nf-ripple .nf-pane {
+    border-radius: 50%;
+}
+.nf-tube .nf-pane {
+    inset: 32px 8px 32px 8px;
+}
+.nf-mini .nf-pane {
+    inset: 160px 8px 172px 8px;
+    border-radius: 90px;
+}
+.nf .t {
+    line-height: 1.15;
+}
+.nf-soft {
+    color: var(--nf-softc);
+    font-weight: 500;
+}
+.nf-cut {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.nf .nf-time,
+.nf .nf-num {
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+.nf .nf-time {
+    text-align: center;
+    letter-spacing: -0.04em;
+}
+.nf-track {
+    stroke: var(--nf-rule);
+}
+.nf-bar {
+    position: absolute;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--nf-rule);
+}
+.nf-bar i {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+}
+
+/* ---------- your own menu ---------- */
+.nf-mine {
+    --nf-r: 48px;
+    --nf-br: 24px;
+}
+.nf-mine.nf-c-square {
+    --nf-r: 16px;
+    --nf-br: 8px;
+}
+.nf-mine.nf-c-round {
+    --nf-r: 72px;
+    --nf-br: 60px;
+}
+.nf-mine.nf-l-solid .nf-flow,
+.nf-mine.nf-l-clear .nf-pane {
+    display: none;
+}
+.nf-mine.nf-l-clear.nf-light {
+    --nf-well: rgba(250, 247, 255, 0.86);
+    color: #fff;
+}
+.nf-mine.nf-l-clear {
+    --nf-softc: #fff;
+    --nf-rule: rgba(255, 255, 255, 0.35);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+.nw-root .nf-mine .nf-btn::before,
+.nw-root .nf-mine .nf-btn::after {
+    display: none;
+}
+.nf-mine.nf-l-clear.nf-dark {
+    --nf-well: rgba(24, 20, 34, 0.86);
+}
+.nw-root .nf-mine .nf-btn {
+    display: grid;
+    place-items: center;
+    padding: 4px 8px;
+    border: 0 !important;
+    border-radius: var(--nf-br);
+    background: var(--nf-well) !important;
+    box-shadow: inset 0 2px 1px var(--nf-rim), inset 0 0 0 1px var(--nf-line) !important;
+    color: inherit !important;
+    text-shadow: none !important;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: normal;
+    text-align: center;
+}
+.nw-root .nf-mine.nf-l-clear .nf-btn {
+    color: #17141f !important;
+}
+.nw-root .nf-mine.nf-l-clear.nf-dark .nf-btn {
+    color: #f7f5ff !important;
+}
+.nw-root .nf-mine .nf-btn.on {
+    background: var(--nf-on) !important;
+    color: var(--nf-onink) !important;
+    box-shadow: none !important;
+}
+.nw-root .nf-mine .nf-btn.warn {
+    background: #b00036 !important;
+    color: #fff !important;
+}
+/* the lower layer only catches the laser: its buttons are drawn by the layer that floats in front */
+.nw-layer-base .nf-mine .nf-btn,
+.nw-layer-base .nf-mine .nf-btn.on,
+.nw-layer-base .nf-mine .nf-btn.warn {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: transparent !important;
+}
+/* the old glass plate and its rainbow belong to the classic faces */
+.nw-root.nw-new::before,
+.nw-root.nw-new::after {
+    display: none !important;
+}
+.nw-root.nw-new .nw-x {
+    right: 32px;
+    top: 26px;
+    width: 52px;
+    height: 52px;
+}
+.nw-layer-top.nw-new button.nw-x {
+    background: rgba(255, 255, 255, 0.7) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: #17141f !important;
+}
+.nw-layer-top.nw-new.nw-night button.nw-x {
+    background: rgba(255, 255, 255, 0.18) !important;
+    color: #f7f5ff !important;
+}
+/* the headset page outlines all text in black for the old transparent feed; on glass that only makes ink look dirty */
+.nf,
+.nf *,
+.nw-root.nw-new .nw-x {
+    text-shadow: none !important;
+    -webkit-text-stroke: 0 !important;
+}
+.nf-mine.nf-l-clear :is(.nf-num, .nf-soft, .t:not(.nf-btn):not(.nf-btn *)) {
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75) !important;
+}
+/* dark words on a lit (white) button of the SteamVR dashboard: no black outline either */
+#x-app button:is(.on, .active, [aria-selected='true']),
+#x-app button:is(.on, .active, [aria-selected='true']) * {
+    text-shadow: none !important;
+}

@@ -201,7 +201,7 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
      * @returns {boolean} true when a is newer than b
      */
     function isNewerVersion(a, b) {
-        const nums = (v) => (String(v).match(/\d+/g) || []).map(Number);
+        const nums = (v) => (String(v).match(/\d+/g) || []).slice(0, 4).map(Number); // not the digits of a nightly's git hash
         const x = nums(a);
         const y = nums(b);
         for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -299,6 +299,10 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         }
         pendingVRCXUpdate.value = false;
         logWebRequest('[EXTERNAL GET]', url, `(${response.status})`, json);
+        // nightly: the newest of everything, so a stable release that is newer wins too
+        if (Array.isArray(json)) {
+            json = json.filter((r) => !r.draft && r.assets?.length).reduce((a, b) => (!a || isNewerVersion(b.name, a.name) ? b : a), null);
+        }
         if (json === Object(json) && json.name && json.published_at) {
             changeLogDialog.value.buildName = json.name;
             changeLogDialog.value.changeLog = changeLogRemoveLinks(json.body);
@@ -381,7 +385,7 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
             return;
         }
         for (const release of json) {
-            if (release.prerelease) {
+            if (release.prerelease && branch.value !== 'Nightly') {
                 continue;
             }
             assetLoop: for (const asset of release.assets) {

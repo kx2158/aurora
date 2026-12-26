@@ -107,7 +107,7 @@ const navDefinitions = [
         tooltip: 'nav_aurora.game_log',
         labelKey: 'nav_aurora.game_log',
         routeName: 'game-log',
-        section: 'history'
+        section: 'social'
     },
     {
         key: 'player-list',
@@ -115,7 +115,7 @@ const navDefinitions = [
         tooltip: 'nav_aurora.player_list',
         labelKey: 'nav_aurora.player_list',
         routeName: 'player-list',
-        section: 'history'
+        section: 'social'
     },
     {
         key: 'friends-manager',
@@ -131,7 +131,7 @@ const navDefinitions = [
         tooltip: 'nav_aurora.insights',
         labelKey: 'nav_aurora.insights',
         routeName: 'insights',
-        section: 'history'
+        section: 'social'
     },
     {
         key: 'charts-mutual',
@@ -139,7 +139,7 @@ const navDefinitions = [
         tooltip: 'nav_aurora.network',
         labelKey: 'nav_aurora.network',
         routeName: 'charts-mutual',
-        section: 'history'
+        section: 'social'
     },
     {
         key: 'charts-instance',
@@ -147,7 +147,7 @@ const navDefinitions = [
         tooltip: 'nav_aurora.sessions',
         labelKey: 'nav_aurora.sessions',
         routeName: 'charts-instance',
-        section: 'history'
+        section: 'social'
     },
     {
         key: 'charts-hot-worlds',
@@ -155,7 +155,7 @@ const navDefinitions = [
         tooltip: 'nav_aurora.hot_worlds',
         labelKey: 'nav_aurora.hot_worlds',
         routeName: 'charts-hot-worlds',
-        section: 'history'
+        section: 'social'
     },
     {
         key: 'mic',
@@ -179,7 +179,7 @@ const navDefinitions = [
         tooltip: 'nav_aurora.guide',
         labelKey: 'nav_aurora.guide',
         routeName: 'guide',
-        section: ''
+        section: 'accounts'
     },
     {
         key: 'speech',
@@ -220,6 +220,30 @@ const navDefinitions = [
         labelKey: 'nav_aurora.modules',
         routeName: 'modules',
         section: 'live'
+    },
+    {
+        key: 'wrist',
+        icon: 'a:alarm',
+        tooltip: 'nav_aurora.wrist',
+        labelKey: 'nav_aurora.wrist',
+        routeName: 'wrist',
+        section: 'live'
+    },
+    {
+        key: 'space',
+        icon: 'a:arrow',
+        tooltip: 'nav_aurora.space',
+        labelKey: 'nav_aurora.space',
+        routeName: 'space',
+        section: 'live'
+    },
+    {
+        key: 'look',
+        icon: 'a:status',
+        tooltip: 'nav_aurora.look',
+        labelKey: 'nav_aurora.look',
+        routeName: 'look',
+        section: 'accounts'
     },
     {
         key: 'tools',

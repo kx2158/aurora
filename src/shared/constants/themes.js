@@ -3,14 +3,24 @@ export const THEME_CONFIG = {
         isDark: 'system',
         name: 'System'
     },
+    glass: {
+        isDark: false,
+        name: 'Neon Light',
+        file: 'glass.css'
+    },
+    glassdark: {
+        isDark: true,
+        name: 'Neon Dark',
+        file: 'glassdark.css'
+    },
     aura: {
         isDark: false,
-        name: 'Neon',
+        name: 'Paper',
         file: 'aura.css'
     },
     auradark: {
         isDark: true,
-        name: 'Neon Dark',
+        name: 'Paper Dark',
         file: 'auradark.css'
     },
     xraydark: {

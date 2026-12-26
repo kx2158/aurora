@@ -1,7 +1,12 @@
-const APP_FONT_DEFAULT_KEY = 'inter';
+const APP_FONT_DEFAULT_KEY = 'atkinson';
 const APP_CJK_FONT_PACK_DEFAULT_KEY = 'noto';
 
 const APP_FONT_CONFIG = Object.freeze({
+    // made by the Braille Institute so that letters are hard to mix up
+    atkinson: {
+        cssName: "'Atkinson Hyperlegible Next Variable'",
+        link: null
+    },
     inter: {
         cssName: "'Inter Variable'",
         link: null

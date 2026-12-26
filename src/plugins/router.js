@@ -45,7 +45,7 @@ const routes = [
         component: MainLayout,
         meta: { requiresAuth: true },
         children: [
-            { path: '', redirect: { name: 'aura-now' } },
+            { path: '', redirect: { name: 'home' } },
             { path: 'now', name: 'aura-now', component: AuraNow },
             { path: 'log', name: 'aura-feed', redirect: { name: 'feed' } },
             { path: 'people', name: 'aura-people', component: AuraPeople },
@@ -69,6 +69,9 @@ const routes = [
             },
             { path: 'chatbox', name: 'chatbox', component: Chatbox },
             { path: 'guide', name: 'guide', component: () => import('./../views/Guide/Guide.vue') },
+            { path: 'wrist', name: 'wrist', component: () => import('./../views/Wrist/Wrist.vue') },
+            { path: 'space', name: 'space', component: () => import('./../views/Space/Space.vue') },
+            { path: 'look', name: 'look', component: () => import('./../views/Look/Look.vue') },
             { path: 'speech', name: 'speech', component: () => import('./../views/Speech/Speech.vue') },
             {
                 path: 'friends-locations',

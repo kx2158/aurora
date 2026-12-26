@@ -5,6 +5,10 @@ name: Build Neon (Windows installer)
 on:
   workflow_dispatch:
     inputs:
+      nightly:
+        description: "Nightly: a prerelease, stable users are not updated to it"
+        type: boolean
+        default: false
       portable:
         description: "Also upload the portable folder (slow, big)"
         type: boolean
@@ -52,7 +56,12 @@ jobs:
       - name: Set version
         run: |
           VERSION="$(date -u +%Y.%m.%d).${{ github.run_number }}"
-          echo "$VERSION" > Version
+          if [ "${{ inputs.nightly }}" = "true" ]; then
+            # the 7 characters after the dash are how the app knows it is a nightly
+            echo "${VERSION}-${GITHUB_SHA:0:7}" > Version
+          else
+            echo "$VERSION" > Version
+          fi
           echo "!define PRODUCT_VERSION_FROM_FILE \"${VERSION}\"" > Installer/version_define.nsh
           echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
 
@@ -106,8 +115,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${VERSION}" stage/Neon_Setup_x64.exe \
-            --title "Neon ${VERSION}" --generate-notes --latest
+          if [ "${{ inputs.nightly }}" = "true" ]; then
+            gh release create "v${VERSION}-nightly" stage/Neon_Setup_x64.exe --target "$GITHUB_SHA" \
+              --title "Neon Nightly ${VERSION}" --generate-notes --prerelease --latest=false
+          else
+            gh release create "v${VERSION}" stage/Neon_Setup_x64.exe \
+              --title "Neon ${VERSION}" --generate-notes --latest
+          fi
 
       - name: Upload portable folder
         if: ${{ inputs.portable }}

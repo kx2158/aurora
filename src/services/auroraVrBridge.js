@@ -3,7 +3,7 @@
  * VR:      dashboard click -> AppApiVr.NeonCommand -> window.$bridge.neonCommand(command)
  * Desktop: overlay click   -> DeskApi.Command      -> window.$bridge.deskCommand(command, value)
  */
-import { watch } from 'vue';
+import { ref, watch } from 'vue';
 
 import { accent } from './auroraAccent';
 import { sysInfo } from './auroraChatbox';
@@ -27,7 +27,8 @@ import { herePeople, instanceWatch, openProfile, toggleWatched, watchAlert } fro
 import { backToNormal, height, initHeight, normalHeight, setHeight, setNormalHeight, stepHeight } from './auroraHeight';
 import { dragSettings, dragUiState, initSpaceDrag, resetDragSpace, setDragBase, updateDragSettings } from './auroraSpaceDrag';
 import { initSpeech, sttPhaseNow, toggleStt, sttStatus } from './auraSpeech';
-import { customColors, customPalette, hudLayout, loadVrStyle, menuStyle, rainbowTheme, vrTrackers, wristMenu, wristStyle } from './neonVrStyle';
+import { customColors, customPalette, hudLayout, loadVrStyle, menuStyle, rainbowTheme, vrTrackers, wristMenu, wristMine, wristStyle } from './neonVrStyle';
+import { look, lookColors } from './neonLook';
 import { requestersHere, pendingRequestPanel, pendingRequestAlert, ensurePendingRequestSetting, setPendingRequestPanel, loadPendingRequestPanel } from './pendingRequests';
 import { useLocationStore } from '../stores/location';
 import { useNotificationStore } from '../stores/notification';
@@ -267,6 +268,8 @@ function pushState() {
                 hudLayout: hudLayout.value,
                 wristMenu: wristMenu.value,
                 trackersOn: vrTrackers.value,
+                mine: { ...wristMine },
+                look: { colors: lookColors(), dark: document.documentElement.classList.contains('dark') },
                 watcherOn: !!pendingRequestAlert.value,
                 requestCount: pendingRequestAlert.value ? requestersNow().length : 0,
                 requests: pendingRequestPanel.value && pendingRequestAlert.value ? requestersNow() : []
@@ -277,7 +280,19 @@ function pushState() {
     }
 }
 
+/** What the headset last told us about its batteries: OpenVR rows, see vr/wrist/trackers.js. */
+export const vrDevices = ref([]);
+
 export function neonCommand(command) {
+    if (typeof command === 'string' && command.startsWith('devices:')) {
+        try {
+            const rows = JSON.parse(command.slice(8));
+            if (Array.isArray(rows)) vrDevices.value = rows;
+        } catch {
+            // ignore a broken message
+        }
+        return;
+    }
     // the dashboard height slider sends "height:<meters>"
     if (typeof command === 'string' && command.startsWith('height:')) {
         setHeight(Number(command.slice(7)));
@@ -412,6 +427,7 @@ export async function initVrBridge() {
     loadPendingRequestPanel().then(pushState);
     loadVrStyle().then(pushState);
     watch([wristStyle, menuStyle, rainbowTheme, customPalette, customColors, hudLayout, wristMenu, vrTrackers], pushState);
+    watch([wristMine, look], pushState, { deep: true });
     watch([pendingRequestPanel, pendingRequestAlert], pushState);
     ensurePendingRequestSetting().then(pushState);
     watch([dragSettings, dragUiState], pushState, { deep: true });
@@ -419,7 +435,7 @@ export async function initVrBridge() {
     // people coming and going
     watch(() => useLocationStore().lastLocation.playerList.size, pushDesk);
     // the overlay follows the theme too
-    new MutationObserver(pushDesk).observe(document.documentElement, {
+    new MutationObserver(pushState).observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['class', 'data-theme', 'style']
     });

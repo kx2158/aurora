@@ -1,7 +1,11 @@
 <template>
     <div class="flex flex-col gap-10 py-2">
         <!-- Neon: how the wrist, the watch and the request HUD look -->
-        <NeonWristCard />
+        <SettingsGroup :title="t('nav_aurora.wrist')">
+            <SettingsItem :label="t('view.neon.wrist_settings')">
+                <Button size="sm" variant="outline" @click="router.push({ name: 'wrist' })">{{ t('view.neon.open') }}</Button>
+            </SettingsItem>
+        </SettingsGroup>
 
         <!-- VR Core -->
         <SettingsGroup :title="t('view.settings.vr.vr_core.header')">
@@ -187,7 +191,7 @@
         useWristOverlaySettingsStore
     } from '@/stores';
 
-    import NeonWristCard from '@/components/NeonWristCard.vue';
+    import { useRouter } from 'vue-router';
     import FeedFiltersDialog from '../../dialogs/FeedFiltersDialog.vue';
     import NotificationPositionDialog from '../../dialogs/NotificationPositionDialog.vue';
     import WristOverlaySettings from '../WristOverlaySettings.vue';
@@ -195,6 +199,7 @@
     import SettingsItem from '../SettingsItem.vue';
 
     const { t } = useI18n();
+    const router = useRouter();
 
     const notificationsSettingsStore = useNotificationsSettingsStore();
     const advancedSettingsStore = useAdvancedSettingsStore();

@@ -114,7 +114,15 @@ internal static class Program
         }
     }
 
-    private static bool SteamVrRunning() => Process.GetProcessesByName("vrserver").Length > 0;
+    private static bool IsRunning(string name)
+    {
+        var found = Process.GetProcessesByName(name);
+        foreach (var p in found) p.Dispose();
+        return found.Length > 0;
+    }
+
+    /// <summary>Only while VRChat and SteamVR are both up. Neon starts and stops this helper; this is the safety net if Neon is gone.</summary>
+    private static bool ShouldRun() => IsRunning("VRChat") && IsRunning("vrserver");
 
     private static float[,] ToArray(HmdMatrix34_t m) => new[,]
     {
@@ -185,6 +193,8 @@ internal static class Program
 
         var inited = false;
         var nextInit = DateTime.MinValue;
+        var initWait = 5;
+        var nextAliveCheck = DateTime.MinValue;
         ulong setHandle = 0, leftAction = 0, rightAction = 0;
         var boundUntil = DateTime.MinValue;
 
@@ -223,6 +233,19 @@ internal static class Program
             Thread.Sleep(TickMs);
             var now = DateTime.UtcNow;
 
+            // VRChat or SteamVR closed: let go of SteamVR and end, instead of asking for it over and over
+            if (now >= nextAliveCheck)
+            {
+                nextAliveCheck = now.AddSeconds(5);
+                if (!ShouldRun())
+                {
+                    if (inited) OpenVR.Shutdown();
+                    status.SteamVr = false;
+                    status.Dragging = false;
+                    return;
+                }
+            }
+
             // settings: re-read when the file changes
             if (now >= nextSettingsCheck)
             {
@@ -241,12 +264,9 @@ internal static class Program
                 status.SteamVr = false;
                 status.Bound = false;
                 if (now < nextInit) continue;
-                nextInit = now.AddSeconds(3);
-                if (!SteamVrRunning())
-                {
-                    WriteStatus(status);
-                    continue;
-                }
+                // a headset that is not there: ask less and less often (5, 10, 20 ... 60 seconds)
+                nextInit = now.AddSeconds(initWait);
+                initWait = Math.Min(60, initWait * 2);
 
                 var err = EVRInitError.None;
                 OpenVR.Init(ref err, EVRApplicationType.VRApplication_Overlay);
@@ -258,6 +278,7 @@ internal static class Program
                 }
 
                 status.Error = null;
+                initWait = 5;
                 var manifest = Path.Join(_baseDir, "openvr", "manifest.vrmanifest");
                 var actions = Path.Join(_baseDir, "openvr", "action_manifest.json");
                 OpenVR.Applications?.AddApplicationManifest(manifest, true);
@@ -321,8 +342,7 @@ internal static class Program
                 status.SteamVr = false;
                 status.Dragging = false;
                 WriteStatus(status);
-                nextInit = now.AddSeconds(5);
-                continue;
+                return;
             }
 
             status.Enabled = settings.Enabled;

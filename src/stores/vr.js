@@ -13,7 +13,7 @@ import { usePhotonStore } from './photon';
 import { useSharedFeedStore } from './sharedFeed';
 import { useUserStore } from './user';
 import { useWristOverlaySettingsStore } from './settings/wristOverlay';
-import { loadVrStyle, pointerMode, rightWatch, wristMenu } from '../services/neonVrStyle';
+import { loadVrStyle, pointerMode, rightWatch, watchLook, wristMenu } from '../services/neonVrStyle';
 import { ensurePendingRequestSetting, loadPendingRequestPanel, pendingRequestAlert, pendingRequestPanel } from '../services/pendingRequests';
 import { watchState } from '../services/watchState';
 
@@ -173,6 +173,7 @@ export const useVrStore = defineStore('Vr', () => {
                 if (pendingRequestPanel.value && pendingRequestAlert.value) flags |= 16;
                 if (!rightWatch.value) flags |= 32;
                 flags |= (pointerMode.value & 3) << 6;
+                if (watchLook.value) flags |= 256;
                 newState.overlayHand = flags;
             }
         }
@@ -210,7 +211,7 @@ export const useVrStore = defineStore('Vr', () => {
         }
     };
     Promise.all([loadVrStyle(), loadPendingRequestPanel(), ensurePendingRequestSetting()]).then(syncOpenVR);
-    watch([() => notificationsSettingsStore.openVR, wristMenu, pendingRequestPanel, pendingRequestAlert, rightWatch, pointerMode], syncOpenVR);
+    watch([() => notificationsSettingsStore.openVR, wristMenu, pendingRequestPanel, pendingRequestAlert, rightWatch, watchLook, pointerMode], syncOpenVR);
 
     return {
         vrInit,

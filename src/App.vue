@@ -1,5 +1,6 @@
 <template>
     <TooltipProvider>
+        <NeonFlow></NeonFlow>
         <MacOSTitleBar></MacOSTitleBar>
 
         <div
@@ -18,7 +19,7 @@
             <VRCXUpdateDialog></VRCXUpdateDialog>
             <AuroraLockScreen></AuroraLockScreen>
             <NeonSplash></NeonSplash>
-            <NeonSpaceDragNotice></NeonSpaceDragNotice>
+            <NeonFirstStart></NeonFirstStart>
         </div>
         <div id="x-dialog-portal" class="x-dialog-portal"></div>
     </TooltipProvider>
@@ -45,6 +46,7 @@
     import { initModules } from './services/auroraModules';
     import { backupDatabase } from './services/auroraBackup';
     import { initMusicMic, watchGameForMic } from './services/auroraMusicMic';
+    import { initLook } from './services/neonLook';
     import { initAccent } from './services/auroraAccent';
     import { forgetOldAssistant } from './services/auroraLegacy';
     import { initAlarms } from './services/auroraAlarms';
@@ -53,7 +55,8 @@
     import { initIntegrations } from './services/auroraIntegrations';
 
     import AuroraLockScreen from './components/AuroraLockScreen.vue';
-    import NeonSpaceDragNotice from './components/NeonSpaceDragNotice.vue';
+    import NeonFirstStart from './components/NeonFirstStart.vue';
+    import NeonFlow from './components/NeonFlow.vue';
     import NeonSplash from './components/NeonSplash.vue';
     import AlertDialogModal from './components/ui/alert-dialog/AlertDialogModal.vue';
     import DatabaseUpgradeDialog from './components/dialogs/DatabaseUpgradeDialog.vue';
@@ -88,6 +91,7 @@
     initBadgeGuard();
     initIntegrations();
     initAccent();
+    initLook();
     initMusicMic();
     setTimeout(backupDatabase, 30000);
     setTimeout(forgetOldAssistant, 20000);

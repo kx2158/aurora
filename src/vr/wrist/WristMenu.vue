@@ -1,5 +1,6 @@
 <template>
-    <div class="nw-face">
+    <WristMine v-if="menuStyle === 'mine'" :w="w" @press="(c) => emit('press', c)" />
+    <div v-else class="nw-face">
 <template v-if="menuStyle === 'glass' || menuStyle === 'aurora'"><div class="nw-shell nw-glass-shell" :class="{ 'nw-aurora-shell': menuStyle === 'aurora' }" style="border-radius:64px">
 <div class="nw-glow g1"></div><div class="nw-glow g2"></div><div class="nw-sheen"></div>
 <div class="t " style="left:40px;top:30px;font-size:30px;font-weight:600">Neon</div>
@@ -73,6 +74,7 @@
 <script setup>
     import AuroraIcon from '../../components/AuroraIcon.vue';
     import WristMedia from './WristMedia.vue';
+    import WristMine from './WristMine.vue';
 
     defineProps({
         menuStyle: { type: String, required: true },

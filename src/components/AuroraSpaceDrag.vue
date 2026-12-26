@@ -117,6 +117,7 @@
     const BADGES = {
         off: ['', 'off'],
         missing: ['bad', 'missing'],
+        waiting: ['', 'waiting'],
         starting: ['warn', 'starting'],
         'no-steamvr': ['warn', 'no_steamvr'],
         unbound: ['warn', 'unbound'],

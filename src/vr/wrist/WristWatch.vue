@@ -1,5 +1,6 @@
 <template>
-    <div class="nw-face">
+    <WristFaces v-if="NEW.includes(variant)" :variant="variant" :w="w" />
+    <div v-else class="nw-face">
 <template v-if="variant === 'glass' || variant === 'aurora'"><div class="nw-shell nw-glass-shell" :class="{ 'nw-aurora-shell': variant === 'aurora' }" style="border-radius:64px">
 <div class="nw-glow g1"></div><div class="nw-glow g2"></div><div class="nw-sheen"></div>
 <div class="t m" style="left:40px;top:34px;font-size:14px;letter-spacing:2px;color:var(--nw-dim)">{{ w.dateShort }}</div>
@@ -153,8 +154,10 @@
 <script setup>
     import AuroraIcon from '../../components/AuroraIcon.vue';
     import WristBattery from './WristBattery.vue';
+    import WristFaces from './WristFaces.vue';
     import WristFps from './WristFps.vue';
 
+    const NEW = ['clear', 'ripple', 'tube', 'charge', 'mini'];
     defineProps({
         variant: { type: String, required: true },
         w: { type: Object, required: true }

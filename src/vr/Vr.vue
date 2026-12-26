@@ -4,31 +4,31 @@
         <div
             v-if="newWrist && (!wristDual || wristFaceName === 'menu')"
             class="nw-root"
-            :class="{ 'nw-layer-base': wristDual, 'nw-opening': wristPhase === 'opening', 'nw-closing': wristPhase === 'closing', 'nw-closed': wristPhase === 'closed' }"
+            :class="{ 'nw-new': freshMenu, 'nw-night': wristData.dark, 'nw-layer-base': wristDual, 'nw-opening': wristPhase === 'opening', 'nw-closing': wristPhase === 'closing', 'nw-closed': wristPhase === 'closed' }"
             :style="{ '--nw-fps': wristData.tone }">
             <WristTrackers v-if="wristFaceName === 'menu' && wristPage === 'trackers'" :w="wristData" @press="dashPress" />
             <WristMenu v-else-if="wristFaceName === 'menu'" :menu-style="menuStyleId" :w="wristData" @press="dashPress" />
             <WristWatch v-else :variant="neonState.wristStyle" :w="wristData" />
-            <button v-if="wristFaceName === 'menu' && wristDual && wristPage === 'main' && neonState.trackersOn" type="button" class="nw-tb" aria-label="Batteries" @click="dashPress('trkOpen')"><span>Batteries</span><b>{{ wristData.trkLow }}</b></button>
+            <button v-if="wristFaceName === 'menu' && wristDual && wristPage === 'main' && neonState.trackersOn && !freshMenu" type="button" class="nw-tb" aria-label="Batteries" @click="dashPress('trkOpen')"><span>Batteries</span><b>{{ wristData.trkLow }}</b></button>
             <button v-if="wristFaceName === 'menu' && wristDual" type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')"></button>
         </div>
         <!-- the buttons of the menu, drawn again on their own so they can float in front of the menu -->
         <div
             v-if="wristDual && wristFaceName === 'menu'"
             class="nw-root nw-layer-top"
-            :class="{ 'nw-opening': wristPhase === 'opening', 'nw-closing': wristPhase === 'closing', 'nw-closed': wristPhase === 'closed' }"
+            :class="{ 'nw-new': freshMenu, 'nw-night': wristData.dark, 'nw-opening': wristPhase === 'opening', 'nw-closing': wristPhase === 'closing', 'nw-closed': wristPhase === 'closed' }"
             :style="{ '--nw-fps': wristData.tone }">
             <WristTrackers v-if="wristPage === 'trackers'" :w="wristData" @press="dashPress" />
             <WristMenu v-else :menu-style="menuStyleId" :w="wristData" @press="dashPress" />
-            <button v-if="wristPage === 'main' && neonState.trackersOn" type="button" class="nw-tb" aria-label="Batteries" @click="dashPress('trkOpen')"><span>Batteries</span><b>{{ wristData.trkLow }}</b></button>
+            <button v-if="wristPage === 'main' && neonState.trackersOn && !freshMenu" type="button" class="nw-tb" aria-label="Batteries" @click="dashPress('trkOpen')"><span>Batteries</span><b>{{ wristData.trkLow }}</b></button>
             <button type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')"></button>
         </div>
         <!-- the small watch that stays on the right wrist while the menu lives on the left (base, and its text floating in front) -->
-        <div v-if="wristDual" class="nw-root nw-watch nw-wbase" :style="{ '--nw-fps': wristData.tone }">
-            <WristWatch :variant="neonState.wristStyle === 'round' ? 'glass' : neonState.wristStyle" :w="wristData" />
+        <div v-if="wristDual" class="nw-root nw-watch nw-wbase" :class="{ 'nw-new': freshWatch }" :style="{ '--nw-fps': wristData.tone }">
+            <WristWatch :variant="neonState.wristStyle === 'round' ? 'clear' : neonState.wristStyle" :w="wristData" />
         </div>
-        <div v-if="wristDual" class="nw-root nw-wtop" :style="{ '--nw-fps': wristData.tone }">
-            <WristWatch :variant="neonState.wristStyle === 'round' ? 'glass' : neonState.wristStyle" :w="wristData" />
+        <div v-if="wristDual" class="nw-root nw-wtop" :class="{ 'nw-new': freshWatch }" :style="{ '--nw-fps': wristData.tone }">
+            <WristWatch :variant="neonState.wristStyle === 'round' ? 'clear' : neonState.wristStyle" :w="wristData" />
         </div>
         <!-- the friend request HUD: locked to the upper left of your view, in both eyes -->
         <WristHud :layout="neonState.hudLayout" :requests="neonState.requestsOn ? neonState.requests : []" />
@@ -1648,13 +1648,15 @@
     import WristHud from './wrist/WristHud.vue';
     import WristMenu from './wrist/WristMenu.vue';
     import WristTrackers from './wrist/WristTrackers.vue';
-    import { allDevices, batteryLine, batteryTone, buildDevices, lowestOf, pageRows, withBattery } from './wrist/trackers';
+    import { cleanWrist, WRIST_BUTTONS } from '../services/neonSetup';
+    import { allDevices, batteryLine, batteryTone, buildDevices, lowestOf, withBattery } from './wrist/trackers';
     import WristWatch from './wrist/WristWatch.vue';
 
     import * as workerTimers from 'worker-timers';
 
     import './vr.css';
     import './wrist/wrist.css';
+    import './wrist/neonFaces.css';
 
     defineOptions({
         name: 'vr'
@@ -1664,7 +1666,7 @@
     // Neon in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', menuStyle: '', rainbow: false, customPalette: false, customColors: [], mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, trackersOn: true, watcherOn: false, requestCount: 0, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
+    const neonState = reactive({ accent: '#b4b4b4', menuStyle: '', rainbow: false, customPalette: false, customColors: [], mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, mine: null, look: null, trackersOn: true, watcherOn: false, requestCount: 0, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
     const wristStage = ref(null);
     const wristPhase = ref('');
@@ -1758,6 +1760,7 @@
             }
         }
         document.documentElement.style.setProperty('--vr-accent', neonState.accent || '#b4b4b4');
+        (neonState.look?.colors || []).forEach((c, i) => document.documentElement.style.setProperty(`--nf-${i + 1}`, c));
         applyAurora(neonState.accent, document.documentElement, neonState.rainbow, neonState.customPalette ? neonState.customColors : null);
         document.documentElement.classList.toggle('vr-rainbow', !!neonState.rainbow && !neonState.customPalette);
     }
@@ -1796,6 +1799,7 @@
 
     const dragStateWord = computed(() => {
         if (neonState.dragState === 'missing') return 'Not found';
+        if (neonState.dragState === 'waiting') return 'In VRChat';
         if (neonState.dragState === 'starting') return 'Starting';
         if (neonState.dragState === 'unbound') return 'Needs binding';
         return onOffWord(neonState.drag);
@@ -1921,7 +1925,34 @@
     // the menu has its own style now; an old build that sends none falls back to the watch's
     const menuStyleId = computed(() => {
         const id = neonState.menuStyle || neonState.wristStyle;
-        return ['round', 'pet', 'cloud', 'charm'].includes(id) ? 'glass' : id;
+        return ['round', 'pet', 'cloud', 'charm', ...NEW_FACES].includes(id) ? 'mine' : id;
+    });
+    const NEW_FACES = ['clear', 'ripple', 'tube', 'charge', 'mini'];
+    // the faces and the menu in Neon's glass look leave out the old plate and its rainbow
+    const freshMenu = computed(() => menuStyleId.value === 'mine' || wristPage.value === 'trackers' || (wristFaceName.value !== 'menu' && NEW_FACES.includes(neonState.wristStyle)));
+    const freshWatch = computed(() => NEW_FACES.includes(neonState.wristStyle) || neonState.wristStyle === 'round');
+    const mineCfg = computed(() => {
+        const cfg = cleanWrist(neonState.mine);
+        const n = neonState;
+        const lit = {
+            micMuted: n.mm ? n.mmMuted : false,
+            mixer: n.mm,
+            mixMusic: n.mm && !n.mmMusicMuted,
+            playing: n.playing,
+            chatbox: n.chatbox,
+            stt: n.stt === 'listening',
+            songInChatbox: n.music,
+            afk: n.afk,
+            drag: n.drag,
+            requests: n.requestsOn,
+            sounds: n.sounds
+        };
+        const items = cfg.buttons.map((cmd) => {
+            const b = WRIST_BUTTONS.find((x) => x.cmd === cmd);
+            const label = cmd === 'mPlay' && n.playing ? 'Pause' : cmd === 'quitGame' && quitArmed.value ? 'Tap again' : b.label;
+            return { cmd, label, on: !!(b.state && lit[b.state]), warn: cmd === 'quitGame' && quitArmed.value };
+        });
+        return { ...cfg, items };
     });
     const micInfo = computed(() => {
         const n = neonState;
@@ -2022,11 +2053,13 @@
             micWord: micInfo.value.word,
             req: reqCount,
             stat3,
+            mine: mineCfg.value,
+            dark: neonState.look?.dark ?? true,
+            devices: all,
+            dateNice: clock.nice,
             trk: charged.length ? charged : null,
             trkLine: batteryLine(charged),
             trkLow: low ? `${low.pct}%` : '',
-            trkRows: pageRows(all),
-            trkLowName: low ? low.name : '',
             song: musicLine.value,
             playing: neonState.playing,
             media: [
@@ -2110,7 +2143,7 @@
         blip(r.notes);
     }
 
-    const clock = reactive({ day: '', date: '', short: '', long: '', hm: '', sec: '', ha: 0, ma: 0, sa: 0, layer: '01' });
+    const clock = reactive({ day: '', date: '', short: '', long: '', nice: '', hm: '', sec: '', ha: 0, ma: 0, sa: 0, layer: '01' });
     let clockTimer = null;
     function tickClock() {
         const now = new Date();
@@ -2119,6 +2152,7 @@
         clock.short = `${now.toLocaleDateString(undefined, { weekday: 'short' })} ${now.toLocaleDateString(undefined, { day: '2-digit' })} ${now.toLocaleDateString(undefined, { month: 'short' })}`
             .replace(/\./g, '')
             .toUpperCase();
+        clock.nice = now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
         clock.long = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
         clock.hm = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
         clock.sec = ':' + String(now.getSeconds()).padStart(2, '0');
@@ -2473,6 +2507,20 @@
         element.innerHTML = `.noty_layout { opacity: ${opacity}; }`;
     }
 
+    // the home page on the PC shows the batteries too: tell it when something changed
+    let devicesSent = '';
+    function sendDevices(devices) {
+        const rows = devices.map((d) => [d[0], d[1], d[2], String(parseInt(d[3], 10)), '', d[5] || '', d[6] || '']);
+        const text = JSON.stringify(rows);
+        if (text === devicesSent) return;
+        devicesSent = text;
+        try {
+            AppApiVr.NeonCommand(`devices:${text}`);
+        } catch {
+            // no host in the preview
+        }
+    }
+
     async function updateStatsLoop() {
         try {
             vrState.currentTime = new Date()
@@ -2506,6 +2554,7 @@
 
             AppApiVr.GetVRDevices().then((devices) => {
                 wristDevices.value = devices;
+                sendDevices(devices);
             });
             if (!vrState.config.hideDevicesFromFeed) {
                 AppApiVr.GetVRDevices().then((devices) => {

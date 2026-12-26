@@ -85,6 +85,11 @@ namespace VRCX
         private const float LAYER_LIFT_WATCH = 0.006f;
         private float _menuSign = 1f;
         private float _watchSign = 1f;
+        private bool _watchOnlyWhenLooking;
+        private bool _watchLookedAt;
+        private float _watchAlpha;
+        private float _watchAlphaSent = -1f;
+        private DateTime _watchLookUntil = DateTime.MinValue;
         private ulong _menuTopHandle;
         private bool _menuTopVisible;
         private ulong _watchTopHandle;
@@ -281,6 +286,7 @@ namespace VRCX
                             _hmdOverlayHandle = 0;
                             _hudOverlayHandle = 0;
                             _watchHandle = 0;
+                            _watchAlphaSent = -1f;
                             _menuTopHandle = 0;
                             _watchTopHandle = 0;
                             _wristPinned = false;
@@ -352,6 +358,7 @@ namespace VRCX
                                 {
                                     overlay.DestroyOverlay(_watchHandle);
                                     _watchHandle = 0;
+                                    _watchAlphaSent = -1f;
                                     logger.Error(werr);
                                 }
                             }
@@ -359,6 +366,7 @@ namespace VRCX
                             {
                                 overlay.DestroyOverlay(_watchHandle);
                                 _watchHandle = 0;
+                                _watchAlphaSent = -1f;
                                 _watchVisible = false;
                             }
 
@@ -450,6 +458,7 @@ namespace VRCX
             _hudActive = (overlayHand & 16) != 0;
             _watchOn = (overlayHand & 32) == 0;
             _pointerMode = (overlayHand >> 6) & 3;
+            _watchOnlyWhenLooking = (overlayHand & 256) != 0;
             if (!_wristToggle)
                 _wristPinned = false;
 
@@ -1138,7 +1147,44 @@ namespace VRCX
             return dot >= 0f ? 1f : -1f;
         }
 
-        /// <summary>The small always-on watch on the right wrist (its own part of the page, bottom right).</summary>
+        /// <summary>
+        /// True while you look at a wrist: the watch is close to the middle of your view, within arm's reach and turned
+        /// towards your eyes. The limits are wider once it is showing, so it does not flicker at the edge.
+        /// </summary>
+        private static bool LookingAt(uint device, float[] rot, float[] trans, bool already)
+        {
+            var system = OpenVR.System;
+            if (system == null)
+                return true;
+            var poses = new TrackedDevicePose_t[OpenVR.k_unMaxTrackedDeviceCount];
+            system.GetDeviceToAbsoluteTrackingPose(ETrackingUniverseOrigin.TrackingUniverseStanding, 0, poses);
+            if (device >= poses.Length || !poses[device].bPoseIsValid || !poses[0].bPoseIsValid)
+                return already;
+            var d = poses[device].mDeviceToAbsoluteTracking;
+            var h = poses[0].mDeviceToAbsoluteTracking;
+            var watch = new Vector3(
+                d.m0 * trans[0] + d.m1 * trans[1] + d.m2 * trans[2] + d.m3,
+                d.m4 * trans[0] + d.m5 * trans[1] + d.m6 * trans[2] + d.m7,
+                d.m8 * trans[0] + d.m9 * trans[1] + d.m10 * trans[2] + d.m11);
+            var to = watch - new Vector3(h.m3, h.m7, h.m11);
+            var distance = to.Length();
+            if (distance < 0.05f)
+                return already;
+            to /= distance;
+            var forward = new Vector3(-h.m2, -h.m6, -h.m10);
+            var rm = Matrix4x4.CreateRotationX(rot[0]) * Matrix4x4.CreateRotationY(rot[1]) * Matrix4x4.CreateRotationZ(rot[2]);
+            var nd = Vector3.TransformNormal(Vector3.UnitZ, rm);
+            var normal = new Vector3(
+                d.m0 * nd.X + d.m1 * nd.Y + d.m2 * nd.Z,
+                d.m4 * nd.X + d.m5 * nd.Y + d.m6 * nd.Z,
+                d.m8 * nd.X + d.m9 * nd.Y + d.m10 * nd.Z);
+            // 0.84 is about 33 degrees off the middle of the view, 0.77 about 40
+            var inView = Vector3.Dot(forward, to) > (already ? 0.77f : 0.84f);
+            var facing = Math.Abs(Vector3.Dot(normal, to)) > (already ? 0.25f : 0.4f);
+            return inView && facing && distance < (already ? 1.0f : 0.85f);
+        }
+
+        /// <summary>The small watch on the right wrist (its own part of the page, bottom right).</summary>
         private EVROverlayError ProcessWatch(CVROverlay overlay, bool dashboardVisible, uint rightIndex)
         {
             var err = EVROverlayError.None;
@@ -1168,6 +1214,21 @@ namespace VRCX
             }
 
             var show = !dashboardVisible && rightIndex != OpenVR.k_unTrackedDeviceIndexInvalid;
+            if (show && _watchOnlyWhenLooking)
+            {
+                var now = DateTime.UtcNow;
+                if (LookingAt(rightIndex, _rotationRight, _translationRight, _watchLookedAt))
+                    _watchLookUntil = now.AddMilliseconds(250);
+                _watchLookedAt = now < _watchLookUntil;
+                // fades in within about a tenth of a second and out a little slower
+                _watchAlpha = Math.Clamp(_watchAlpha + (_watchLookedAt ? 0.34f : -0.16f), 0f, 1f);
+                show = _watchAlpha > 0.01f;
+            }
+            else
+            {
+                _watchAlpha = 1f;
+            }
+
             if (!show)
             {
                 if (_watchVisible)
@@ -1209,6 +1270,13 @@ namespace VRCX
 
             PlaceLayer(overlay, ref _watchTopHandle, "neon.watch.top", ref _watchTopVisible, true, rightIndex, 0.11f,
                 _rotationRight, _translationRight, LAYER_LIFT_WATCH * _watchSign, 0, 1536, false);
+            if (Math.Abs(_watchAlpha - _watchAlphaSent) > 0.001f)
+            {
+                overlay.SetOverlayAlpha(_watchHandle, 0.95f * _watchAlpha);
+                if (_watchTopHandle != 0)
+                    overlay.SetOverlayAlpha(_watchTopHandle, _watchAlpha);
+                _watchAlphaSent = _watchAlpha;
+            }
             return err;
         }
 

@@ -1,0 +1,44 @@
+/* Neon, by day: clear glass over moving pastel light. The colours come from NeonFlow, the shapes from styles/glass.css */
+:root[data-theme='glass'] {
+    --radius: 1.1rem;
+    --background: #faf8ff;
+    --foreground: #17141f;
+    --card: rgba(255, 255, 255, 0.5);
+    --card-foreground: #17141f;
+    --profile-card: #faf8ff;
+    --popover: #faf8ff;
+    --popover-foreground: #17141f;
+    --primary: #17141f;
+    --primary-foreground: #ffffff;
+    --secondary: rgba(255, 255, 255, 0.62);
+    --secondary-foreground: #17141f;
+    --muted: rgba(23, 20, 31, 0.08);
+    --muted-foreground: #423b52;
+    --accent: rgba(23, 20, 31, 0.09);
+    --accent-foreground: #17141f;
+    --destructive: #b00036;
+    --destructive-foreground: #ffffff;
+    --border: rgba(23, 20, 31, 0.13);
+    --input: rgba(23, 20, 31, 0.2);
+    --ring: #17141f;
+    --chart-1: var(--look-1);
+    --chart-2: var(--look-2);
+    --chart-3: var(--look-3);
+    --chart-4: var(--look-4);
+    --chart-5: var(--look-5);
+    --sidebar: transparent;
+    --sidebar-foreground: #2a2536;
+    --sidebar-primary: #17141f;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: rgba(23, 20, 31, 0.1);
+    --sidebar-accent-foreground: #17141f;
+    --sidebar-border: transparent;
+    --sidebar-ring: #17141f;
+
+    --g-fill: rgba(255, 255, 255, 0.5);
+    --g-fill-2: rgba(255, 255, 255, 0.62);
+    --g-bar: rgba(255, 255, 255, 0.36);
+    --g-solid: #ffffff;
+    --g-rim: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 10px 30px rgba(60, 40, 110, 0.1);
+    --g-veil: rgba(40, 30, 70, 0.28);
+}

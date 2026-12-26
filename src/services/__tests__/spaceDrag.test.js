@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultDragSettings, DRAG_LIMITS, dragState, enabledFromStatus, sanitizeDragSettings } from '../spaceDragCore.js';
+import { defaultDragSettings, DRAG_LIMITS, dragState, enabledFromStatus, helperAction, inVrchatVr, sanitizeDragSettings } from '../spaceDragCore.js';
 
 describe('space drag settings', () => {
     it('falls back to defaults for junk', () => {
@@ -71,5 +71,30 @@ describe('space drag base position', () => {
         expect(defaultDragSettings().keepBase).toBe(true);
         expect(sanitizeDragSettings({ keepBase: false }).keepBase).toBe(false);
         expect(sanitizeDragSettings({}).keepBase).toBe(true);
+    });
+});
+
+describe('the helper only lives in VRChat VR', () => {
+    const vr = { isGameRunning: true, isGameNoVR: false, isSteamVRRunning: true };
+    it('needs VRChat, VR mode and SteamVR', () => {
+        expect(inVrchatVr(vr)).toBe(true);
+        expect(inVrchatVr({ ...vr, isGameRunning: false })).toBe(false);
+        expect(inVrchatVr({ ...vr, isGameNoVR: true })).toBe(false);
+        expect(inVrchatVr({ ...vr, isSteamVRRunning: false })).toBe(false);
+        expect(inVrchatVr(null)).toBe(false);
+    });
+    it('never starts outside VR and stops a leftover one', () => {
+        expect(helperAction({ inVr: false, enabled: true, running: false })).toBeNull();
+        expect(helperAction({ inVr: false, enabled: true, running: true })).toBe('stop');
+    });
+    it('starts only when switched on, and not again right after a try', () => {
+        expect(helperAction({ inVr: true, enabled: true, running: false })).toBe('start');
+        expect(helperAction({ inVr: true, enabled: true, running: false, msSinceStart: 3000 })).toBeNull();
+        expect(helperAction({ inVr: true, enabled: false, running: false })).toBeNull();
+        expect(helperAction({ inVr: true, enabled: false, running: true })).toBeNull();
+    });
+    it('says waiting when it is on but you are not in VR', () => {
+        expect(dragState({ installed: true, running: false }, { enabled: true }, false)).toBe('waiting');
+        expect(dragState({ installed: true, running: false }, { enabled: false }, false)).toBe('off');
     });
 });

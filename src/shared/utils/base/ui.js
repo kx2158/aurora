@@ -248,7 +248,7 @@ function changeAppThemeStyle(themeMode) {
     let isSystemMode = themeMode === 'system';
     if (isSystemMode) {
         // follow Windows: Neon Dark at night, Neon by day
-        themeMode = systemIsDarkMode() ? 'auradark' : 'aura';
+        themeMode = systemIsDarkMode() ? 'glassdark' : 'glass';
     }
 
     let themeConfig = THEME_CONFIG[themeMode];
@@ -507,6 +507,14 @@ async function getThemeMode(configRepository) {
         initThemeMode = 'system';
         await configRepository.setString('VRCX_ThemeMode', 'system');
         await configRepository.setBool('Aura_applied', true);
+    }
+
+    // the glass redesign: everyone moves to it once, following the light or dark setting of Windows
+    if (!(await configRepository.getBool('Neon_glassApplied', false))) {
+        initThemeMode = 'system';
+        await configRepository.setString('VRCX_ThemeMode', 'system');
+        await configRepository.setString('VRCX_fontFamily', 'atkinson');
+        await configRepository.setBool('Neon_glassApplied', true);
     }
 
     let isDarkMode;

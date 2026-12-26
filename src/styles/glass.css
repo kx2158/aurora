@@ -1,0 +1,190 @@
+/*
+ * Neon's glass. Every surface is a translucent pane with a bright upper rim over the moving colour (NeonFlow).
+ * That background is already soft, so the panes need no backdrop-filter: it looks frosted and costs nothing.
+ * Colours: themes/glass.css and themes/glassdark.css. Choices made in Settings, Look: the data-look-* attributes.
+ */
+@custom-variant glass (&:is([data-theme='glass'] *, [data-theme='glassdark'] *));
+
+:root:is([data-theme='glass'], [data-theme='glassdark']) {
+    --a-radius: calc(var(--radius) + 6px);
+    --a-line: var(--border);
+    --a-accent: var(--foreground);
+    --ax: var(--foreground);
+}
+:root:is([data-theme='glass'], [data-theme='glassdark'])[data-look-corners='square'] {
+    --radius: 0.35rem;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark'])[data-look-corners='round'] {
+    --radius: 1.5rem;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark'])[data-look-text='large'] {
+    font-size: 17.5px;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark'])[data-look-text='larger'] {
+    font-size: 19.5px;
+}
+:root[data-theme='glass'][data-look-glass='clear'] {
+    --card: rgba(255, 255, 255, 0.3);
+    --g-fill: rgba(255, 255, 255, 0.3);
+    --g-bar: rgba(255, 255, 255, 0.2);
+}
+:root[data-theme='glassdark'][data-look-glass='clear'] {
+    --card: rgba(255, 255, 255, 0.06);
+    --g-fill: rgba(18, 14, 28, 0.26);
+    --g-bar: rgba(14, 11, 22, 0.22);
+}
+:root[data-theme='glass'][data-look-glass='solid'] {
+    --card: #ffffff;
+    --g-fill: #ffffff;
+    --g-bar: #fbf9ff;
+}
+:root[data-theme='glassdark'][data-look-glass='solid'] {
+    --card: #1e1a29;
+    --g-fill: #1e1a29;
+    --g-bar: #15121d;
+}
+
+:root:is([data-theme='glass'], [data-theme='glassdark']) body {
+    background: transparent;
+    -webkit-font-smoothing: antialiased;
+}
+:root[data-theme='glass'] {
+    background: #ded4ff;
+}
+:root[data-theme='glassdark'] {
+    background: #17131f;
+}
+
+/* ---------- the shell ---------- */
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='sidebar-wrapper'], [data-slot='sidebar-inset'], [data-slot='sidebar-container']) {
+    background: transparent;
+    border: 0;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) [data-slot='sidebar-inner'] {
+    background: var(--g-bar);
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) .x-container {
+    background: var(--g-fill);
+    border-color: transparent;
+    box-shadow: var(--g-rim);
+    border-radius: calc(var(--radius) + 8px);
+    padding: 14px 16px;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) [data-sidebar='menu-button'] {
+    height: 2.05rem;
+    border-radius: 999px;
+    padding-inline: 0.8rem;
+    font-size: 0.94rem;
+    font-weight: 500;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) [data-sidebar='menu-button'][data-active='true'] {
+    background: var(--foreground);
+    color: var(--primary-foreground);
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) .aurora-nav-section {
+    padding: 0.7rem 0.8rem 0.2rem;
+    font-size: 0.86rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted-foreground);
+}
+
+/* ---------- panes ---------- */
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is(.a-card, [data-slot='card']) {
+    background: var(--g-fill);
+    border-color: transparent;
+    box-shadow: var(--g-rim);
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is(.a-card, .x-container) :is(.a-card, [data-slot='card']) {
+    background: var(--g-fill-2);
+    box-shadow: none;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) .a-h2 {
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--foreground);
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) .a-title {
+    font-size: 1.9rem;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) .a-page-inner {
+    max-width: 1240px;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is(.a-sub, .a-note, .a-stat-label, .a-stat-sub, .a-row-meta) {
+    font-size: 0.9rem;
+}
+
+/* ---------- controls ---------- */
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='button'], .a-btn) {
+    border-radius: 999px;
+    box-shadow: none;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='button'][data-variant='outline'], [data-slot='button'][data-variant='secondary'], .a-btn) {
+    background: var(--g-fill-2);
+    border-color: transparent;
+    color: var(--foreground);
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='button'][data-variant='outline'], [data-slot='button'][data-variant='secondary'], .a-btn):hover {
+    background: var(--foreground);
+    color: var(--primary-foreground);
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], [data-slot='input-group'], [data-slot='number-field-input'], .a-input, .a-select) {
+    background: var(--g-fill-2);
+    border-color: transparent;
+    box-shadow: none;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is(.a-chip.on, .a-seg button.on) {
+    background: var(--foreground);
+    color: var(--primary-foreground);
+    border-color: transparent;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is(button, a, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+/* ---------- things that open on top: opaque, so they are easy to read ---------- */
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='sheet-content']) {
+    background: var(--popover);
+    border-color: transparent;
+    border-radius: calc(var(--radius) + 8px);
+    box-shadow: 0 24px 70px rgba(20, 10, 50, 0.3);
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) :is([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'], [data-slot='sheet-overlay']) {
+    background: var(--g-veil);
+    backdrop-filter: none;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) .aura-login-bg,
+:root:is([data-theme='glass'], [data-theme='glassdark']) .aura-login-star {
+    display: none;
+}
+
+/* tables keep their sticky head readable */
+:root:is([data-theme='glass'], [data-theme='glassdark']) [data-slot='table-header'] :is(th, tr) {
+    background: transparent;
+}
+
+/* the name of the app, the way the logo says it: small letters */
+:root:is([data-theme='glass'], [data-theme='glassdark']) .aurora-brand {
+    padding: 0.5rem 0.7rem 0.6rem;
+    gap: 0.7rem;
+}
+:root:is([data-theme='glass'], [data-theme='glassdark']) .aurora-brand-name {
+    font-size: 1.32rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+/* VRChat's rank colours were picked for a dark screen (the first rank is light grey): on light glass names are ink */
+:root[data-theme='glass'] :is([class*='friend'], [data-slot='sidebar-inset'], [data-slot='dialog-content']) span[style*='color:'] {
+    color: var(--foreground) !important;
+}
+
+/* the small bar at the bottom */
+:root:is([data-theme='glass'], [data-theme='glassdark']) .status-bar {
+    background: var(--g-bar);
+}

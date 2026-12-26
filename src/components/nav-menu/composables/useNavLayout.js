@@ -5,6 +5,7 @@ import configRepository from '../../../services/config';
 import { DASHBOARD_NAV_KEY_PREFIX, isToolNavKey, navDefinitions } from '../../../shared/constants';
 import { triggerNavEntryAction } from '../navActionUtils';
 import { buildMenuItems, findFirstNavEntry, findFirstNavKey } from '../navLayoutHelpers';
+import { NAV_HIDDEN } from '../goalNav';
 import { createBaseDefaultNavLayout, insertDashboardEntries } from '../navLayoutDefaults';
 import { dispatchNavLayoutUpdated, NAV_LAYOUT_UPDATED_EVENT } from '../navLayoutEvents';
 import {
@@ -32,7 +33,7 @@ export function useNavLayout({ t, locale, router, dashboardStore, dashboards, di
     const getDefaultHiddenKeys = (layout = []) => {
         void layout;
         // Quick open lives on Ctrl+D, it can be put back in the sidebar from Customize
-        return ['direct-access'];
+        return [...NAV_HIDDEN];
     };
 
     const createDefaultNavLayout = () => createBaseDefaultNavLayout(t);
@@ -185,6 +186,11 @@ export function useNavLayout({ t, locale, router, dashboardStore, dashboards, di
                     JSON.stringify({ layout: createDefaultNavLayout(), hiddenKeys: ['direct-access'] })
                 );
                 await configRepository.setBool('Aura_navV4', true);
+            }
+            // one time: the redesign (features first, everything rare in one folder)
+            if (!(await configRepository.getBool('Neon_navV5', false))) {
+                await configRepository.setString(NAV_CONFIG_KEY, JSON.stringify({ layout: createDefaultNavLayout(), hiddenKeys: NAV_HIDDEN }));
+                await configRepository.setBool('Neon_navV5', true);
             }
             const loaded = await loadStoredNavConfig(configRepository, createDefaultNavLayout(), {
                 configKey: NAV_CONFIG_KEY,

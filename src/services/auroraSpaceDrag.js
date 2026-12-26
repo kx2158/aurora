@@ -7,7 +7,8 @@
 import { ref, watch } from 'vue';
 
 import configRepository from './config';
-import { defaultDragSettings, dragState, enabledFromStatus, sanitizeDragSettings } from './spaceDragCore';
+import { defaultDragSettings, dragState, enabledFromStatus, helperAction, inVrchatVr, sanitizeDragSettings } from './spaceDragCore';
+import { useGameStore } from '../stores/game';
 
 const KEY = 'Aurora_spacedrag';
 
@@ -19,6 +20,9 @@ let loaded = false;
 let timer = null;
 let applying = false;
 let lastLocalChange = 0;
+let lastStart = -Infinity;
+
+const inVr = () => inVrchatVr(useGameStore());
 
 const api = (name) => (typeof AppApi !== 'undefined' && typeof AppApi[name] === 'function' ? AppApi[name].bind(AppApi) : null);
 
@@ -37,22 +41,38 @@ export async function refreshDragStatus() {
     // the switch in the SteamVR dashboard may have flipped it
     const adopt = enabledFromStatus(dragStatus.value, dragSettings.value, Date.now() - lastLocalChange);
     if (adopt !== null) dragSettings.value = sanitizeDragSettings({ ...dragSettings.value, enabled: adopt });
-    dragUiState.value = dragState(dragStatus.value, dragSettings.value);
+    dragUiState.value = dragState(dragStatus.value, dragSettings.value, inVr());
     return dragUiState.value;
 }
 
-/** Saves the settings for the helper. The helper always runs (so the SteamVR switch can turn it back on); "enabled" only gates the grab. */
+/** Starts or stops the helper. It only ever runs while VRChat is running in VR. */
+async function syncHelper() {
+    const action = helperAction({
+        inVr: inVr(),
+        enabled: dragSettings.value.enabled,
+        running: !!dragStatus.value?.running,
+        msSinceStart: Date.now() - lastStart
+    });
+    if (action === 'start') {
+        lastStart = Date.now();
+        await api('StartSpaceDrag')?.();
+    } else if (action === 'stop') {
+        await api('StopSpaceDrag')?.();
+    }
+}
+
+/** Saves the settings for the helper and starts it if it should be running. */
 async function apply() {
     if (applying) return;
     applying = true;
     try {
         const set = api('SetSpaceDragSettings');
         if (set) await set(JSON.stringify(dragSettings.value));
-        await api('StartSpaceDrag')?.();
     } finally {
         applying = false;
     }
     await refreshDragStatus();
+    await syncHelper();
 }
 
 export async function resetDragSpace() {
@@ -94,12 +114,17 @@ export async function initSpaceDrag() {
         },
         { deep: true }
     );
-    // the helper dies with SteamVR's shutdown, so bring it back if it should be running
     await apply();
     timer = setInterval(async () => {
         await refreshDragStatus();
-        if (dragUiState.value === 'starting') await api('StartSpaceDrag')?.();
-    }, 2000);
+        await syncHelper();
+    }, 3000);
+    // VRChat closed or switched to desktop: do not wait for the next round
+    watch(inVr, async () => {
+        lastStart = -Infinity;
+        await refreshDragStatus();
+        await syncHelper();
+    });
 }
 
 export function stopSpaceDrag() {

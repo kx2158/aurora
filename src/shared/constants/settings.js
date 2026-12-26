@@ -25,12 +25,6 @@ const branches = {
         // the list, because "latest" never includes a prerelease
         urlLatest: 'https://api.github.com/repos/kx2158/aurora/releases?per_page=20'
     }
-    // LinuxTest: {
-    //     name: 'LinuxTest',
-    //     urlReleases: 'https://api.github.com/repos/rs189/VRCX/releases',
-    //     urlLatest:
-    //         'https://api.github.com/repos/rs189/VRCX/releases/latest'
-    // }
 };
 
 const TABLE_MAX_SIZE_MIN = 100;

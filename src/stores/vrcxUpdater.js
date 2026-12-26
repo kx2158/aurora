@@ -6,19 +6,13 @@ import { useI18n } from 'vue-i18n';
 import { logWebRequest } from '../services/appConfig';
 import { branches } from '../shared/constants';
 import { FORK } from '../shared/constants/fork';
-import { getWhatsNewRelease } from '../shared/constants/whatsNewReleases';
 import { changeLogRemoveLinks } from '../shared/utils';
 
 import configRepository from '../services/config';
 
 import * as workerTimers from 'worker-timers';
 
-const emptyWhatsNewDialog = () => ({
-    visible: false,
-    titleKey: '',
-    subtitleKey: '',
-    items: []
-});
+const AUTO_UPDATE_OPTIONS = ['Off', 'Notify', 'Auto Download'];
 
 export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
     const { t } = useI18n();
@@ -45,11 +39,11 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         buildName: '',
         changeLog: ''
     });
-    const whatsNewDialog = ref(emptyWhatsNewDialog());
     const pendingVRCXUpdate = ref(false);
     const pendingVRCXInstall = ref('');
     const updateInProgress = ref(false);
     const updateProgress = ref(0);
+    let updateCancelled = false;
 
     async function initVRCXUpdaterSettings() {
         if (LINUX) {
@@ -67,8 +61,9 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
 
         const VRCX_id = await configRepository.getString('VRCX_id', '');
 
-        // Neon always keeps itself up to date, whatever an older setting says
-        autoUpdateVRCX.value = 'Auto Download';
+        // Neon keeps itself up to date unless that was changed in Neon itself. A choice made in VRCX does not count.
+        const chosen = await configRepository.getString('Neon_autoUpdate', 'Auto Download');
+        autoUpdateVRCX.value = AUTO_UPDATE_OPTIONS.includes(chosen) ? chosen : 'Auto Download';
         if (noUpdater.value) {
             autoUpdateVRCX.value = 'Off';
         }
@@ -79,7 +74,6 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         await initBranch();
         await loadVrcxId();
 
-        await syncCurrentVersionState();
         if (autoUpdateVRCX.value !== 'Off') {
             await checkForVRCXUpdate();
         }
@@ -96,6 +90,7 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         }
         autoUpdateVRCX.value = value;
         await configRepository.setString('VRCX_autoUpdateVRCX', value);
+        await configRepository.setString('Neon_autoUpdate', value);
     }
     /**
      * @param {string} value
@@ -111,83 +106,19 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         configRepository.setString('VRCX_branch', value);
     }
 
+    /** The kind of build that is running. Looking at the other tab in the update dialog does not change it. */
+    function installedBranch() {
+        return currentVersion.value.includes('Nightly') ? 'Nightly' : 'Stable';
+    }
+
     async function initBranch() {
         if (!appVersion.value) {
             return;
         }
-        if (currentVersion.value.includes('Nightly')) {
-            branch.value = 'Nightly';
-        } else {
-            branch.value = 'Stable';
-        }
+        branch.value = installedBranch();
         await configRepository.setString('VRCX_branch', branch.value);
     }
 
-    async function hasVersionChanged() {
-        const lastVersion = await configRepository.getString('VRCX_lastVRCXVersion', '');
-        return lastVersion !== currentVersion.value;
-    }
-
-    async function markCurrentVersionAsSeen() {
-        await configRepository.setString('VRCX_lastVRCXVersion', currentVersion.value);
-    }
-
-    async function syncCurrentVersionState() {
-        if (await hasVersionChanged()) {
-            await markCurrentVersionAsSeen();
-            return true;
-        }
-        return false;
-    }
-
-    /**
-     * @returns {Promise<boolean>}
-     */
-    async function showWhatsNewDialog() {
-        const release = getWhatsNewRelease(currentVersion.value);
-
-        if (!release) {
-            whatsNewDialog.value = emptyWhatsNewDialog();
-            return false;
-        }
-
-        whatsNewDialog.value = {
-            visible: true,
-            titleKey: release.titleKey,
-            subtitleKey: release.subtitleKey,
-            items: release.items.map((item) => ({ ...item }))
-        };
-
-        return true;
-    }
-
-    // function showLatestWhatsNewDialog() {
-    //     const release = getLatestWhatsNewRelease();
-
-    //     if (!release) {
-    //         return false;
-    //     }
-
-    //     whatsNewDialog.value = {
-    //         visible: true,
-    //         titleKey: release.titleKey,
-    //         subtitleKey: release.subtitleKey,
-    //         items: release.items.map((item) => ({ ...item }))
-    //     };
-
-    //     return true;
-    // }
-
-    function closeWhatsNewDialog() {
-        whatsNewDialog.value.visible = false;
-    }
-
-    async function openChangeLogDialogOnly() {
-        changeLogDialog.value.visible = true;
-        if (!changeLogDialog.value.buildName || !changeLogDialog.value.changeLog) {
-            await checkForVRCXUpdate();
-        }
-    }
     async function loadVrcxId() {
         if (!vrcxId.value) {
             vrcxId.value = crypto.randomUUID();
@@ -255,22 +186,12 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         if (
             !currentVersion.value ||
             currentVersion.value === 'Neon Nightly Build' ||
-            currentVersion.value === 'Neon Build' ||
-            currentVersion.value === 'Neon Nightly Build' ||
             currentVersion.value === 'Neon Build'
         ) {
             // ignore custom builds
             return false;
         }
-        if (branch.value === 'Beta') {
-            // move Beta users to stable
-            setBranch('Stable');
-        }
-        if (typeof branches[branch.value] === 'undefined') {
-            // handle invalid branch
-            setBranch('Stable');
-        }
-        const url = branches[branch.value].urlLatest;
+        const url = branches[installedBranch()].urlLatest;
         checkingForVRCXUpdate.value = true;
         let response;
         let json;
@@ -284,7 +205,7 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
             });
             json = JSON.parse(response.data);
         } catch (error) {
-            console.error('Failed to check for VRCX update', error);
+            console.error('Failed to check for an update', error);
             return false;
         } finally {
             checkingForVRCXUpdate.value = false;
@@ -321,9 +242,7 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
                     return true;
                 }
                 pendingVRCXUpdate.value = true;
-                if (autoUpdateVRCX.value === 'Notify') {
-                    // this.showVRCXUpdateDialog();
-                } else if (autoUpdateVRCX.value === 'Auto Download') {
+                if (autoUpdateVRCX.value === 'Auto Download') {
                     await downloadVRCXUpdate(downloadUrl, hashString, size, releaseName);
                 }
             }
@@ -361,7 +280,7 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
             });
             json = JSON.parse(response.data);
         } catch (error) {
-            console.error('Failed to check for VRCX update', error);
+            console.error('Failed to check for an update', error);
             return;
         } finally {
             checkingForVRCXUpdate.value = false;
@@ -388,11 +307,13 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
             if (release.prerelease && branch.value !== 'Nightly') {
                 continue;
             }
-            assetLoop: for (const asset of release.assets) {
-                if (asset.state === 'uploaded') {
-                    releases.push(release);
-                    break assetLoop;
-                }
+            // only what can be installed: a real installer (not the UI patch) and not older than this version,
+            // the native side refuses to go back
+            if (
+                getAssetOfInterest(release.assets).downloadUrl &&
+                !isNewerVersion(currentVersion.value, release.name)
+            ) {
+                releases.push(release);
             }
         }
         D.releases = releases;
@@ -410,6 +331,7 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         }
         try {
             updateInProgress.value = true;
+            updateCancelled = false;
             await downloadFileProgress();
             await AppApi.DownloadUpdate(downloadUrl, hashString, size);
             pendingVRCXInstall.value = releaseName;
@@ -418,8 +340,10 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
                 await AppApi.InstallUpdateNow();
             }
         } catch (err) {
-            console.error(err);
-            toast.error(`${t('message.vrcx_updater.failed_install')} ${err}`);
+            if (!updateCancelled) {
+                console.error(err);
+                toast.error(`${t('message.vrcx_updater.failed_install')} ${err}`);
+            }
         } finally {
             updateInProgress.value = false;
             updateProgress.value = 0;
@@ -482,6 +406,7 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         return `${updateProgress.value}%`;
     }
     async function cancelUpdate() {
+        updateCancelled = true;
         await AppApi.CancelUpdate();
         updateInProgress.value = false;
         updateProgress.value = 0;
@@ -499,7 +424,6 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         checkingForVRCXUpdate,
         VRCXUpdateDialog,
         changeLogDialog,
-        whatsNewDialog,
         pendingVRCXUpdate,
         pendingVRCXInstall,
         updateInProgress,
@@ -509,9 +433,6 @@ export const useVRCXUpdaterStore = defineStore('VRCXUpdater', () => {
         setAutoUpdateVRCX,
         setBranch,
 
-        showWhatsNewDialog,
-        closeWhatsNewDialog,
-        openChangeLogDialogOnly,
         checkForVRCXUpdate,
         loadBranchVersions,
         installVRCXUpdate,

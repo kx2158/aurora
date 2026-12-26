@@ -513,7 +513,7 @@ async function getThemeMode(configRepository) {
     if (!(await configRepository.getBool('Neon_glassApplied', false))) {
         initThemeMode = 'system';
         await configRepository.setString('VRCX_ThemeMode', 'system');
-        await configRepository.setString('VRCX_fontFamily', 'atkinson');
+        await configRepository.setString('VRCX_fontFamily', 'figtree');
         await configRepository.setBool('Neon_glassApplied', true);
     }
 

@@ -25,32 +25,32 @@ const defaultSize = (id) => WIDGETS.find((w) => w.id === id).size;
 
 /** Buttons you can put on the wrist menu. `state` is the key that lights the button up. */
 export const WRIST_BUTTONS = [
-    { cmd: 'mmMute', label: 'Mute', icon: 'mute', state: 'micMuted' },
-    { cmd: 'mmToggle', label: 'Mic mixer', icon: 'mic', state: 'mixer' },
+    { cmd: 'mmMute', label: 'Mute', icon: 'muted', state: 'micMuted' },
+    { cmd: 'mmToggle', label: 'Mic mixer', icon: 'sliders', state: 'mixer' },
     { cmd: 'mmMusic', label: 'Mic music', icon: 'music', state: 'mixMusic' },
     { cmd: 'mPlay', label: 'Play', icon: 'playpause', state: 'playing' },
     { cmd: 'mPrev', label: 'Previous', icon: 'prev' },
     { cmd: 'mNext', label: 'Next', icon: 'next' },
-    { cmd: 'mmUp', label: 'Music louder', icon: 'plus' },
-    { cmd: 'mmDown', label: 'Music quieter', icon: 'minus' },
+    { cmd: 'mmUp', label: 'Music louder', icon: 'louder' },
+    { cmd: 'mmDown', label: 'Music quieter', icon: 'quieter' },
     { cmd: 'chatbox', label: 'Chatbox', icon: 'chat', state: 'chatbox' },
     { cmd: 'stt', label: 'Speech to text', icon: 'wave', state: 'stt' },
-    { cmd: 'music', label: 'Song in chatbox', icon: 'music', state: 'songInChatbox' },
-    { cmd: 'brb', label: 'BRB', icon: 'chat' },
-    { cmd: 'clear', label: 'Clear chatbox', icon: 'close' },
+    { cmd: 'music', label: 'Song in chatbox', icon: 'songchat', state: 'songInChatbox' },
+    { cmd: 'brb', label: 'BRB', icon: 'walk' },
+    { cmd: 'clear', label: 'Clear chatbox', icon: 'chatclear' },
     { cmd: 'afk', label: 'AFK', icon: 'moon', state: 'afk' },
-    { cmd: 'trkOpen', label: 'Batteries', icon: 'power' },
-    { cmd: 'dragToggle', label: 'Space drag', icon: 'arrow', state: 'drag' },
+    { cmd: 'trkOpen', label: 'Batteries', icon: 'battery' },
+    { cmd: 'dragToggle', label: 'Space drag', icon: 'grab', state: 'drag' },
     { cmd: 'dragReset', label: 'Reset space', icon: 'refresh' },
-    { cmd: 'dragBase', label: 'Save space', icon: 'home' },
-    { cmd: 'heightUp', label: 'Taller', icon: 'plus' },
-    { cmd: 'heightDown', label: 'Smaller', icon: 'minus' },
-    { cmd: 'heightNormal', label: 'My height', icon: 'people' },
-    { cmd: 'timer5', label: '5 min', icon: 'alarm' },
-    { cmd: 'timer15', label: '15 min', icon: 'alarm' },
-    { cmd: 'timer30', label: '30 min', icon: 'alarm' },
-    { cmd: 'timer60', label: '1 hour', icon: 'alarm' },
-    { cmd: 'stopAlarm', label: 'Stop alarm', icon: 'alarm' },
+    { cmd: 'dragBase', label: 'Save space', icon: 'pin' },
+    { cmd: 'heightUp', label: 'Taller', icon: 'taller' },
+    { cmd: 'heightDown', label: 'Smaller', icon: 'shorter' },
+    { cmd: 'heightNormal', label: 'My height', icon: 'person' },
+    { cmd: 'timer5', label: '5 min', icon: 'alarm', big: '5', unit: 'min' },
+    { cmd: 'timer15', label: '15 min', icon: 'alarm', big: '15', unit: 'min' },
+    { cmd: 'timer30', label: '30 min', icon: 'alarm', big: '30', unit: 'min' },
+    { cmd: 'timer60', label: '1 hour', icon: 'alarm', big: '1', unit: 'hour' },
+    { cmd: 'stopAlarm', label: 'Stop alarm', icon: 'alarmoff' },
     { cmd: 'requests', label: 'Requests', icon: 'heart', state: 'requests' },
     { cmd: 'sounds', label: 'Sounds', icon: 'speaker', state: 'sounds' },
     { cmd: 'quitGame', label: 'Close VRChat', icon: 'power' }
@@ -58,14 +58,23 @@ export const WRIST_BUTTONS = [
 const WRIST_IDS = WRIST_BUTTONS.map((b) => b.cmd);
 export const WRIST_MAX = 16;
 
+/** The designs of the wrist menu. `ground` is what a design stands on until you pick something else. */
+export const WRIST_MENUS = [
+    { id: 'halo', name: 'Halo', ground: 'glass' },
+    { id: 'sign', name: 'Sign', ground: 'dark' },
+    { id: 'bubbles', name: 'Bubbles', ground: 'none' },
+    { id: 'blocks', name: 'Blocks', ground: 'dark' },
+    { id: 'poster', name: 'Poster', ground: 'glass' }
+];
 export const DEFAULT_WRIST = {
     buttons: ['mmMute', 'mmMusic', 'chatbox', 'stt', 'afk', 'mPlay', 'mNext', 'timer15', 'trkOpen'],
-    cols: 3,
+    design: 'halo',
+    ground: 'glass',
     corners: 'soft',
-    look: 'glass',
+    names: true,
     batteries: true
 };
-export const WRIST_OPTIONS = { cols: [2, 3, 4], corners: ['square', 'soft', 'round'], look: ['glass', 'solid', 'clear'] };
+export const WRIST_OPTIONS = { design: WRIST_MENUS.map((m) => m.id), ground: ['glass', 'dark', 'none'], corners: ['square', 'soft', 'round'] };
 
 export const DEFAULT_HOME = ['switches', 'battery', 'friends', 'here', 'week', 'song', 'clock', 'timer'].map((id) => [id, defaultSize(id)]);
 
@@ -90,7 +99,7 @@ export function cleanWrist(raw) {
     const r = raw && typeof raw === 'object' ? raw : {};
     const pick = (k) => (WRIST_OPTIONS[k].includes(r[k]) ? r[k] : DEFAULT_WRIST[k]);
     const buttons = Array.isArray(r.buttons) ? uniq(r.buttons.filter((b) => WRIST_IDS.includes(b))).slice(0, WRIST_MAX) : [...DEFAULT_WRIST.buttons];
-    return { buttons, cols: pick('cols'), corners: pick('corners'), look: pick('look'), batteries: r.batteries !== false };
+    return { buttons, design: pick('design'), ground: pick('ground'), corners: pick('corners'), names: r.names !== false, batteries: r.batteries !== false };
 }
 
 /** Moves one entry of a list to another place. Returns a new list (the same one when nothing can move). */

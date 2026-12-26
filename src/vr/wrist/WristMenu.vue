@@ -1,84 +1,169 @@
 <template>
-    <WristMine v-if="menuStyle === 'mine'" :w="w" @press="(c) => emit('press', c)" />
-    <div v-else class="nw-face">
-<template v-if="menuStyle === 'glass' || menuStyle === 'aurora'"><div class="nw-shell nw-glass-shell" :class="{ 'nw-aurora-shell': menuStyle === 'aurora' }" style="border-radius:64px">
-<div class="nw-glow g1"></div><div class="nw-glow g2"></div><div class="nw-sheen"></div>
-<div class="t " style="left:40px;top:30px;font-size:30px;font-weight:600">Neon</div>
-<div class="t m" style="right:40px;top:40px;font-size:14px;letter-spacing:1.5px;color:var(--nw-dim)">Y TO CLOSE</div>
-<button v-for="(it, i) in w.items" :key="it.cmd" class="t tile" :class="{ on: it.on, warn: it.warn }" :style="{ left: 36 + (i % 3) * 151 + 'px', top: 90 + Math.floor(i / 3) * 90 + 'px' }" @click="emit('press', it.cmd)"><AuroraIcon :name="it.icon" :size="30" :stroke="1.8" /><span>{{ it.label }}</span></button>
-<WristMedia :w="w" kind="pill" box="left:36px;top:360px;width:440px;height:48px" :size="24" @press="(c) => emit('press', c)" />
-<div class="t card" style="left:36px;top:416px;width:440px;height:68px;border-radius:28px">
-<div class="t " style="left:24px;top:10px;font-size:14px;color:var(--nw-dim)">Height</div><div class="t m" style="left:24px;top:32px;font-size:24px;font-weight:700">{{ w.height }}</div>
-<button class="t pill" style="left:210px;top:16px;width:60px;height:36px" @click="emit('press', 'heightDown')">&minus;</button><button class="t pill" style="left:282px;top:16px;width:60px;height:36px" @click="emit('press', 'heightUp')">+</button><button class="t pill ghost" style="left:354px;top:16px;width:68px;height:36px;font-size:14px" @click="emit('press', 'heightNormal')">Normal</button></div>
-</div></template>
-<template v-else-if="menuStyle === 'slab' || menuStyle === 'prism'"><div class="nw-shell nw-slab-shell" :class="{ 'nw-prism-shell': menuStyle === 'prism' }" style="border-radius:64px">
+    <div class="wm" :class="['wm-' + m.design, 'wm-on-' + ground, 'wm-c-' + m.corners, dark ? 'wm-dark' : 'wm-light', { 'wm-bare': !m.names }]">
+        <div v-if="ground !== 'none'" class="wm-plate"><div v-if="ground === 'glass'" class="wm-flow"></div></div>
 
-<div class="t " style="left:40px;top:30px;font-size:30px;font-weight:600">Neon</div>
-<div class="t m" style="right:40px;top:40px;font-size:14px;letter-spacing:1.5px;color:var(--nw-dim)">Y TO CLOSE</div>
-<button v-for="(it, i) in w.items" :key="it.cmd" class="t tile" :class="{ on: it.on, warn: it.warn }" :style="{ left: 36 + (i % 3) * 151 + 'px', top: 90 + Math.floor(i / 3) * 90 + 'px' }" @click="emit('press', it.cmd)"><AuroraIcon :name="it.icon" :size="30" :stroke="1.8" /><span>{{ it.label }}</span></button>
-<WristMedia :w="w" kind="pill" box="left:36px;top:360px;width:440px;height:48px" :size="24" @press="(c) => emit('press', c)" />
-<div class="t card" style="left:36px;top:416px;width:440px;height:68px;border-radius:28px">
-<div class="t " style="left:24px;top:10px;font-size:14px;color:var(--nw-dim)">Height</div><div class="t m" style="left:24px;top:32px;font-size:24px;font-weight:700">{{ w.height }}</div>
-<button class="t pill" style="left:210px;top:16px;width:60px;height:36px" @click="emit('press', 'heightDown')">&minus;</button><button class="t pill" style="left:282px;top:16px;width:60px;height:36px" @click="emit('press', 'heightUp')">+</button><button class="t pill ghost" style="left:354px;top:16px;width:68px;height:36px;font-size:14px" @click="emit('press', 'heightNormal')">Normal</button></div>
-</div></template>
-<template v-else-if="menuStyle === 'pulse'"><div class="nw-shell nw-pulse-shell" style="border-radius:48px">
-<div class="t " style="left:40px;top:30px;font-size:30px;font-weight:600">Neon</div>
-<div class="t m" style="right:40px;top:42px;font-size:14px;letter-spacing:1.5px;color:var(--nw-dim)">Y CLOSE</div>
-<button v-for="(it, i) in w.items10" :key="it.cmd" class="t lpill" :class="{ on: it.on }" :style="{ left: 36 + (i % 2) * 224 + 'px', top: 92 + Math.floor(i / 2) * 56 + 'px' }" @click="emit('press', it.cmd)"><AuroraIcon :name="it.icon" :size="28" :stroke="1.8" /><span>{{ it.label }}</span><i class="led"></i></button>
-<WristMedia :w="w" kind="pill" box="left:36px;top:372px;width:440px;height:46px" :size="24" @press="(c) => emit('press', c)" />
-<div class="t card" style="left:36px;top:430px;width:440px;height:54px;border-radius:27px">
-<div class="t m" style="left:24px;top:0;line-height:52px;font-size:18px;font-weight:700">{{ w.height }}</div>
-<button class="t pill" style="left:150px;top:9px;width:56px;height:34px" @click="emit('press', 'heightDown')">&minus;</button><button class="t pill" style="left:216px;top:9px;width:56px;height:34px" @click="emit('press', 'heightUp')">+</button><button class="t pill ghost" style="left:340px;top:9px;width:84px;height:34px;font-size:14px" @click="emit('press', 'heightNormal')">Normal</button></div>
-</div></template>
-<template v-else-if="menuStyle === 'islands'"><div class="nw-islands">
-<div class="isl" style="left:36px;top:28px;width:440px;height:72px;border-radius:36px"><div class="t " style="left:30px;top:0;line-height:72px;font-size:28px;font-weight:600">Neon</div><div class="t m" style="right:30px;top:0;line-height:72px;font-size:14px;letter-spacing:1.5px;color:var(--nw-dim)">Y CLOSE</div></div>
-<button v-for="(it, i) in w.items8i" :key="it.cmd" class="t orb" :class="{ on: it.on }" :style="{ left: 44 + (i % 4) * 113 + 'px', top: 114 + Math.floor(i / 4) * 94 + 'px' }" @click="emit('press', it.cmd)"><AuroraIcon :name="it.icon" :size="30" :stroke="1.8" /><span>{{ it.label }}</span></button>
-<button class="t isl glow wide" style="left:36px;top:300px;width:440px;height:60px;border-radius:30px" @click="emit('press', 'requests')"><div class="t " style="left:26px;top:0;line-height:60px;font-size:18px;font-weight:600">Requests HUD</div><span class="sw" :class="{ on: w.hudOn }"><i></i></span></button>
-<WristMedia :w="w" kind="island" box="left:36px;top:368px;width:440px;height:56px" :size="24" @press="(c) => emit('press', c)" />
-<div class="isl" style="left:36px;top:432px;width:440px;height:64px;border-radius:32px"><div class="t m" style="left:26px;top:0;line-height:64px;font-size:20px;font-weight:700">{{ w.height }}</div>
-<button class="t pill" style="left:190px;top:14px;width:60px;height:36px" @click="emit('press', 'heightDown')">&minus;</button><button class="t pill" style="left:262px;top:14px;width:60px;height:36px" @click="emit('press', 'heightUp')">+</button><button class="t pill ghost" style="left:344px;top:14px;width:76px;height:36px;font-size:14px" @click="emit('press', 'heightNormal')">Normal</button></div>
-</div></template>
-<template v-else-if="menuStyle === 'cyber'"><div class="nw-cyber">
-<div class="nw-scan"></div>
-<div class="cy" style="left:20px;top:20px;width:472px;height:60px;--c:16px"><div class="cy-in"><div class="t " style="left:22px;top:0;line-height:57px;font-size:22px;font-weight:700"><span style="color:var(--vr-accent)">NEON</span> // MENU</div><div class="t " style="right:22px;top:0;line-height:57px;font-size:13px;letter-spacing:2px;color:var(--nw-dim)">[Y] CLOSE</div></div></div>
-<button v-for="(it, i) in w.items8" :key="it.cmd" class="cy cybtn" :class="{ fill: it.on }" :style="{ left: 20 + (i % 2) * 236 + 'px', top: 94 + Math.floor(i / 2) * 68 + 'px' }" style="width:236px;height:62px;--c:16px" @click="emit('press', it.cmd)"><div class="cy-in"><span class="n">0{{ i + 1 }}</span><AuroraIcon class="ci" :name="it.icon" :size="28" :stroke="1.8" /><span class="l">{{ it.label.toUpperCase() }}</span></div></button>
-<WristMedia :w="w" kind="cyber" box="left:20px;top:372px;width:472px;height:58px" :size="24" @press="(c) => emit('press', c)" />
-<div class="cy" style="left:20px;top:442px;width:472px;height:50px;--c:14px"><div class="cy-in"><div class="t " style="left:22px;top:0;line-height:47px;font-size:15px">HEIGHT {{ w.height }}</div>
-<button class="t cyl" style="right:22px;top:0;line-height:47px" @click="emit('press', 'heightDown')">[ - ]</button><button class="t cyl" style="right:92px;top:0;line-height:47px" @click="emit('press', 'heightUp')">[ + ]</button><button class="t cyl" style="right:162px;top:0;line-height:47px" @click="emit('press', 'heightNormal')">[ NORMAL ]</button></div></div>
-</div></template>
-<template v-else-if="menuStyle === 'strip'"><div class="nw-shell nw-strip-shell" style="border-radius:40px;height:492px">
-<div class="t " style="left:34px;top:22px;font-size:26px;font-weight:600">Neon</div><div class="t m" style="right:34px;top:32px;font-size:14px;letter-spacing:1.5px;color:var(--nw-dim)">Y TO CLOSE</div>
-<button v-for="(it, i) in w.items7" :key="it.cmd" class="t srow" :class="{ on: it.on }" :style="{ top: 74 + i * 50 + 'px' }" @click="emit('press', it.cmd)"><AuroraIcon :name="it.icon" :size="26" :stroke="1.8" /><span>{{ it.label }}</span><i class="swt" :class="{ on: it.on }"><b></b></i></button>
-<WristMedia :w="w" kind="text" box="left:24px;top:428px;width:464px;height:46px" :size="24" @press="(c) => emit('press', c)" />
-</div></template>
-<template v-else-if="menuStyle === 'readout'"><div class="nw-readout">
-<i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i>
-<div class="t " style="left:34px;top:34px;font-size:18px"><span style="color:var(--vr-accent)">NEON</span>//MENU</div><div class="t " style="right:34px;top:34px;font-size:16px;color:var(--nw-dim)">[Y] close</div>
-<div class="hr" style="top:68px"></div>
-<button v-for="(it, i) in w.items10" :key="it.cmd" class="t rrow" :style="{ top: 79 + i * 30 + 'px' }" @click="emit('press', it.cmd)"><span class="n">{{ String(i + 1).padStart(2, '0') }}</span><span class="l">{{ it.label.toLowerCase() }}</span><span class="v" :class="{ on: it.on }">{{ it.on ? 'ON' : it.hasState ? 'off' : '' }}</span></button>
-<WristMedia :w="w" kind="text" box="left:34px;top:384px;width:444px;height:42px" :size="22" @press="(c) => emit('press', c)" />
-<div class="hr" style="top:436px"></div>
-<div class="t " style="left:34px;top:454px;font-size:18px">height {{ w.height }}</div>
-<button class="t cyl" style="right:34px;top:454px;font-size:18px" @click="emit('press', 'heightNormal')">[normal]</button><button class="t cyl" style="right:130px;top:454px;font-size:18px" @click="emit('press', 'heightUp')">[+]</button><button class="t cyl" style="right:180px;top:454px;font-size:18px" @click="emit('press', 'heightDown')">[-]</button>
-</div></template>
-<template v-else-if="menuStyle === 'orbit'"><div class="nw-shell nw-orbit-shell" style="border-radius:50%">
-<svg width="512" height="512" viewBox="0 0 512 512" style="position:absolute;left:0;top:0" aria-hidden="true"><circle cx="256" cy="256" r="236" fill="none" stroke="rgba(236,238,242,0.12)" stroke-width="2"/><circle cx="256" cy="256" r="168" fill="none" stroke="rgba(236,238,242,0.08)" stroke-width="1" stroke-dasharray="3 6"/></svg>
-<button v-for="(it, i) in w.items8" :key="it.cmd" class="t orb" :class="{ on: it.on }" :style="{ left: 256 + 168 * Math.cos((-90 + 45 * i) * Math.PI / 180) - 46 + 'px', top: 256 + 168 * Math.sin((-90 + 45 * i) * Math.PI / 180) - 46 + 'px', width: '92px', height: '92px' }" @click="emit('press', it.cmd)"><AuroraIcon :name="it.icon" :size="30" :stroke="1.8" /><span>{{ it.label }}</span></button>
-<div class="t" style="left:151px;top:151px;width:210px;height:210px;border-radius:50%;border:1px solid rgba(236,238,242,0.14)"><span style="position:absolute;left:0;width:210px;text-align:center;top:20px;font-size:20px;font-weight:600">Neon</span><span class="m" style="position:absolute;left:0;width:210px;text-align:center;top:172px;font-size:13px;color:var(--nw-dim)">{{ w.sttWord }}</span></div>
-<WristMedia :w="w" kind="grid" box="left:189px;top:205px;width:134px;height:102px" :size="22" @press="(c) => emit('press', c)" />
+        <!-- Halo: the ring of the logo, cut into buttons -->
+        <template v-if="m.design === 'halo'">
+            <svg class="wm-fill" viewBox="0 0 512 512" fill="none" stroke-linecap="round" aria-hidden="true">
+                <g v-for="(a, i) in arcs" :key="i">
+                    <path :d="a.track" class="wm-track" stroke-width="7" />
+                    <path v-if="a.pct > 0" :d="a.fill" :stroke="a.tone" stroke-width="7" />
+                </g>
+            </svg>
+            <div class="wm-mid" :style="{ width: (lay.hole - 14) * 2 + 'px', '--h': lay.hole / 138 }">
+                <b class="wm-time">{{ w.hm }}</b>
+                <span>{{ w.fps }} fps</span>
+                <span v-if="low" class="wm-low"><b :style="{ color: tone(low.pct) }">{{ low.pct }}%</b> {{ low.short }}</span>
+            </div>
+            <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b" :class="{ on: b.on, warn: b.warn }" :style="{ '--c': tint(b.i), clipPath: `path('${b.d}')` }" :aria-label="b.label" @click="press(b)">
+                <span class="wm-in" :style="{ left: b.cx + 'px', top: b.cy + 'px', width: b.text + 'px' }">
+                    <b v-if="b.big" class="wm-num" :style="{ fontSize: (m.names ? (lay.hole > 100 ? 36 : 28) : 46) + 'px' }">{{ b.big }}</b>
+                    <AuroraIcon v-else :name="b.icon" :size="m.names ? (lay.hole > 100 ? 38 : 27) : 46" :stroke="1.9" />
+                    <span v-if="m.names" class="wm-name" :style="{ fontSize: fitText(shown(b), b.text * (twoLines(shown(b)).length > 1 ? 0.84 : 1), lay.hole > 100 ? 21 : 17, 13.5) + 'px' }"><i v-for="l in twoLines(shown(b))" :key="l">{{ l }}</i></span>
+                </span>
+            </button>
+        </template>
 
-</div></template>
+        <!-- Sign: icons bent from glass tube, lit when they are on -->
+        <template v-else-if="m.design === 'sign'">
+            <div v-if="ground === 'none'" class="wm-strip" :class="{ low: !lay.bats.length }"></div>
+            <svg class="wm-fill" viewBox="0 0 512 512" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <g v-if="ground !== 'none'" style="color: var(--nf-1)">
+                    <path v-for="(s, i) in GLOW" :key="i" d="M428 20H76A56 56 0 0 0 20 76V436A56 56 0 0 0 76 492H436A56 56 0 0 0 492 436V84" :stroke="s.c" :stroke-width="s.w * 0.75" :opacity="s.o" />
+                </g>
+                <g v-for="(d, i) in clock.digits" :key="'d' + i" :transform="`translate(${46 + d.x * 0.56} 40) scale(0.56)`" :style="{ color: d.color }">
+                    <path v-for="(s, k) in GLOW" :key="k" :d="d.path" :stroke="s.c" :stroke-width="s.w * 1.5" :opacity="s.o" />
+                </g>
+            </svg>
+            <div class="wm-side" :style="{ left: 62 + clock.width * 0.56 + 'px', top: '42px' }">{{ w.fps }} fps<br />{{ w.here }} here</div>
+            <WristBattery v-if="lay.bats.length" :list="lay.bats" :left="42" :top="108" :width="428" :height="56" :tones="tone" />
+            <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b" :class="{ on: b.on, warn: b.warn }" :style="{ ...box(b), '--c': tint(b.i) }" :aria-label="b.label" @click="press(b)">
+                <span class="wm-tube" :style="{ '--s': tubeSize(b) + 'px' }">
+                    <template v-if="b.big"><b v-for="k in 3" :key="k" class="wm-num">{{ b.big }}</b></template>
+                    <template v-else><AuroraIcon v-for="(s, k) in [4.6, 2.5, 0.9]" :key="k" :name="b.icon" :size="tubeSize(b)" :stroke="s" /></template>
+                </span>
+                <span v-if="m.names" class="wm-name" :style="{ fontSize: signFont(b) + 'px' }">
+                    <i v-for="l in signLines(b)" :key="l">{{ l }}</i>
+                </span>
+            </button>
+        </template>
+
+        <!-- Bubbles: gas in soap bubbles -->
+        <template v-else-if="m.design === 'bubbles'">
+            <div class="wm-ball wm-clock" :style="{ ...ball(lay.clock), '--c': 'var(--nf-1)' }">
+                <b class="wm-time" :style="{ fontSize: lay.clock.r * 0.62 + 'px' }">{{ w.hm }}</b>
+                <span>{{ w.fps }} fps</span>
+            </div>
+            <div v-for="(d, i) in cups" :key="'c' + i" class="wm-ball wm-cup" :style="{ ...ball(d), '--c': d.tone, '--p': d.pct + '%' }">
+                <b>{{ d.pct }}</b><span>{{ d.short }}</span>
+            </div>
+            <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b wm-ball" :class="{ on: b.on, warn: b.warn }" :style="{ ...box(b), '--c': tint(b.i), '--d': tint(b.i + 2) }" :aria-label="b.label" @click="press(b)">
+                <b v-if="b.big" class="wm-num" :style="{ fontSize: b.r * (m.names ? 0.62 : 0.85) + 'px' }">{{ b.big }}</b>
+                <AuroraIcon v-else :name="b.icon" :size="b.r * (m.names ? 0.66 : 0.9)" :stroke="1.9" />
+                <span v-if="m.names" class="wm-name" :style="{ fontSize: fitText(shown(b), b.r * 1.6, 19, 13.5) + 'px' }"><i v-for="l in twoLines(shown(b))" :key="l">{{ l }}</i></span>
+            </button>
+        </template>
+
+        <!-- Blocks: tiles of different sizes, the first button is the biggest -->
+        <template v-else-if="m.design === 'blocks'">
+            <b class="wm-time" style="left: 34px; top: 26px; font-size: 62px">{{ w.hm }}</b>
+            <div class="wm-side" :style="{ left: 48 + String(w.hm).length * 33 + 'px', top: '34px' }">{{ w.fps }} fps<br />{{ w.here }} here</div>
+            <div v-if="ground === 'none' && lay.bats.length" class="wm-strip"></div>
+            <WristBattery v-if="lay.bats.length" :list="lay.bats" :left="34" :top="426" :width="444" :height="58" :tones="tone" />
+            <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b" :class="['is-' + b.size, { on: b.on, warn: b.warn }]" :style="{ ...box(b), '--c': tint(b.i) }" :aria-label="b.label" @click="press(b)">
+                <b v-if="b.big && roomy(b)" class="wm-num" :style="{ fontSize: blockIcon(b) + 'px' }">{{ b.big }}</b>
+                <AuroraIcon v-else-if="roomy(b)" :name="b.icon" :size="blockIcon(b)" :stroke="b.size === 'big' ? 1.4 : 1.9" />
+                <span v-if="m.names" class="wm-name" :style="{ fontSize: blockText(b) + 'px' }"><i v-for="l in !roomy(b) ? twoLines(b.label) : b.size === 'wide' ? [shown(b)] : twoLines(shown(b))" :key="l">{{ l }}</i></span>
+            </button>
+        </template>
+
+        <!-- Poster: only words -->
+        <template v-else>
+            <b class="wm-time" style="left: 34px; top: 24px; font-size: 54px">{{ w.hm }}</b>
+            <div class="wm-side" :style="{ left: 48 + String(w.hm).length * 29 + 'px', top: '28px' }">{{ w.fps }} fps<br />{{ w.here }} here</div>
+            <div v-if="ground === 'none' && lay.bats.length" class="wm-strip"></div>
+            <WristBattery v-if="lay.bats.length" :list="lay.bats" :left="34" :top="426" :width="444" :height="56" :tones="tone" />
+            <button v-for="b in lay.cells" :key="b.cmd" type="button" class="wm-b" :class="{ on: b.on, warn: b.warn }" :style="{ ...box(b), '--c': tint(b.i), '--f': b.f + 'px' }" :aria-label="b.label" @click="press(b)">
+                <svg :width="b.w" :height="b.h" aria-hidden="true"><text :x="b.tx - b.x" :y="b.h / 2" dominant-baseline="central" :textLength="b.tw" lengthAdjust="spacingAndGlyphs" :font-size="b.f">{{ b.label }}</text></svg>
+            </button>
+        </template>
+
+        <button type="button" class="wm-x" :class="'wm-x-' + m.design" aria-label="Close" @click="emit('press', 'wristClose')"><AuroraIcon name="close" :size="28" :stroke="2.2" /></button>
     </div>
 </template>
 
 <script setup>
-    import AuroraIcon from '../../components/AuroraIcon.vue';
-    import WristMedia from './WristMedia.vue';
-    import WristMine from './WristMine.vue';
+    import { computed } from 'vue';
 
-    defineProps({
-        menuStyle: { type: String, required: true },
-        w: { type: Object, required: true }
-    });
+    import AuroraIcon from '../../components/AuroraIcon.vue';
+    import WristBattery from './WristBattery.vue';
+    import { fitText, menuLayout, twoLines } from './menuLayouts';
+    import { faceTones, lowestOf } from './trackers';
+    import { tubeDigits } from './tubes';
+    import './wristMenu.css';
+
+    /**
+     * The menu on the left wrist, in five designs that all carry the buttons you picked. In the headset it is drawn twice:
+     * a base that catches the laser, and the buttons again on a layer that floats in front of it.
+     */
+    const props = defineProps({ w: { type: Object, required: true } });
     const emit = defineEmits(['press']);
+    const press = (b) => emit('press', b.cmd);
+
+    const m = computed(() => props.w.mine);
+    const ground = computed(() => m.value.ground);
+    // a neon sign needs the dark, whatever Windows is set to
+    const dark = computed(() => props.w.dark || m.value.design === 'sign' || ground.value === 'dark');
+    const tone = computed(() => {
+        const f = faceTones(dark.value || ground.value === 'none');
+        return (pct) => f(pct) || 'currentColor';
+    });
+    const lay = computed(() => menuLayout(m.value, props.w.trk));
+    const low = computed(() => lowestOf(lay.value.bats));
+
+    const tint = (i) => `var(--nf-${(i % 5) + 1})`;
+    // a timer already shows its number large, so only the unit goes under it
+    const shown = (b) => (b.big ? b.unit : b.label);
+    const box = (b) => ({ left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
+    const ball = (b) => ({ left: b.x - b.r + 'px', top: b.y - b.r + 'px', width: b.r * 2 + 'px', height: b.r * 2 + 'px' });
+
+    /** A glass tube is four strokes on top of each other: halo, glow, colour, hot core. */
+    const GLOW = [
+        { w: 17, o: 0.14, c: 'currentColor' },
+        { w: 11, o: 0.34, c: 'currentColor' },
+        { w: 7, o: 1, c: 'currentColor' },
+        { w: 2.6, o: 0.95, c: '#fff' }
+    ];
+    const clock = computed(() => tubeDigits(props.w.hm));
+    // one line while it stays readable, the picture needs the room more
+    const signOne = (b) => b.h <= 100 || fitText(shown(b), b.w - 6, 21, 1, 1) >= 16;
+    const signLines = (b) => (signOne(b) ? [shown(b)] : twoLines(shown(b)));
+    const signFont = (b) => fitText(shown(b), b.w - 10, b.h > 90 ? 21 : 18, 14, signOne(b) ? 1 : 2);
+    const tubeSize = (b) => Math.round(Math.min(m.value.names ? b.h - 20 - signLines(b).length * signFont(b) * 1.1 : b.h - 16, b.w - 24, 84));
+
+    /** Is there room for a picture above the name? Without it the words stay large. */
+    const roomy = (b) => !m.value.names || b.size !== 'small' || b.h - twoLines(shown(b)).length * 21 > 42;
+    const blockIcon = (b) => (b.size === 'big' ? Math.min(112, b.h * 0.52) : Math.min(m.value.names ? 44 : 60, m.value.names && b.size === 'small' ? b.h - twoLines(shown(b)).length * 21 - 14 : b.h * 0.6));
+    const blockText = (b) => (b.size === 'big' ? fitText(shown(b), b.w - 36, 34, 20) : fitText(shown(b), b.w - 20, b.size === 'wide' ? 24 : 20, 14, b.size === 'wide' ? 1 : 2));
+
+    /** One arc per device around the clock of the halo, with the same opening at the top. */
+    const arcs = computed(() => {
+        const list = lay.value.bats;
+        const r = lay.value.hole - 13;
+        const step = 306 / Math.max(1, list.length);
+        const at = (deg) => [256 + r * Math.sin((deg * Math.PI) / 180), 256 - r * Math.cos((deg * Math.PI) / 180)].map((v) => v.toFixed(1)).join(' ');
+        const arc = (a, b) => `M${at(a)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${at(b)}`;
+        return list.map((d, i) => {
+            const a = 27 + i * step + 5;
+            const b = 27 + (i + 1) * step - 5;
+            return { pct: d.pct, tone: tone.value(d.pct), track: arc(a, b), fill: arc(a, a + ((b - a) * Math.max(4, d.pct)) / 100) };
+        });
+    });
+    /** One little bubble per device along the bottom, filled as high as its charge. */
+    const cups = computed(() => {
+        const list = lay.value.bats.slice(0, 9);
+        const r = Math.min(35, (500 - 6 * (list.length - 1)) / Math.max(1, list.length) / 2);
+        const all = list.length * r * 2 + (list.length - 1) * 6;
+        return list.map((d, i) => ({ ...d, r, x: (512 - all) / 2 + r + i * (r * 2 + 6), y: 470, tone: tone.value(d.pct) === 'currentColor' ? `var(--nf-${(i % 5) + 1})` : tone.value(d.pct) }));
+    });
 </script>

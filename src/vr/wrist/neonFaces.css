@@ -6,7 +6,7 @@
 .nf {
     position: absolute;
     inset: 0;
-    font-family: 'Atkinson Hyperlegible Next Variable', var(--font-western), sans-serif;
+    font-family: 'Figtree Variable', var(--font-western), sans-serif;
     font-variant-numeric: tabular-nums;
     --nf-r: 78px;
 }

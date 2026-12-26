@@ -1,10 +1,9 @@
-const APP_FONT_DEFAULT_KEY = 'atkinson';
+const APP_FONT_DEFAULT_KEY = 'figtree';
 const APP_CJK_FONT_PACK_DEFAULT_KEY = 'noto';
 
 const APP_FONT_CONFIG = Object.freeze({
-    // made by the Braille Institute so that letters are hard to mix up
-    atkinson: {
-        cssName: "'Atkinson Hyperlegible Next Variable'",
+    figtree: {
+        cssName: "'Figtree Variable'",
         link: null
     },
     inter: {

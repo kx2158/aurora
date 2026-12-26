@@ -1,0 +1,461 @@
+/*
+ * The menu on the left wrist. Colours come from the look picked in the app (--nf-1 to --nf-5).
+ * Rule for every design: off is a quiet tint of the button's own colour, on is that colour at full strength with dark ink.
+ */
+.wm {
+    position: absolute;
+    inset: 0;
+    font-family: 'Figtree Variable', var(--font-western, sans-serif), sans-serif;
+    font-variant-numeric: tabular-nums;
+    --ink: #17141f;
+}
+.wm,
+.wm * {
+    text-shadow: none !important;
+    -webkit-text-stroke: 0 !important;
+}
+.wm-dark {
+    --ground: #0d0a15;
+    --fg: #f7f5ff;
+    --soft: #d6cfe8;
+    --rule: rgba(255, 255, 255, 0.2);
+    --off: 40%;
+    --nf-rule: rgba(255, 255, 255, 0.2);
+    --nf-softc: #d6cfe8;
+    color: var(--fg);
+}
+.wm-light {
+    --ground: #f4f0ff;
+    --fg: #17141f;
+    --soft: #3d374b;
+    --rule: rgba(23, 20, 31, 0.16);
+    --off: 42%;
+    --nf-rule: rgba(23, 20, 31, 0.18);
+    --nf-softc: #3d374b;
+    color: var(--fg);
+}
+.wm-plate {
+    position: absolute;
+    inset: 6px;
+    overflow: hidden;
+    border-radius: 60px;
+    background: var(--ground);
+}
+.wm-halo .wm-plate {
+    border-radius: 50%;
+    inset: 0;
+}
+.wm-flow {
+    position: absolute;
+    inset: -30%;
+    background:
+        radial-gradient(38% 36% at 26% 26%, color-mix(in oklab, var(--nf-1) 46%, transparent), transparent),
+        radial-gradient(40% 38% at 76% 30%, color-mix(in oklab, var(--nf-3) 46%, transparent), transparent),
+        radial-gradient(44% 40% at 72% 78%, color-mix(in oklab, var(--nf-2) 46%, transparent), transparent),
+        radial-gradient(36% 38% at 26% 78%, color-mix(in oklab, var(--nf-5) 46%, transparent), transparent);
+    animation: wm-drift 36s steps(72) infinite;
+}
+@keyframes wm-drift {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .wm-flow {
+        animation: none;
+    }
+}
+/* nothing behind it: words that stand on their own need an edge against any world */
+.wm-on-none :is(.wm-time, .wm-side) {
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 1px 10px rgba(0, 0, 0, 0.8) !important;
+}
+/* the batteries get a dark strip of their own when there is no panel */
+.wm-strip {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 420px;
+    height: 72px;
+    border-radius: 22px;
+    background: rgba(13, 10, 21, 0.78);
+}
+.wm-sign .wm-strip {
+    top: 26px;
+    height: 144px;
+}
+.wm-on-none {
+    --nf-rule: rgba(255, 255, 255, 0.25);
+    --rule: rgba(255, 255, 255, 0.4);
+}
+.wm-strip ~ :is(div, .wm-side),
+.wm-on-none .wm-fill {
+    color: #f7f5ff;
+    --nf-softc: #d6cfe8;
+}
+.wm-sign .wm-strip.low {
+    height: 78px;
+}
+.wm-sign.wm-on-none .wm-b {
+    border: 3px solid transparent;
+    border-radius: 24px;
+    background: rgba(8, 6, 13, 0.8) padding-box;
+}
+.wm-sign.wm-on-none .wm-x {
+    background: rgba(8, 6, 13, 0.8);
+}
+.wm-fill {
+    position: absolute;
+    inset: 0;
+    width: 512px;
+    height: 512px;
+}
+.wm-track {
+    stroke: var(--rule);
+}
+.wm-time {
+    position: absolute;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+}
+.wm-side {
+    position: absolute;
+    color: var(--soft);
+    font-size: 21px;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+.wm button {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+.wm-name {
+    display: flex;
+    flex-direction: column;
+    font-weight: 650;
+    line-height: 1.08;
+    white-space: nowrap;
+}
+.wm-name i {
+    font-style: normal;
+}
+.wm-num {
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+.wm .wm-b {
+    --fill: color-mix(in oklab, var(--c) var(--off), var(--ground));
+}
+.wm .wm-b.on {
+    --fill: color-mix(in oklab, var(--c) 88%, #fff);
+    color: var(--ink);
+}
+.wm .wm-b.warn {
+    --fill: #b00036;
+    --c: #ff4d6d;
+    color: #fff;
+}
+
+/* ---------- close ---------- */
+.wm .wm-x {
+    right: 26px;
+    top: 24px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--fg) 16%, var(--ground));
+    color: var(--fg);
+}
+.wm .wm-x-halo {
+    left: 226px;
+    right: auto;
+    top: 8px;
+    width: 60px;
+    height: 60px;
+}
+.wm .wm-x-sign {
+    right: 12px;
+    top: 10px;
+    background: none;
+    color: var(--nf-1);
+}
+.wm .wm-x-bubbles {
+    right: 11px;
+    top: 11px;
+    width: 54px;
+    height: 54px;
+}
+
+/* ---------- halo ---------- */
+.wm-halo .wm-b {
+    inset: 0;
+    background: var(--fill);
+}
+.wm-halo .wm-b.on {
+    background: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--c) 55%, #fff) 34%, var(--c) 49%);
+}
+.wm-in {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+.wm-mid {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -50%);
+    font-size: calc(22px * var(--h) + 2px);
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+.wm-mid .wm-time {
+    position: static;
+    margin-bottom: 4px;
+    font-size: calc(68px * var(--h));
+}
+.wm-halo.wm-on-none .wm-mid {
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 1px 10px rgba(0, 0, 0, 0.8) !important;
+}
+
+/* ---------- sign ---------- */
+.wm-sign .wm-plate {
+    background: #08060d;
+}
+.wm-sign .wm-b {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-align: center;
+}
+.wm-sign .wm-b,
+.wm-sign .wm-b.on {
+    color: #f7f5ff;
+}
+.wm-tube {
+    position: relative;
+    width: var(--s);
+    height: var(--s);
+}
+.wm-tube > * {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+}
+.wm-tube > .wm-num {
+    display: grid;
+    place-items: center;
+    font-size: calc(var(--s) * 0.92);
+}
+/* unlit glass: a grey tube with a thin shine */
+.wm-sign .wm-tube > :nth-child(1) {
+    opacity: 0;
+}
+.wm-sign .wm-tube > :nth-child(2) {
+    color: color-mix(in oklab, var(--c) 26%, #56505f);
+}
+.wm-sign .wm-tube > :nth-child(3) {
+    color: color-mix(in oklab, var(--c) 30%, #c9c3d6);
+    opacity: 0.75;
+}
+.wm-sign .wm-b.on .wm-tube > :nth-child(1),
+.wm-sign .wm-b.warn .wm-tube > :nth-child(1) {
+    color: var(--c);
+    opacity: 0.42;
+    filter: blur(5px);
+}
+.wm-sign .wm-b.on .wm-tube > :nth-child(2),
+.wm-sign .wm-b.warn .wm-tube > :nth-child(2) {
+    color: var(--c);
+}
+.wm-sign .wm-b.on .wm-tube > :nth-child(3),
+.wm-sign .wm-b.warn .wm-tube > :nth-child(3) {
+    color: #fff;
+    opacity: 1;
+}
+.wm-tube > .wm-num:nth-child(1) {
+    -webkit-text-stroke: 7px currentColor !important;
+}
+.wm-tube > .wm-num:nth-child(2) {
+    color: transparent !important;
+    -webkit-text-stroke: 5px color-mix(in oklab, var(--c) 26%, #56505f) !important;
+}
+.wm-tube > .wm-num:nth-child(3) {
+    color: #08060d !important;
+    -webkit-text-stroke: 1.6px #c9c3d6 !important;
+}
+.wm-b:is(.on, .warn) .wm-tube > .wm-num:nth-child(2) {
+    -webkit-text-stroke-color: var(--c) !important;
+}
+.wm-sign .wm-name {
+    color: #cfc8dd;
+}
+.wm-sign .on .wm-name {
+    color: #fff;
+}
+
+/* ---------- bubbles ---------- */
+.wm-ball {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    text-align: center;
+}
+.wm .wm-ball {
+    background:
+        radial-gradient(34% 22% at 34% 17%, rgba(255, 255, 255, 0.85), transparent),
+        radial-gradient(circle at 50% 50%, transparent 58%, color-mix(in oklab, var(--d, var(--c)) 70%, transparent) 72%),
+        radial-gradient(circle at 50% 118%, color-mix(in oklab, var(--c) 75%, transparent), transparent 62%),
+        color-mix(in srgb, var(--ground) 86%, transparent);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--c) 70%, #fff);
+    color: var(--fg);
+}
+.wm-bubbles .wm-b {
+    gap: 2px;
+}
+.wm .wm-ball.on {
+    background:
+        radial-gradient(34% 22% at 34% 17%, #fff, transparent),
+        radial-gradient(circle at 50% 46%, color-mix(in oklab, var(--c) 42%, #fff), var(--c) 72%);
+    box-shadow: inset 0 0 0 2px #fff;
+    color: var(--ink);
+}
+.wm .wm-ball.warn {
+    background: radial-gradient(34% 22% at 34% 17%, rgba(255, 255, 255, 0.7), transparent), #b00036;
+    color: #fff;
+}
+.wm .wm-clock {
+    font-size: 21px;
+    font-weight: 500;
+}
+.wm-clock .wm-time {
+    position: static;
+    color: inherit;
+    text-shadow: none !important;
+}
+.wm .wm-cup {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.05;
+    background: linear-gradient(to top, color-mix(in oklab, var(--c) 62%, var(--ground)) var(--p), color-mix(in srgb, var(--ground) 86%, transparent) var(--p));
+}
+.wm-cup b {
+    font-size: 23px;
+}
+
+/* ---------- blocks ---------- */
+.wm-blocks {
+    --r: 26px;
+}
+.wm-blocks.wm-c-square {
+    --r: 6px;
+}
+.wm-blocks.wm-c-round {
+    --r: 44px;
+}
+.wm-c-square .wm-plate {
+    border-radius: 18px;
+}
+.wm-blocks .wm-b {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    overflow: hidden;
+    border-radius: var(--r);
+    background: var(--fill);
+    text-align: center;
+}
+.wm-blocks .wm-b.is-wide {
+    flex-direction: row;
+    gap: 12px;
+}
+.wm-blocks .wm-b.is-big {
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 14px 18px 16px;
+    text-align: left;
+}
+.wm-blocks .wm-b.is-big {
+    justify-content: flex-end;
+}
+.wm-blocks .wm-b.is-big > .aurora-icon,
+.wm-blocks .wm-b.is-big > .wm-num {
+    position: absolute;
+    right: 16px;
+    top: 14px;
+}
+.wm-blocks.wm-bare .wm-b.is-big {
+    align-items: center;
+    justify-content: center;
+}
+.wm-blocks.wm-bare .wm-b.is-big > :is(.aurora-icon, .wm-num) {
+    position: static;
+}
+
+/* ---------- poster ---------- */
+.wm-poster .wm-b svg {
+    display: block;
+    overflow: visible;
+}
+.wm-poster .wm-b {
+    border-radius: calc(var(--f) * 0.2);
+}
+.wm-poster text {
+    fill: color-mix(in oklab, var(--c) 42%, var(--fg));
+    font-weight: 800;
+}
+.wm-poster .wm-b:is(.on, .warn) {
+    background: var(--fill);
+}
+.wm-poster .wm-b.on text {
+    fill: var(--ink);
+}
+.wm-poster .wm-b.warn text {
+    fill: #fff;
+}
+.wm-poster.wm-on-none .wm-b:not(.on):not(.warn) {
+    background: color-mix(in srgb, #0d0a15 72%, transparent);
+}
+.wm-poster.wm-on-none .wm-b:not(.on):not(.warn) text {
+    fill: color-mix(in oklab, var(--c) 42%, #fff);
+}
+
+/* ---------- in the headset: the base catches the laser, the buttons are drawn by the layer in front ---------- */
+.nw-layer-base .wm button {
+    opacity: 0;
+}
+.nw-layer-top .wm button.vr-glow::after,
+.wm button.picked::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(255, 255, 255, 0.45);
+}

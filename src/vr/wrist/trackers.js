@@ -173,26 +173,3 @@ export function pageRows(devices, w = 440, h = 372) {
 export function faceTones(dark) {
     return (pct) => (pct >= 40 ? '' : pct >= 20 ? (dark ? '#ffcf7a' : '#8a4300') : dark ? '#ff9aae' : '#b00036');
 }
-
-/** Places the buttons of your own wrist menu: `cols` per row, as tall as the room allows, a short last row fills its width. */
-export function mineGrid(items, cols, top, { left = 34, width = 444, bottom = 482, gap = 10 } = {}) {
-    const rows = Math.ceil(items.length / cols);
-    if (!rows) return [];
-    const h = Math.min(104, Math.floor((bottom - top - gap * (rows - 1)) / rows));
-    return items.map((it, i) => {
-        const row = Math.floor(i / cols);
-        const n = row === rows - 1 ? items.length - row * cols : cols;
-        const w = (width - gap * (n - 1)) / n;
-        const longest = Math.max(...String(it.label).split(' ').map((x) => x.length));
-        const lines = h >= 58 ? 2 : 1;
-        const perLine = lines === 2 ? Math.max(longest, String(it.label).length / 2) : String(it.label).length;
-        return {
-            ...it,
-            x: Math.round(left + (i % cols) * (w + gap)),
-            y: Math.round(top + row * (h + gap)),
-            w: Math.round(w),
-            h,
-            f: Math.max(15, Math.min(24, Math.floor((w - 18) / (perLine * 0.56))))
-        };
-    });
-}

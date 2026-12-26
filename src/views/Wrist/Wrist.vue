@@ -9,12 +9,11 @@
             <section class="a-card">
                 <h2 class="wr-h">{{ t('view.neon.wrist_watch') }}</h2>
                 <div class="wr-faces">
-                    <button v-for="s in faces" :key="s.id" type="button" :class="{ on: wristStyle === s.id }" :aria-pressed="wristStyle === s.id" @click="setWristStyle(s.id)">
+                    <button v-for="s in WRIST_STYLES" :key="s.id" type="button" :class="{ on: wristStyle === s.id }" :aria-pressed="wristStyle === s.id" @click="setWristStyle(s.id)">
                         <NeonWristPreview :variant="s.id" :size="132" />
                         <b>{{ s.name }}</b>
                     </button>
                 </div>
-                <button type="button" class="a-btn mt-3 min-h-10 px-4" :aria-expanded="classics" @click="classics = !classics">{{ classics ? t('view.neon.wrist_less') : t('view.neon.wrist_classics') }}</button>
                 <div class="wr-toggles">
                     <label v-for="o in toggles" :key="o.name"><Switch :model-value="o.on" :aria-label="o.name" @update:model-value="o.set" /><span>{{ o.name }}</span></label>
                 </div>
@@ -23,15 +22,17 @@
             <section class="a-card">
                 <div class="mb-4 flex flex-wrap items-center gap-3">
                     <h2 class="wr-h mr-auto mb-0!">{{ t('view.neon.wrist_menu') }}</h2>
-                    <template v-if="menuStyle !== 'mine'">
-                        <span class="a-sub">{{ t('view.neon.wrist_classic_on') }}</span>
-                        <button type="button" class="a-btn min-h-10 px-4" @click="setMenuStyle('mine')">{{ t('view.neon.wrist_use_mine') }}</button>
-                    </template>
-                    <button v-else type="button" class="a-btn min-h-10 px-4" @click="setWristMine(cleanWrist(null))">{{ t('view.neon.start_over') }}</button>
+                    <button type="button" class="a-btn min-h-10 px-4" @click="setWristMine(cleanWrist(null))">{{ t('view.neon.start_over') }}</button>
+                </div>
+                <div class="wr-faces mb-6">
+                    <button v-for="d in WRIST_MENUS" :key="d.id" type="button" :class="{ on: wristMine.design === d.id }" :aria-pressed="wristMine.design === d.id" @click="setWristMine({ design: d.id, ground: d.ground })">
+                        <NeonWristPreview kind="menu" :cfg="{ design: d.id, ground: d.ground, names: true }" :size="168" />
+                        <b>{{ d.name }}</b>
+                    </button>
                 </div>
                 <div class="wr-edit">
                     <div class="wr-stage">
-                        <NeonWristPreview variant="mine" kind="menu" :size="400" @pick="pick" @reorder="reorder" />
+                        <NeonWristPreview kind="menu" edit :picked="picked" :size="440" @pick="pick" @reorder="reorder" />
                     </div>
                     <div class="wr-side">
                         <div class="min-h-24">
@@ -54,10 +55,10 @@
                                 <button v-for="b in spare" :key="b.cmd" type="button" class="a-btn min-h-9 px-3" :disabled="wristMine.buttons.length >= WRIST_MAX" @click="add(b.cmd)">+ {{ b.label }}</button>
                             </div>
                         </div>
-                        <SegRow :label="t('view.neon.wrist_cols')" :options="[2, 3, 4].map((n) => ({ id: n, name: String(n) }))" :model-value="wristMine.cols" @update:model-value="(v) => setWristMine({ cols: v })" />
-                        <SegRow :label="t('view.neon.look.corners')" :options="WRIST_OPTIONS.corners.map((id) => ({ id, name: t('view.neon.look_corners.' + id) }))" :model-value="wristMine.corners" @update:model-value="(v) => setWristMine({ corners: v })" />
-                        <SegRow :label="t('view.neon.wrist_material')" :options="WRIST_OPTIONS.look.map((id) => ({ id, name: t('view.neon.wrist_mat.' + id) }))" :model-value="wristMine.look" @update:model-value="(v) => setWristMine({ look: v })" />
-                        <SegRow :label="t('view.neon.widget.battery')" :options="[{ id: true, name: t('view.neon.show') }, { id: false, name: t('view.neon.hide') }]" :model-value="wristMine.batteries" @update:model-value="(v) => setWristMine({ batteries: v })" />
+                        <SegRow :label="t('view.neon.wrist_ground')" :options="WRIST_OPTIONS.ground.map((id) => ({ id, name: t('view.neon.wrist_grounds.' + id) }))" :model-value="wristMine.ground" @update:model-value="(v) => setWristMine({ ground: v })" />
+                        <SegRow v-if="wristMine.design === 'blocks'" :label="t('view.neon.look.corners')" :options="WRIST_OPTIONS.corners.map((id) => ({ id, name: t('view.neon.look_corners.' + id) }))" :model-value="wristMine.corners" @update:model-value="(v) => setWristMine({ corners: v })" />
+                        <SegRow v-if="wristMine.design !== 'poster'" :label="t('view.neon.wrist_names')" :options="onOff" :model-value="wristMine.names" @update:model-value="(v) => setWristMine({ names: v })" />
+                        <SegRow :label="t('view.neon.widget.battery')" :options="onOff" :model-value="wristMine.batteries" @update:model-value="(v) => setWristMine({ batteries: v })" />
                     </div>
                 </div>
             </section>
@@ -73,14 +74,10 @@
 
     import { Switch } from '@/components/ui/switch';
 
-    import { cleanWrist, moveItem, WRIST_BUTTONS, WRIST_MAX, WRIST_OPTIONS } from '../../services/neonSetup';
+    import { cleanWrist, moveItem, WRIST_BUTTONS, WRIST_MAX, WRIST_MENUS, WRIST_OPTIONS } from '../../services/neonSetup';
     import {
         loadVrStyle,
-        MENU_ONLY,
-        menuStyle,
-        NEW_FACES,
         rightWatch,
-        setMenuStyle,
         setRightWatch,
         setVrTrackers,
         setWatchLook,
@@ -101,8 +98,7 @@
     const { t } = useI18n();
     loadVrStyle();
 
-    const classics = ref(false);
-    const faces = computed(() => WRIST_STYLES.filter((s) => !MENU_ONLY.includes(s.id) && (NEW_FACES.includes(s.id) || classics.value || s.id === wristStyle.value)));
+    const onOff = computed(() => [{ id: true, name: t('view.neon.show') }, { id: false, name: t('view.neon.hide') }]);
     const toggles = computed(() => [
         { name: t('view.wrist.watch'), on: rightWatch.value, set: setRightWatch },
         { name: t('view.neon.watch_look'), on: watchLook.value, set: setWatchLook },
@@ -181,7 +177,7 @@
         place-items: center;
         padding: 28px 10px;
         border-radius: calc(var(--radius) + 6px);
-        background: color-mix(in srgb, var(--foreground) 22%, transparent);
+        background: var(--g-fill-2, var(--secondary));
     }
     .wr-side {
         display: flex;

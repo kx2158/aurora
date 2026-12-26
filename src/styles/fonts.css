@@ -1,4 +1,4 @@
-@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/figtree';
 @import '@fontsource-variable/inter';
 
 @import '@fontsource-variable/noto-sans-jp';
@@ -14,7 +14,7 @@
 
 :root {
     /* Keep these bootstrap defaults aligned with src/shared/constants/fonts.js */
-    --font-western-primary: 'Atkinson Hyperlegible Next Variable';
+    --font-western-primary: 'Figtree Variable';
     --font-cjk-jp-primary: 'Noto Sans JP Variable';
     --font-cjk-sc-primary: 'Noto Sans SC Variable';
     --font-cjk-kr-primary: 'Noto Sans KR Variable';

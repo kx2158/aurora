@@ -1001,7 +1001,7 @@
                     "theme_mode": "Theme",
                     "font_family": "Font",
                     "cjk_font_pack": "CJK Font",
-                    "font_family_inter": "Inter (Default)",
+                    "font_family_inter": "Inter",
                     "font_family_noto_sans": "Noto Sans",
                     "font_family_geist": "Geist",
                     "font_family_nunito_sans": "Nunito Sans",
@@ -1066,7 +1066,7 @@
                     "vrc_profile_cosmetics": "Profile Cosmetics",
                     "cosmetics_description": "Shows icon frame and profile effects",
                     "show_cosmetics": "Show Cosmetics",
-                    "font_family_atkinson": "Atkinson (easy to read)"
+                    "font_family_figtree": "Figtree (default)"
                 },
                 "display": {
                     "header": "Display"
@@ -2321,21 +2321,16 @@
             "wrist_live": "Changes show on your wrist right away",
             "wrist_watch": "Clock on your right wrist",
             "wrist_menu": "Menu on your left wrist",
-            "wrist_classics": "Show the classic faces",
-            "wrist_less": "Hide the classic faces",
             "wrist_buttons": "Buttons",
             "wrist_hint": "Drag a button to move it, or click one to pick it.",
             "wrist_add": "Add a button",
-            "wrist_cols": "Per row",
-            "wrist_material": "Material",
-            "wrist_mat": {
+            "wrist_ground": "Behind the buttons",
+            "wrist_grounds": {
                 "glass": "Glass",
-                "solid": "Solid",
-                "clear": "No panel"
+                "dark": "Dark",
+                "none": "Nothing"
             },
-            "wrist_classic_on": "You are using a classic menu.",
-            "wrist_use_mine": "Use my menu",
-            "wrist_classic_menus": "Classic menus and their colors",
+            "wrist_names": "Names",
             "wrist_settings": "Clock faces, your own menu, batteries, friend requests in VR",
             "requests_vr": "Friend requests in VR",
             "watch_look": "Only show the watch when I look at it",

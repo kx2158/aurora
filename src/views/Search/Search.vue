@@ -368,7 +368,7 @@
         ItemTitle
     } from '@/components/ui/item';
 
-    import { computed, onUnmounted, ref } from 'vue';
+    import { computed, onActivated, onDeactivated, ref } from 'vue';
     import { useMagicKeys, whenever } from '@vueuse/core';
     import { toast } from 'vue-sonner';
     import { Button } from '@/components/ui/button';
@@ -408,20 +408,30 @@
 
     // Keyboard shortcuts: Alt+Left (prev page) / Alt+Right (next page)
     const keys = useMagicKeys();
-    const stopPrevWatch = whenever(keys['Alt+ArrowLeft'], () => {
-        if (!paginationConfig.value.prevDisabled) {
-            paginationConfig.value.onPrev();
+    // the page is kept alive, so the keys must do nothing while another page is open
+    const isPageOpen = ref(true);
+    onActivated(() => {
+        isPageOpen.value = true;
+    });
+    onDeactivated(() => {
+        isPageOpen.value = false;
+    });
+    whenever(
+        () => isPageOpen.value && keys['Alt+ArrowLeft'].value,
+        () => {
+            if (paginationConfig.value.show && !paginationConfig.value.prevDisabled) {
+                paginationConfig.value.onPrev();
+            }
         }
-    });
-    const stopNextWatch = whenever(keys['Alt+ArrowRight'], () => {
-        if (!paginationConfig.value.nextDisabled) {
-            paginationConfig.value.onNext();
+    );
+    whenever(
+        () => isPageOpen.value && keys['Alt+ArrowRight'].value,
+        () => {
+            if (paginationConfig.value.show && !paginationConfig.value.nextDisabled) {
+                paginationConfig.value.onNext();
+            }
         }
-    });
-    onUnmounted(() => {
-        stopPrevWatch();
-        stopNextWatch();
-    });
+    );
 
     const searchPlaceholder = computed(() => {
         if (activeSearchTab.value === 'avatar') {
@@ -546,7 +556,7 @@
         if (highestPrice == null || highestPrice === lowestPrice) {
             return `${commaNumber(lowestPrice)}V`;
         }
-        return `${commaNumber(lowestPrice)}V – ${commaNumber(highestPrice)}V`;
+        return `${commaNumber(lowestPrice)}V - ${commaNumber(highestPrice)}V`;
     }
 
     function handleClearSearch() {

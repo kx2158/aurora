@@ -197,18 +197,18 @@
 
     const collapsedGroups = reactive(new Set());
 
-    const SEGMENTED_BASE_OPTIONS = [
+    const segmentedBaseOptions = computed(() => [
         { label: t('view.friends_locations.online'), value: 'online' },
         { label: t('view.friends_locations.favorite'), value: 'favorite' },
         { label: t('view.friends_locations.same_instance'), value: 'same-instance' },
         { label: t('view.friends_locations.active'), value: 'active' },
         { label: t('view.friends_locations.offline'), value: 'offline' }
-    ];
+    ]);
 
     const segmentedOptions = computed(() =>
         showSameInstance.value
-            ? SEGMENTED_BASE_OPTIONS
-            : SEGMENTED_BASE_OPTIONS.filter((option) => option.value !== 'same-instance')
+            ? segmentedBaseOptions.value
+            : segmentedBaseOptions.value.filter((option) => option.value !== 'same-instance')
     );
 
     const cardScale = ref(1);

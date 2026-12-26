@@ -170,7 +170,7 @@
                 <p v-if="hoverTitle" class="text-sm font-medium mb-1">{{ hoverTitle }}</p>
                 <p
                     v-if="notification.message"
-                    class="text-xs text-muted-foreground whitespace-pre-line warp-break-words leading-relaxed">
+                    class="text-xs text-muted-foreground whitespace-pre-line wrap-break-words leading-relaxed">
                     {{ notification.message }}
                 </p>
             </template>
@@ -196,7 +196,7 @@
                         :grouphint="notification.details.groupName || ''"
                         link />
                 </div>
-                <p v-if="friendMessage" class="text-xs text-muted-foreground warp-break-words leading-relaxed">
+                <p v-if="friendMessage" class="text-xs text-muted-foreground wrap-break-words leading-relaxed">
                     {{ friendMessage }}
                 </p>
             </template>

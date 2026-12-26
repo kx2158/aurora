@@ -6,7 +6,7 @@ import { lookupAvatars } from '../../../coordinators/avatarCoordinator';
 
 /**
  * Avatar search composable for Search view.
- * Searches remote avatar databases only (local avatar browsing is handled by My Avatars page).
+ * Searches remote avatar databases only.
  */
 export function useSearchAvatar() {
     const { avatarRemoteDatabase } = storeToRefs(useAdvancedSettingsStore());

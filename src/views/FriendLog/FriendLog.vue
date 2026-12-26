@@ -154,7 +154,7 @@
         modalStore
             .confirm({
                 description: t('confirm.delete_log'),
-                title: 'Confirm'
+                title: t('confirm.title')
             })
             .then(({ ok }) => ok && deleteFriendLog(row))
             .catch(() => {});

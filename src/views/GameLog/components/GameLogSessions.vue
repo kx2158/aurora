@@ -174,7 +174,9 @@
     const datePopoverOpen = ref(false);
     const dateRange = ref(undefined);
     const calendarTimeZone = getLocalTimeZone();
-    const todayDate = today(calendarTimeZone);
+    // looked up again each time the calendar opens, the app runs past midnight
+    const todayDate = ref(today(calendarTimeZone));
+    watch(datePopoverOpen, () => (todayDate.value = today(calendarTimeZone)));
     const searchAutoFillAttempts = ref(0);
     const hasResolvedInitialLoad = ref(false);
     const showInitialSkeleton = computed(

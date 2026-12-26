@@ -9,7 +9,7 @@
 
         <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
             <template v-if="displayRows.length && !isEditing">
-                <ResizablePanelGroup direction="vertical" :auto-save-id="`dashboard-${id}`" class="flex-1 min-h-0">
+                <ResizablePanelGroup :key="id" direction="vertical" :auto-save-id="`dashboard-${id}`" class="flex-1 min-h-0">
                     <template v-for="(row, rowIndex) in displayRows" :key="rowIndex">
                         <ResizablePanel :default-size="100 / displayRows.length" :min-size="10">
                             <DashboardRow
@@ -87,7 +87,7 @@
     import { Plus } from 'lucide-vue-next';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
-    import { useRouter } from 'vue-router';
+    import { useRoute, useRouter } from 'vue-router';
 
     import { Button } from '@/components/ui/button';
     import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
@@ -104,6 +104,7 @@
     });
 
     const router = useRouter();
+    const route = useRoute();
     const { t } = useI18n();
     const dashboardStore = useDashboardStore();
     const modalStore = useModalStore();
@@ -131,7 +132,8 @@
     watch(
         dashboard,
         (value) => {
-            if (!value) {
+            // kept alive: deleting this dashboard from the sidebar must not pull you off another page
+            if (!value && route.name === 'dashboard' && route.params.id === props.id) {
                 router.replace({ name: 'feed' });
             }
         },

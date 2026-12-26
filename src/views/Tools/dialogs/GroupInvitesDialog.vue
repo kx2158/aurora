@@ -118,13 +118,14 @@
     }
 
     async function loadGroups() {
+        const tab = activeTab.value;
         groups.value = [];
         isLoading.value = true;
         try {
-            const { json } = await groupRequest.getMyGroupsByStatus({ membershipStatus: activeTab.value });
-            groups.value = json ?? [];
+            const { json } = await groupRequest.getMyGroupsByStatus({ membershipStatus: tab });
+            if (tab === activeTab.value) groups.value = json ?? [];
         } finally {
-            isLoading.value = false;
+            if (tab === activeTab.value) isLoading.value = false;
         }
     }
 

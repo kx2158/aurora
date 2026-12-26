@@ -89,7 +89,7 @@
 </template>
 
 <script setup>
-    import { computed, ref } from 'vue';
+    import { computed, ref, watch } from 'vue';
     import { ListFilter, Star } from 'lucide-vue-next';
     import { getLocalTimeZone, today } from '@internationalized/date';
     import { storeToRefs } from 'pinia';
@@ -119,7 +119,9 @@
     const feedFilterTypes = ['GPS', 'Online', 'Offline', 'Status', 'Avatar', 'Bio'];
 
     const popoverOpen = ref(false);
-    const todayDate = today(getLocalTimeZone());
+    // looked up again each time the calendar opens, the app runs past midnight
+    const todayDate = ref(today(getLocalTimeZone()));
+    watch(popoverOpen, () => (todayDate.value = today(getLocalTimeZone())));
     const dateRange = ref(undefined);
     const hasDateFilter = computed(() => !!(feedTable.value.dateFrom || feedTable.value.dateTo));
     const activeFilterCount = computed(() => (hasDateFilter.value ? 1 : 0));

@@ -278,7 +278,6 @@
     import { showUserDialog } from '../../coordinators/userCoordinator';
     import { useFriendStore, useModalStore } from '../../stores';
     import {
-        DAY,
         HANGOUT_BUCKETS,
         buildRows,
         filterRows,
@@ -433,8 +432,9 @@
     });
 
     // typing a list selects everyone it matches, so one click on Unfriend finishes the job
-    watch(nameMatch, (m) => {
-        if (tab.value === 'names') selected.value = new Set(m.matched.map((r) => r.id));
+    // (only when the text changes: friend updates rebuild the match and would tick people you unticked again)
+    watch(namesText, () => {
+        selected.value = new Set(nameMatch.value.matched.map((r) => r.id));
     });
 
     function langName(key) {
@@ -555,7 +555,7 @@
         const blob = new Blob([exportText(list)], { type: 'text/plain;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `aurora-friends-${new Date().toISOString().slice(0, 10)}.txt`;
+        a.download = `neon-friends-${new Date().toISOString().slice(0, 10)}.txt`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -569,9 +569,6 @@
         initDecisions();
         load();
     });
-
-    // Keep DAY referenced for readers: buckets are measured in days.
-    void DAY;
 </script>
 
 <style scoped>

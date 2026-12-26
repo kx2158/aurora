@@ -618,7 +618,7 @@
         NumberFieldIncrement,
         NumberFieldInput
     } from '@/components/ui/number-field';
-    import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+    import { computed, onActivated, onDeactivated, onMounted, ref, watch } from 'vue';
     import { Button } from '@/components/ui/button';
     import { ButtonGroup } from '@/components/ui/button-group';
     import { Checkbox } from '@/components/ui/checkbox';
@@ -763,11 +763,15 @@
     const cropDialogUploadHandler = ref(null);
 
     onMounted(() => {
-        galleryDialogVisible.value = true;
         loadGalleryData();
     });
 
-    onBeforeUnmount(() => {
+    // VRChat's "content changed" messages only reload the lists while this page is open; the page itself is kept alive
+    onActivated(() => {
+        galleryDialogVisible.value = true;
+    });
+
+    onDeactivated(() => {
         galleryDialogVisible.value = false;
     });
 
@@ -780,7 +784,6 @@
     }
 
     function goBack() {
-        galleryDialogVisible.value = false;
         router.push({ name: 'tools' });
     }
 
@@ -934,9 +937,7 @@
 
     async function uploadVRCPlusIcon(base64Body) {
         const args = await vrcPlusIconRequest.uploadVRCPlusIcon(base64Body);
-        if (VRCPlusIconsTable.value.length > 0) {
-            VRCPlusIconsTable.value.unshift(args.json);
-        }
+        VRCPlusIconsTable.value.unshift(args.json);
     }
     /**
      * @param e
@@ -1005,7 +1006,9 @@
             const value = array[i];
             if (value.endsWith('animationStyle')) {
                 emojiAnimType.value = false;
-                emojiAnimationStyle.value = value.replace('animationStyle', '').toLowerCase();
+                const style = value.replace('animationStyle', '').toLowerCase();
+                emojiAnimationStyle.value =
+                    Object.keys(emojiAnimationStyleList).find((name) => name.toLowerCase() === style) || 'Stop';
             }
             if (value.endsWith('frames')) {
                 emojiAnimType.value = true;
@@ -1015,7 +1018,7 @@
                 emojiAnimFps.value = parseInt(value.replace('fps', ''));
             }
             if (value.endsWith('loopStyle')) {
-                emojiAnimLoopPingPong.value = value.replace('loopStyle', '').toLowerCase();
+                emojiAnimLoopPingPong.value = value.replace('loopStyle', '').toLowerCase() === 'pingpong';
             }
         }
     }
@@ -1037,9 +1040,7 @@
             params.loopStyle = 'pingpong';
         }
         const args = await vrcPlusImageRequest.uploadEmoji(base64Body, params);
-        if (emojiTable.value.length > 0) {
-            emojiTable.value.unshift(args.json);
-        }
+        emojiTable.value.unshift(args.json);
     }
 
     /**
@@ -1077,7 +1078,9 @@
             maskTag: 'square'
         };
         const args = await vrcPlusImageRequest.uploadSticker(base64Body, params);
-        handleStickerAdd(args);
+        // the store skips empty lists, it can't tell them from lists that were never loaded
+        if (stickerTable.value.length) handleStickerAdd(args);
+        else stickerTable.value = [args.json];
     }
 
     /**
@@ -1110,6 +1113,12 @@
         deleteFileAndRemove(fileId, stickerTable.value);
     }
 
+    /** VRChat wants the local time of a print, written as if it was UTC. */
+    function toLocalPrintDate(date) {
+        date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+        return date;
+    }
+
     async function uploadPrint(base64Body, date) {
         const timestamp = date.toISOString().slice(0, 19);
         const params = {
@@ -1119,9 +1128,7 @@
         };
         const cropWhiteBorder = printCropBorder.value;
         const args = await vrcPlusImageRequest.uploadPrint(base64Body, cropWhiteBorder, params);
-        if (printTable.value.length > 0) {
-            printTable.value.unshift(args.json);
-        }
+        printTable.value.unshift(args.json);
     }
 
     /**
@@ -1132,10 +1139,7 @@
             inputSelector: '#PrintUploadButton',
             aspectRatio: 16 / 9,
             upload: async ({ base64Body }) => {
-                // why the fuck isn't this UTC
-                const date = new Date();
-                date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
-                await uploadPrint(base64Body, date);
+                await uploadPrint(base64Body, toLocalPrintDate(new Date()));
             }
         });
     }
@@ -1169,28 +1173,45 @@
         }
     }
 
-    async function handleDropGallery(event) {
-        event.preventDefault();
-        for (const file of event.dataTransfer.files) {
-            const b64str = await readFileToBase64Str(file);
-            await uploadGalleryImage(b64str);
+    /**
+     * Uploads dropped files one after another and says what happened, like the upload buttons do.
+     *
+     * @param {File[]} files
+     * @param {(base64Body: string, file: File) => Promise<void>} upload
+     */
+    async function uploadDroppedFiles(files, upload) {
+        if (!isLocalUserVrcPlusSupporter.value) {
+            toast.error(t('message.vrcplus.required'));
+            return;
+        }
+        startUpload();
+        try {
+            for (const file of files) {
+                if (!file.type.startsWith('image/')) {
+                    toast.error(t('message.file.not_image'));
+                    continue;
+                }
+                await upload(await readFileAsBase64(file), file);
+                toast.success(t('message.upload.success'));
+            }
+        } catch (error) {
+            console.error('Failed to upload dropped file', error);
+            toast.error(t('message.upload.error'));
+        } finally {
+            finishUpload();
         }
     }
 
-    async function handleDropIcon(event) {
-        event.preventDefault();
-        for (const file of event.dataTransfer.files) {
-            const b64str = await readFileToBase64Str(file);
-            await uploadVRCPlusIcon(b64str);
-        }
+    function handleDropGallery(event) {
+        uploadDroppedFiles([...event.dataTransfer.files], uploadGalleryImage);
     }
 
-    async function handleDropEmoji(event) {
-        event.preventDefault();
-        for (const file of event.dataTransfer.files) {
-            const b64str = await readFileToBase64Str(file);
-            await uploadEmoji(b64str);
-        }
+    function handleDropIcon(event) {
+        uploadDroppedFiles([...event.dataTransfer.files], uploadVRCPlusIcon);
+    }
+
+    function handleDropEmoji(event) {
+        uploadDroppedFiles([...event.dataTransfer.files], uploadEmoji);
     }
 
     /** Opens the animated sticker maker page, optionally with a file already in it. */
@@ -1205,44 +1226,20 @@
         return isVideoType(type) || type === 'image/gif' || type === 'image/webp' || /\.apng$/i.test(file.name);
     }
 
-    async function handleDropSticker(event) {
-        event.preventDefault();
+    function handleDropSticker(event) {
         const files = [...event.dataTransfer.files];
         const animated = files.find(isAnimatedCandidate);
         if (animated) {
             openStickerMaker(animated);
             return;
         }
-        for (const file of files) {
-            const b64str = await readFileToBase64Str(file);
-            await uploadSticker(b64str);
-        }
+        uploadDroppedFiles(files, uploadSticker);
     }
 
-    async function handleDropPrint(event) {
-        event.preventDefault();
-        for (const file of event.dataTransfer.files) {
-            const b64str = await readFileToBase64Str(file);
-            const fileDate = file.lastModifiedDate ?? new Date();
-            await uploadPrint(b64str, fileDate);
-        }
-    }
-
-    function readFileAsDataUrlAsync(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-        });
-    }
-
-    async function readFileToBase64Str(file) {
-        if (!file || !file.type.startsWith('image/')) {
-            throw new Error(`unrecognized image format: ${file.type}`);
-        }
-        const b64uri = await readFileAsDataUrlAsync(file);
-        return b64uri.split(',', 2)[1]; // strip data:...;base64,
+    function handleDropPrint(event) {
+        uploadDroppedFiles([...event.dataTransfer.files], (base64Body, file) =>
+            uploadPrint(base64Body, toLocalPrintDate(new Date(file.lastModified)))
+        );
     }
 
     /**

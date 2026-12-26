@@ -676,6 +676,8 @@
     });
 
     onBeforeUnmount(() => {
+        clearTimeout(pendingLayoutUpdate);
+        cancelAnimationFrame(pendingRender);
         if (resizeObserver) {
             resizeObserver.disconnect();
             resizeObserver = null;

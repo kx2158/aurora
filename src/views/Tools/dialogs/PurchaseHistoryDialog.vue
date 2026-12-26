@@ -99,11 +99,8 @@
                                         {{ transaction.fromUserDisplayName }}
                                     </span>
                                 </template>
-                                <template v-if="transaction.fromUserDisplayName && transaction.toUserDisplayName">
-                                    ·
-                                </template>
                                 <template v-if="transaction.toUserDisplayName">
-                                    {{ t('dialog.purchase_history.from') }}:
+                                    →
                                     <span
                                         :class="{ 'cursor-pointer hover:underline': transaction.toUserId }"
                                         @click="transaction.toUserId && showUserDialog(transaction.toUserId)">

@@ -320,7 +320,7 @@
 <script setup>
     import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { useMagicKeys, whenever } from '@vueuse/core';
-    import { onMounted, onUnmounted, reactive, ref, computed } from 'vue';
+    import { onActivated, onDeactivated, onMounted, reactive, ref, computed } from 'vue';
     import { useGalleryStore, useUserStore, useVrcxStore } from '@/stores';
     import {
         ArrowLeft,
@@ -481,22 +481,35 @@
 
     // Keyboard shortcuts: Alt+Left (prev) / Alt+Right (next)
     const keys = useMagicKeys();
-    const stopPrevWatch = whenever(keys['Alt+ArrowLeft'], () => {
-        navigatePrev();
+    // the page is kept alive, so the keys must do nothing while another page is open
+    const isPageOpen = ref(true);
+    onActivated(() => {
+        isPageOpen.value = true;
     });
-    const stopNextWatch = whenever(keys['Alt+ArrowRight'], () => {
-        navigateNext();
+    onDeactivated(() => {
+        isPageOpen.value = false;
     });
-    onUnmounted(() => {
-        stopPrevWatch();
-        stopNextWatch();
-    });
+    whenever(
+        () => isPageOpen.value && keys['Alt+ArrowLeft'].value,
+        () => navigatePrev()
+    );
+    whenever(
+        () => isPageOpen.value && keys['Alt+ArrowRight'].value,
+        () => navigateNext()
+    );
+
+    /** The found files in the order of the results table, so previous and next follow what you see. */
+    function getSearchFiles() {
+        return searchResultsData.value.length
+            ? sortedSearchResults.value.map((row) => row.filePath)
+            : screenshotMetadataDialog.searchResults;
+    }
 
     function navigatePrev() {
         const D = screenshotMetadataDialog;
 
         if (D.searchIndex !== null) {
-            const filesArr = D.searchResults;
+            const filesArr = getSearchFiles();
             let searchIndex = D.searchIndex;
             if (searchIndex > 0) {
                 getAndDisplayScreenshot(filesArr[searchIndex - 1], false);
@@ -512,17 +525,13 @@
         if (D.metadata.previousFilePath) {
             getAndDisplayScreenshot(D.metadata.previousFilePath);
         }
-
-        if (fullscreenImageDialog.value.visible) {
-            // TODO
-        }
     }
 
     function navigateNext() {
         const D = screenshotMetadataDialog;
 
         if (D.searchIndex !== null) {
-            const filesArr = D.searchResults;
+            const filesArr = getSearchFiles();
             let searchIndex = D.searchIndex;
             if (searchIndex < filesArr.length - 1) {
                 getAndDisplayScreenshot(filesArr[searchIndex + 1], false);
@@ -537,10 +546,6 @@
 
         if (D.metadata.nextFilePath) {
             getAndDisplayScreenshot(D.metadata.nextFilePath);
-        }
-
-        if (fullscreenImageDialog.value.visible) {
-            // TODO
         }
     }
 

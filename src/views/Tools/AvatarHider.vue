@@ -203,10 +203,10 @@
         loading.value = true;
         try {
             blockedList.value = await getBlockedList();
-            entries.value = JSON.parse(await window.AssetBundleManager.ListCacheEntries());
+            entries.value = JSON.parse(await window.AssetBundleManager.ListCacheEntries()) || [];
             blockStates.value = JSON.parse(
                 await window.AssetBundleManager.GetBlockStates(JSON.stringify(blockedList.value.map((b) => b.hash)))
-            );
+            ) || {};
             await buildNameMap();
         } catch (err) {
             console.error(err);
@@ -249,8 +249,12 @@
         busy.value = true;
         try {
             const { name, hashes } = await resolveAvatar(id);
-            for (const h of hashes) await addBlocked(h, name, id);
-            toast.success(t('dialog.avatar_hider.avatar_blocked_toast', { count: hashes.length }));
+            const results = [];
+            for (const h of hashes) results.push(await addBlocked(h, name, id));
+            const failed = results.find((r) => r !== 'ok' && r !== 'ok-pending');
+            if (failed !== undefined) throw new Error(failed);
+            if (results.includes('ok-pending')) toast.warning(t('dialog.avatar_hider.pending_toast'));
+            else toast.success(t('dialog.avatar_hider.avatar_blocked_toast', { count: hashes.length }));
             avatarIdInput.value = '';
         } catch (err) {
             toast.error(`${t('dialog.avatar_hider.failed_toast')}: ${err?.message || err}`);

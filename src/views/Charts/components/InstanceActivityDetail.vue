@@ -52,6 +52,7 @@
 
     const isLoading = ref(true);
     let echartsInstance = null;
+    let afterInitTimer = null;
     const usersFirstActivity = ref(null);
     const resizeObserver = ref(null);
     const hasChartData = computed(() => (props.activityDetailData || []).length > 0);
@@ -91,21 +92,15 @@
         initEcharts();
     });
 
-    // onDeactivated(() => {
-    //     // prevent switch tab play resize animation
-    //     if (resizeObserver.value) {
-    //         resizeObserver.value.disconnect();
-    //     }
-    // });
-
     onBeforeUnmount(() => {
         if (resizeObserver.value) {
             resizeObserver.value.disconnect();
             resizeObserver.value = null;
         }
-        if (echartsInstance.value) {
-            echartsInstance.value.dispose();
-            echartsInstance.value = null;
+        clearTimeout(afterInitTimer);
+        if (echartsInstance) {
+            echartsInstance.dispose();
+            echartsInstance = null;
         }
     });
 
@@ -183,7 +178,8 @@
         };
 
         initEchartsInstance();
-        setTimeout(afterInit, 50);
+        clearTimeout(afterInitTimer);
+        afterInitTimer = setTimeout(afterInit, 50);
     }
 
     /**

@@ -13,15 +13,15 @@
     <ApplicationVersion>1.0.0.*</ApplicationVersion>
     <ApplicationIcon>..\images\Neon.ico</ApplicationIcon>
     <AssemblyName>VRCX-Electron</AssemblyName>
-    <AssemblyTitle>VRCX</AssemblyTitle>
-    <Product>VRCX</Product>
-    <Copyright>vrcx-team, pypy, natsumi</Copyright>
+    <AssemblyTitle>Neon</AssemblyTitle>
+    <Product>Neon</Product>
+    <Copyright>Neon (MIT licensed, see LICENSE)</Copyright>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-    <Title>VRCX</Title>
-    <Description>VRCX</Description>
+    <Title>Neon</Title>
+    <Description>Neon</Description>
     <PackageIcon>..\images\Neon.png</PackageIcon>
-    <RepositoryUrl>https://github.com/vrcx-team/VRCX</RepositoryUrl>
+    <RepositoryUrl>https://github.com/kx2158/neon</RepositoryUrl>
     <ResourceLanguages>en</ResourceLanguages>
     <SatelliteResourceLanguages>en-US;en</SatelliteResourceLanguages>
     <Nullable>enable</Nullable>
@@ -92,8 +92,6 @@
     <Compile Remove="Overlay\Cef\**" />
     <Content Remove="OverlayWebSocket\**" />
     <Compile Remove="OverlayWebSocket\**" />
-    <Content Remove="DBMerger\**" />
-    <Compile Remove="DBMerger\**" />
   </ItemGroup>
 
   <ItemGroup>

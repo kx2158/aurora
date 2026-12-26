@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { ref } from 'vue';
 
 const mocks = vi.hoisted(() => ({
     selectResult: vi.fn(),
@@ -21,7 +22,7 @@ vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k) => k }) }));
 vi.mock('../../stores/quickSearch', () => ({
     useQuickSearchStore: () => ({
         isOpen: mocks.isOpen,
-        query: mocks.query,
+        query: ref(mocks.query.value),
         friendResults: mocks.friendResults,
         ownAvatarResults: mocks.ownAvatarResults,
         favoriteAvatarResults: mocks.favoriteAvatarResults,

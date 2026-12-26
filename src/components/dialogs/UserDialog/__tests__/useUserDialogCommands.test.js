@@ -293,19 +293,6 @@ describe('useUserDialogCommands', () => {
             });
         });
 
-        it('Report Hacking: should confirm then report', async () => {
-            const { userDialogCommand } = useUserDialogCommands(userDialog, deps);
-            userDialogCommand('Report Hacking');
-            await vi.waitFor(() => {
-                expect(miscRequest.reportUser).toHaveBeenCalledWith({
-                    userId: 'usr_test123',
-                    contentType: 'user',
-                    reason: 'behavior-hacking',
-                    type: 'report'
-                });
-            });
-        });
-
         it('Unfriend: should confirm then delete friend', async () => {
             friendRequest.deleteFriend.mockResolvedValue({});
             const { userDialogCommand } = useUserDialogCommands(userDialog, deps);

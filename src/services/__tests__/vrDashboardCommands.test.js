@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const vr = readFileSync(new URL('../../vr/Vr.vue', import.meta.url), 'utf8');
-const bridge = readFileSync(new URL('../auroraVrBridge.js', import.meta.url), 'utf8');
+const vr = readFileSync('src/vr/Vr.vue', 'utf8');
+const bridge = readFileSync('src/services/auroraVrBridge.js', 'utf8');
 
 /** the body of neonCommand, where the SteamVR dashboard's buttons land */
 function neonBody() {

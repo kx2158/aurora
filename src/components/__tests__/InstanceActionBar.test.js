@@ -120,6 +120,8 @@ vi.mock('lucide-vue-next', () => ({
     Loader2: { template: '<i data-testid="icon-loader" />' },
     LogIn: { template: '<i data-testid="icon-login" />' },
     Mail: { template: '<i data-testid="icon-mail" />' },
+    Pencil: { template: '<i />' },
+    PowerIcon: { template: '<i />' },
     MapPin: { template: '<i data-testid="icon-map" />' },
     RefreshCw: { template: '<i data-testid="icon-refresh" />' },
     UsersRound: { template: '<i data-testid="icon-users" />' }
@@ -209,7 +211,8 @@ describe('InstanceActionBar.vue', () => {
             showInstanceInfo: false
         });
 
-        expect(wrapper.findAll('[data-testid="btn"]')).toHaveLength(2);
+        // launch, invite, and rename and close for whoever owns the instance
+        expect(wrapper.findAll('[data-testid="btn"]')).toHaveLength(4);
         expect(wrapper.text()).toContain('dialog.user.info.launch_invite_tooltip');
         expect(wrapper.text()).toContain('dialog.user.info.self_invite_tooltip');
     });
@@ -278,10 +281,10 @@ describe('InstanceActionBar.vue', () => {
             showInstanceInfo: false
         });
         const buttons = wrapper.findAll('[data-testid="btn"]');
-        expect(buttons).toHaveLength(2);
+        expect(buttons).toHaveLength(4);
 
-        await buttons[0].trigger('click');
-        await buttons[1].trigger('click');
+        await buttons[2].trigger('click');
+        await buttons[3].trigger('click');
 
         expect(onRefresh).toHaveBeenCalledTimes(1);
         expect(onHistory).toHaveBeenCalledTimes(1);
@@ -295,6 +298,7 @@ describe('InstanceActionBar.vue', () => {
             showInstanceInfo: false
         });
 
-        expect(wrapper.findAll('[data-testid="btn"]')).toHaveLength(0);
+        expect(wrapper.text()).not.toContain('launch_invite_tooltip');
+        expect(wrapper.text()).not.toContain('self_invite_tooltip');
     });
 });

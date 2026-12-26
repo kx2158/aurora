@@ -49,7 +49,9 @@ vi.mock('../../../stores', () => ({
 vi.mock('../../../composables/useToolNavPinning', () => ({
     useToolNavPinning: () => ({
         pinToolToNav: vi.fn(),
-        pinnedToolKeys: new Set(),
+        pinnedToolKeys: ref(new Set()),
+        pinToolsToNav: vi.fn(),
+        unpinToolsFromNav: vi.fn(),
         refreshPinnedState: vi.fn().mockResolvedValue(undefined),
         unpinToolFromNav: vi.fn()
     })
@@ -123,11 +125,11 @@ describe('Tools.vue', () => {
         expect(imageCategoryHeader).toBeTruthy();
         await imageCategoryHeader.trigger('click');
 
-        expect(setString).toHaveBeenCalledWith('VRCX_toolsCategoryCollapsed', expect.stringContaining('"image":true'));
+        expect(setString).toHaveBeenCalledWith('Aura_toolsCollapsed2', expect.stringContaining('"image":false'));
     });
 
     test('loads stored collapsed state before toggling category', async () => {
-        getString.mockResolvedValue('{"image":true}');
+        getString.mockResolvedValue('{"image":false}');
 
         const wrapper = mount(Tools);
         await flushPromises();
@@ -137,6 +139,6 @@ describe('Tools.vue', () => {
         expect(imageCategoryHeader).toBeTruthy();
         await imageCategoryHeader.trigger('click');
 
-        expect(setString).toHaveBeenCalledWith('VRCX_toolsCategoryCollapsed', expect.stringContaining('"image":false'));
+        expect(setString).toHaveBeenCalledWith('Aura_toolsCollapsed2', expect.stringContaining('"image":true'));
     });
 });

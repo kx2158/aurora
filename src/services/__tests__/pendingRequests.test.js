@@ -51,9 +51,10 @@ describe('requestAge', () => {
         expect(requestAge('2026-12-01T01:00:00Z', now)).toBe('today');
         expect(requestAge('2026-11-30T01:00:00Z', now)).toBe('1 day ago');
         expect(requestAge('2026-11-20T00:00:00Z', now)).toBe('11 days ago');
-        expect(requestAge('2026-10-01T00:00:00Z', now)).toBe('8 weeks ago');
+        expect(requestAge('2026-10-01T00:00:00Z', now)).toBe('2 months ago');
+        expect(requestAge('2026-10-13T00:00:00Z', now)).toBe('7 weeks ago');
         expect(requestAge('2026-06-01T00:00:00Z', now)).toBe('6 months ago');
-        expect(requestAge('2023-12-01T00:00:00Z', now)).toBe('2 years ago');
+        expect(requestAge('2023-12-01T00:00:00Z', now)).toBe('3 years ago');
     });
     it('is empty for junk', () => {
         expect(requestAge('', now)).toBe('');

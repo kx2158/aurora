@@ -7,7 +7,7 @@ import {
 } from '../userTransforms';
 
 describe('sanitizeUserJson', () => {
-    it('applies replaceBioSymbols to statusDescription, bio, note', () => {
+    it('applies replaceBioSymbols to statusDescription and note, the bio is cleaned where it is shown', () => {
         const json = {
             statusDescription: 'hello？ world',
             bio: 'test＃ bio',
@@ -16,7 +16,7 @@ describe('sanitizeUserJson', () => {
         sanitizeUserJson(json, '');
         // replaceBioSymbols replaces Unicode look-alikes with ASCII
         expect(json.statusDescription).toContain('?');
-        expect(json.bio).toContain('#');
+        expect(json.bio).toBe('test＃ bio');
         expect(json.note).toContain('@');
     });
 

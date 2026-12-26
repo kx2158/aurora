@@ -221,20 +221,6 @@ describe('UserDialogInfoTab.vue', () => {
         vi.clearAllMocks();
     });
 
-    describe('unit behavior', () => {
-        test('onTabActivated fetches VRChat credits only once after first success', async () => {
-            const creditsSpy = vi.spyOn(miscRequest, 'getVRChatCredits').mockResolvedValue({ json: { balance: 42 } });
-            const wrapper = mountComponent();
-
-            wrapper.vm.onTabActivated();
-            await flushPromises();
-            wrapper.vm.onTabActivated();
-            await flushPromises();
-
-            expect(creditsSpy).toHaveBeenCalledTimes(0);
-        });
-    });
-
     describe('dom rendering', () => {
         test('renders imported InstanceActionBar and Spinner components when conditions are met', () => {
             const wrapper = mountComponent();

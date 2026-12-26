@@ -157,7 +157,7 @@ describe('LaunchOptionsDialog.vue', () => {
             mountComponent();
             await flushPromises();
 
-            expect(mocks.configRepository.getString).toHaveBeenCalledWith('launchArguments');
+            expect(mocks.configRepository.getString).toHaveBeenCalledWith('launchArguments', '');
             expect(mocks.configRepository.getString).toHaveBeenCalledWith('vrcLaunchPathOverride');
         });
 

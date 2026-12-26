@@ -132,6 +132,6 @@ export function removeFillers(text) {
     if (!t) return t;
     t = t.replace(HESITATION, '$1').replace(/\s+/g, ' ');
     t = t.replace(/\s+([,.!?;:])/g, '$1').replace(/([,;:])\s*([,.!?;:])/g, '$2').replace(/(^|[.!?]\s+),\s*/g, '$1');
-    t = t.replace(/([.!?])(\s+[.!?])+/g, '$1').replace(/^[\s,;:.!?-]+/, '').replace(/\s+/g, ' ').trim();
+    t = t.replace(/([.!?])\s*[.!?]+(?=\s|$)/g, (m, a) => (/^[.!?]{2,}$/.test(m) && text.includes(m) ? m : a)).replace(/^[\s,;:.!?-]+/, '').replace(/\s+/g, ' ').trim();
     return t.replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 }

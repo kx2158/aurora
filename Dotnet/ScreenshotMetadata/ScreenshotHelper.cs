@@ -45,6 +45,9 @@ namespace VRCX
         public static List<ScreenshotMetadata> FindScreenshots(string query, string directory, ScreenshotSearchType searchType)
         {
             var result = new List<ScreenshotMetadata>();
+            if (!Directory.Exists(directory))
+                return result; // no photos taken yet
+
             var files = Directory.GetFiles(directory, "*.png", SearchOption.AllDirectories);
             var addToCache = new List<MetadataCache>();
             var amtFromCache = 0;
@@ -57,7 +60,17 @@ namespace VRCX
                 }
                 else
                 {
-                    metadata = GetScreenshotMetadata(file, false);
+                    try
+                    {
+                        metadata = GetScreenshotMetadata(file, false);
+                    }
+                    catch (Exception ex)
+                    {
+                        // damaged or still being written: skip it, the rest can still be searched
+                        Logger.Warn(ex, "Could not read '{0}'", file);
+                        continue;
+                    }
+
                     var dbEntry = new MetadataCache()
                     {
                         FilePath = file,
@@ -127,8 +140,6 @@ namespace VRCX
 
             for (var i = 0; i < metadata.Count; i++)
             {
-                bool gotMetadata = false;
-                bool gotVrchatMetadata = false;
                 try
                 {
                     var metadataString = metadata[i];
@@ -137,8 +148,6 @@ namespace VRCX
                     {
                         result = ParseVRCImage(metadataString);
                         result.SourceFile = path;
-
-                        gotVrchatMetadata = true;
                     }
 
                     if (metadataString.StartsWith("{") && metadataString.EndsWith("}")) // # Professional Json Validatior© 2.0
@@ -147,20 +156,13 @@ namespace VRCX
                         if (vrcxMetadataResult != null)
                         {
                             vrcxMetadataResult.SourceFile = path;
-                            if (gotVrchatMetadata)
-                            {
-                                result.Players = vrcxMetadataResult.Players;
-                                result.World.InstanceId = vrcxMetadataResult.World.InstanceId;
-                            }
-                            else
-                            {
-                                result = vrcxMetadataResult;
-                            }
+                            // VRChat's own metadata comes first and has two things ours does not
+                            vrcxMetadataResult.Timestamp ??= result.Timestamp;
+                            vrcxMetadataResult.Note ??= result.Note;
+                            result = vrcxMetadataResult;
 
                             if (includeJSON)
                                 result.JSON = metadataString;
-
-                            gotMetadata = true;
                         }
                     }
 
@@ -289,24 +291,6 @@ namespace VRCX
                 Timestamp = DateTime.TryParse(dateTime, out var dt) ? dt : null,
                 Note = note
             };
-        }
-
-        /// <summary>
-        ///     Determines whether the specified file is a PNG file. We do this by checking if the first 8 bytes in the file path match the PNG signature.
-        /// </summary>
-        /// <param name="path">The path of the file to check.</param>
-        /// <returns></returns>
-        public static bool IsPNGFile(string path)
-        {
-            var pngSignatureBytes = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
-
-            // Read only the first 8 bytes of the file to check if it's a PNG file instead of reading the entire thing into memory just to see check a couple bytes.
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            if (fs.Length < 33) return false; // I don't remember how I came up with this number, but a PNG file below this size is not going to be valid for our purposes.
-
-            var signature = new byte[8];
-            fs.ReadExactly(signature, 0, 8);
-            return signature.SequenceEqual(pngSignatureBytes);
         }
 
         /// <summary>

@@ -32,27 +32,6 @@ namespace VRCX
             cmd.ExecuteNonQuery();
         }
 
-        public void AddMetadataCache(string filePath, string metadata)
-        {
-            // old table schema didn't have filePath as unique
-            var isFileCached = IsFileCached(filePath);
-            if (isFileCached != -1)
-                return;
-
-            var cache = new MetadataCache()
-            {
-                FilePath = filePath,
-                Metadata = metadata,
-                CachedAt = DateTimeOffset.Now
-            };
-            const string sql = "INSERT OR REPLACE INTO cache (file_path, metadata, cached_at) VALUES (@FilePath, @Metadata, @CachedAt);";
-            using var command = new SQLiteCommand(sql, _sqlite);
-            command.Parameters.AddWithValue("@FilePath", cache.FilePath);
-            command.Parameters.AddWithValue("@Metadata", cache.Metadata);
-            command.Parameters.AddWithValue("@CachedAt", cache.CachedAt.Ticks);
-            command.ExecuteNonQuery();
-        }
-
         public void BulkAddMetadataCache(IEnumerable<MetadataCache> cache)
         {
             using var transaction = _sqlite.BeginTransaction();
@@ -92,30 +71,6 @@ namespace VRCX
                 return result[0];
             }
             return -1;
-        }
-
-        public string? GetMetadata(string filePath)
-        {
-            const string sql = "SELECT id, file_path, metadata, cached_at FROM cache WHERE file_path = @FilePath;";
-            using var command = new SQLiteCommand(sql, _sqlite);
-            command.Parameters.AddWithValue("@FilePath", filePath);
-            using var reader = command.ExecuteReader();
-            var result = new List<MetadataCache>();
-            while (reader.Read())
-            {
-                result.Add(new MetadataCache()
-                {
-                    Id = reader.GetInt32(0),
-                    FilePath = reader.GetString(1),
-                    Metadata = reader.IsDBNull(2) ? null : reader.GetString(2),
-                    CachedAt = new DateTime(reader.GetInt64(3))
-                });
-            }
-            if (result.Count > 0)
-            {
-                return result[0].Metadata;
-            }
-            return null;
         }
 
         public string? GetMetadataById(int id)

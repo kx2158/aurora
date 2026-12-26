@@ -68,20 +68,6 @@ public class PNGFile : IDisposable
     }
 
     /// <summary>
-    /// Retrieves a list of all PNG metadata chunks read from the file, in order.
-    /// </summary>
-    /// <returns>A list of <see cref="PNGChunk"/> objects, which represent PNG metadata chunks.</returns>
-    /// <remarks>
-    /// If the metadata cache is empty, it will first populate the cache by reading from the file.
-    /// </remarks>
-    public List<PNGChunk> GetChunks()
-    {
-        ReadAndCacheMetadata();
-
-        return metadataChunkCache.ToList();
-    }
-
-    /// <summary>
     /// Writes a new PNG chunk at the position immediately following the last cached PNG metadata chunk(before the first IDAT).
     /// </summary>
     /// <param name="chunk">The PNGChunk to write to the file stream.</param>
@@ -336,26 +322,6 @@ public class PNGFile : IDisposable
 
         // literally only here because I abandoned the original usage of the enumerable impl rip
         metadataChunkCache.AddRange(ReadChunks());
-    }
-
-    private bool FilterHasChunkType(string chunkTypeStr, PNGChunkTypeFilter chunkType)
-    {
-        switch (chunkTypeStr)
-        {
-            case "IHDR":
-                return chunkType.HasFlag(PNGChunkTypeFilter.IHDR);
-            case "sRGB":
-                return chunkType.HasFlag(PNGChunkTypeFilter.sRGB);
-            case "iTXt":
-                return chunkType.HasFlag(PNGChunkTypeFilter.iTXt);
-            case "IDAT":
-                return chunkType.HasFlag(PNGChunkTypeFilter.IDAT);
-            case "IEND":
-                return chunkType.HasFlag(PNGChunkTypeFilter.IEND);
-
-        }
-
-        return false;
     }
 
     private PNGChunkTypeFilter ChunkNameToEnum(string chunkType)

@@ -53,6 +53,7 @@ internal static class Program
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(_statusPath)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(_basePath)!);
         var status = new Status();
         try
         {
@@ -121,8 +122,17 @@ internal static class Program
         return found.Length > 0;
     }
 
-    /// <summary>Only while VRChat and SteamVR are both up. Neon starts and stops this helper; this is the safety net if Neon is gone.</summary>
-    private static bool ShouldRun() => IsRunning("VRChat") && IsRunning("vrserver");
+    /// <summary>Only while VRChat, SteamVR and Neon are all up. Neon starts and stops this helper; this is the safety net if it could not.</summary>
+    private static bool ShouldRun() => IsRunning("VRChat") && IsRunning("vrserver") && NeonAround();
+
+    private static int _neonMissing;
+
+    /// <summary>Nobody could switch the drag off any more once Neon is closed. It has to be gone for three checks, so a restart of Neon does not drop you.</summary>
+    private static bool NeonAround()
+    {
+        _neonMissing = IsRunning("Neon") ? 0 : _neonMissing + 1;
+        return _neonMissing < 3;
+    }
 
     private static float[,] ToArray(HmdMatrix34_t m) => new[,]
     {
@@ -180,8 +190,10 @@ internal static class Program
 
     private static void Run(Status status)
     {
-        var settings = DragSettings.Load(_settingsPath);
         var settingsStamp = File.Exists(_settingsPath) ? File.GetLastWriteTimeUtc(_settingsPath) : DateTime.MinValue;
+        var settings = DragSettings.Load(_settingsPath);
+        var settingsRead = settings != null;
+        settings ??= new DragSettings();
         var nextSettingsCheck = DateTime.MinValue;
         var gateLeft = new DoubleGrabGate();
         var gateRight = new DoubleGrabGate();
@@ -251,10 +263,23 @@ internal static class Program
             {
                 nextSettingsCheck = now.AddMilliseconds(300);
                 var stamp = File.Exists(_settingsPath) ? File.GetLastWriteTimeUtc(_settingsPath) : DateTime.MinValue;
-                if (stamp != settingsStamp)
+                if ((stamp != settingsStamp || !settingsRead) && DragSettings.Load(_settingsPath) is { } read)
                 {
                     settingsStamp = stamp;
-                    settings = DragSettings.Load(_settingsPath);
+                    settings = read;
+                    if (!settingsRead)
+                    {
+                        // the first time the file could be read: its counters are old presses, not new ones
+                        settingsRead = true;
+                        seenReset = settings.ResetCounter;
+                        seenSetBase = settings.SetBaseCounter;
+                        seenClearBase = settings.ClearBaseCounter;
+                    }
+
+                    // counters only count up: a lower one means the file was made anew, not that a button was pressed
+                    seenReset = Math.Min(seenReset, settings.ResetCounter);
+                    seenSetBase = Math.Min(seenSetBase, settings.SetBaseCounter);
+                    seenClearBase = Math.Min(seenClearBase, settings.ClearBaseCounter);
                 }
             }
 
@@ -263,7 +288,12 @@ internal static class Program
             {
                 status.SteamVr = false;
                 status.Bound = false;
-                if (now < nextInit) continue;
+                if (now < nextInit)
+                {
+                    WriteStatus(status); // or Neon takes this helper for dead while it waits
+                    continue;
+                }
+
                 // a headset that is not there: ask less and less often (5, 10, 20 ... 60 seconds)
                 nextInit = now.AddSeconds(initWait);
                 initWait = Math.Min(60, initWait * 2);

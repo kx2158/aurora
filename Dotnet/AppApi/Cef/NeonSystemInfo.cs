@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Windows.Media.Control;
 
 namespace Neon
@@ -145,8 +148,8 @@ namespace Neon
         }
 
         /// <summary>
-        /// { song, artist, playing, image } of what is playing now. image is a data URL of the cover the player gave Windows,
-        /// "" when it gave none, and left out when withImage is false. Nothing is looked up online.
+        /// { song, artist, album, app, playing, image } of what is playing now. image is a data URL of the cover the player gave
+        /// Windows, "" when it gave none, and left out when withImage is false. Nothing here goes online.
         /// </summary>
         public string GetNeonSong(bool withImage)
         {
@@ -158,33 +161,102 @@ namespace Neon
                 var props = session?.TryGetMediaPropertiesAsync().GetAwaiter().GetResult();
                 result["song"] = props?.Title ?? "";
                 result["artist"] = props?.Artist ?? "";
+                result["album"] = props?.AlbumTitle ?? "";
+                result["app"] = session?.SourceAppUserModelId ?? "";
                 result["playing"] = session?.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
                 if (withImage)
-                    result["image"] = CoverOf(props);
+                    result["image"] = CoverOf(props, session?.SourceAppUserModelId ?? "");
             }
-            catch { }
+            catch (Exception ex)
+            {
+                CoverNote("song: " + ex.Message);
+            }
+
             return JsonSerializer.Serialize(result);
         }
 
-        private static string CoverOf(GlobalSystemMediaTransportControlsSessionMediaProperties props)
+        private const int MaxCover = 8 * 1024 * 1024;
+        private static string _lastCoverNote;
+
+        /// <summary>One log line per new outcome, so a missing cover can be explained without filling the log.</summary>
+        private static void CoverNote(string text)
         {
-            const uint tooBig = 8 * 1024 * 1024;
+            if (text == _lastCoverNote)
+                return;
+            _lastCoverNote = text;
+            logger.Info("Cover: " + text);
+        }
+
+        private static string CoverOf(GlobalSystemMediaTransportControlsSessionMediaProperties props, string app)
+        {
             try
             {
                 if (props?.Thumbnail == null)
+                {
+                    if (!string.IsNullOrEmpty(props?.Title))
+                        CoverNote($"{app} gives Windows no picture");
                     return "";
+                }
+
                 using var stream = props.Thumbnail.OpenReadAsync().GetAwaiter().GetResult();
-                if (stream.Size == 0 || stream.Size > tooBig)
+                // read to the end instead of trusting the size: not every player fills it in
+                using var input = stream.AsStreamForRead();
+                using var all = new MemoryStream();
+                var part = new byte[64 * 1024];
+                int n;
+                while ((n = input.Read(part, 0, part.Length)) > 0 && all.Length <= MaxCover)
+                    all.Write(part, 0, n);
+                if (all.Length == 0 || all.Length > MaxCover)
+                {
+                    CoverNote($"{app} gives Windows a picture of {all.Length} bytes");
                     return "";
-                using var reader = new Windows.Storage.Streams.DataReader(stream.GetInputStreamAt(0));
-                reader.LoadAsync((uint)stream.Size).GetAwaiter().GetResult();
-                var bytes = new byte[reader.UnconsumedBufferLength];
-                reader.ReadBytes(bytes);
-                var type = string.IsNullOrEmpty(stream.ContentType) ? "image/png" : stream.ContentType;
-                return "data:" + type + ";base64," + Convert.ToBase64String(bytes);
+                }
+
+                CoverNote($"from {app}, {all.Length} bytes");
+                return DataUrl(all.ToArray(), stream.ContentType);
             }
-            catch
+            catch (Exception ex)
             {
+                CoverNote($"{app}: {ex.GetType().Name} {ex.Message}");
+                return "";
+            }
+        }
+
+        private static string DataUrl(byte[] bytes, string type) =>
+            "data:" + (string.IsNullOrEmpty(type) ? "image/png" : type) + ";base64," + Convert.ToBase64String(bytes);
+
+        private static readonly HttpClient _coverHttp = new() { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = MaxCover };
+
+        /// <summary>What Apple's public song search finds. Only asked for songs Apple Music itself plays without sharing a cover.</summary>
+        public async Task<string> FindAppleSong(string words)
+        {
+            try
+            {
+                return await _coverHttp.GetStringAsync("https://itunes.apple.com/search?media=music&entity=song&limit=15&term=" + Uri.EscapeDataString(words));
+            }
+            catch (Exception ex)
+            {
+                CoverNote("Apple search: " + ex.Message);
+                return "";
+            }
+        }
+
+        /// <summary>A cover from Apple's picture server as a data URL. Any other address is refused.</summary>
+        public async Task<string> GetAppleCover(string url)
+        {
+            try
+            {
+                if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https" || !uri.Host.EndsWith(".mzstatic.com", StringComparison.OrdinalIgnoreCase))
+                    return "";
+                using var answer = await _coverHttp.GetAsync(uri);
+                answer.EnsureSuccessStatusCode();
+                var bytes = await answer.Content.ReadAsByteArrayAsync();
+                CoverNote($"from Apple's search, {bytes.Length} bytes");
+                return DataUrl(bytes, answer.Content.Headers.ContentType?.MediaType);
+            }
+            catch (Exception ex)
+            {
+                CoverNote("Apple picture: " + ex.Message);
                 return "";
             }
         }

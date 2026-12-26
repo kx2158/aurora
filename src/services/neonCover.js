@@ -1,10 +1,12 @@
 /**
  * The song that is playing and its cover, from the Windows media controls (Spotify, a browser, anything that shows up
- * there). Nothing is looked up online. The picture is shrunk once per song; the home page, the wrist menu and the
+ * there). Only when Apple Music plays a song without sharing its cover, Apple's public song search is asked for it: Apple
+ * knows that song already. Songs of any other player never leave this PC. The picture is shrunk once per song; the home page, the wrist menu and the
  * colours behind the app all use that one copy.
  */
 import { ref, watch } from 'vue';
 
+import { isAppleMusic, pickCover, splitArtist } from './appleCover';
 import { coverPalette } from './coverColors';
 import { sysInfo } from './neonChatbox';
 import { songColors } from './neonLook';
@@ -15,8 +17,11 @@ export const cover = ref('');
 
 let timer = null;
 let song = null;
+let sharp = false; // this song has its cover
 let shown = ''; // the picture as it came, to notice a new one
 let again = 0; // players often change the title a moment before the cover
+const TRIES = 10; // half a minute of asking
+const ASK_APPLE_AT = TRIES - 2;
 
 function shrink(src) {
     return new Promise((resolve, reject) => {
@@ -51,7 +56,8 @@ async function look() {
     const name = `${now.song || ''}\n${now.artist || ''}`;
     if (name !== song) {
         song = name;
-        again = 3;
+        again = TRIES;
+        sharp = false;
         // the slower system info would show the old name for a while
         sysInfo.value = { ...sysInfo.value, song: now.song || '', artist: now.artist || '', musicPlaying: !!now.playing };
         if (now.image === undefined) return;
@@ -60,23 +66,51 @@ async function look() {
     }
     if (now.image === undefined) return;
     again--;
-    if (now.image === shown) return;
-    // no picture yet: keep the old one until the last try, so nothing blinks
-    if (!now.image && now.song && again > 0) return;
-    shown = now.image;
-    if (!shown) {
-        cover.value = '';
-        songColors.value = null;
+    if (now.image) {
+        // the right cover can come a moment after the title: ask two more times, then rest
+        if (!sharp) again = Math.min(again, 2);
+        sharp = true;
+        if (now.image !== shown) await show(now.image, name);
         return;
     }
-    try {
-        const out = await shrink(shown);
-        cover.value = out.url;
-        songColors.value = out.colors;
-    } catch {
-        cover.value = '';
-        songColors.value = null;
+    if (sharp) return;
+    if (now.song && isAppleMusic(now.app) && again === ASK_APPLE_AT) {
+        const found = await askApple(now);
+        if (name !== song) return;
+        if (found) {
+            sharp = true;
+            again = 0;
+            await show(found, name);
+            return;
+        }
     }
+    // keep the old picture for a moment so nothing blinks, but never under the wrong song for long
+    if (!now.song || again <= ASK_APPLE_AT) await show('', name);
+}
+
+async function askApple(now) {
+    try {
+        const who = splitArtist(now.artist, now.album);
+        const url = pickCover(await AppApi.FindAppleSong(`${now.song} ${who.artist}`), { song: now.song, ...who });
+        return url ? await AppApi.GetAppleCover(url) : '';
+    } catch {
+        return '';
+    }
+}
+
+async function show(image, name) {
+    shown = image;
+    let out = null;
+    if (image) {
+        try {
+            out = await shrink(image);
+        } catch {
+            console.warn('Neon cover: the picture could not be read');
+        }
+    }
+    if (name !== song) return;
+    cover.value = out?.url || '';
+    songColors.value = out?.colors || null;
 }
 
 export function initCover() {

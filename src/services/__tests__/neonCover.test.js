@@ -1,0 +1,81 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { isAppleMusic, pickCover, splitArtist } from '../appleCover';
+
+const row = (trackName, artistName, collectionName, id) => ({ trackName, artistName, collectionName, artworkUrl100: `https://is1-ssl.mzstatic.com/image/${id}/100x100bb.jpg` });
+
+describe('Apple song search', () => {
+    it('knows Apple Music and takes its artist line apart', () => {
+        expect(isAppleMusic('AppleInc.AppleMusicWin_nzyj5cx40ttqa!App')).toBe(true);
+        expect(isAppleMusic('Spotify.exe')).toBe(false);
+        expect(splitArtist('Night Ferry \u2014 Harbour Lights')).toEqual({ artist: 'Night Ferry', album: 'Harbour Lights' });
+    });
+    it('prefers the right album and never takes another song', () => {
+        const answer = JSON.stringify({ results: [row('Kerosene Moon (Live)', 'Other Band', 'X', 1), row('Kerosene Moon', 'Night Ferry', 'Best Of', 2), row('Kerosene Moon (feat. Halden)', 'Night Ferry', 'Harbour Lights - EP', 3)] });
+        expect(pickCover(answer, { song: 'Kerosene Moon', artist: 'Night Ferry', album: 'Harbour Lights' })).toContain('/3/600x600bb.jpg');
+        expect(pickCover(answer, { song: 'Kerosene Moon', artist: 'Night Ferry', album: '' })).toContain('/2/600x600bb.jpg');
+        expect(pickCover(answer, { song: 'Kerosene', artist: 'Night Ferry' })).toBe('');
+        expect(pickCover(answer, { song: 'Kerosene Moon', artist: 'Mira Voss' })).toBe('');
+        expect(pickCover('', { song: 'a', artist: 'b' })).toBe('');
+    });
+});
+
+describe('the cover of the song', () => {
+    let api;
+    let mod;
+    let now;
+    beforeEach(async () => {
+        vi.resetModules();
+        vi.useFakeTimers();
+        vi.stubGlobal('Image', class {
+            naturalWidth = 10;
+            naturalHeight = 10;
+            set src(v) {
+                this.data = v;
+                queueMicrotask(() => this.onload());
+            }
+        });
+        HTMLCanvasElement.prototype.getContext = () => ({ drawImage(img) { this.from = img; }, getImageData: () => ({ data: new Uint8ClampedArray(16) }) });
+        let last = '';
+        const real = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function () {
+            const g = real();
+            g.drawImage = (img) => (last = img.data || last);
+            return g;
+        };
+        HTMLCanvasElement.prototype.toDataURL = () => last;
+        now = { song: 'Kerosene Moon', artist: 'Night Ferry', app: 'Spotify.exe', playing: true, image: '' };
+        api = {
+            GetNeonSong: vi.fn(async (withImage) => JSON.stringify({ ...now, image: withImage ? now.image : undefined })),
+            FindAppleSong: vi.fn(async () => JSON.stringify({ results: [row('Kerosene Moon', 'Night Ferry', 'A', 7)] })),
+            GetAppleCover: vi.fn(async () => 'data:apple')
+        };
+        vi.stubGlobal('AppApi', api);
+        mod = await import('../neonCover');
+        mod.initCover();
+    });
+    const wait = (s) => vi.advanceTimersByTimeAsync(s * 1000);
+
+    it('shows what the player shares, also when it comes late, and rests afterwards', async () => {
+        await wait(13);
+        expect(mod.cover.value).toBe('');
+        now.image = 'data:one';
+        await wait(4);
+        expect(mod.cover.value).toBe('data:one');
+        await wait(12);
+        api.GetNeonSong.mockClear();
+        await wait(10);
+        expect(api.GetNeonSong.mock.calls.every(([withImage]) => !withImage)).toBe(true);
+        expect(api.FindAppleSong).not.toHaveBeenCalled();
+        now = { ...now, song: 'Next', image: 'data:two' };
+        await wait(7);
+        expect(mod.cover.value).toBe('data:two');
+    });
+    it('asks Apple once, and only for Apple Music', async () => {
+        now.app = 'AppleInc.AppleMusicWin_nzyj5cx40ttqa!App';
+        await wait(40);
+        expect(api.FindAppleSong).toHaveBeenCalledTimes(1);
+        expect(api.FindAppleSong).toHaveBeenCalledWith('Kerosene Moon Night Ferry');
+        expect(mod.cover.value).toBe('data:apple');
+    });
+});

@@ -205,7 +205,7 @@ namespace VRCX
             {
                 lock (SttLock)
                 {
-                    if (_sttState != "idle") return;
+                    if (_sttState != "idle" || _sttDecoding > 0) return;
                     _sttRecognizer?.Dispose();
                     _sttRecognizer = null;
                 }
@@ -707,16 +707,6 @@ namespace VRCX
             {
                 if (_sttState != "listening") return;
                 SttFinish(transcribe);
-            }
-        }
-
-        public void SttUnload()
-        {
-            lock (SttLock)
-            {
-                if (_sttState != "idle" || _sttDecoding > 0) return;
-                _sttRecognizer?.Dispose();
-                _sttRecognizer = null;
             }
         }
 

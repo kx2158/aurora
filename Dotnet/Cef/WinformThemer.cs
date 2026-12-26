@@ -52,16 +52,6 @@ namespace VRCX
         }
 
         /// <summary>
-        ///     Gets the global theme of the app
-        ///     Light = 0
-        ///     Dark = 1
-        /// </summary>
-        public static int GetGlobalTheme()
-        {
-            return currentTheme;
-        }
-
-        /// <summary>
         ///     Set given form to the current global theme
         /// </summary>
         /// <param name="form"></param>
@@ -130,24 +120,6 @@ namespace VRCX
                 PInvoke.DwmSetWindowAttribute(handle, DWMWA_CAPTION_COLOR, ref whiteColor, sizeof(int));
         }
 
-        private static int GetTheme(IntPtr handle)
-        {
-            //Allocate needed memory
-            var curThemePtr = Marshal.AllocHGlobal(4);
-
-            //See what window state it currently is
-            if (PInvoke.DwmGetWindowAttribute(handle, 19, curThemePtr, 4) != 0)
-                PInvoke.DwmGetWindowAttribute(handle, 20, curThemePtr, 4);
-
-            //Read current theme (light = 0, dark = 1)
-            var theme = Marshal.ReadInt32(curThemePtr);
-
-            //Free previously allocated
-            Marshal.FreeHGlobal(curThemePtr);
-
-            return theme;
-        }
-
         public static void DoFunny()
         {
             foreach (Form form in Application.OpenForms)
@@ -183,9 +155,6 @@ namespace VRCX
         {
             [DllImport("DwmApi")]
             internal static extern int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
-
-            [DllImport("DwmApi")]
-            internal static extern int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, IntPtr pvAttribute, int cbAttribute);
 
             [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
             internal static extern int SetWindowLong(IntPtr hwnd, int index, int newStyle);

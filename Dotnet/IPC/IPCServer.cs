@@ -56,6 +56,9 @@ namespace VRCX
             catch (Exception e)
             {
                 Console.WriteLine(e);
+                ipcServer.Dispose();
+                CreateIPCServer();
+                return;
             }
 
             var ipcClient = new IPCClient(ipcServer);

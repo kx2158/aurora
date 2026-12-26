@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -21,6 +22,9 @@ internal static class ImageCache
         "d348imysud55la.cloudfront.net",
         "assets.vrchat.com"
     ];
+
+    // the same picture is often asked for several times at once, one download serves them all
+    private static readonly ConcurrentDictionary<string, Lazy<Task<string>>> downloads = new();
 
     static ImageCache()
     {
@@ -76,25 +80,33 @@ internal static class ImageCache
 
     public static async Task<string> GetImage(string url, string fileId, string version)
     {
+        var key = $"{fileId}/{version}";
+        var download = downloads.GetOrAdd(key, _ => new Lazy<Task<string>>(() => LoadImage(url, fileId, version)));
+        try
+        {
+            return await download.Value;
+        }
+        finally
+        {
+            downloads.TryRemove(new KeyValuePair<string, Lazy<Task<string>>>(key, download));
+        }
+    }
+
+    private static async Task<string> LoadImage(string url, string fileId, string version)
+    {
         var directoryLocation = Path.Join(cacheLocation, fileId);
         var fileLocation = Path.Join(directoryLocation, $"{version}.png");
 
-        if (File.Exists(fileLocation) && new FileInfo(fileLocation).Length > 0)
-        {
-            Directory.SetLastWriteTimeUtc(directoryLocation, DateTime.UtcNow);
-            return fileLocation;
-        }
-
-        if (Directory.Exists(directoryLocation))
-            Directory.Delete(directoryLocation, true);
-        Directory.CreateDirectory(directoryLocation);
-
         try
         {
-            await using var stream = await FetchImage(url);
-            await using var fileStream =
-                new FileStream(fileLocation, FileMode.Create, FileAccess.Write, FileShare.None);
-            await stream.CopyToAsync(fileStream);
+            if (File.Exists(fileLocation) && new FileInfo(fileLocation).Length > 0)
+            {
+                Directory.SetLastWriteTimeUtc(directoryLocation, DateTime.UtcNow);
+                return fileLocation;
+            }
+
+            Directory.CreateDirectory(directoryLocation);
+            await SaveImageToFile(url, fileLocation);
         }
         catch (Exception ex)
         {
@@ -102,18 +114,43 @@ internal static class ImageCache
             return string.Empty;
         }
 
-        var cacheSize = Directory.GetDirectories(cacheLocation).Length;
-        if (cacheSize > 1100)
-            CleanImageCache();
+        try
+        {
+            // older versions of the same picture
+            foreach (var file in Directory.GetFiles(directoryLocation))
+            {
+                if (!string.Equals(Path.GetFileName(file), Path.GetFileName(fileLocation), StringComparison.OrdinalIgnoreCase))
+                    File.Delete(file);
+            }
+
+            var cacheSize = Directory.GetDirectories(cacheLocation).Length;
+            if (cacheSize > 1100)
+                CleanImageCache();
+        }
+        catch (Exception ex)
+        {
+            logger.Warn(ex, "Failed to clean the image cache");
+        }
 
         return fileLocation;
     }
 
     public static async Task SaveImageToFile(string url, string path)
     {
-        await using var stream = await FetchImage(url);
-        await using var fileStream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
-        await stream.CopyToAsync(fileStream);
+        // download next to it and rename: a dropped connection must not leave half a picture that counts as done
+        var partPath = path + ".part";
+        try
+        {
+            await using (var stream = await FetchImage(url))
+            await using (var fileStream = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                await stream.CopyToAsync(fileStream);
+            File.Move(partPath, path, true);
+        }
+        catch
+        {
+            try { File.Delete(partPath); } catch { }
+            throw;
+        }
     }
 
     private static void CleanImageCache()

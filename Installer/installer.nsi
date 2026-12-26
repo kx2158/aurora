@@ -50,6 +50,7 @@
     VAR upgradeInstallation
     VAR legacyDir
     VAR neonDir
+    VAR desktopLink
 
 ;--------------------------------
 ;Interface Settings
@@ -101,6 +102,13 @@
 ;--------------------------------
 ;Macros
 
+    ; ExecToStack leaves the exit code and the output on the stack, take both off again
+    !macro TaskKill ARGS
+        nsExec::ExecToStack 'taskkill ${ARGS}'
+        Pop $R5
+        Pop $R5
+    !macroend
+
     ; Neon's helpers are separate programs that can outlive Neon. While one runs, Windows keeps its files locked.
     !macro CloseHelper EXE
         StrCpy $R4 0
@@ -110,9 +118,7 @@
             ${If} $R5 <> 0
                 ${ExitDo}
             ${EndIf}
-            nsExec::ExecToStack 'taskkill /F /IM "${EXE}"'
-            Pop $R5
-            Pop $R5
+            !insertmacro TaskKill '/F /IM "${EXE}"'
             Sleep 300
             IntOp $R4 $R4 + 1
         ${LoopUntil} $R4 > 20
@@ -166,35 +172,36 @@ Function .onInit
         ${EndIf}
     noVersionCheck:
 
+    !insertmacro TaskKill "/F /IM Aurora.exe"
     StrCpy $R3 0
-    ; If Neon is already running, display a warning message
     loop:
-    nsExec::ExecToStack "taskkill /F /IM Aurora.exe"
     nsProcess::_FindProcess "Neon.exe"
     Pop $R1
-    ${If} $R1 <> 0
-        nsProcess::_FindProcess "Neon.exe"
-        Pop $R1
-    ${EndIf}
     ${If} $R1 <> 0
         nsProcess::_FindProcess "VRCX.exe"
         Pop $R1
     ${EndIf}
-    ${If} $R1 = 0
-        MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Neon is still running. $\n$\nClick `OK` to kill the running process or `Cancel` to cancel this installer." /SD IDOK IDCANCEL cancel
-            nsExec::ExecToStack "taskkill /IM Neon.exe"
-            nsExec::ExecToStack "taskkill /IM Neon.exe"
-            nsExec::ExecToStack "taskkill /IM VRCX.exe"
-    ${Else}
+    ${If} $R1 <> 0
         Goto done
+    ${EndIf}
+    ${If} $R3 = 0
+        ; asked once, not on every round of the loop
+        MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Neon is still running. $\n$\nClick `OK` to close it or `Cancel` to cancel this installer." /SD IDOK IDCANCEL cancel
+    ${EndIf}
+    ${If} $R3 > 40
+        MessageBox MB_OK|MB_ICONSTOP "Neon could not be closed. Please close it yourself and start this installer again." /SD IDOK
+        Goto cancel
+    ${EndIf}
+    ${If} $R3 > 10
+        ; still running (for example it only hid itself to the tray), close it hard
+        !insertmacro TaskKill "/F /IM Neon.exe"
+        !insertmacro TaskKill "/F /IM VRCX.exe"
+    ${Else}
+        !insertmacro TaskKill "/IM Neon.exe"
+        !insertmacro TaskKill "/IM VRCX.exe"
     ${EndIf}
     Sleep 1000
     IntOp $R3 $R3 + 1
-    ${If} $R3 > 20
-        ; still running (for example it only hid itself to the tray), close it hard
-        nsExec::ExecToStack "taskkill /F /IM Neon.exe"
-        nsExec::ExecToStack "taskkill /F /IM Neon.exe"
-    ${EndIf}
     Goto loop
 
     cancel:
@@ -223,6 +230,17 @@ FunctionEnd
 Section "Install" SecInstall
     !insertmacro CloseHelpers
 
+    ; an update leaves your desktop alone: the shortcut is only made again if there was one
+    StrCpy $desktopLink 0
+    ${If} $upgradeInstallation = 0
+    ${AndIf} ${Silent}
+        StrCpy $desktopLink 1
+    ${EndIf}
+    IfFileExists "$DESKTOP\Neon.lnk" 0 +2
+        StrCpy $desktopLink 1
+    IfFileExists "$DESKTOP\VRCX.lnk" 0 +2
+        StrCpy $desktopLink 1
+
     ; remove an install from before the rename (the program files only, your data is untouched)
     StrCmp $legacyDir "" noLegacyCleanup
         DetailPrint "Replacing the previous version..."
@@ -232,6 +250,11 @@ Section "Install" SecInstall
         RMDir /r "$legacyDir"
         DeleteRegKey HKLM "Software\VRCX"
         DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\VRCX"
+        ReadRegStr $R0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "VRCX"
+        ${If} $R0 != ""
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Neon" '"$INSTDIR\Neon.exe" --startup'
+            DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "VRCX"
+        ${EndIf}
     noLegacyCleanup:
 
     ; remove the install from when the app was called Aurora (program files only, your data is untouched)
@@ -243,10 +266,19 @@ Section "Install" SecInstall
         RMDir /r "$neonDir"
         DeleteRegKey HKCU "Software\Aurora"
         DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Aurora"
+        IfFileExists "$DESKTOP\Aurora.lnk" 0 +2
+            StrCpy $desktopLink 1
+        IfFileExists "$DESKTOP\Aura.lnk" 0 +2
+            StrCpy $desktopLink 1
         Delete "$SMPROGRAMS\Aurora.lnk"
         Delete "$DESKTOP\Aurora.lnk"
         Delete "$SMPROGRAMS\Aura.lnk"
         Delete "$DESKTOP\Aura.lnk"
+        ; "start with Windows" was on: keep it on under the new name
+        ReadRegStr $R0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Aurora"
+        ${If} $R0 != ""
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Neon" '"$INSTDIR\Neon.exe" --startup'
+        ${EndIf}
         DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Aurora"
     noNeonCleanup:
 
@@ -259,7 +291,7 @@ Section "Install" SecInstall
     StrCmp $upgradeInstallation 1 afterUpgrade
 
     inetc::get "https://aka.ms/vs/17/release/vc_redist.x64.exe" $TEMP\vcredist_x64.exe
-    ExecWait "$TEMP\vcredist_x64.exe /install /quiet /norestart"
+    ExecWait '"$TEMP\vcredist_x64.exe" /install /quiet /norestart'
     Delete "$TEMP\vcredist_x64.exe"
 
     afterUpgrade:
@@ -274,7 +306,10 @@ Section "Install" SecInstall
 
     IfFileExists "$APPDATA\Neon\*.*" 0 noNeonBackup
         DetailPrint "Backing up your data to Documents\Neon-backups ..."
-        nsExec::ExecToLog 'robocopy "$APPDATA\Neon" "$DOCUMENTS\Neon-backups\data-before-aurora" /E /R:1 /W:1 /NFL /NDL /NJH /NJS'
+        IfFileExists "$DOCUMENTS\Neon-backups\data-before-update\*.*" +2 0
+            Rename "$DOCUMENTS\Neon-backups\data-before-aurora" "$DOCUMENTS\Neon-backups\data-before-update"
+        ; without what Neon can download or make again (pictures, browser cache, speech model, installers)
+        nsExec::ExecToLog 'robocopy "$APPDATA\Neon" "$DOCUMENTS\Neon-backups\data-before-update" /E /R:1 /W:1 /NFL /NDL /NJH /NJS /XD ImageCache ui-patch logs stt "Code Cache" Cache_Data GPUCache /XF Neon_Setup.exe update.exe tempDownload'
         Pop $0
     noNeonBackup:
 
@@ -305,7 +340,9 @@ Section "Install" SecInstall
         Delete "$DESKTOP\Neon.lnk"
         CreateShortCut "$SMPROGRAMS\Neon.lnk" "$INSTDIR\Neon.exe"
         ApplicationID::Set "$SMPROGRAMS\Neon.lnk" "Neon"
-        CreateShortCut "$DESKTOP\Neon.lnk" "$INSTDIR\Neon.exe"
+        ${If} $desktopLink = 1
+            CreateShortCut "$DESKTOP\Neon.lnk" "$INSTDIR\Neon.exe"
+        ${EndIf}
     noShortcut:
 
     WriteRegStr HKCU "Software\Classes\vrcx" "" "URL:vrcx"
@@ -322,8 +359,7 @@ SectionEnd
 
 Section "Uninstall"
     ; If Neon is already running, display a warning message and exit
-    StrCpy $1 "Neon.exe"
-    nsProcess::_FindProcess "$1"
+    nsProcess::_FindProcess "Neon.exe"
     Pop $R1
     ${If} $R1 = 0
         MessageBox MB_OK|MB_ICONEXCLAMATION "Neon is still running. Cannot uninstall this software.$\nPlease close Neon and try again." /SD IDOK
@@ -343,9 +379,6 @@ Section "Uninstall"
         Delete "$DESKTOP\VRCX.lnk"
         Delete "$SMPROGRAMS\Neon.lnk"
         Delete "$DESKTOP\Neon.lnk"
-        Delete "$SMPROGRAMS\Neon.lnk"
-        Delete "$DESKTOP\Neon.lnk"
-        Delete "$SMPROGRAMS\Neon.lnk"
-        Delete "$DESKTOP\Neon.lnk"
+        DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Neon"
     ${EndIf}
 SectionEnd

@@ -4,7 +4,7 @@
     {
       "app_key": "aurora.spacedrag",
       "launch_type": "binary",
-      "binary_path_windows": "../Aurora.SpaceDrag.exe",
+      "binary_path_windows": "../Neon.SpaceDrag.exe",
       "is_dashboard_overlay": true,
       "strings": {
         "en_us": {

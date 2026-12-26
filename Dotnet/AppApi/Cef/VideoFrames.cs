@@ -27,7 +27,7 @@ namespace VRCX
         private static readonly ConcurrentDictionary<string, VideoSession> VideoSessions = new();
         private static readonly Regex VideoTokenPattern = new("^[A-Za-z0-9]{8,40}$", RegexOptions.Compiled);
 
-        private static string VideoDir() => System.IO.Path.Join(System.IO.Path.GetTempPath(), "AuroraStickers");
+        private static string VideoDir() => System.IO.Path.Join(System.IO.Path.GetTempPath(), "NeonStickers");
 
         private static string VideoPath(string token, string ext = "")
         {

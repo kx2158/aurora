@@ -186,27 +186,34 @@ namespace VRCX
             List<int> pids = new List<int>();
 
             IntPtr snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-            if (snapshot == IntPtr.Zero)
+            if (snapshot == IntPtr.Zero || snapshot == new IntPtr(-1)) // INVALID_HANDLE_VALUE
             {
                 return pids;
             }
 
-            PROCESSENTRY32 procEntry = new PROCESSENTRY32();
-            procEntry.dwSize = (uint)Marshal.SizeOf(typeof(PROCESSENTRY32));
-
-            if (Process32First(snapshot, ref procEntry))
+            try
             {
-                do
-                {
-                    if (procEntry.th32ParentProcessID == pid)
-                    {
-                        pids.Add((int)procEntry.th32ProcessID);
+                PROCESSENTRY32 procEntry = new PROCESSENTRY32();
+                procEntry.dwSize = (uint)Marshal.SizeOf(typeof(PROCESSENTRY32));
 
-                        if (recursive) // Recursively find child processes
-                            pids.AddRange(FindChildProcesses((int)procEntry.th32ProcessID));
+                if (Process32First(snapshot, ref procEntry))
+                {
+                    do
+                    {
+                        if (procEntry.th32ParentProcessID == pid)
+                        {
+                            pids.Add((int)procEntry.th32ProcessID);
+
+                            if (recursive) // Recursively find child processes
+                                pids.AddRange(FindChildProcesses((int)procEntry.th32ProcessID));
+                        }
                     }
+                    while (Process32Next(snapshot, ref procEntry));
                 }
-                while (Process32Next(snapshot, ref procEntry));
+            }
+            finally
+            {
+                WinApi.CloseHandle(snapshot);
             }
 
             return pids;
@@ -477,7 +484,7 @@ namespace VRCX
                 logger.Info("Found process for appid {0}: {1} (PID: {2})", appId, processPath, foundProcess.Id);
                 lock (startedProcesses)
                 {
-                    startedProcesses.Add(processPath, new HashSet<int>() { foundProcess.Id });
+                    startedProcesses[processPath] = new HashSet<int>() { foundProcess.Id };
                 }
 
                 return;
@@ -533,7 +540,7 @@ namespace VRCX
                     continue;
 
                 var parts = line.Split("\t");
-                if (parts.Length < 4)
+                if (parts.Length < 5)
                     continue;
 
                 var basePath = parts[4].Replace("\"", "").Replace(@"\\", @"\");

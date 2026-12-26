@@ -4,18 +4,6 @@ using System.Numerics;
 namespace AuroraSpaceDrag;
 
 /// <summary>
-/// The whole idea of space drag, with no OpenVR in it so it can be checked on its own.
-///
-/// SteamVR keeps one matrix that says where "standing space" (the space games see) sits inside the raw tracking
-/// space of the headset: raw = R * standing + t. Space drag only changes t. While a hand is held, the hand is kept
-/// still in standing space: when you pull it toward you, the world comes with it and you travel the other way.
-///
-///   grab:    remember the hand's raw position (h0) and the current t (t0)
-///   hold:    t = t0 + k * (h - h0)         k is the multiplier, 1 is 1:1
-///
-/// With k = 1 the hand's standing position is exactly where it was at the grab, whatever R is.
-/// </summary>
-/// <summary>
 /// The "double click to grab" gate for one hand. Feed it the raw button state on every poll: it reports true only
 /// for a press that came shortly after an earlier press that was already let go, and keeps reporting true until
 /// that second press is released. A single press never passes.
@@ -78,6 +66,18 @@ public sealed class DoubleGrabGate
     }
 }
 
+/// <summary>
+/// The whole idea of space drag, with no OpenVR in it so it can be checked on its own.
+///
+/// SteamVR keeps one matrix that says where "standing space" (the space games see) sits inside the raw tracking
+/// space of the headset: raw = R * standing + t. Space drag only changes t. While a hand is held, the hand is kept
+/// still in standing space: when you pull it toward you, the world comes with it and you travel the other way.
+///
+///   grab:    remember the hand's raw position (h0) and the current t (t0)
+///   hold:    t = t0 + k * (h - h0)         k is the multiplier, 1 is 1:1
+///
+/// With k = 1 the hand's standing position is exactly where it was at the grab, whatever R is.
+/// </summary>
 public static class DragMath
 {
     /// <summary>The play space offset to use while a hand is held.</summary>

@@ -30,6 +30,7 @@ namespace VRCX
         private bool m_ResetLog;
         private bool threadActive;
         private Thread? m_Thread;
+        private readonly object m_UpdateLock = new object(); // the watcher thread and Get() both read the logs
         private DateTime tillDate;
         public bool VrcClosedGracefully;
         private readonly ConcurrentQueue<string> m_LogQueue = new ConcurrentQueue<string>(); // for electron
@@ -84,8 +85,20 @@ namespace VRCX
         {
             while (m_Thread != null)
             {
-                if (threadActive)
-                    Update();
+                try
+                {
+                    if (threadActive)
+                        Update();
+                }
+                catch (ThreadInterruptedException)
+                {
+                    // Reset() or Exit()
+                }
+                catch (Exception ex)
+                {
+                    // an unhandled exception on this thread would close Neon
+                    logger.Error(ex, "Failed to read the VRChat logs");
+                }
 
                 try
                 {
@@ -101,6 +114,12 @@ namespace VRCX
         /// Updates the log watcher by checking for new log files and updating the log list.
         /// </summary>
         private void Update()
+        {
+            lock (m_UpdateLock)
+                UpdateLocked();
+        }
+
+        private void UpdateLocked()
         {
             if (m_ResetLog)
             {
@@ -190,90 +209,14 @@ namespace VRCX
                         continue;
                     }
 
-                    // 2020.10.31 23:36:28 Log        -  [VRCFlowManagerVRC] Destination fetching: wrld_4432ea9b-729c-46e3-8eaf-846aa0a37fdd
-                    // 2021.02.03 10:18:58 Log        -  [ǄǄǅǅǅǄǄǅǅǄǅǅǅǅǄǄǄǅǅǄǄǅǅǅǅǄǅǅǅǅǄǄǄǄǄǅǄǅǄǄǄǅǅǄǅǅǅ] Destination fetching: wrld_4432ea9b-729c-46e3-8eaf-846aa0a37fdd
-
-                    if (ParseLogUdonException(fileInfo, line))
-                        continue;
-
-                    if (line.Length <= 36 ||
-                        line[31] != '-')
+                    try
                     {
-                        continue;
+                        ParseLine(fileInfo, logContext, line);
                     }
-
-                    if (DateTime.TryParseExact(
-                            line.Substring(0, 19),
-                            "yyyy.MM.dd HH:mm:ss",
-                            CultureInfo.InvariantCulture,
-                            DateTimeStyles.None,
-                            out var lineDate
-                        ))
+                    catch (Exception ex) when (ex is not ThreadInterruptedException)
                     {
-                        lineDate = lineDate.ToUniversalTime();
-                        // check if date is older than last database entry
-                        if (DateTime.Compare(lineDate, tillDate) <= 0)
-                        {
-                            // logger.Warn("Invalid log time, too old: {0}", line);
-                            continue;
-                        }
-                        // check if datetime is over an hour into the future (compensate for gamelog not handling daylight savings time correctly)
-                        if (DateTime.UtcNow.AddMinutes(61) < lineDate)
-                        {
-                            logger.Warn("Invalid log time, too new: {0}", line);
-                            continue;
-                        }
-                    }
-                    else
-                    {
-                        logger.Warn("Failed to parse log date: {0}", line);
-                        continue;
-                    }
-
-                    var offset = 34;
-                    if (line[offset] == '[')
-                    {
-                        if (ParseLogOnPlayerJoinedOrLeft(fileInfo, logContext, line, offset) ||
-                            ParseLogLocation(fileInfo, logContext, line, offset) ||
-                            ParseLogLocationDestination(fileInfo, logContext, line, offset) ||
-                            ParseLogPortalSpawn(fileInfo, logContext, line, offset) ||
-                            ParseLogNotification(fileInfo, logContext, line, offset) ||
-                            ParseLogAPIRequest(fileInfo, logContext, line, offset) ||
-                            ParseLogAvatarChange(fileInfo, logContext, line, offset) ||
-                            ParseLogJoinBlocked(fileInfo, logContext, line, offset) ||
-                            ParseLogAvatarPedestalChange(fileInfo, logContext, line, offset) ||
-                            ParseLogVideoError(fileInfo, logContext, line, offset) ||
-                            ParseLogVideoChange(fileInfo, logContext, line, offset) ||
-                            ParseLogAVProVideoChange(fileInfo, logContext, line, offset) ||
-                            ParseLogUsharpVideoPlay(fileInfo, logContext, line, offset) ||
-                            ParseLogUsharpVideoSync(fileInfo, logContext, line, offset) ||
-                            ParseLogWorldVRCX(fileInfo, logContext, line, offset) ||
-                            ParseLogWorldDataVRCX(fileInfo, logContext, line, offset) ||
-                            ParseLogOnAudioConfigurationChanged(fileInfo, logContext, line, offset) ||
-                            ParseLogScreenshot(fileInfo, logContext, line, offset) ||
-                            ParseLogStringDownload(fileInfo, logContext, line, offset) ||
-                            ParseLogImageDownload(fileInfo, logContext, line, offset) ||
-                            ParseVoteKick(fileInfo, logContext, line, offset) ||
-                            ParseFailedToJoin(fileInfo, logContext, line, offset) ||
-                            ParseInstanceResetWarning(fileInfo, logContext, line, offset) ||
-                            ParseVoteKickInitiation(fileInfo, logContext, line, offset) ||
-                            ParseVoteKickSuccess(fileInfo, logContext, line, offset) ||
-                            ParseStickerSpawn(fileInfo, logContext, line, offset))
-                        {
-                        }
-                    }
-                    else
-                    {
-                        if (ParseLogNowPlaying(fileInfo, logContext, line, offset) ||
-                            ParseLogShaderKeywordsLimit(fileInfo, logContext, line, offset) ||
-                            ParseLogSDK2VideoPlay(fileInfo, logContext, line, offset) ||
-                            ParseApplicationQuit(fileInfo, logContext, line, offset) ||
-                            ParseOpenVRInit(fileInfo, logContext, line, offset) ||
-                            ParseDesktopMode(fileInfo, logContext, line, offset) ||
-                            ParseOscFailedToStart(fileInfo, logContext, line, offset) ||
-                            ParseUntrustedUrl(fileInfo, logContext, line, offset))
-                        {
-                        }
+                        // skip this one line; giving up on the file would stop at the same line every second
+                        logger.Warn(ex, "Failed to parse log line: {0}", line);
                     }
                 }
             }
@@ -283,23 +226,112 @@ namespace VRCX
             }
         }
 
+        private void ParseLine(FileInfo fileInfo, LogContext logContext, string line)
+        {
+            // 2020.10.31 23:36:28 Log        -  [VRCFlowManagerVRC] Destination fetching: wrld_4432ea9b-729c-46e3-8eaf-846aa0a37fdd
+            // 2021.02.03 10:18:58 Log        -  [ǄǄǅǅǅǄǄǅǅǄǅǅǅǅǄǄǄǅǅǄǄǅǅǅǅǄǅǅǅǅǄǄǄǄǄǅǄǅǄǄǄǅǅǄǅǅǅ] Destination fetching: wrld_4432ea9b-729c-46e3-8eaf-846aa0a37fdd
+
+            if (ParseLogUdonException(fileInfo, line))
+                return;
+
+            if (line.Length <= 36 ||
+                line[31] != '-')
+            {
+                return;
+            }
+
+            if (DateTime.TryParseExact(
+                    line.Substring(0, 19),
+                    "yyyy.MM.dd HH:mm:ss",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var lineDate
+                ))
+            {
+                lineDate = lineDate.ToUniversalTime();
+                // check if date is older than last database entry
+                if (DateTime.Compare(lineDate, tillDate) <= 0)
+                {
+                    // logger.Warn("Invalid log time, too old: {0}", line);
+                    return;
+                }
+                // check if datetime is over an hour into the future (compensate for gamelog not handling daylight savings time correctly)
+                if (DateTime.UtcNow.AddMinutes(61) < lineDate)
+                {
+                    logger.Warn("Invalid log time, too new: {0}", line);
+                    return;
+                }
+            }
+            else
+            {
+                logger.Warn("Failed to parse log date: {0}", line);
+                return;
+            }
+
+            var offset = 34;
+            if (line[offset] == '[')
+            {
+                if (ParseLogOnPlayerJoinedOrLeft(fileInfo, logContext, line, offset) ||
+                    ParseLogLocation(fileInfo, logContext, line, offset) ||
+                    ParseLogLocationDestination(fileInfo, logContext, line, offset) ||
+                    ParseLogPortalSpawn(fileInfo, logContext, line, offset) ||
+                    ParseLogNotification(fileInfo, logContext, line, offset) ||
+                    ParseLogAPIRequest(fileInfo, logContext, line, offset) ||
+                    ParseLogAvatarChange(fileInfo, logContext, line, offset) ||
+                    ParseLogJoinBlocked(fileInfo, logContext, line, offset) ||
+                    ParseLogAvatarPedestalChange(fileInfo, logContext, line, offset) ||
+                    ParseLogVideoError(fileInfo, logContext, line, offset) ||
+                    ParseLogVideoChange(fileInfo, logContext, line, offset) ||
+                    ParseLogAVProVideoChange(fileInfo, logContext, line, offset) ||
+                    ParseLogUsharpVideoPlay(fileInfo, logContext, line, offset) ||
+                    ParseLogUsharpVideoSync(fileInfo, logContext, line, offset) ||
+                    ParseLogWorldVRCX(fileInfo, logContext, line, offset) ||
+                    ParseLogOnAudioConfigurationChanged(fileInfo, logContext, line, offset) ||
+                    ParseLogScreenshot(fileInfo, logContext, line, offset) ||
+                    ParseLogStringDownload(fileInfo, logContext, line, offset) ||
+                    ParseLogImageDownload(fileInfo, logContext, line, offset) ||
+                    ParseVoteKick(fileInfo, logContext, line, offset) ||
+                    ParseFailedToJoin(fileInfo, logContext, line, offset) ||
+                    ParseInstanceResetWarning(fileInfo, logContext, line, offset) ||
+                    ParseVoteKickInitiation(fileInfo, logContext, line, offset) ||
+                    ParseVoteKickSuccess(fileInfo, logContext, line, offset) ||
+                    ParseStickerSpawn(fileInfo, logContext, line, offset))
+                {
+                }
+            }
+            else
+            {
+                if (ParseLogNowPlaying(fileInfo, logContext, line, offset) ||
+                    ParseLogShaderKeywordsLimit(fileInfo, logContext, line, offset) ||
+                    ParseLogSDK2VideoPlay(fileInfo, logContext, line, offset) ||
+                    ParseApplicationQuit(fileInfo, logContext, line, offset) ||
+                    ParseOpenVRInit(fileInfo, logContext, line, offset) ||
+                    ParseDesktopMode(fileInfo, logContext, line, offset) ||
+                    ParseOscFailedToStart(fileInfo, logContext, line, offset) ||
+                    ParseUntrustedUrl(fileInfo, logContext, line, offset))
+                {
+                }
+            }
+        }
+
         private void AppendLog(string[] item)
         {
             m_LogListLock.EnterWriteLock();
             try
             {
+                // first, so it is not lost when the page can't take it right now
+                m_LogList.Add(item);
+
                 if (!m_FirstRun)
                 {
                     var logLine = JsonSerializer.Serialize(item);
 #if LINUX
                     m_LogQueue.Enqueue(logLine);
 #else
-                    if (MainForm.Instance != null && MainForm.Instance.Browser != null)
+                    if (MainForm.Instance?.Browser != null && MainForm.Instance.Browser.CanExecuteJavascriptInMainFrame)
                         MainForm.Instance.Browser.ExecuteScriptAsync("window?.$bridge?.addGameLogEvent", logLine);
 #endif
                 }
-
-                m_LogList.Add(item);
             }
             finally
             {
@@ -386,8 +418,6 @@ namespace VRCX
                     logContext.RecentWorldName
                 });
 
-                // logContext.onJoinPhotonDisplayName = string.Empty;
-                // logContext.onJoinPhotonDisplayNameDate = string.Empty;
                 logContext.LastAudioDevice = string.Empty;
                 logContext.VideoPlaybackErrors.Clear();
                 VrcClosedGracefully = false;
@@ -740,20 +770,6 @@ namespace VRCX
             return true;
         }
 
-        private bool ParseLogWorldDataVRCX(FileInfo fileInfo, LogContext logContext, string line, int offset)
-        {
-            // [VRCX-World] store:test:testvalue
-
-            if (string.Compare(line, offset, "[VRCX-World] ", 0, 13, StringComparison.Ordinal) != 0)
-                return false;
-
-            var data = line.Substring(offset + 13);
-
-            // PWI, deprecated
-            logger.Info("VRCX-World data: {0}", data);
-            return true;
-        }
-
         private bool ParseLogVideoChange(FileInfo fileInfo, LogContext logContext, string line, int offset)
         {
             // 2021.04.20 13:37:69 Log        -  [Video Playback] Attempting to resolve URL 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
@@ -951,103 +967,6 @@ namespace VRCX
             return true;
         }
 
-        // private bool ParseLogPhotonId(FileInfo fileInfo, LogContext logContext, string line, int offset)
-        // {
-        //     // 2021.11.02 02:21:41 Log        -  [Behaviour] Configuring remote player VRCPlayer[Remote] 22349737 1194
-        //     // 2021.11.02 02:21:41 Log        -  [Behaviour] Initialized player Natsumi-sama
-        //
-        //     // 2021.11.10 08:10:28 Log        -  [Behaviour] Initialize Limb Avatar (UnityEngine.Animator) VRCPlayer[Remote] 78614426 59 (ǄǄǄǅǄǅǅǄǅǄǄǅǅǄǅǄǅǅǅǄǄǄǅǄǄǅǅǄǅǅǄǅǅǄǅǅǅǅǄǅǄǅǄǄǄǄǅ) False Loading
-        //     // 2021.11.10 08:57:32 Log        -  [Behaviour] Initialize Limb Avatar (UnityEngine.Animator) VRCPlayer[Local] 59136629 1 (ǄǄǄǅǄǅǅǄǅǄǄǅǅǄǅǄǅǅǅǄǄǄǅǄǄǅǅǄǅǅǄǅǅǄǅǅǅǅǄǅǄǅǄǄǄǄǅ) True Loading
-        //
-        //     // 2022.03.05 11:29:16 Log        -  [Behaviour] Initialize ThreePoint Avatar (UnityEngine.Animator) VRCPlayer[Local] 50608765 1 (ǄǅǄǄǄǅǄǅǅǄǅǄǄǅǅǄǄǄǅǄǄǄǅǄǅǄǅǅǄǄǄǄǅǅǄǄǄǄǅǅǄǄǅǄǄǅǅ) True Custom
-        //
-        //     if (line.Contains("] Initialize ") && line.Contains(" Avatar (UnityEngine.Animator) VRCPlayer["))
-        //     {
-        //         var pos = -1;
-        //
-        //         if (line.Contains(" Avatar (UnityEngine.Animator) VRCPlayer[Remote] "))
-        //         {
-        //             pos = line.LastIndexOf(" Avatar (UnityEngine.Animator) VRCPlayer[Remote] ");
-        //             pos += 49;
-        //         }
-        //
-        //         if (line.Contains(" Avatar (UnityEngine.Animator) VRCPlayer[Local] "))
-        //         {
-        //             pos = line.LastIndexOf(" Avatar (UnityEngine.Animator) VRCPlayer[Local] ");
-        //             pos += 48;
-        //         }
-        //
-        //         if (pos < 0)
-        //             return false;
-        //
-        //         if (!string.IsNullOrEmpty(logContext.onJoinPhotonDisplayName))
-        //         {
-        //             var endPos = line.LastIndexOf(" (");
-        //             var photonId = line.Substring(pos + 9, endPos - (pos + 9));
-        //
-        //             AppendLog(new[]
-        //             {
-        //                 fileInfo.Name,
-        //                 ConvertLogTimeToISO8601(line),
-        //                 "photon-id",
-        //                 logContext.onJoinPhotonDisplayName,
-        //                 photonId
-        //             });
-        //             logContext.onJoinPhotonDisplayName = string.Empty;
-        //
-        //             return true;
-        //         }
-        //     }
-        //
-        //     if (line.Contains("[Behaviour] Initialized player "))
-        //     {
-        //         var pos = line.LastIndexOf("[Behaviour] Initialized player ");
-        //         if (pos < 0)
-        //             return false;
-        //
-        //         pos += 31;
-        //         if (pos >= line.Length)
-        //             return false;
-        //
-        //         var displayName = line.Substring(pos, line.Length - pos);
-        //         logContext.onJoinPhotonDisplayName = displayName;
-        //         logContext.onJoinPhotonDisplayNameDate = ConvertLogTimeToISO8601(line);
-        //
-        //         return true;
-        //     }
-        //
-        //     if (line.Contains("[Behaviour] Configuring remote player VRCPlayer[Remote] "))
-        //     {
-        //         if (string.IsNullOrEmpty(logContext.onJoinPhotonDisplayName) ||
-        //             logContext.onJoinPhotonDisplayNameDate != ConvertLogTimeToISO8601(line))
-        //             return false;
-        //
-        //         var pos = line.LastIndexOf("[Behaviour] Configuring remote player VRCPlayer[Remote] ");
-        //         if (pos < 0)
-        //             return false;
-        //
-        //         pos += 56;
-        //         var startPos = pos + 9;
-        //         var length = line.Length - startPos;
-        //         var photonId = line.Substring(startPos, length);
-        //
-        //         AppendLog(new[]
-        //         {
-        //             fileInfo.Name,
-        //             ConvertLogTimeToISO8601(line),
-        //             "photon-id",
-        //             logContext.onJoinPhotonDisplayName,
-        //             photonId
-        //         });
-        //         logContext.onJoinPhotonDisplayName = string.Empty;
-        //         logContext.onJoinPhotonDisplayNameDate = string.Empty;
-        //
-        //         return true;
-        //     }
-        //
-        //     return false;
-        // }
-
         private bool ParseLogOnAudioConfigurationChanged(FileInfo fileInfo, LogContext logContext, string line, int offset)
         {
             // 2022.03.15 03:40:34 Log        -  [Always] uSpeak: SetInputDevice 0 (3 total) 'Index HMD Mic (Valve VR Radio & HMD Mic)'
@@ -1152,7 +1071,7 @@ namespace VRCX
             // 2024.07.26 01:48:56 Log        -  STEAMVR HMD Model: Index
 
             if (string.Compare(line, offset, "Initializing VRSDK.", 0, 19, StringComparison.Ordinal) != 0 &&
-                string.Compare(line, offset, "STEAMVR HMD Model: ", 0, 20, StringComparison.Ordinal) != 0)
+                string.Compare(line, offset, "STEAMVR HMD Model: ", 0, 19, StringComparison.Ordinal) != 0)
                 return false;
 
             AppendLog(new[]

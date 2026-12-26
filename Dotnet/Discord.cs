@@ -17,7 +17,7 @@ namespace VRCX
         private bool _active;
         private bool _hasContent;
         private string _discordAppId;
-        private const string VrcxUrl = "https://vrcx.app";
+        private string _clientAppId;
 
         static Discord()
         {
@@ -63,9 +63,17 @@ namespace VRCX
 
         private void Update()
         {
-            if (_client == null && _active)
+            // a different app id (another world type) needs a new connection
+            if (_client != null && _clientAppId != _discordAppId)
             {
-                _client = new DiscordRpcClient(_discordAppId);
+                _client.Dispose();
+                _client = null;
+            }
+
+            if (_client == null && _active && !string.IsNullOrEmpty(_discordAppId))
+            {
+                _clientAppId = _discordAppId;
+                _client = new DiscordRpcClient(_clientAppId);
                 _client.OnReady += (sender, e) =>
                 {
                     _logger.Info("Discord Rich Presence connected: {User}", e.User.DisplayName);
@@ -200,7 +208,7 @@ namespace VRCX
 
                 _presence.Assets.LargeImageKey = largeKey;
                 _presence.Assets.LargeImageText = largeText;
-                _presence.Assets.LargeImageUrl = VrcxUrl;
+                _presence.Assets.LargeImageUrl = Program.ProjectUrl;
 
                 _presence.Assets.SmallImageKey = smallKey;
                 _presence.Assets.SmallImageText = smallText;
@@ -245,16 +253,7 @@ namespace VRCX
                 }
                 _presence.Buttons = buttons;
 
-                if (_discordAppId != appId)
-                {
-                    _discordAppId = appId;
-                    if (_client != null)
-                    {
-                        _client.Dispose();
-                        _client = null;
-                    }
-                    Update();
-                }
+                _discordAppId = appId; // the timer reconnects when it changed
             }
             catch (Exception ex)
             {

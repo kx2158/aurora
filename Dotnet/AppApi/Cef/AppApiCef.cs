@@ -82,10 +82,8 @@ namespace VRCX
 
         public override void RestartApplication(bool isUpgrade)
         {
-            var args = new List<string>();
-
-            if (isUpgrade)
-                args.Add(StartupArgs.VrcxLaunchArguments.IsUpgradePrefix);
+            // tells the new Neon to wait for this one to close instead of handing over to it and quitting
+            var args = new List<string> { StartupArgs.VrcxLaunchArguments.IsUpgradePrefix };
 
             if (StartupArgs.LaunchArguments.IsDebug)
                 args.Add(StartupArgs.VrcxLaunchArguments.IsDebugPrefix);
@@ -96,17 +94,19 @@ namespace VRCX
             if (!string.IsNullOrWhiteSpace(StartupArgs.LaunchArguments.ProxyUrl))
                 args.Add($"{StartupArgs.VrcxLaunchArguments.ProxyUrlPrefix}={StartupArgs.LaunchArguments.ProxyUrl}");
 
-            var vrcxProcess = new Process
+            var startInfo = new ProcessStartInfo
             {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = Path.Join(Program.BaseDirectory, "Neon.exe"),
-                    Arguments = string.Join(' ', args),
-                    UseShellExecute = true,
-                    WorkingDirectory = Program.BaseDirectory
-                }
+                FileName = Path.Join(Program.BaseDirectory, "Neon.exe"),
+                UseShellExecute = true,
+                WorkingDirectory = Program.BaseDirectory
             };
-            vrcxProcess.Start();
+            foreach (var arg in args)
+                startInfo.ArgumentList.Add(arg); // quotes paths with spaces
+
+            // Environment.Exit skips the normal shutdown, so save here
+            WebApi.Instance.SaveCookies();
+            VRCXStorage.Instance.Save();
+            Process.Start(startInfo)?.Dispose();
             Environment.Exit(0);
         }
 
@@ -196,8 +196,7 @@ namespace VRCX
 
             MainForm.Instance.BeginInvoke(new MethodInvoker(() =>
             {
-                var image = Image.FromFile(path);
-                // Clipboard.SetImage(image);
+                using var image = Image.FromFile(path); // it keeps the file locked until disposed
                 var data = new DataObject();
                 data.SetData(DataFormats.Bitmap, image);
                 data.SetFileDropList(new StringCollection { path });

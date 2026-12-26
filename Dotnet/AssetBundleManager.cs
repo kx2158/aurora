@@ -164,6 +164,9 @@ namespace VRCX
             var cachePath = GetVRChatCacheLocation();
             if (Directory.Exists(cachePath))
             {
+                // the avatar hider's placeholders are read-only, and Windows refuses to delete those with the folder
+                foreach (var file in Directory.GetFiles(cachePath))
+                    ClearReadOnly(file);
                 Directory.Delete(cachePath, true);
                 Directory.CreateDirectory(cachePath);
             }

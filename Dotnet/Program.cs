@@ -1,5 +1,6 @@
 using System;
 using System.Data.SQLite;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text.Json;
@@ -15,6 +16,7 @@ namespace VRCX
 {
     public static class Program
     {
+        public const string ProjectUrl = "https://github.com/kx2158/aurora";
         public static string BaseDirectory { get; private set; }
         public static string AppDataDirectory;
         public static string ConfigLocation { get; private set; }
@@ -81,26 +83,7 @@ namespace VRCX
             RenameLegacyFiles();
             ConfigLocation = Path.Join(AppDataDirectory, "Neon.sqlite3");
 
-            if (!Directory.Exists(AppDataDirectory))
-            {
-                Directory.CreateDirectory(AppDataDirectory);
-
-                // Migrate config to AppData
-                if (File.Exists(Path.Join(BaseDirectory, "Neon.json")))
-                {
-                    File.Move(Path.Join(BaseDirectory, "Neon.json"), Path.Join(AppDataDirectory, "Neon.json"));
-                    File.Copy(Path.Join(AppDataDirectory, "Neon.json"),
-                        Path.Join(AppDataDirectory, "Neon-backup.json"));
-                }
-
-                if (File.Exists(Path.Join(BaseDirectory, "Neon.sqlite3")))
-                {
-                    File.Move(Path.Join(BaseDirectory, "Neon.sqlite3"),
-                        Path.Join(AppDataDirectory, "Neon.sqlite3"));
-                    File.Copy(Path.Join(AppDataDirectory, "Neon.sqlite3"),
-                        Path.Join(AppDataDirectory, "Neon-backup.sqlite3"));
-                }
-            }
+            Directory.CreateDirectory(AppDataDirectory);
 
             // Migrate cache to userdata for Cef 115 update
             var oldCachePath = Path.Join(AppDataDirectory, "cache");
@@ -109,6 +92,19 @@ namespace VRCX
             {
                 Directory.CreateDirectory(Path.Join(AppDataDirectory, "userdata"));
                 Directory.Move(oldCachePath, newCachePath);
+            }
+        }
+
+        /// <summary>Opens a page without going through AppApi, which may not exist yet when startup fails.</summary>
+        private static void OpenPage(string url)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Could not open {0}", url);
             }
         }
 
@@ -225,7 +221,10 @@ namespace VRCX
                             "vc_redist has finished installing, if the issue persists upon next restart, please reinstall Neon from the latest release,\nNeon will now restart.",
                             "vc_redist installation complete", MessageBoxButtons.OK);
                         Thread.Sleep(5000);
-                        AppApiInstance.RestartApplication(false);
+                        AppApiInstance?.RestartApplication(false);
+                        // it failed before the app was set up: start it again by hand
+                        Process.Start(new ProcessStartInfo(Environment.ProcessPath!, StartupArgs.VrcxLaunchArguments.IsUpgradePrefix) { UseShellExecute = true })?.Dispose();
+                        Environment.Exit(0);
                         break;
 
                     case DialogResult.No:
@@ -248,13 +247,13 @@ namespace VRCX
                 logger.Fatal(e, "Unhandled SQLite Exception, closing.");
                 var messageBoxResult = MessageBox.Show(
                     "A fatal database error has occured.\n" +
-                    "Please try to repair your database by following the steps in the provided repair guide, or alternatively rename your \"%AppData%\\Neon\" folder to reset Neon. " +
-                    "If the issue still persists after following the repair guide please join the Discord (https://vrcx.app/discord) for further assistance. " +
-                    "Would you like to open the webpage for database repair steps?\n" +
+                    "Neon keeps a daily copy of your database in \"Documents\\Neon-backups\\auto\": copy the newest one over \"%AppData%\\Neon\\Neon.sqlite3\" (and delete Neon.sqlite3-wal and Neon.sqlite3-shm next to it) to get your history back, " +
+                    "or rename your \"%AppData%\\Neon\" folder to start fresh. " +
+                    "Would you like to open Neon's page for help?\n" +
                     e, "Database error", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
                 if (messageBoxResult == DialogResult.Yes)
                 {
-                    AppApiInstance.OpenLink("https://github.com/kx2158/aurora");
+                    OpenPage(ProjectUrl);
                 }
             }
 
@@ -269,15 +268,15 @@ namespace VRCX
                         MessageBoxButtons.YesNo, MessageBoxIcon.Error);
                     if (messageBoxResult == DialogResult.Yes)
                     {
-                        AppApiInstance.OpenLink(cpuError.Value.Item2);
+                        OpenPage(cpuError.Value.Item2);
                     }
                 }
 
                 logger.Fatal(e, "Unhandled Exception, program dying");
-                var result = MessageBox.Show(e.ToString(), $"{Version} crashed, open Discord for support?", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
+                var result = MessageBox.Show(e.ToString(), $"{Version} crashed, open Neon's page to report it?", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
                 if (result == DialogResult.Yes)
                 {
-                    AppApiInstance.OpenLink("https://vrcx.app/discord");
+                    OpenPage(ProjectUrl + "/issues");
                 }
                 Environment.Exit(0);
             }
@@ -296,7 +295,6 @@ namespace VRCX
                 OverlayProgram.OverlayMain();
 
             Update.Check();
-            UiPatch.CheckInBackground();
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -315,6 +313,7 @@ namespace VRCX
             ProcessMonitor.Instance.Init();
             Discord.Instance.Init();
             WebApi.Instance.Init();
+            UiPatch.CheckInBackground(); // after WebApi, which sets up the proxy
             LogWatcher.Instance.Init();
             AutoAppLaunchManager.Instance.Init();
             CefService.Instance.Init();

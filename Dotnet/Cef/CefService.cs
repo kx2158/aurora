@@ -27,7 +27,7 @@ namespace VRCX
             var userDataDir = Path.Join(Program.AppDataDirectory, "userdata");
             if (isOverlay)
                 userDataDir = Path.Join(Program.AppDataDirectory, "overlay/userdata");
-            // delete userdata if Cef version has been downgraded, fixes VRCX not opening after a downgrade
+            // delete userdata if Cef version has been downgraded, fixes Neon not opening after a downgrade
             CheckCefVersion(userDataDir);
 
             var cefSettings = new CefSettings

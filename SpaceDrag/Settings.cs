@@ -53,33 +53,19 @@ public sealed class DragSettings
         };
     }
 
-    /// <summary>Writes the file the way Neon does (whole file, then rename), used when the SteamVR switch flips "enabled".</summary>
-    public void Save(string path)
-    {
-        try
-        {
-            var tmp = path + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
-            File.Move(tmp, path, true);
-        }
-        catch
-        {
-            // Neon may be reading it right now; the switch still works for this session
-        }
-    }
-
+    /// <summary>Null when the file is missing or cannot be read right now (Neon may be replacing it): keep what you have and try again.</summary>
     public static DragSettings Load(string path)
     {
         try
         {
             if (File.Exists(path))
-                return (JsonSerializer.Deserialize<DragSettings>(File.ReadAllText(path)) ?? new DragSettings()).Clamped();
+                return JsonSerializer.Deserialize<DragSettings>(File.ReadAllText(path))?.Clamped();
         }
         catch
         {
-            // a half written file: keep going with defaults, the next read will see the finished one
+            // busy or half written: the next read will see the finished one
         }
 
-        return new DragSettings();
+        return null;
     }
 }

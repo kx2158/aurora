@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { watch } from 'vue';
+import { ref, watch } from 'vue';
 
 import { isRpcWorld } from '../shared/utils';
 import { useAdvancedSettingsStore } from './settings/advanced';
@@ -40,8 +40,12 @@ export const useVrStore = defineStore('Vr', () => {
         { flush: 'sync' }
     );
 
+    /** Counts up each time the headset page starts, so whoever feeds it knows to send everything again. */
+    const overlayStarts = ref(0);
+
     // also runs from CEF C# on overlay browser startup
     function vrInit() {
+        overlayStarts.value++;
         updateVRConfigVars();
         updateVRLastLocation();
         updateVrNowPlaying();
@@ -98,37 +102,25 @@ export const useVrStore = defineStore('Vr', () => {
         /**
          * @typedef {object} VrConfigVarsPayload
          * @property {boolean} overlayNotifications
-         * @property {boolean} hideDevicesFromFeed
-         * @property {boolean} vrOverlayCpuUsage
-         * @property {boolean} minimalFeed
          * @property {string} notificationPosition
          * @property {number} notificationTimeout
          * @property {number} photonOverlayMessageTimeout
          * @property {string} notificationTheme
-         * @property {boolean} backgroundEnabled
          * @property {boolean} dtHour12
-         * @property {boolean} pcUptimeOnFeed
          * @property {string} appLanguage
          * @property {number} notificationOpacity
-         * @property {boolean} isWristDisabled
          */
 
         /** @type {VrConfigVarsPayload} */
         const VRConfigVars = {
             overlayNotifications: notificationsSettingsStore.overlayNotifications,
-            hideDevicesFromFeed: wristOverlaySettingsStore.hideDevicesFromFeed,
-            vrOverlayCpuUsage: wristOverlaySettingsStore.vrOverlayCpuUsage,
-            minimalFeed: wristOverlaySettingsStore.minimalFeed,
             notificationPosition: notificationsSettingsStore.notificationPosition,
             notificationTimeout: notificationsSettingsStore.notificationTimeout,
             photonOverlayMessageTimeout: photonStore.photonOverlayMessageTimeout,
             notificationTheme,
-            backgroundEnabled: wristOverlaySettingsStore.vrBackgroundEnabled,
             dtHour12: appearanceSettingsStore.dtHour12,
-            pcUptimeOnFeed: wristOverlaySettingsStore.pcUptimeOnFeed,
             appLanguage: appearanceSettingsStore.appLanguage,
-            notificationOpacity: advancedSettingsStore.notificationOpacity,
-            isWristDisabled: wristOverlaySettingsStore.overlayWrist === false
+            notificationOpacity: advancedSettingsStore.notificationOpacity
         };
 
         /** @type {string} */
@@ -214,6 +206,7 @@ export const useVrStore = defineStore('Vr', () => {
     watch([() => notificationsSettingsStore.openVR, wristMenu, pendingRequestPanel, pendingRequestAlert, rightWatch, watchLook, pointerMode], syncOpenVR);
 
     return {
+        overlayStarts,
         vrInit,
         saveOpenVROption,
         updateVrNowPlaying,

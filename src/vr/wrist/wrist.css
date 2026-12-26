@@ -1,4 +1,4 @@
-/* Neon wrist styles: every face is drawn on a 512 x 512 square, in the colours of the app (--vr-accent). */
+/* The wrist: every face is drawn on a 512 x 512 square. */
 .nw-root {
     position: absolute;
     left: 0;
@@ -7,14 +7,9 @@
     height: 512px;
     z-index: 30;
     --nw-dim: rgba(236, 238, 242, 0.62);
-    --nw-ok: #4fe3a0;
-    --nw-fps: #4fe3a0;
     font-family: 'Inter Variable', var(--font-western), sans-serif;
     color: #eceef2;
     transform-origin: 50% 50%;
-}
-.nw-root.hidden {
-    opacity: 0;
 }
 .nw-root.nw-opening {
     animation: nw-open 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
@@ -56,9 +51,6 @@
     position: absolute;
     white-space: nowrap;
 }
-.nw-root .m {
-    font-family: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
-}
 .nw-root button {
     font: inherit;
     color: inherit;
@@ -71,447 +63,6 @@
 }
 .nw-root svg {
     overflow: visible;
-}
-
-/* ---- shells ---- */
-.nw-shell {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 512px;
-    height: 512px;
-    overflow: hidden;
-    background: #0c0d11;
-}
-.nw-glass-shell {
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.14);
-}
-.nw-glow {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-}
-.nw-glow.g1 {
-    left: -120px;
-    top: -140px;
-    width: 420px;
-    height: 420px;
-    background: radial-gradient(circle, var(--vr-accent), rgba(0, 0, 0, 0) 68%);
-    opacity: 0.5;
-}
-.nw-glow.g2 {
-    right: -140px;
-    bottom: -150px;
-    width: 440px;
-    height: 440px;
-    background: radial-gradient(circle, var(--vr-accent), rgba(0, 0, 0, 0) 68%);
-    opacity: 0.26;
-    filter: hue-rotate(60deg);
-}
-.nw-sheen {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 40%);
-    pointer-events: none;
-}
-.nw-slab-shell {
-    background: linear-gradient(160deg, #1b1e24 0%, #0e1013 60%, #08090b 100%);
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.1);
-}
-.nw-pulse-shell {
-    background: linear-gradient(170deg, #12141a 0%, #0a0b0e 100%);
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.12);
-}
-.nw-strip-shell {
-    background: rgba(14, 16, 19, 0.94);
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.1);
-}
-.nw-orbit-shell {
-    background: radial-gradient(circle at 46% 40%, #202328 0%, #0f1013 62%, #050506 100%);
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.8);
-}
-
-/* ---- pieces ---- */
-.nw-root .chip {
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07);
-    text-align: center;
-    font-size: 16px;
-}
-.nw-root .chip.acc {
-    background: var(--vr-accent);
-    color: #0c0d10;
-    font-weight: 600;
-    box-shadow: 0 0 28px color-mix(in srgb, var(--vr-accent) 70%, transparent);
-}
-.nw-root .card,
-.nw-root .bar {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(236, 238, 242, 0.1);
-    box-sizing: border-box;
-}
-.nw-dot {
-    color: rgba(236, 238, 242, 0.3);
-}
-.nw-dot.live {
-    color: var(--nw-ok);
-}
-.nw-root .pill,
-.nw-root .round {
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    text-align: center;
-    font-size: 22px;
-    line-height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.nw-root .pill.ghost {
-    background: none;
-    border: 1px solid rgba(236, 238, 242, 0.25);
-    box-sizing: border-box;
-}
-.nw-root .round {
-    border-radius: 50%;
-}
-.nw-root .round.on {
-    background: var(--vr-accent);
-    color: #0c0d10;
-}
-.nw-root button:hover {
-    filter: brightness(1.25);
-}
-
-/* tiles */
-.nw-root .tile {
-    width: 138px;
-    height: 96px;
-    border-radius: 28px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(236, 238, 242, 0.1);
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-size: 15px;
-    font-weight: 600;
-    text-align: center;
-}
-.nw-root .tile.on {
-    background: linear-gradient(160deg, var(--vr-accent), color-mix(in srgb, var(--vr-accent) 35%, #14141e));
-    color: #0c0d10;
-    border-color: transparent;
-    box-shadow: 0 0 30px color-mix(in srgb, var(--vr-accent) 50%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-.nw-root .tile.warn:not(.on) {
-    color: #ff9d9d;
-}
-.nw-slab-shell .tile {
-    border-radius: 24px;
-    height: 92px;
-}
-.nw-slab-shell .tile.on {
-    background: var(--vr-accent);
-    box-shadow: none;
-}
-
-/* pulse list pills */
-.nw-root .lpill {
-    width: 216px;
-    height: 56px;
-    border-radius: 28px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(236, 238, 242, 0.1);
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 0 20px 0 18px;
-    font-size: 16px;
-    font-weight: 500;
-}
-.nw-root .lpill .led {
-    margin-left: auto;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: rgba(236, 238, 242, 0.18);
-}
-.nw-root .lpill.on {
-    background: color-mix(in srgb, var(--vr-accent) 16%, transparent);
-    border-color: var(--vr-accent);
-}
-.nw-root .lpill.on .led {
-    background: var(--nw-ok);
-    box-shadow: 0 0 12px var(--nw-ok);
-}
-
-/* islands */
-.nw-islands {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 512px;
-    height: 512px;
-}
-.nw-root .isl {
-    position: absolute;
-    background: rgba(14, 16, 20, 0.94);
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.13), 0 8px 24px rgba(0, 0, 0, 0.5);
-}
-.nw-root .isl.glow {
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.13), 0 8px 24px rgba(0, 0, 0, 0.5),
-        0 0 30px color-mix(in srgb, var(--vr-accent) 40%, transparent);
-}
-.nw-root .orb {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background: rgba(14, 16, 20, 0.94);
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.13), 0 8px 24px rgba(0, 0, 0, 0.5);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    font-size: 13px;
-    font-weight: 600;
-}
-.nw-root .orb.on {
-    background: var(--vr-accent);
-    color: #0c0d10;
-    box-shadow: 0 0 28px color-mix(in srgb, var(--vr-accent) 55%, transparent);
-}
-.nw-root .sw {
-    position: absolute;
-    right: 24px;
-    top: 20px;
-    width: 64px;
-    height: 30px;
-    border-radius: 15px;
-    background: rgba(236, 238, 242, 0.18);
-}
-.nw-root .sw.on {
-    background: var(--vr-accent);
-}
-.nw-root .sw i {
-    position: absolute;
-    left: 3px;
-    top: 3px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: #fff;
-}
-.nw-root .sw.on i {
-    left: auto;
-    right: 3px;
-}
-
-/* strip rows */
-.nw-root .srow {
-    left: 24px;
-    width: 464px;
-    height: 50px;
-    border-radius: 25px;
-    background: rgba(255, 255, 255, 0.04);
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 0 18px 0 20px;
-    font-size: 18px;
-    font-weight: 500;
-}
-.nw-root .swt {
-    margin-left: auto;
-    position: relative;
-    width: 52px;
-    height: 28px;
-    border-radius: 14px;
-    background: rgba(236, 238, 242, 0.18);
-}
-.nw-root .swt.on {
-    background: var(--vr-accent);
-}
-.nw-root .swt b {
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: #fff;
-}
-.nw-root .swt.on b {
-    left: 27px;
-}
-
-/* cyber */
-.nw-cyber {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 512px;
-    height: 512px;
-    background: radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--vr-accent) 22%, transparent), rgba(0, 0, 0, 0) 60%), #08090b;
-    font-family: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
-    overflow: hidden;
-}
-.nw-scan {
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 2px, rgba(0, 0, 0, 0) 2px 5px);
-    pointer-events: none;
-}
-.nw-root .cy {
-    position: absolute;
-    background: rgba(236, 238, 242, 0.24);
-    clip-path: polygon(0 var(--c), var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)));
-}
-.nw-root .cy.ok {
-    background: var(--nw-fps);
-}
-.nw-root .cy .cy-in {
-    position: absolute;
-    left: 1.5px;
-    top: 1.5px;
-    right: 1.5px;
-    bottom: 1.5px;
-    background: rgba(14, 16, 19, 0.94);
-    clip-path: polygon(0 var(--c), var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)));
-}
-.nw-root .cy.ok .cy-in {
-    background: #08140f;
-}
-.nw-root .cy.fill,
-.nw-root .cybtn.fill {
-    background: var(--vr-accent);
-}
-.nw-root .cy.fill .cy-in,
-.nw-root .cybtn.fill .cy-in {
-    background: var(--vr-accent);
-    color: #0c0d10;
-}
-.nw-root .cybtn {
-    text-align: left;
-}
-.nw-root .cybtn .n {
-    position: absolute;
-    left: 16px;
-    top: 10px;
-    font-size: 12px;
-    opacity: 0.6;
-}
-.nw-root .cybtn .ci {
-    position: absolute;
-    right: 14px;
-    top: 10px;
-    opacity: 0.7;
-}
-.nw-root .cybtn .l {
-    position: absolute;
-    left: 16px;
-    top: 38px;
-    font-size: 16px;
-    font-weight: 700;
-}
-.nw-root .seg {
-    position: absolute;
-    top: 0;
-    width: 14px;
-    height: 26px;
-    background: rgba(236, 238, 242, 0.14);
-}
-.nw-root .seg.on {
-    background: var(--nw-fps);
-    box-shadow: 0 0 10px var(--nw-fps);
-}
-.nw-root .cyl {
-    font-size: 15px;
-    color: var(--nw-dim);
-}
-
-/* readout */
-.nw-readout {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 512px;
-    height: 512px;
-    border-radius: 18px;
-    background: #0a0b0d;
-    box-shadow: inset 0 0 0 1px rgba(236, 238, 242, 0.12);
-    font-family: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
-    overflow: hidden;
-}
-.nw-readout .br {
-    position: absolute;
-    width: 26px;
-    height: 26px;
-    border: 2px solid var(--vr-accent);
-}
-.nw-readout .br.tl {
-    left: 10px;
-    top: 10px;
-    border-right: none;
-    border-bottom: none;
-}
-.nw-readout .br.tr {
-    right: 10px;
-    top: 10px;
-    border-left: none;
-    border-bottom: none;
-}
-.nw-readout .br.bl {
-    left: 10px;
-    bottom: 10px;
-    border-right: none;
-    border-top: none;
-}
-.nw-readout .br.brr {
-    right: 10px;
-    bottom: 10px;
-    border-left: none;
-    border-top: none;
-}
-.nw-readout .hr {
-    position: absolute;
-    left: 34px;
-    right: 34px;
-    height: 1px;
-    background: rgba(236, 238, 242, 0.14);
-}
-.nw-root .rrow {
-    left: 24px;
-    width: 464px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    padding: 0 10px;
-    font-size: 18px;
-}
-.nw-root .rrow:hover {
-    background: var(--vr-accent);
-    color: #0c0d10;
-    filter: none;
-}
-.nw-root .rrow .n {
-    color: var(--nw-dim);
-}
-.nw-root .rrow .v {
-    margin-left: auto;
-    color: var(--nw-dim);
-}
-.nw-root .rrow .v.on {
-    color: var(--nw-ok);
-}
-.nw-root .rrow:hover .n,
-.nw-root .rrow:hover .v {
-    color: #0c0d10;
 }
 
 /* ---- requests HUD (its own 512 square, next to the wrist on the page) ---- */
@@ -563,21 +114,6 @@
     left: 1536px;
     top: 1024px;
 }
-/* close button on the left wrist menu */
-.nw-x {
-    position: absolute;
-    right: 8px;
-    top: 8px;
-    width: 40px;
-    height: 40px;
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(20, 20, 24, 0.8);
-    color: #eceef2;
-    font-size: 26px;
-    line-height: 34px;
-    z-index: 60;
-}
 /* the x lives on both layers: only the floating one is drawn, the base one just catches the laser */
 .nw-layer-base button.nw-x {
     background: transparent !important;
@@ -585,50 +121,13 @@
     box-shadow: none !important;
 }
 
-/* ---- layers: the menu base keeps the plate and the wells, the buttons float in front on their own overlay ---- */
+/* ---- layers: the menu base keeps the plate and catches the laser, the buttons float in front on their own overlay ---- */
 .nw-layer-top * {
     visibility: hidden;
 }
 .nw-layer-top button,
 .nw-layer-top button * {
     visibility: visible;
-}
-.nw-layer-base button {
-    background: rgba(6, 8, 12, 0.55) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.7) !important;
-    color: transparent !important;
-}
-.nw-layer-base button * {
-    opacity: 0 !important;
-    color: transparent !important;
-}
-/* liquid glass: a clear plate with a bright rim and a soft inner glow */
-.nw-layer-base::before,
-.nw-wbase::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 48px;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0.11));
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.65), inset 0 -2px 3px rgba(255, 255, 255, 0.22), inset 0 0 44px rgba(255, 255, 255, 0.08);
-    z-index: -1;
-}
-.nw-layer-top button {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.12) 46%, rgba(255, 255, 255, 0.05)) !important;
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-    box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.8), inset 0 -12px 18px rgba(255, 255, 255, 0.07), inset 10px 0 18px rgba(255, 255, 255, 0.05), 0 12px 24px rgba(0, 0, 0, 0.5) !important;
-    color: #fff !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-}
-.nw-layer-top button.on,
-.nw-layer-top button.fill {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08)) !important;
-    box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.9), inset 0 0 0 2px var(--vr-accent, #b4b4b4), 0 12px 24px rgba(0, 0, 0, 0.5) !important;
-}
-.nw-layer-top button.warn {
-    box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.8), inset 0 0 0 2px #ff7a7a, 0 12px 24px rgba(0, 0, 0, 0.5) !important;
 }
 /* the watch: its text floats in front of the face */
 .nw-wtop * {
@@ -645,29 +144,6 @@
 
 /* ---------- Neon: small animations on the watches. Stepped on purpose: the page is repainted into a shared texture, so
    a few steps a second look alive without keeping the GPU busy. ---------- */
-@keyframes nw-drift-a {
-    0% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(46px, 30px) scale(1.12); }
-    100% { transform: translate(0, 0) scale(1); }
-}
-@keyframes nw-drift-b {
-    0% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(-40px, -34px) scale(1.1); }
-    100% { transform: translate(0, 0) scale(1); }
-}
-@keyframes nw-glint {
-    0%, 55% { transform: translateX(-130%); opacity: 0; }
-    62% { opacity: 1; }
-    100% { transform: translateX(130%); opacity: 0; }
-}
-@keyframes nw-beat {
-    0%, 100% { opacity: 0.55; }
-    50% { opacity: 1; }
-}
-@keyframes nw-scanline {
-    0% { transform: translateY(-20%); }
-    100% { transform: translateY(520%); }
-}
 @keyframes nw-bob {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-9px); }
@@ -689,33 +165,6 @@
     100% { transform: translateY(26px); opacity: 0; }
 }
 
-.nw-glow.g1 { animation: nw-drift-a 9s steps(54) infinite; }
-.nw-glow.g2 { animation: nw-drift-b 11s steps(66) infinite; }
-.nw-sheen { overflow: hidden; }
-.nw-sheen::after {
-    content: '';
-    position: absolute;
-    top: -10%;
-    bottom: -10%;
-    left: 0;
-    width: 38%;
-    background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
-    animation: nw-glint 6s steps(48) infinite;
-}
-.nw-dot.live { animation: nw-beat 1.6s steps(8) infinite; }
-.nw-pulse-shell svg path { animation: nw-beat 2.4s steps(12) infinite; }
-.nw-scan { overflow: hidden; }
-.nw-scan::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 14%;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0));
-    animation: nw-scanline 5s steps(40) infinite;
-}
-
 .nw-bob { animation: nw-bob 2.8s steps(28) infinite; }
 .nw-pet-face { transform-origin: 50% 55%; animation: nw-blink 4.5s steps(1, end) infinite; }
 .nw-float { animation: nw-bob 5s steps(30) infinite; }
@@ -725,222 +174,6 @@
 .nw-float circle[fill='#ffd98a'] { transform-box: fill-box; transform-origin: center; animation: nw-twinkle 3.2s steps(16) infinite; }
 .nw-sway circle[stroke-dasharray='2 9'] { transform-box: fill-box; transform-origin: center; animation: nw-spin 40s steps(160) infinite; }
 .nw-sway path[fill='#ffe29a'] { transform-box: fill-box; transform-origin: center; animation: nw-twinkle 2.6s steps(13) infinite; }
-
-/* ---------- media bar: previous, play or pause, next, repeat ---------- */
-.nw-root .nw-media {
-    position: absolute;
-    display: flex;
-    gap: 10px;
-    box-sizing: border-box;
-}
-.nw-root .nw-mb {
-    position: relative;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(236, 238, 242, 0.1);
-    box-sizing: border-box;
-}
-.nw-root .nw-mb.on {
-    background: var(--vr-accent);
-    color: #0c0d10;
-    border-color: transparent;
-}
-.nw-root .nw-mbadge {
-    position: absolute;
-    right: 14px;
-    top: 5px;
-    font-style: normal;
-    font-size: 12px;
-    font-weight: 800;
-    line-height: 1;
-}
-.nw-root .nw-media-island .nw-mb {
-    background: rgba(14, 16, 20, 0.94);
-    border: none;
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.13), 0 8px 24px rgba(0, 0, 0, 0.5);
-}
-.nw-root .nw-media-island .nw-mb.on {
-    background: var(--vr-accent);
-}
-.nw-root .nw-media-cyber .nw-mb {
-    border-radius: 0;
-    background: transparent;
-    border: 1.5px solid var(--vr-accent);
-    color: var(--vr-accent);
-}
-.nw-root .nw-media-cyber .nw-mb.on {
-    background: var(--vr-accent);
-    color: #0c0d10;
-}
-.nw-root .nw-media-text .nw-mb {
-    border-radius: 14px;
-    background: rgba(236, 238, 242, 0.06);
-    border: none;
-}
-.nw-root .nw-media-grid {
-    flex-wrap: wrap;
-    gap: 8px;
-}
-.nw-root .nw-media-grid .nw-mb {
-    flex: 0 0 calc(50% - 4px);
-    height: 47px;
-}
-/* menu rows made a little shorter so the media bar has room */
-.nw-root .nw-glass-shell .tile {
-    height: 80px;
-}
-.nw-root .nw-slab-shell .tile {
-    height: 80px;
-}
-.nw-root .nw-pulse-shell .lpill {
-    height: 48px;
-    border-radius: 24px;
-}
-.nw-root .nw-islands .orb {
-    width: 84px;
-    height: 84px;
-}
-.nw-root .nw-strip-shell .srow {
-    height: 42px;
-    border-radius: 21px;
-}
-.nw-root .rrow {
-    height: 28px;
-}
-.nw-root .nw-cyber .cybtn .l {
-    top: 32px;
-}
-
-/* ---------- neon aurora: big blurred colour patches drift slowly behind everything on the menu and the watch (colours follow the accent) ---------- */
-@keyframes nw-patch-drift {
-    0% { background-position: 0% 0%, 100% 0%, 50% 100%, 0% 100%; }
-    50% { background-position: 60% 40%, 40% 70%, 20% 30%, 80% 60%; }
-    100% { background-position: 100% 100%, 0% 100%, 90% 0%, 30% 0%; }
-}
-.nw-layer-base::after,
-.nw-wbase::after,
-.nw-root:not(.nw-layer-base):not(.nw-layer-top):not(.nw-wtop):not(.nw-wbase)::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 48px;
-    background-image: radial-gradient(circle at 50% 50%, var(--aur1, #19f5ff) 0, transparent 38%),
-        radial-gradient(circle at 50% 50%, var(--aur2, #ff2bd6) 0, transparent 36%),
-        radial-gradient(circle at 50% 50%, var(--aur3, #7b5cff) 0, transparent 40%),
-        radial-gradient(circle at 50% 50%, var(--aur4, #3dff9a) 0, transparent 34%);
-    background-size: 150% 150%, 140% 140%, 160% 160%, 130% 130%;
-    background-repeat: no-repeat;
-    mix-blend-mode: screen;
-    opacity: 0.34;
-    filter: blur(14px);
-    pointer-events: none;
-    z-index: -1;
-    animation: nw-patch-drift 14s steps(42) infinite alternate;
-}
-
-/* ---------- neon: whatever is switched on carries a steady, slowly turning rainbow halo ---------- */
-@keyframes nw-on-halo {
-    0% { filter: blur(5px) hue-rotate(0deg); opacity: 0.85; }
-    50% { filter: blur(7px) hue-rotate(180deg); opacity: 0.6; }
-    100% { filter: blur(5px) hue-rotate(360deg); opacity: 0.85; }
-}
-.nw-root:not(.nw-layer-base) button.on:not(.vr-glow)::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    padding: 5px;
-    border-radius: inherit;
-    background: conic-gradient(from 0deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    visibility: visible;
-    animation: nw-on-halo 6s steps(24) infinite;
-}
-
-/* ---------- Aurora: glass with a neon rainbow rim and a drifting rainbow body ---------- */
-.nw-aurora-shell {
-    background: linear-gradient(160deg, #0d1016 0%, #090a0e 100%);
-    box-shadow: inset 0 0 0 3px transparent;
-}
-.nw-aurora-shell::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 4px;
-    background: conic-gradient(from 0deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    animation: nw-aurora-spin 12s steps(24) infinite;
-    pointer-events: none;
-}
-.nw-aurora-shell .nw-glow.g1 {
-    background: radial-gradient(circle, var(--aur2, #ff2bd6), rgba(0, 0, 0, 0) 68%);
-    opacity: 0.4;
-    animation: nw-aurora-float 10s steps(20) infinite alternate;
-}
-.nw-aurora-shell .nw-glow.g2 {
-    background: radial-gradient(circle, var(--aur1, #19f5ff), rgba(0, 0, 0, 0) 68%);
-    opacity: 0.38;
-    filter: none;
-    animation: nw-aurora-float 13s steps(26) infinite alternate-reverse;
-}
-@keyframes nw-aurora-spin {
-    to { filter: hue-rotate(360deg); }
-}
-@keyframes nw-aurora-float {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(70px, 50px) scale(1.2); }
-}
-
-/* ---------- Prism: dark slab, rainbow top edge, each card lit by its own colour ---------- */
-.nw-prism-shell {
-    background: linear-gradient(160deg, #14161c 0%, #0a0b0e 70%);
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
-}
-.nw-prism-shell::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 10px;
-    background: linear-gradient(90deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
-    background-size: 200% 100%;
-    animation: nw-prism-run 6s steps(24) infinite;
-    pointer-events: none;
-}
-.nw-prism-shell .tile:nth-of-type(4n + 1) { box-shadow: inset 0 -4px 0 var(--aur1, #19f5ff); }
-.nw-prism-shell .tile:nth-of-type(4n + 2) { box-shadow: inset 0 -4px 0 var(--aur2, #ff2bd6); }
-.nw-prism-shell .tile:nth-of-type(4n + 3) { box-shadow: inset 0 -4px 0 var(--aur3, #7b5cff); }
-.nw-prism-shell .tile:nth-of-type(4n + 4) { box-shadow: inset 0 -4px 0 var(--aur4, #3dff9a); }
-@keyframes nw-prism-run {
-    to { background-position: 200% 0; }
-}
-
-/* ---------- Rainbow theme: the same effects, with the whole spectrum, stronger ---------- */
-html.vr-rainbow .nw-layer-base::after,
-html.vr-rainbow .nw-wbase::after,
-html.vr-rainbow .nw-root:not(.nw-layer-base):not(.nw-layer-top):not(.nw-wtop):not(.nw-wbase)::after {
-    opacity: 0.62;
-    filter: blur(12px) saturate(1.6);
-    animation-duration: 8s;
-}
-html.vr-rainbow .nw-root:not(.nw-layer-base) button.on:not(.vr-glow)::after {
-    inset: -6px;
-    padding: 7px;
-    animation-duration: 3s;
-}
-html.vr-rainbow .nw-aurora-shell::before {
-    animation-duration: 6s;
-}
 
 /* ---------- request HUD: the aurora on the cards, and the new layouts ---------- */
 @keyframes nw-hud-turn {
@@ -974,8 +207,13 @@ html.vr-rainbow .nw-aurora-shell::before {
     background: linear-gradient(110deg, rgba(12, 13, 17, 0.9), rgba(12, 13, 17, 0.7)), conic-gradient(from 90deg, var(--aur1, #19f5ff), var(--aur2, #ff2bd6), var(--aur3, #7b5cff), var(--aur4, #3dff9a), var(--aur1, #19f5ff));
 }
 
-/* the close button: a cross drawn from two bars, so it sits exactly in the middle of the circle */
+/* close button of the Batteries page: a cross drawn from two bars, so it sits exactly in the middle of the circle */
 .nw-x {
+    position: absolute;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(20, 20, 24, 0.8);
+    color: #eceef2;
+    z-index: 60;
     right: 14px;
     top: 14px;
     width: 38px;
@@ -1003,35 +241,51 @@ html.vr-rainbow .nw-aurora-shell::before {
     transform: rotate(-45deg);
 }
 
-/* the Trackers button on the menu, next to the title; the base copy only catches the laser */
-.nw-tb {
-    position: absolute;
-    left: 150px;
-    top: 18px;
-    height: 38px;
-    padding: 0 16px;
-    border-radius: 19px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(20, 20, 24, 0.8);
-    color: #eceef2;
-    font-size: 15px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    white-space: nowrap;
-    z-index: 60;
-}
-.nw-tb b {
-    color: var(--vr-accent, #b4b4b4);
-}
-.nw-layer-base button.nw-tb {
-    background: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-}
 /* only one cross is drawn on the close button: the base copy keeps its tap area and nothing else */
 .nw-layer-base button.nw-x::before,
 .nw-layer-base button.nw-x::after {
     display: none;
+}
+
+/* an alarm or a flagged join, over the watch (and at the top of the menu, where a tap puts it away) */
+.nw-root .nw-banner {
+    position: absolute;
+    left: 66px;
+    top: 290px;
+    width: 380px;
+    height: 64px;
+    padding: 0 22px;
+    box-sizing: border-box;
+    border-radius: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 600;
+    text-shadow: none;
+    z-index: 70;
+}
+.nw-root .nw-banner,
+.nw-layer-top button.nw-banner {
+    background: #17141f !important;
+    color: #fff !important;
+    border: 2px solid var(--vr-accent, #b4b4b4) !important;
+}
+.nw-root .nw-banner.top {
+    left: 24px;
+    top: 14px;
+    width: 420px;
+}
+.nw-root .nw-banner svg {
+    flex: none;
+}
+.nw-root .nw-banner span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* the lower layer only takes the tap, the copy in front is the one you see */
+.nw-layer-base .nw-banner {
+    opacity: 0;
 }

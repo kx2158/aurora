@@ -27,11 +27,12 @@ import { herePeople, instanceWatch, openProfile, toggleWatched, watchAlert } fro
 import { backToNormal, height, initHeight, normalHeight, setHeight, setNormalHeight, stepHeight } from './auroraHeight';
 import { dragSettings, dragUiState, initSpaceDrag, resetDragSpace, setDragBase, updateDragSettings } from './auroraSpaceDrag';
 import { initSpeech, sttPhaseNow, toggleStt, sttStatus } from './auraSpeech';
-import { customColors, customPalette, hudLayout, loadVrStyle, menuStyle, rainbowTheme, vrTrackers, wristMenu, wristMine, wristStyle } from './neonVrStyle';
+import { hudLayout, loadVrStyle, vrTrackers, wristMine, wristStyle } from './neonVrStyle';
 import { look, lookColors } from './neonLook';
-import { requestersHere, pendingRequestPanel, pendingRequestAlert, ensurePendingRequestSetting, setPendingRequestPanel, loadPendingRequestPanel } from './pendingRequests';
+import { requestersHere, pendingRequestPanel, pendingRequestAlert, ensurePendingRequestSetting, setPendingRequestAlert, setPendingRequestPanel, loadPendingRequestPanel } from './pendingRequests';
 import { useLocationStore } from '../stores/location';
 import { useNotificationStore } from '../stores/notification';
+import { useVrStore } from '../stores/vr';
 
 /** The instance you are in, for the overlays: name, people and the latest flagged join. */
 function hereState() {
@@ -261,12 +262,7 @@ function pushState() {
                 stt: sttPhaseNow(),
                 requestsOn: pendingRequestPanel.value && pendingRequestAlert.value,
                 wristStyle: wristStyle.value,
-                menuStyle: menuStyle.value,
-                rainbow: rainbowTheme.value,
-                customPalette: customPalette.value,
-                customColors: customColors.value,
                 hudLayout: hudLayout.value,
-                wristMenu: wristMenu.value,
                 trackersOn: vrTrackers.value,
                 mine: { ...wristMine },
                 look: { colors: lookColors(), dark: document.documentElement.classList.contains('dark') },
@@ -282,12 +278,16 @@ function pushState() {
 
 /** What the headset last told us about its batteries: OpenVR rows, see vr/wrist/trackers.js. */
 export const vrDevices = ref([]);
+let vrDevicesAt = 0;
 
 export function neonCommand(command) {
     if (typeof command === 'string' && command.startsWith('devices:')) {
         try {
             const rows = JSON.parse(command.slice(8));
-            if (Array.isArray(rows)) vrDevices.value = rows;
+            if (Array.isArray(rows)) {
+                vrDevices.value = rows;
+                vrDevicesAt = Date.now();
+            }
         } catch {
             // ignore a broken message
         }
@@ -302,9 +302,13 @@ export function neonCommand(command) {
         case 'stt':
             toggleStt();
             break;
-        case 'requests':
-            setPendingRequestPanel(!pendingRequestPanel.value);
+        case 'requests': {
+            // the panel only shows anything while the request watcher runs, so switching it on starts that too
+            const on = !(pendingRequestPanel.value && pendingRequestAlert.value);
+            if (on) setPendingRequestAlert(true);
+            setPendingRequestPanel(on);
             break;
+        }
         case 'chatboxStatus':
             setChatboxStatusHidden(!chatboxStatusHidden.value);
             break;
@@ -426,7 +430,7 @@ export async function initVrBridge() {
     watch(sttStatus, pushState);
     loadPendingRequestPanel().then(pushState);
     loadVrStyle().then(pushState);
-    watch([wristStyle, menuStyle, rainbowTheme, customPalette, customColors, hudLayout, wristMenu, vrTrackers], pushState);
+    watch([wristStyle, hudLayout, vrTrackers], pushState);
     watch([wristMine, look], pushState, { deep: true });
     watch([pendingRequestPanel, pendingRequestAlert], pushState);
     ensurePendingRequestSetting().then(pushState);
@@ -440,9 +444,21 @@ export async function initVrBridge() {
         attributeFilter: ['class', 'data-theme', 'style']
     });
     initDeskHotkey();
-    setInterval(pushState, 5000);
+    setInterval(() => {
+        pushState();
+        // the headset repeats its batteries every 15 seconds; when it went quiet they are out of date
+        if (vrDevices.value.length && Date.now() - vrDevicesAt > 45000) vrDevices.value = [];
+    }, 5000);
     // VRChat's own mic state (over OSC), pushed as soon as it changes
     let lastMic = '';
+    // the headset page started (again): it knows nothing yet, not even a mic state that has not changed since
+    watch(
+        () => useVrStore().overlayStarts,
+        () => {
+            lastMic = '';
+            pushState();
+        }
+    );
     setInterval(() => {
         if (typeof AppApi === 'undefined' || !AppApi.GetVrchatMic) return;
         Promise.resolve(AppApi.GetVrchatMic())
@@ -465,7 +481,6 @@ export async function initVrBridge() {
     pushState();
 }
 
-/** The desktop overlay hotkey, saved as text like "Ctrl+Shift+A". */
 /** Opens or closes the desktop overlay, like the hotkey. */
 export function toggleDeskOverlay() {
     try {
@@ -474,6 +489,7 @@ export function toggleDeskOverlay() {
         // not available here
     }
 }
+/** The desktop overlay hotkey, saved as text like "Ctrl+Shift+A". */
 export const DEFAULT_DESK_HOTKEY = 'Ctrl+Shift+A';
 export async function getDeskHotkey() {
     return configRepository.getString('Aurora_deskHotkey', DEFAULT_DESK_HOTKEY);

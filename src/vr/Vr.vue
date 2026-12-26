@@ -1,1362 +1,35 @@
 <template>
     <div id="x-app" class="flex w-screen h-screen overflow-hidden cursor-default x-app-type">
-        <!-- Neon wrist styles: the watch face, or the menu on the left wrist -->
-        <div
-            v-if="newWrist && (!wristDual || wristFaceName === 'menu')"
-            class="nw-root"
-            :class="{ 'nw-new': freshMenu, 'nw-night': wristData.dark, 'nw-layer-base': wristDual, 'nw-opening': wristPhase === 'opening', 'nw-closing': wristPhase === 'closing', 'nw-closed': wristPhase === 'closed' }"
-            :style="{ '--nw-fps': wristData.tone }">
-            <WristTrackers v-if="wristFaceName === 'menu' && wristPage === 'trackers'" :w="wristData" @press="dashPress" />
-            <WristMenu v-else-if="wristFaceName === 'menu'" :menu-style="menuStyleId" :w="wristData" @press="dashPress" />
-            <WristWatch v-else :variant="neonState.wristStyle" :w="wristData" />
-            <button v-if="wristFaceName === 'menu' && wristDual && wristPage === 'main' && neonState.trackersOn && !freshMenu" type="button" class="nw-tb" aria-label="Batteries" @click="dashPress('trkOpen')"><span>Batteries</span><b>{{ wristData.trkLow }}</b></button>
-            <button v-if="wristFaceName === 'menu' && wristDual" type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')"></button>
+        <!-- the left wrist: the menu, or the watch while the menu is switched off -->
+        <div v-if="!wristDual || wristFaceName === 'menu'" class="nw-root nw-new" :class="[wristClass, { 'nw-layer-base': wristDual }]">
+            <template v-if="wristFaceName === 'menu'">
+                <WristTrackers v-if="wristPage === 'trackers'" :w="wristData" @press="dashPress" />
+                <WristMenu v-else :w="wristData" @press="dashPress" />
+                <button v-if="banner" type="button" class="nw-banner top" @click="closeBanner"><AuroraIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></button>
+                <button v-if="wristPage === 'trackers'" type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')"></button>
+            </template>
+            <template v-else>
+                <WristWatch :variant="neonState.wristStyle" :w="wristData" />
+                <button v-if="banner" type="button" class="nw-banner" @click="closeBanner"><AuroraIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></button>
+            </template>
         </div>
         <!-- the buttons of the menu, drawn again on their own so they can float in front of the menu -->
-        <div
-            v-if="wristDual && wristFaceName === 'menu'"
-            class="nw-root nw-layer-top"
-            :class="{ 'nw-new': freshMenu, 'nw-night': wristData.dark, 'nw-opening': wristPhase === 'opening', 'nw-closing': wristPhase === 'closing', 'nw-closed': wristPhase === 'closed' }"
-            :style="{ '--nw-fps': wristData.tone }">
+        <div v-if="wristDual && wristFaceName === 'menu'" class="nw-root nw-new nw-layer-top" :class="wristClass">
             <WristTrackers v-if="wristPage === 'trackers'" :w="wristData" @press="dashPress" />
-            <WristMenu v-else :menu-style="menuStyleId" :w="wristData" @press="dashPress" />
-            <button v-if="wristPage === 'main' && neonState.trackersOn && !freshMenu" type="button" class="nw-tb" aria-label="Batteries" @click="dashPress('trkOpen')"><span>Batteries</span><b>{{ wristData.trkLow }}</b></button>
-            <button type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')"></button>
+            <WristMenu v-else :w="wristData" @press="dashPress" />
+            <button v-if="banner" type="button" class="nw-banner top" @click="closeBanner"><AuroraIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></button>
+            <button v-if="wristPage === 'trackers'" type="button" class="nw-x" aria-label="Close" @click="dashPress('wristClose')"></button>
         </div>
         <!-- the small watch that stays on the right wrist while the menu lives on the left (base, and its text floating in front) -->
-        <div v-if="wristDual" class="nw-root nw-watch nw-wbase" :class="{ 'nw-new': freshWatch }" :style="{ '--nw-fps': wristData.tone }">
-            <WristWatch :variant="neonState.wristStyle === 'round' ? 'clear' : neonState.wristStyle" :w="wristData" />
+        <div v-if="wristDual" class="nw-root nw-new nw-watch nw-wbase">
+            <WristWatch :variant="neonState.wristStyle" :w="wristData" />
         </div>
-        <div v-if="wristDual" class="nw-root nw-wtop" :class="{ 'nw-new': freshWatch }" :style="{ '--nw-fps': wristData.tone }">
-            <WristWatch :variant="neonState.wristStyle === 'round' ? 'clear' : neonState.wristStyle" :w="wristData" />
+        <div v-if="wristDual" class="nw-root nw-new nw-wtop">
+            <WristWatch :variant="neonState.wristStyle" :w="wristData" />
+            <div v-if="banner" class="t nw-banner"><AuroraIcon :name="banner.icon" :size="26" /><span>{{ banner.text }}</span></div>
         </div>
         <!-- the friend request HUD: locked to the upper left of your view, in both eyes -->
         <WristHud :layout="neonState.hudLayout" :requests="neonState.requestsOn ? neonState.requests : []" />
-        <div v-show="!newWrist" class="wrist" :class="{ background: config && config.backgroundEnabled }">
-            <!-- the round wrist: stacked layers at different depths, tilted, with bloom on the bright parts -->
-            <div
-                ref="wristStage"
-                class="vr-stage"
-                :class="[wristPhase, { glitch: glitchOn, hiss: neonState.mm && neonState.mmMuted }]"
-                :style="noiseStyle">
-                <!-- layer 0: the glass face -->
-                <svg class="vr-hud vr-l0" viewBox="0 0 510 510" aria-hidden="true">
-                    <defs>
-                        <pattern id="vr-scan" width="4" height="3" patternUnits="userSpaceOnUse">
-                            <rect width="4" height="1" fill="#fff" opacity="0.035" />
-                        </pattern>
-                        <radialGradient id="vr-glow" cx="46%" cy="40%" r="62%">
-                            <stop offset="0%" stop-color="#202328" />
-                            <stop offset="62%" stop-color="#0f1013" />
-                            <stop offset="100%" stop-color="#050506" />
-                        </radialGradient>
-                        <radialGradient id="vr-rim" cx="50%" cy="50%" r="50%">
-                            <stop offset="88%" stop-color="#000" stop-opacity="0" />
-                            <stop offset="96%" stop-color="#000" stop-opacity="0.55" />
-                            <stop offset="100%" stop-color="#000" stop-opacity="0.9" />
-                        </radialGradient>
-                        <linearGradient id="vr-bezel" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#fff" stop-opacity="0.55" />
-                            <stop offset="45%" stop-color="#fff" stop-opacity="0.06" />
-                            <stop offset="100%" stop-color="#fff" stop-opacity="0.3" />
-                        </linearGradient>
-                        <!-- bloom: the shape, plus a tight and a wide blur of itself on top -->
-                        <filter id="vr-bloom" x="-60%" y="-60%" width="220%" height="220%">
-                            <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="near" />
-                            <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="far" />
-                            <feMerge>
-                                <feMergeNode in="far" />
-                                <feMergeNode in="near" />
-                                <feMergeNode in="SourceGraphic" />
-                            </feMerge>
-                        </filter>
-                        <path id="vr-arc-top" d="M 63 255 A 192 192 0 0 1 447 255" />
-                        <path id="vr-arc-bottom" d="M 45 255 A 210 210 0 0 0 465 255" />
-                    </defs>
-                    <circle cx="255" cy="255" r="253" class="hud-face" />
-                    <circle cx="255" cy="255" r="253" fill="url(#vr-scan)" />
-                    <circle cx="255" cy="255" r="253" fill="url(#vr-rim)" />
-                    <circle cx="255" cy="255" r="251.5" class="hud-bezel" />
-                    <circle cx="255" cy="255" r="226" class="hud-ring faint" />
-                    <circle cx="255" cy="255" r="160" class="hud-ring faint" />
-                    <circle cx="255" cy="255" r="10" class="hud-shock" />
-                </svg>
-                <!-- layer 1: the tick ring, the arcs and the hands -->
-                <svg class="vr-hud vr-l1" viewBox="0 0 510 510" aria-hidden="true">
-                    <circle cx="255" cy="255" r="246" class="hud-ring" />
-                    <circle cx="255" cy="255" r="172" class="hud-ring faint dashed" />
-                    <g class="hud-ticks">
-                        <g v-for="i in 120" :key="`t${i}`" :transform="`rotate(${i * 3} 255 255)`">
-                            <line
-                                x1="255"
-                                :y1="i % 10 === 0 ? 10 : i % 2 === 0 ? 15 : 18"
-                                x2="255"
-                                y2="22"
-                                :class="i % 10 === 0 ? 'hud-tick big' : 'hud-tick'"
-                                :style="{ '--i': i }" />
-                        </g>
-                    </g>
-                    <g class="hud-bright">
-                        <!-- the minute fills the inner ring, the second runs round the outside -->
-                        <path :d="arcPath(226, 0, clock.ma)" class="hud-arc" />
-                        <path :d="arcPath(172, 0, clock.ha)" class="hud-arc dim" />
-                        <g :transform="`rotate(${clock.ma} 255 255)`">
-                            <path d="M 255 32 l -5 -8 h 10 Z" class="hud-mark" />
-                        </g>
-                        <g :transform="`rotate(${clock.ha} 255 255)`">
-                            <line x1="255" y1="88" x2="255" y2="100" class="hud-hour" />
-                        </g>
-                        <circle cx="255" cy="16" r="4" class="hud-sec" :transform="`rotate(${clock.sa} 255 255)`" />
-                    </g>
-                </svg>
-                <!-- layer 2: gauges and the text round the edge -->
-                <svg class="vr-hud vr-l2" viewBox="0 0 510 510" aria-hidden="true">
-                    <!-- side gauges: mic volume on the left, people here on the right -->
-                    <path
-                        v-for="g in 16"
-                        :key="`l${g}`"
-                        :d="arcPath(200, 296 - g * 4.4, 296 - g * 4.4 + 3.2)"
-                        class="hud-seg"
-                        :style="{ '--i': g }"
-                        :class="{ on: neonState.mm && !neonState.mmMuted && g <= Math.round((neonState.mmVol / 100) * 16) }" />
-                    <path
-                        v-for="g in 16"
-                        :key="`r${g}`"
-                        :d="arcPath(200, 64 + g * 4.4 - 3.2, 64 + g * 4.4)"
-                        class="hud-seg"
-                        :style="{ '--i': g }"
-                        :class="{ on: g <= Math.min(16, lastLocation.playerList.length) }" />
-                    <text class="hud-small" x="84" y="259">{{ neonState.mm ? (neonState.mmMuted ? 'mute' : 'mic') : 'off' }}</text>
-                    <text class="hud-small" x="426" y="259">{{ lastLocation.playerList.length }}</text>
-                    <text class="hud-curve">
-                        <textPath href="#vr-arc-top" startOffset="50%">{{ topLine }}</textPath>
-                    </text>
-                    <text class="hud-curve low">
-                        <textPath href="#vr-arc-bottom" startOffset="50%">{{ bottomLine }}</textPath>
-                    </text>
-                </svg>
-                <!-- the glitch layer: static on the glass, and bars that tear across it now and then -->
-                <div class="vr-glitch" aria-hidden="true">
-                    <i v-for="b in glitchBars" :key="b.id" :style="{ top: `${b.top}px`, height: `${b.h}px`, '--dx': `${b.dx}px` }"></i>
-                </div>
-                <!-- layer 3: the time, floating highest -->
-                <div class="vr-core">
-                    <div v-if="alarmBanner" class="vr-alarm">
-                        <AuroraIcon name="alarm" :size="14" /> {{ alarmBanner.time }} {{ alarmBanner.label }}
-                    </div>
-                    <div v-else-if="neonState.watchAlert" class="vr-alarm vr-watch">
-                        <AuroraIcon name="shield" :size="14" />
-                        <span class="vr-watch-text">{{ neonState.watchAlert.name }} / {{ neonState.watchAlert.text }}</span>
-                    </div>
-                    <span v-else class="vr-layer">layer {{ clock.layer }}<span class="vr-blink">_</span></span>
-                    <span class="vr-digits">{{ clock.hm }}<small>{{ clock.sec }}</small></span>
-                    <span class="vr-date">{{ clock.day }} / {{ clock.date }}</span>
-                    <div v-if="neonState.song" class="vr-now">
-                        <span class="vr-eq" :class="{ live: neonState.playing }"><i></i><i></i><i></i><i></i></span>
-                        <span class="vr-now-text">{{ musicLine }}</span>
-                    </div>
-                </div>
-                <div class="x-container vr-ring-feed">
-                    <div class="x-friend-list" ref="list" style="color: var(--vr-text-secondary)">
-                        <template v-if="config && config.minimalFeed">
-                            <template
-                                v-for="(feed, index) in wristFeed"
-                                :key="`minimal-${index}-${feed.type}-${feed.created_at}`">
-                                <div
-                                    v-if="feed.type === 'GPS'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName"></span>
-                                            <Loader2 v-if="feed.isTraveling" class="is-loading ml-2 h-4 w-4" />
-                                            <VrLocation
-                                                :location="feed.location"
-                                                :hint="feed.worldName"
-                                                :grouphint="feed.groupName"
-                                                :instancedisplayname="feed.instanceDisplayName"
-                                                style="margin-left: 2px"></VrLocation>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Offline'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName"></span>
-                                            <X class="h-5 w-5" />
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Online'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName"></span>
-                                            <Check class="h-5 w-5" />
-                                            <template v-if="feed.worldName">
-                                                <VrLocation
-                                                    :location="feed.location"
-                                                    :hint="feed.worldName"
-                                                    :grouphint="feed.groupName"
-                                                    :instancedisplayname="feed.instanceDisplayName"
-                                                    style="margin-left: 5px"></VrLocation>
-                                            </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Status'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName" style="margin-right: 5px"></span>
-                                            <template v-if="feed.statusDescription === feed.previousStatusDescription">
-                                                <i class="x-user-status" :class="statusClass(feed.previousStatus)"></i>
-                                                <ArrowRight class="h-4 w-4 inline-block" />
-                                                <i class="x-user-status" :class="statusClass(feed.status)"></i>
-                                            </template>
-                                            <template v-else>
-                                                <i class="x-user-status" :class="statusClass(feed.status)"></i>
-                                                {{ feed.statusDescription }}
-                                            </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'OnPlayerJoined'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Play class="mr-5 h-5 w-5" />
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'OnPlayerLeft'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Play class="mr-5 h-5 w-5 rotate-180" />
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'OnPlayerJoining'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Play class="h-5 w-5" />
-                                            <Loader2 class="is-loading mr-5 h-4 w-4" />
-                                            <span class="name" v-text="feed.displayName"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Location'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <VrLocation
-                                                :location="feed.location"
-                                                :hint="feed.worldName"
-                                                :grouphint="feed.groupName"
-                                                :instancedisplayname="feed.instanceDisplayName"></VrLocation>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'VideoPlay'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <TvMinimalPlay class="mr-5 h-5 w-5" />
-                                            <span
-                                                v-if="feed.displayName"
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                style="margin-right: 5px"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            <template v-if="feed.videoName">
-                                                <span v-text="feed.videoName"></span>
-                                            </template>
-                                            <template v-else>
-                                                <span v-text="feed.videoUrl"></span>
-                                            </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'invite'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Send class="mr-5 h-5 w-5" />
-                                            <span class="name mr-5" v-text="feed.senderUsername"></span>
-                                            <VrLocation
-                                                :location="feed.details.worldId"
-                                                :hint="feed.details.worldName"
-                                                :instancedisplayname="feed.instanceDisplayName"></VrLocation>
-                                            <span v-text="feed.details.inviteMessage"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'requestInvite'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Send class="mr-5 h-5 w-5" />
-                                            <span class="name mr-5" v-text="feed.senderUsername"></span>
-                                            <span v-text="feed.details.requestMessage"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'inviteResponse'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Send class="mr-5 h-5 w-5" />
-                                            <span class="name mr-5" v-text="feed.senderUsername"></span>
-                                            <span v-text="feed.details.responseMessage"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'requestInviteResponse'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Send class="mr-5 h-5 w-5" />
-                                            <span class="name mr-5" v-text="feed.senderUsername"></span>
-                                            <span v-text="feed.details.responseMessage"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'friendRequest'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <HeartPlus class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.senderUsername"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Friend'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Heart class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.displayName"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Unfriend'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <ThumbsDown class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.displayName"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'DisplayName'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Pencil class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.previousDisplayName"></span>
-                                            <ArrowRight class="mr-5 h-4 w-4 inline-block" />
-                                            <span class="name" v-text="feed.displayName"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'TrustLevel'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <GraduationCap class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.displayName"></span>
-                                            {{ feed.previousTrustLevel }}
-                                            <ArrowRight class="mx-1 inline-block h-4 w-4" />
-                                            {{ feed.trustLevel }}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'boop'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <HeartHandshake class="mr-5 h-5 w-5" />
-                                            <span class="name mr-5" v-text="feed.senderUsername"></span>
-                                            <span v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'groupChange'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Tag class="mr-5 h-5 w-5" />
-                                            <span class="name mr-5" v-text="feed.senderUsername"></span>
-                                            <span v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.announcement'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Megaphone class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.event.created'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <CalendarPlus class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.event.starting'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <CalendarCheck class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.informative'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Megaphone class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.invite'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Tag class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.joinRequest'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Tag class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.transfer'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Tag class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.queueReady'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Send class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'instance.closed'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <XCircle class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'PortalSpawn'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <template v-if="feed.displayName">
-                                                <Music class="mr-5 h-5 w-5" />
-                                                <span
-                                                    class="name mr-5"
-                                                    v-text="feed.displayName"
-                                                    :style="{ color: feed.tagColour }"></span>
-                                                <VrLocation
-                                                    :location="feed.instanceId"
-                                                    :hint="feed.worldName"
-                                                    :grouphint="feed.groupName"></VrLocation>
-                                            </template>
-                                            <template v-else>
-                                                <Music class="mr-1 h-5 w-5 inline-block" /> User has spawned a portal
-                                            </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'AvatarChange'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Footprints class="mr-5 h-5 w-5" />
-                                            <span
-                                                class="name mr-5"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            <template v-if="feed.releaseStatus === 'public'">
-                                                <i class="x-user-status online"></i>&nbsp;
-                                            </template>
-                                            <template v-else-if="feed.releaseStatus === 'private'">
-                                                <i class="x-user-status askme"></i>&nbsp;
-                                            </template>
-                                            {{ feed.name }}
-                                            <template v-if="feed.description && feed.description !== feed.name">
-                                                - {{ feed.description }}
-                                            </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'ChatBoxMessage'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <MessageSquare class="mr-5 h-5 w-5" />
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            <span v-text="feed.text"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div v-else-if="feed.type === 'Event'" class="x-friend-item">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <AlertTriangle class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.data"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div v-else-if="feed.type === 'External'" class="x-friend-item">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Info class="mr-5 h-5 w-5" />
-                                            <span
-                                                class="name mr-5"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'BlockedOnPlayerJoined'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Play class="mr-1 h-5 w-5 inline-block" /><Ban class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.displayName"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'BlockedOnPlayerLeft'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Play class="mr-1 inline-block h-5 w-5 rotate-180" /><Ban
-                                                class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.displayName"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'MutedOnPlayerJoined'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Play class="mr-1 h-5 w-5 inline-block" /><VolumeX class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.displayName"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'MutedOnPlayerLeft'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Play class="mr-1 inline-block h-5 w-5 rotate-180" /><VolumeX
-                                                class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.displayName"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Blocked'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Ban class="mr-5 h-5 w-5" />
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Unblocked'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Circle class="mr-5 h-5 w-5" />
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Muted'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <VolumeX class="mr-5 h-5 w-5" />
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Unmuted'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Volume2 class="mr-5 h-5 w-5" />
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </template>
-                        </template>
-                        <template v-else>
-                            <template
-                                v-for="(feed, index) in wristFeed"
-                                :key="`full-${index}-${feed.type}-${feed.created_at}`">
-                                <div
-                                    v-if="feed.type === 'GPS'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <template v-if="feed.isTraveling">
-                                                <span class="name" v-text="feed.displayName"></span> is traveling to
-                                                <VrLocation
-                                                    :location="feed.location"
-                                                    :hint="feed.worldName"
-                                                    :grouphint="feed.groupName"
-                                                    :instancedisplayname="feed.instanceDisplayName"></VrLocation>
-                                            </template>
-                                            <template v-else>
-                                                <span class="name" v-text="feed.displayName"></span> is in
-                                                <VrLocation
-                                                    :location="feed.location"
-                                                    :hint="feed.worldName"
-                                                    :grouphint="feed.groupName"
-                                                    :instancedisplayname="feed.instanceDisplayName"></VrLocation>
-                                            </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Offline'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName"></span> has logged out
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Online'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName"></span>
-                                            <span class="vr-mx">has logged in</span>
-                                            <template v-if="feed.worldName">
-                                                to
-                                                <VrLocation
-                                                    :location="feed.location"
-                                                    :hint="feed.worldName"
-                                                    :grouphint="feed.groupName"
-                                                    :instancedisplayname="feed.instanceDisplayName"></VrLocation>
-                                            </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Status'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName" style="margin-right: 5px"></span>
-                                            <template v-if="feed.statusDescription === feed.previousStatusDescription">
-                                                <i class="x-user-status" :class="statusClass(feed.previousStatus)"></i>
-                                                <ArrowRight class="inline-block h-4 w-4" />
-                                                <i class="x-user-status" :class="statusClass(feed.status)"></i>
-                                            </template>
-                                            <template v-else>
-                                                <i class="x-user-status" :class="statusClass(feed.status)"></i>
-                                                {{ feed.statusDescription }}
-                                            </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'OnPlayerJoined'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            has joined
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'OnPlayerLeft'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            has left
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'OnPlayerJoining'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName"></span> is joining
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Location'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <VrLocation
-                                                :location="feed.location"
-                                                :hint="feed.worldName"
-                                                :grouphint="feed.groupName"
-                                                :instancedisplayname="feed.instanceDisplayName"></VrLocation>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'VideoPlay'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            <span class="vr-mx">changed video to</span>
-                                            <template v-if="feed.videoName">
-                                                <span v-text="feed.videoName"></span>
-                                            </template>
-                                            <template v-else>
-                                                <span v-text="feed.videoUrl"></span>
-                                            </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'invite'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.senderUsername"></span> has invited you to
-                                            <VrLocation
-                                                :location="feed.details.worldId"
-                                                :hint="feed.details.worldName"
-                                                :instancedisplayname="feed.instanceDisplayName"></VrLocation>
-                                            <span v-text="feed.details.inviteMessage"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'requestInvite'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.senderUsername"></span> has requested an invite
-                                            <span v-text="feed.details.requestMessage"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'inviteResponse'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.senderUsername"></span> has responded to your
-                                            invite <span v-text="feed.details.responseMessage"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'requestInviteResponse'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.senderUsername"></span> has responded to your
-                                            invite request <span v-text="feed.details.responseMessage"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'friendRequest'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.senderUsername"></span> has sent you a friend
-                                            request
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Friend'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName"></span> is now your friend
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Unfriend'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName"></span> is no longer your friend
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'DisplayName'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.previousDisplayName"></span> changed their name
-                                            to <span class="name" v-text="feed.displayName"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'TrustLevel'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.displayName"></span> trust level is now
-                                            {{ feed.trustLevel }}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'boop'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.senderUsername"></span>
-                                            <span v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'groupChange'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.senderUsername"></span>
-                                            <span v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.announcement'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.event.created'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <CalendarPlus class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.event.starting'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <Clock class="mr-5 h-5 w-5" />
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.informative'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.invite'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.joinRequest'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.transfer'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'group.queueReady'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'instance.closed'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'PortalSpawn'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra flex items-center">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <template v-if="feed.displayName">
-                                                <span
-                                                    class="name"
-                                                    v-text="feed.displayName"
-                                                    :style="{ color: feed.tagColour }"></span>
-                                                has spawned a portal to
-                                                <VrLocation
-                                                    :location="feed.instanceId"
-                                                    :hint="feed.worldName"
-                                                    :grouphint="feed.groupName"
-                                                    style="margin-left: 5px"></VrLocation>
-                                            </template>
-                                            <template v-else> User has spawned a portal </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'AvatarChange'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            <span class="vr-mx">changed into avatar</span>
-                                            <template v-if="feed.releaseStatus === 'public'">
-                                                <i class="x-user-status online"></i>
-                                            </template>
-                                            <template v-else>
-                                                <i class="x-user-status askme"></i>
-                                            </template>
-                                            {{ feed.name }}
-                                            <template v-if="feed.description && feed.description !== feed.name">
-                                                - {{ feed.description }}
-                                            </template>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'ChatBoxMessage'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            said <span v-text="feed.text"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div v-else-if="feed.type === 'Event'" class="x-friend-item">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            Event: <span class="name" v-text="feed.data"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div v-else-if="feed.type === 'External'" class="x-friend-item">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            External:
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            <span class="name" v-text="feed.message"></span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'BlockedOnPlayerJoined'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            Blocked user <span class="name" v-text="feed.displayName"></span> has joined
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'BlockedOnPlayerLeft'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            Blocked user <span class="name" v-text="feed.displayName"></span> has left
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'MutedOnPlayerJoined'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            Muted user <span class="name" v-text="feed.displayName"></span> has joined
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'MutedOnPlayerLeft'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            Muted user <span class="name" v-text="feed.displayName"></span> has left
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Blocked'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            has blocked you
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Unblocked'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            has unblocked you
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Muted'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            has muted you
-                                        </span>
-                                    </div>
-                                </div>
-                                <div
-                                    v-else-if="feed.type === 'Unmuted'"
-                                    class="x-friend-item"
-                                    :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
-                                    <div class="detail">
-                                        <span class="extra">
-                                            <span class="time">{{ formatDate(feed.created_at) }}</span>
-                                            <span
-                                                class="name"
-                                                v-text="feed.displayName"
-                                                :style="{ color: feed.tagColour }"></span>
-                                            has unmuted you
-                                        </span>
-                                    </div>
-                                </div>
-                            </template>
-                        </template>
-                    </div>
-                </div>
-                <!-- the glass on top: a moving highlight, and the scan line that runs once on open -->
-                <div class="vr-glass"></div>
-                <div class="vr-scanline"></div>
-            </div>
-        </div>
         <!-- Neon SteamVR dashboard: big buttons for the laser pointer -->
         <div class="vr-dash">
             <div class="vr-dash-head">
@@ -1599,40 +272,12 @@
 </template>
 
 <script setup>
-    import {
-        AlertTriangle,
-        ArrowRight,
-        Ban,
-        Check,
-        Circle,
-        Download,
-        Footprints,
-        GraduationCap,
-        Heart,
-        HeartHandshake,
-        HeartPlus,
-        Info,
-        Loader2,
-        Megaphone,
-        MessageSquare,
-        Music,
-        Pencil,
-        Play,
-        Send,
-        Tag,
-        ThumbsDown,
-        TvMinimalPlay,
-        VolumeX,
-        Volume2,
-        X,
-        XCircle
-    } from 'lucide-vue-next';
+    import { ArrowRight, Download, Loader2 } from 'lucide-vue-next';
     import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRefs } from 'vue';
 
-    import { applyAurora } from './wrist/auroraPalette';
+    import { clockTime } from './wrist/clock';
     import { useI18n } from 'vue-i18n';
 
-    import MarqueeText from 'vue-marquee-text-component';
     import Noty from 'noty';
 
     import { escapeTag, escapeTagRecursive } from '../shared/utils/base/string';
@@ -1649,7 +294,7 @@
     import WristMenu from './wrist/WristMenu.vue';
     import WristTrackers from './wrist/WristTrackers.vue';
     import { cleanWrist, WRIST_BUTTONS } from '../services/neonSetup';
-    import { allDevices, batteryLine, batteryTone, buildDevices, lowestOf, withBattery } from './wrist/trackers';
+    import { allDevices, buildDevices, lowestOf, withBattery } from './wrist/trackers';
     import WristWatch from './wrist/WristWatch.vue';
 
     import * as workerTimers from 'worker-timers';
@@ -1662,87 +307,33 @@
         name: 'vr'
     });
 
-
     // Neon in the headset: a tiny synth blip for events, alarms and the quick controls.
     const sttWord = (phase) =>
         ({ listening: 'Listening', busy: 'Writing', idle: 'Tap to talk', download: 'Get model', downloading: 'Downloading', unavailable: 'Not here' })[phase] || 'Tap to talk';
-    const neonState = reactive({ accent: '#b4b4b4', menuStyle: '', rainbow: false, customPalette: false, customColors: [], mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, mine: null, look: null, trackersOn: true, watcherOn: false, requestCount: 0, requests: [], stt: 'unavailable', wristStyle: 'glass', hudLayout: 'pill', wristMenu: true, vrcMute: -1, vrcVoice: 0 });
+    const neonState = reactive({ accent: '#b4b4b4', mm: false, mmMuted: false, mmMusicMuted: false, mmSpeak: false, mmApp: '', mmVol: 80, song: '', artist: '', playing: false, repeat: 'none', chatbox: false, sounds: true, afk: false, music: false, preview: '', nextAlarm: '', watchAlert: null, height: 0, drag: true, dragHand: 'left', dragState: 'off', statusHidden: false, requestsOn: true, mine: null, look: null, trackersOn: true, watcherOn: false, requestCount: 0, requests: [], stt: 'unavailable', wristStyle: 'clear', hudLayout: 'pill', vrcMute: -1, vrcVoice: 0 });
     // ---- the wrist opening: the overlay host calls wristShown / wristHidden ----
-    const wristStage = ref(null);
     const wristPhase = ref('');
     let wristTimer = null;
+    let wristFrame = 0;
     function wristHidden() {
+        cancelAnimationFrame(wristFrame);
         clearTimeout(wristTimer);
         wristPhase.value = 'closed';
+        wristPage.value = 'main';
     }
     function wristClosing() {
+        cancelAnimationFrame(wristFrame);
         clearTimeout(wristTimer);
-        glitchOn.value = false;
         wristPhase.value = 'closing';
     }
     function wristShown() {
+        cancelAnimationFrame(wristFrame);
         clearTimeout(wristTimer);
         wristPhase.value = 'closed';
-        // restart the animation from the first frame
-        void wristStage.value?.offsetWidth;
-        requestAnimationFrame(() => {
+        wristFrame = requestAnimationFrame(() => {
             wristPhase.value = 'opening';
             wristTimer = setTimeout(() => (wristPhase.value = ''), 2000);
         });
-    }
-
-    // ---- glitches: rare on their own, and whenever something happens ----
-    const glitchOn = ref(false);
-    const glitchBars = ref([]);
-    const noiseStyle = ref({});
-    let glitchTimer = null;
-    let glitchLoop = null;
-    let glitchId = 0;
-    function wristGlitch(strength = 1) {
-        const n = 3 + Math.round(Math.random() * 4 * strength);
-        glitchBars.value = Array.from({ length: n }, () => ({
-            id: glitchId++,
-            top: 40 + Math.random() * 420,
-            h: 2 + Math.random() * 16 * strength,
-            dx: (Math.random() - 0.5) * 50 * strength
-        }));
-        glitchOn.value = false;
-        void wristStage.value?.offsetWidth;
-        requestAnimationFrame(() => {
-            glitchOn.value = true;
-            clearTimeout(glitchTimer);
-            glitchTimer = setTimeout(() => (glitchOn.value = false), 420);
-        });
-    }
-    function scheduleGlitch() {
-        clearTimeout(glitchLoop);
-        glitchLoop = setTimeout(
-            () => {
-                if (wristPhase.value === '') {
-                    wristGlitch(0.6 + Math.random() * 0.6);
-                }
-                scheduleGlitch();
-            },
-            22000 + Math.random() * 26000
-        );
-    }
-    /** a small tile of grey static, made once */
-    function makeNoise() {
-        try {
-            const c = document.createElement('canvas');
-            c.width = c.height = 96;
-            const g = c.getContext('2d');
-            const img = g.createImageData(96, 96);
-            for (let i = 0; i < img.data.length; i += 4) {
-                const v = Math.random() * 255;
-                img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-                img.data[i + 3] = Math.random() < 0.5 ? 255 : 0;
-            }
-            g.putImageData(img, 0, 0);
-            noiseStyle.value = { '--vr-noise': `url(${c.toDataURL()})` };
-        } catch {
-            // no canvas, no static
-        }
     }
 
     let lastWatchAt = 0;
@@ -1751,7 +342,7 @@
         // a soft double tick when someone flagged joins
         if (neonState.watchAlert && neonState.watchAlert.at !== lastWatchAt) {
             lastWatchAt = neonState.watchAlert.at;
-            wristGlitch(1.4);
+            showBanner('shield', `${neonState.watchAlert.name}: ${neonState.watchAlert.text}`);
             if (neonState.sounds) {
                 blip([
                     [660, 0.08],
@@ -1760,9 +351,11 @@
             }
         }
         document.documentElement.style.setProperty('--vr-accent', neonState.accent || '#b4b4b4');
-        (neonState.look?.colors || []).forEach((c, i) => document.documentElement.style.setProperty(`--nf-${i + 1}`, c));
-        applyAurora(neonState.accent, document.documentElement, neonState.rainbow, neonState.customPalette ? neonState.customColors : null);
-        document.documentElement.classList.toggle('vr-rainbow', !!neonState.rainbow && !neonState.customPalette);
+        // the colours of the app's Look: --nf-* for the watch and the menu, --aur* for the glow of the dashboard and the HUD
+        (neonState.look?.colors || []).forEach((c, i) => {
+            document.documentElement.style.setProperty(`--nf-${i + 1}`, c);
+            document.documentElement.style.setProperty(`--aur${i + 1}`, c);
+        });
     }
     // quitting needs a second tap within 3 seconds
     const quitArmed = ref(false);
@@ -1896,17 +489,11 @@
         neonState.song ? `${neonState.artist ? neonState.artist + ' - ' : ''}${neonState.song}` : 'nothing playing'
     );
     // ---- Neon wrist: styles, the Y menu on the left wrist, and the game's frame rate ----
-    const fpsState = reactive({ fps: 0, ms: 0, hz: 0 });
-    const fpsHist = ref(Array.from({ length: 32 }, () => 0.5));
+    const fpsState = reactive({ fps: 0, hz: 0 });
     function fpsUpdate(json) {
         const d = JSON.parse(json);
         fpsState.fps = Number(d.fps) || 0;
-        fpsState.ms = Number(d.ms) || 0;
         fpsState.hz = Number(d.hz) || 0;
-        const hz = fpsState.hz || 90;
-        const frame = fpsState.fps > 0 ? 1000 / fpsState.fps : 0;
-        const v = Math.max(0.04, Math.min(1, frame / (1000 / hz) / 2));
-        fpsHist.value = [...fpsHist.value.slice(1), v];
     }
     /** The raw OpenVR rows for the watch and the Trackers page. */
     const wristDevices = ref([]);
@@ -1916,21 +503,11 @@
         if (face !== wristFaceName.value) wristPage.value = 'main';
         wristFaceName.value = face;
     }
-    // the old round wrist stays as the "round" style; the menu always uses a new face
     const wristDual = ref(false);
     function setWristDual(json) {
         wristDual.value = JSON.parse(json) === true;
     }
-    const newWrist = computed(() => wristDual.value || neonState.wristStyle !== 'round' || wristFaceName.value === 'menu');
-    // the menu has its own style now; an old build that sends none falls back to the watch's
-    const menuStyleId = computed(() => {
-        const id = neonState.menuStyle || neonState.wristStyle;
-        return ['round', 'pet', 'cloud', 'charm', ...NEW_FACES].includes(id) ? 'mine' : id;
-    });
-    const NEW_FACES = ['clear', 'ripple', 'tube', 'charge', 'mini'];
-    // the faces and the menu in Neon's glass look leave out the old plate and its rainbow
-    const freshMenu = computed(() => menuStyleId.value === 'mine' || wristPage.value === 'trackers' || (wristFaceName.value !== 'menu' && NEW_FACES.includes(neonState.wristStyle)));
-    const freshWatch = computed(() => NEW_FACES.includes(neonState.wristStyle) || neonState.wristStyle === 'round');
+    const wristClass = computed(() => ({ 'nw-night': wristData.value.dark, 'nw-opening': wristPhase.value === 'opening', 'nw-closing': wristPhase.value === 'closing', 'nw-closed': wristPhase.value === 'closed' }));
     const mineCfg = computed(() => {
         const cfg = cleanWrist(neonState.mine);
         const n = neonState;
@@ -1949,8 +526,10 @@
         };
         const items = cfg.buttons.map((cmd) => {
             const b = WRIST_BUTTONS.find((x) => x.cmd === cmd);
-            const label = cmd === 'mPlay' && n.playing ? 'Pause' : cmd === 'quitGame' && quitArmed.value ? 'Tap again' : b.label;
-            return { cmd, label, on: !!(b.state && lit[b.state]), warn: cmd === 'quitGame' && quitArmed.value };
+            const armed = cmd === 'quitGame' && quitArmed.value;
+            const out = { ...b, label: armed ? 'Tap again' : b.label, on: !!(b.state && lit[b.state]), warn: armed };
+            if (cmd === 'mPlay') Object.assign(out, n.playing ? { label: 'Pause', icon: 'pause' } : { icon: 'play' });
+            return out;
         });
         return { ...cfg, items };
     });
@@ -1966,38 +545,10 @@
         }
         return { live: false, word: 'off' };
     });
-    const wristItems = computed(() => {
-        const mk = (cmd, icon, label, on, warn) => ({ cmd, icon, label, on: !!on, warn: !!warn, hasState: on !== undefined });
-        return {
-            stt: mk('stt', 'mic', 'Speech', neonState.stt === 'listening'),
-            mute: mk('mmMute', neonState.mmMuted ? 'mute' : 'mic', 'Mute', neonState.mmMuted, neonState.mmMuted),
-            music: mk('mmMusic', 'music', 'Music', neonState.mm && !neonState.mmMusicMuted),
-            chat: mk('chatbox', 'chat', 'Chatbox', neonState.chatbox),
-            req: mk('requests', 'heart', 'Req. HUD', neonState.requestsOn),
-            afk: mk('afk', 'moon', 'AFK', neonState.afk),
-            drag: mk('dragToggle', 'arrow', 'Space drag', neonState.drag),
-            reset: mk('dragReset', 'refresh', 'Reset space'),
-            brb: mk('brb', 'chat', 'BRB'),
-            timer: mk('timer15', 'alarm', 'Timer 15m')
-        };
-    });
-    const feedLine = (f) => {
-        const time = f.created_at ? new Date(f.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
-        const who = f.displayName || '';
-        if (f.type === 'GPS') return `${time} ${who} > ${f.worldName || ''}`.trim();
-        if (f.type === 'Online') return `${time} ${who} online`;
-        if (f.type === 'Offline') return `${time} ${who} offline`;
-        if (f.type === 'OnPlayerJoined') return `${time} ${who} joined`;
-        return `${time} ${who} ${f.type || ''}`.trim();
-    };
     const wristData = computed(() => {
         const hz = fpsState.hz || 90;
         const fps = fpsState.fps;
         const pct = fps > 0 ? Math.max(0, Math.min(100, (fps / hz) * 100)) : 0;
-        // under 30 is bad (red), 30 and up is good
-        const tone = fps <= 0 ? '#9aa0aa' : fps >= 30 ? '#4fe3a0' : '#ff4d5e';
-        const hist = fpsHist.value;
-        const it = wristItems.value;
         const loc = vrState.lastLocation || {};
         // on by default and never tied to the old feed settings: whatever SteamVR reports a battery for is shown
         const devs = buildDevices(wristDevices.value);
@@ -2008,99 +559,59 @@
         // the third stat: requests only when the watcher is on, else the device with the least charge, or time online
         let stat3;
         if (neonState.watcherOn) {
-            stat3 = { label: 'REQ', long: 'REQUESTS', value: reqCount, chip: `${reqCount} request${reqCount === 1 ? '' : 's'}`, tone: '' };
+            stat3 = { label: 'REQ', value: reqCount };
         } else if (low) {
-            stat3 = { label: 'LOWEST', long: 'LOWEST', value: `${low.pct}%`, chip: `${low.short} ${low.pct}%`, tone: batteryTone(low.pct) };
+            stat3 = { label: 'LOWEST', value: `${low.pct}%` };
         } else {
-            const on = vrState.onlineForTimer || '--';
-            stat3 = { label: 'ONLINE', long: 'ONLINE', value: on, chip: `Online ${on}`, tone: '' };
+            stat3 = { label: 'ONLINE', value: vrState.onlineForTimer || '--' };
         }
         return {
             hm: clock.hm,
-            sec: clock.sec,
-            sec2: clock.sec.slice(1),
             dateShort: clock.short,
             dayLong: clock.long,
+            dateNice: clock.nice,
             place: loc.name || '',
             here: loc.playerList ? loc.playerList.length : 0,
             fps: fps > 0 ? Math.round(fps) : '--',
             fpsPct: pct.toFixed(1),
-            ms: fpsState.ms.toFixed(1),
-            frameMs: fps > 0 ? (1000 / fps).toFixed(1) : '--',
-            hz: Math.round(hz),
-            tone,
-            bars: hist,
-            segs: Math.round((pct / 100) * 22),
-            fpsLow: fps > 0 && fps < 30,
-            // the same graph in four pieces, so each piece can have its own colour of the theme gradient
-            segs4: (width, top, bottom) => {
-                const n = hist.length;
-                const pt = (v, i) => `${((i * width) / (n - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`;
-                const out = [];
-                for (let q = 0; q < 4; q++) {
-                    const from = Math.floor((q * (n - 1)) / 4);
-                    const to = Math.floor(((q + 1) * (n - 1)) / 4);
-                    out.push(hist.slice(from, to + 1).map((v, k) => pt(v, from + k)).join(' '));
-                }
-                return out;
-            },
-            line: (width, top, bottom) =>
-                hist.map((v, i) => `${((i * width) / (hist.length - 1)).toFixed(1)},${(bottom - v * (bottom - top)).toFixed(1)}`).join(' '),
             // which mic is in use decides what counts: with Neon's music mix running, VRChat hears the mix, so Neon's own
             // mute matters as well as VRChat's; without the mix it is VRChat's own mic state
             micLive: micInfo.value.live,
-            micTone: micInfo.value.live ? '#4fe3a0' : '#ff6b6b',
             micWord: micInfo.value.word,
-            req: reqCount,
             stat3,
             mine: mineCfg.value,
             dark: neonState.look?.dark ?? true,
             devices: all,
-            dateNice: clock.nice,
             trk: charged.length ? charged : null,
-            trkLine: batteryLine(charged),
-            trkLow: low ? `${low.pct}%` : '',
             song: musicLine.value,
-            playing: neonState.playing,
-            media: [
-                { cmd: 'mPrev', icon: 'prev', label: 'Previous', on: false },
-                { cmd: 'mPlay', icon: neonState.playing ? 'pause' : 'play', label: neonState.playing ? 'Pause' : 'Play', on: false },
-                { cmd: 'mNext', icon: 'next', label: 'Next', on: false },
-                { cmd: 'mRepeat', icon: 'repeat', label: 'Repeat', on: neonState.repeat !== 'none', badge: neonState.repeat === 'track' ? '1' : '' }
-            ],
-            afk: neonState.afk,
-            hudOn: neonState.requestsOn,
-            height: vrHeight.value || '--',
-            sttWord: sttWord(neonState.stt),
-            items: [it.stt, it.mute, it.music, it.chat, it.req, it.afk, it.drag, it.reset, it.brb],
-            items10: [it.stt, it.mute, it.music, it.chat, it.req, it.afk, it.drag, it.reset, it.brb, it.timer],
-            items8: [it.stt, it.mute, it.music, it.chat, it.req, it.afk, it.drag, it.reset],
-            items8i: [it.stt, it.mute, it.music, it.chat, it.afk, it.drag, it.reset, it.brb],
-            items7: [it.stt, it.mute, it.chat, it.req, it.afk, it.drag, it.timer],
-            quick: [it.stt, it.mute, it.music, it.chat, it.drag],
-            feed: (vrState.wristFeed || []).slice(0, 3).map(feedLine)
+            afk: neonState.afk
         };
     });
 
-    function neonAlarmStop() {
-        alarmBanner.value = null;
-        clearTimeout(alarmTimer);
+    // an alarm or a flagged join shows as a strip over the watch and the menu for a while; a tap puts it away
+    const banner = ref(null);
+    let bannerTimer = null;
+    function showBanner(icon, text) {
+        banner.value = { icon, text };
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(neonAlarmStop, 20000);
     }
-    const alarmBanner = ref(null);
-    let alarmTimer = null;
+    function neonAlarmStop() {
+        banner.value = null;
+        clearTimeout(bannerTimer);
+    }
+    function closeBanner() {
+        if (banner.value?.icon === 'alarm') dashPress('stopAlarm');
+        neonAlarmStop();
+    }
     function neonAlarm(json) {
         const data = JSON.parse(json);
-        alarmBanner.value = data;
-        wristGlitch(1.2);
+        showBanner('alarm', `${data.time} ${data.label || ''}`.trim());
         const notes = [];
         for (let i = 0; i < 6; i++) {
             notes.push([880, 0.14], [1175, 0.14]);
         }
         blip(notes);
-        clearTimeout(alarmTimer);
-        alarmTimer = setTimeout(() => {
-            alarmBanner.value = null;
-        }, 20000);
     }
     let neonLastKey = '';
     let audioCtx = null;
@@ -2143,7 +654,7 @@
         blip(r.notes);
     }
 
-    const clock = reactive({ day: '', date: '', short: '', long: '', nice: '', hm: '', sec: '', ha: 0, ma: 0, sa: 0, layer: '01' });
+    const clock = reactive({ day: '', date: '', short: '', long: '', nice: '', hm: '' });
     let clockTimer = null;
     function tickClock() {
         const now = new Date();
@@ -2154,61 +665,14 @@
             .toUpperCase();
         clock.nice = now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
         clock.long = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-        clock.hm = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-        clock.sec = ':' + String(now.getSeconds()).padStart(2, '0');
-        // angles for the round clock
-        const sec = now.getSeconds();
-        const min = now.getMinutes() + sec / 60;
-        clock.sa = sec * 6;
-        clock.ma = min * 6;
-        clock.ha = ((now.getHours() % 12) + min / 60) * 30;
-        clock.layer = String((now.getHours() % 12) + 1).padStart(2, '0');
+        clock.hm = clockTime(now, vrState.config.dtHour12);
     }
-    /** An arc on the round wrist (centre 255,255), angles in degrees clockwise from the top. */
-    function arcPath(r, from, to) {
-        const end = Math.max(from + 0.01, Math.min(to, from + 359.99));
-        const pt = (deg) => {
-            const a = (deg * Math.PI) / 180;
-            return `${(255 + r * Math.sin(a)).toFixed(2)} ${(255 - r * Math.cos(a)).toFixed(2)}`;
-        };
-        return `M ${pt(from)} A ${r} ${r} 0 ${end - from > 180 ? 1 : 0} 1 ${pt(end)}`;
-    }
-    const DEVICE_SHORT = { headset: 'hmd', leftController: 'l', rightController: 'r', controller: 'ctl', tracker: 'trk' };
-    // text that runs round the top and the bottom edge of the wrist
-    const topLine = computed(() => {
-        const bits = [neonState.chatbox ? 'chat on' : 'chat off', `${vrState.onlineFriendCount || 0} online`];
-        if (neonState.nextAlarm) {
-            bits.push(`timer ${neonState.nextAlarm}`);
-        }
-        return bits.join(' / ');
-    });
-    const bottomLine = computed(() => {
-        const bits = [];
-        if (vrState.lastLocationTimer) {
-            bits.push(`here ${vrState.lastLocationTimer}`);
-        }
-        for (const d of vrState.devices || []) {
-            if (DEVICE_SHORT[d[0]] && d[1] === 'connected') {
-                bits.push(`${DEVICE_SHORT[d[0]]} ${d[3]}%`);
-            }
-        }
-        return bits.length ? bits.join(' / ') : 'standing by';
-    });
 
-
-    const { t, locale } = useI18n();
+    const { locale } = useI18n();
 
     const vrState = reactive({
         appLanguage: 'en',
-        currentCulture: 'en-gb',
-        currentTime: new Date().toJSON(),
-        cpuUsageEnabled: false,
-        cpuUsage: '0',
-        pcUptimeEnabled: false,
-        pcUptime: '',
-        customInfo: '',
         config: {},
-        onlineFriendCount: 0,
         nowPlaying: {
             url: '',
             name: '',
@@ -2228,17 +692,11 @@
             progressPie: false,
             onlineFor: 0
         },
-        lastLocationTimer: '',
         onlineForTimer: '',
-        wristFeed: [],
-        devices: [],
-        deviceCount: 0,
         notificationOpacity: 100,
         hudFeed: [],
         hudTimeout: [],
-        cleanHudFeedLoopStatus: false,
-        isHmdDisabled: false,
-        isWristDisabled: false
+        cleanHudFeedLoopStatus: false
     });
 
     let isUnmounted = false;
@@ -2279,7 +737,7 @@
         clockTimer = setInterval(tickClock, 1000);
         window.$vr = {};
         window.$vr.configUpdate = configUpdate;
-        window.$vr.updateOnlineFriendCount = updateOnlineFriendCount;
+        window.$vr.updateOnlineFriendCount = () => {}; // sent by the app, no face shows it
         window.$vr.nowPlayingUpdate = nowPlayingUpdate;
         window.$vr.lastLocationUpdate = lastLocationUpdate;
         window.$vr.wristFeedUpdate = wristFeedUpdate;
@@ -2292,25 +750,13 @@
         window.$vr.fpsUpdate = fpsUpdate;
         window.$vr.wristHidden = wristHidden;
         window.$vr.wristClosing = wristClosing;
-        window.$vr.wristGlitch = wristGlitch;
-        makeNoise();
-        scheduleGlitch();
         window.$vr.neonAlarmStop = neonAlarmStop;
         window.$vr.refreshCustomScript = refreshCustomScript;
         window.$vr.playNoty = playNoty;
-        window.$vr.statusClass = statusClass;
         window.$vr.notyClear = notyClear;
         window.$vr.addEntryHudFeed = addEntryHudFeed;
         window.$vr.updateHudFeedTag = updateHudFeedTag;
         window.$vr.updateHudTimeout = updateHudTimeout;
-        window.$vr.setDatetimeFormat = setDatetimeFormat;
-        window.$vr.setAppLanguage = setAppLanguage;
-        window.$vr.trackingResultToClass = trackingResultToClass;
-        window.$vr.updateFeedLength = updateFeedLength;
-        window.$vr.updateStatsLoop = updateStatsLoop;
-        window.$vr.updateVrElectronLoop = updateVrElectronLoop;
-        window.$vr.cleanHudFeedLoop = cleanHudFeedLoop;
-        window.$vr.cleanHudFeed = cleanHudFeed;
 
         window.$vr.vrState = vrState;
 
@@ -2319,7 +765,6 @@
         }
         refreshCustomScript();
         updateStatsLoop();
-        setDatetimeFormat();
 
         nextTick(() => {
             AppApiVr.VrInit();
@@ -2330,8 +775,11 @@
         document.removeEventListener('mousedown', glowPress, true);
         isUnmounted = true;
         clearInterval(clockTimer);
-        clearTimeout(glitchLoop);
-        clearTimeout(glitchTimer);
+        cancelAnimationFrame(wristFrame);
+        clearTimeout(wristTimer);
+        clearTimeout(bannerTimer);
+        clearTimeout(heightTimer);
+        clearTimeout(quitArmTimer);
 
         if (updateStatsLoopTimeoutId !== null) {
             workerTimers.clearTimeout(updateStatsLoopTimeoutId);
@@ -2369,19 +817,13 @@
      *
      * @typedef {object} VrConfigVarsPayload
      * @property {boolean} overlayNotifications
-     * @property {boolean} hideDevicesFromFeed
-     * @property {boolean} vrOverlayCpuUsage
-     * @property {boolean} minimalFeed
      * @property {string} notificationPosition
      * @property {number} notificationTimeout
      * @property {number} photonOverlayMessageTimeout
      * @property {string} notificationTheme
-     * @property {boolean} backgroundEnabled
      * @property {boolean} dtHour12
-     * @property {boolean} pcUptimeOnFeed
      * @property {string} appLanguage
      * @property {number} notificationOpacity
-     * @property {boolean} isWristDisabled
      */
 
     /**
@@ -2390,36 +832,14 @@
      */
     function configUpdate(json) {
         vrState.config = JSON.parse(json);
-        if (vrState.config.isWristDisabled) {
-            vrState.isWristDisabled = true;
-        }
-        if (!vrState.config.overlayNotifications) {
-            vrState.isHmdDisabled = false;
-        }
         vrState.hudFeed = [];
         vrState.hudTimeout = [];
-        setDatetimeFormat();
+        tickClock();
         setAppLanguage(vrState.config.appLanguage);
-        updateFeedLength();
-        if (
-            vrState.config.vrOverlayCpuUsage !== vrState.cpuUsageEnabled ||
-            vrState.config.pcUptimeOnFeed !== vrState.pcUptimeEnabled
-        ) {
-            vrState.cpuUsageEnabled = vrState.config.vrOverlayCpuUsage;
-            vrState.pcUptimeEnabled = vrState.config.pcUptimeOnFeed;
-            AppApiVr.ToggleSystemMonitor(vrState.cpuUsageEnabled || vrState.pcUptimeEnabled);
-        }
         if (vrState.config.notificationOpacity !== vrState.notificationOpacity) {
             vrState.notificationOpacity = vrState.config.notificationOpacity;
             setNotyOpacity(vrState.notificationOpacity);
         }
-    }
-
-    /**
-     * @param count
-     */
-    function updateOnlineFriendCount(count) {
-        vrState.onlineFriendCount = parseInt(count, 10);
     }
 
     /**
@@ -2439,7 +859,6 @@
         } else {
             circle.style.opacity = '0';
         }
-        updateFeedLength();
     }
 
     /**
@@ -2453,26 +872,13 @@
      * @param json
      */
     function wristFeedUpdate(json) {
-        vrState.wristFeed = JSON.parse(json);
-        const top = vrState.wristFeed[0];
+        const top = JSON.parse(json)[0];
         if (top) {
             const key = `${top.type}|${top.created_at}|${top.displayName}`;
             if (neonLastKey && key !== neonLastKey) {
                 neonReact(top.type);
             }
             neonLastKey = key;
-        }
-        updateFeedLength();
-    }
-
-    function updateFeedLength() {
-        if (vrState.wristFeed.length === 0) {
-            return;
-        }
-        // round wrist: only the 3 most recent events fit under it
-        const length = 3;
-        if (length < vrState.wristFeed.length) {
-            vrState.wristFeed.length = length;
         }
     }
 
@@ -2508,12 +914,15 @@
     }
 
     // the home page on the PC shows the batteries too: tell it when something changed
+    // (and again every 15 seconds, so an app that was restarted meanwhile hears about them too)
     let devicesSent = '';
+    let devicesSentAt = 0;
     function sendDevices(devices) {
         const rows = devices.map((d) => [d[0], d[1], d[2], String(parseInt(d[3], 10)), '', d[5] || '', d[6] || '']);
         const text = JSON.stringify(rows);
-        if (text === devicesSent) return;
+        if (text === devicesSent && Date.now() - devicesSentAt < 15000) return;
         devicesSent = text;
+        devicesSentAt = Date.now();
         try {
             AppApiVr.NeonCommand(`devices:${text}`);
         } catch {
@@ -2523,91 +932,15 @@
 
     async function updateStatsLoop() {
         try {
-            vrState.currentTime = new Date()
-                .toLocaleDateString(vrState.currentCulture, {
-                    month: '2-digit',
-                    day: '2-digit',
-                    year: 'numeric',
-                    hour: 'numeric',
-                    minute: 'numeric',
-                    second: 'numeric',
-                    hourCycle: vrState.config.dtHour12 ? 'h12' : 'h23'
-                })
-                .replace(' AM', ' am')
-                .replace(' PM', ' pm')
-                .replace(',', '');
-
-            if (vrState.cpuUsageEnabled) {
-                const cpuUsage = await AppApiVr.CpuUsage();
-                vrState.cpuUsage = cpuUsage.toFixed(0);
-            }
-            if (vrState.lastLocation.date) {
-                vrState.lastLocationTimer = timeToText(Date.now() - vrState.lastLocation.date);
-            } else {
-                vrState.lastLocationTimer = '';
-            }
             if (vrState.lastLocation.onlineFor) {
                 vrState.onlineForTimer = timeToText(Date.now() - vrState.lastLocation.onlineFor);
             } else {
                 vrState.onlineForTimer = '';
             }
 
-            AppApiVr.GetVRDevices().then((devices) => {
-                wristDevices.value = devices;
-                sendDevices(devices);
-            });
-            if (!vrState.config.hideDevicesFromFeed) {
-                AppApiVr.GetVRDevices().then((devices) => {
-                    let deviceList = [];
-                    let baseStations = 0;
-                    devices.forEach((device) => {
-                        device[3] = parseInt(device[3], 10).toString();
-                        if (device[0] === 'base' && device[1] === 'connected') {
-                            baseStations++;
-                        } else {
-                            deviceList.push(device);
-                        }
-                    });
-                    vrState.deviceCount = deviceList.length;
-                    const deviceValue = (dev) => {
-                        if (dev[0] === 'headset') return 0;
-                        if (dev[0] === 'leftController') return 1;
-                        if (dev[0] === 'rightController') return 2;
-                        if (dev[0].toLowerCase().includes('controller')) return 3;
-                        if (dev[0] === 'tracker' || dev[0] === 'base') return 4;
-                        return 5;
-                    };
-                    deviceList.sort((a, b) => deviceValue(a) - deviceValue(b));
-                    deviceList.sort((a, b) => {
-                        if (a[1] === b[1]) {
-                            return 0;
-                        }
-                        if (a[1] === 'connected') {
-                            return -1;
-                        }
-                        if (a[1] === 'disconnected') {
-                            return 1;
-                        }
-                        return 0;
-                    });
-                    if (baseStations > 0) {
-                        deviceList.push(['base', 'connected', '', baseStations]);
-                        vrState.deviceCount += 1;
-                    }
-                    vrState.devices = deviceList;
-                });
-            } else {
-                vrState.devices = [];
-            }
-            if (vrState.config.pcUptimeOnFeed) {
-                AppApiVr.GetUptime().then((uptime) => {
-                    if (uptime) {
-                        vrState.pcUptime = timeToText(uptime);
-                    }
-                });
-            } else {
-                vrState.pcUptime = '';
-            }
+            const devices = await AppApiVr.GetVRDevices();
+            wristDevices.value = devices;
+            sendDevices(devices);
         } catch (err) {
             console.error(err);
         }
@@ -2917,25 +1250,6 @@
         vrState.hudTimeout = JSON.parse(json);
     }
 
-    async function setDatetimeFormat() {
-        vrState.currentCulture = await AppApiVr.CurrentCulture();
-    }
-
-    const formatDate = (date) => {
-        if (!date) {
-            return '';
-        }
-        const dt = new Date(date);
-        return dt
-            .toLocaleTimeString(vrState.currentCulture, {
-                hour: '2-digit',
-                minute: 'numeric',
-                hourCycle: vrState.config.dtHour12 ? 'h12' : 'h23'
-            })
-            .replace(' am', '')
-            .replace(' pm', '');
-    };
-
     /**
      * @param appLanguage
      */
@@ -2950,41 +1264,5 @@
         locale.value = vrState.appLanguage;
     }
 
-    /**
-     * @param deviceStatus
-     */
-    function trackingResultToClass(deviceStatus) {
-        switch (deviceStatus) {
-            case 'Uninitialized':
-            case 'Calibrating_OutOfRange':
-            case 'Fallback_RotationOnly':
-                return 'tracker-error';
-
-            case 'Calibrating_InProgress':
-            case 'Running_OutOfRange':
-                return 'tracker-warning';
-
-            case 'Running_OK':
-            default:
-                return '';
-        }
-    }
-
-    const {
-        config,
-        wristFeed,
-        devices,
-        nowPlaying,
-        lastLocation,
-        lastLocationTimer,
-        onlineForTimer,
-        pcUptime,
-        currentTime,
-        cpuUsageEnabled,
-        cpuUsage,
-        onlineFriendCount,
-        customInfo,
-        hudFeed,
-        hudTimeout
-    } = toRefs(vrState);
+    const { hudFeed, hudTimeout } = toRefs(vrState);
 </script>

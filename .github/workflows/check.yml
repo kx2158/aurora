@@ -49,6 +49,37 @@ jobs:
           mkdir -p build/Cef/AuraAudio
           cp AuraAudio/target/release/aurora-audio-capture.exe build/Cef/AuraAudio/
 
+      # Installs over an install whose helpers are still running. A stand-in program is used, the real ones need SteamVR.
+      - name: Installer replaces files while the helpers run
+        shell: pwsh
+        run: |
+          $nsis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y }
+          Copy-Item -Recurse -Force Installer\Plugins\* "$(Split-Path $nsis)\Plugins\"
+          '!define PRODUCT_VERSION_FROM_FILE "2026.1.1.1"' | Set-Content Installer\version_define.nsh
+          & $nsis /V2 Installer\installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $setup = Resolve-Path Installer\Neon_Setup_x64.exe
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\Neon"
+          $helpers = 'SpaceDrag\Neon.SpaceDrag.exe', 'AuraAudio\aurora-audio-capture.exe'
+          foreach ($h in $helpers) {
+            if (-not (Test-Path "$dir\$h")) { throw "first install has no $h" }
+            Copy-Item -Force C:\Windows\System32\PING.EXE "$dir\$h"
+            Start-Process "$dir\$h" -ArgumentList '-n 900 127.0.0.1'
+          }
+          Start-Sleep 3
+          foreach ($h in $helpers) {
+            if (-not (Get-Process ([IO.Path]::GetFileNameWithoutExtension($h)) -ErrorAction SilentlyContinue)) { throw "stand-in for $h is not running" }
+          }
+          $p = Start-Process $setup -ArgumentList '/S' -PassThru
+          if (-not $p.WaitForExit(240000)) { throw 'the installer hangs' }
+          foreach ($h in $helpers) {
+            if ((Get-FileHash "$dir\$h").Hash -ne (Get-FileHash "build\Cef\$h").Hash) { throw "$h was not replaced" }
+            Write-Host "replaced: $h"
+          }
+          Stop-Process -Name Neon -Force -ErrorAction SilentlyContinue
+
   screenshots:
     runs-on: ubuntu-24.04
     permissions:

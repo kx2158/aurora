@@ -101,6 +101,28 @@
 ;--------------------------------
 ;Macros
 
+    ; Neon's helpers are separate programs that can outlive Neon. While one runs, Windows keeps its files locked.
+    !macro CloseHelper EXE
+        StrCpy $R4 0
+        ${Do}
+            nsProcess::_FindProcess "${EXE}"
+            Pop $R5
+            ${If} $R5 <> 0
+                ${ExitDo}
+            ${EndIf}
+            nsExec::ExecToStack 'taskkill /F /IM "${EXE}"'
+            Pop $R5
+            Pop $R5
+            Sleep 300
+            IntOp $R4 $R4 + 1
+        ${LoopUntil} $R4 > 20
+    !macroend
+
+    !macro CloseHelpers
+        !insertmacro CloseHelper "Neon.SpaceDrag.exe"
+        !insertmacro CloseHelper "aurora-audio-capture.exe"
+    !macroend
+
 ;--------------------------------
 ;Functions
 
@@ -199,6 +221,8 @@ FunctionEnd
 ;Installer Sections
 
 Section "Install" SecInstall
+    !insertmacro CloseHelpers
+
     ; remove an install from before the rename (the program files only, your data is untouched)
     StrCmp $legacyDir "" noLegacyCleanup
         DetailPrint "Replacing the previous version..."
@@ -305,6 +329,8 @@ Section "Uninstall"
         MessageBox MB_OK|MB_ICONEXCLAMATION "Neon is still running. Cannot uninstall this software.$\nPlease close Neon and try again." /SD IDOK
         Abort
     ${EndIf}
+
+    !insertmacro CloseHelpers
 
     RMDir /r "$INSTDIR"
 

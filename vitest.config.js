@@ -13,6 +13,9 @@ export default defineConfig({
         LINUX: JSON.stringify(false)
     },
     test: {
+        // the first test of a file waits for its imports, which takes a while on a small build machine
+        testTimeout: 30000,
+        hookTimeout: 30000,
         globals: true,
         environment: 'jsdom',
         setupFiles: ['./vitest.setup.js'],

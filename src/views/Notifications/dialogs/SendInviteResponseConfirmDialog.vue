@@ -21,6 +21,7 @@
 </template>
 
 <script setup>
+    import { Button } from '@/components/ui/button';
     import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
     import { storeToRefs } from 'pinia';
     import { toast } from 'vue-sonner';

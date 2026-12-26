@@ -23,7 +23,7 @@ jobs:
       - name: Build the app UI
         run: npx vite build src
       - name: Unit tests
-        run: npx vitest run src/services/__tests__/stickerSheet src/services/__tests__/neonSetup src/services/__tests__/spaceDrag src/vr src/components/nav-menu
+        run: npx vitest run
       - name: Lint (report only)
         run: npx oxlint src --quiet || true
 

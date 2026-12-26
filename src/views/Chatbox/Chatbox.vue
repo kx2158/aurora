@@ -477,7 +477,7 @@
         height: 28px;
         padding: 0 10px;
         font-size: 0.76rem;
-        font-family: var(--xr-mono, ui-monospace, monospace);
+        font-family: inherit;
         border-radius: 8px;
         background: var(--a-soft);
         border: 1px solid var(--a-line);

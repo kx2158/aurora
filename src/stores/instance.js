@@ -555,7 +555,7 @@ export const useInstanceStore = defineStore('Instance', () => {
                     worldId: L.worldId,
                     instanceId: L.instanceId
                 });
-                instanceName = args.ref.displayName;
+                instanceName = args.ref?.displayName ?? '';
             } catch (e) {
                 console.error('getInstanceName failed location', location, e);
             }

@@ -53,6 +53,7 @@ namespace Neon
         private DateTime _pointerHoldUntil = DateTime.MinValue;
         private DateTime _wristLastActivity = DateTime.MinValue;
         private bool _watchOn = true;
+        private bool _menuOff;          // the watch only: Y does not open the menu
         private ulong _watchHandle;
         private bool _watchVisible;
         private DateTime _lastPinToggle = DateTime.MinValue;
@@ -287,7 +288,7 @@ namespace Neon
                         while (system.PollNextEvent(ref e, (uint)Marshal.SizeOf(e)))
                         {
                             var type = (EVREventType)e.eventType;
-                            if (type == EVREventType.VREvent_ButtonPress && _wristToggle &&
+                            if (type == EVREventType.VREvent_ButtonPress && _wristToggle && !_menuOff &&
                                 e.data.controller.button == (uint)EVRButtonId.k_EButton_ApplicationMenu &&
                                 system.GetControllerRoleForTrackedDeviceIndex(e.trackedDeviceIndex) == ETrackedControllerRole.LeftHand)
                             {
@@ -530,7 +531,8 @@ namespace Neon
             _watchOn = (overlayHand & 32) == 0;
             _pointerMode = (overlayHand >> 6) & 3;
             _watchOnlyWhenLooking = (overlayHand & 256) != 0;
-            if (!_wristToggle)
+            _menuOff = (overlayHand & 512) != 0;
+            if (!_wristToggle || _menuOff)
                 _wristPinned = false;
         }
 
@@ -1336,7 +1338,7 @@ namespace Neon
         /// <summary>Y (B/menu) on the left controller opens and closes the Neon menu on the wrist. Checked every loop, so short presses are not missed.</summary>
         private void PollWristToggle(CVRSystem system)
         {
-            if (!_wristToggle)
+            if (!_wristToggle || _menuOff)
                 return;
             var left = system.GetTrackedDeviceIndexForControllerRole(ETrackedControllerRole.LeftHand);
             if (left == OpenVR.k_unTrackedDeviceIndexInvalid)

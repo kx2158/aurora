@@ -20,7 +20,7 @@
                 <h2>{{ t('view.neon.first_home') }}</h2>
                 <div class="fs-tiles"><span v-for="[id] in plan.home" :key="id">{{ t('view.neon.widget.' + id) }}</span></div>
                 <h2>{{ t('view.neon.first_wrist') }}</h2>
-                <div class="fs-wrist"><span v-for="b in plan.wrist.buttons" :key="b">{{ label(b) }}</span></div>
+                <NeonWristPreview kind="menu" :cfg="plan.wrist" :size="250" class="mx-auto" />
                 <p>{{ t('view.neon.first_ready') }}</p>
                 <p>{{ t('view.neon.first_drag') }}</p>
             </section>
@@ -34,17 +34,17 @@
 
     import configRepository from '../services/config';
     import { setHome } from '../services/neonHome';
-    import { buildSetup, GOALS, WRIST_BUTTONS } from '../services/neonSetup';
+    import { buildSetup, GOALS } from '../services/neonSetup';
     import { setWristMine } from '../services/neonVrStyle';
     import { watchState } from '../services/watchState';
     import { setGoalNav } from './nav-menu/goalNav';
+    import NeonWristPreview from './NeonWristPreview.vue';
 
     const KEY = 'Neon_firstStart';
     const { t } = useI18n();
     const open = ref(false);
     const goals = ref([]);
     const plan = computed(() => buildSetup(goals.value));
-    const label = (cmd) => WRIST_BUTTONS.find((b) => b.cmd === cmd)?.label;
     const flip = (id) => (goals.value = goals.value.includes(id) ? goals.value.filter((g) => g !== id) : [...goals.value, id]);
 
     let seen = true;
@@ -199,25 +199,5 @@
         background: var(--accent);
     }
     .fs-tiles,
-    .fs-wrist {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 7px;
-    }
     .fs-tiles span,
-    .fs-wrist span {
-        display: grid;
-        align-items: center;
-        min-height: 48px;
-        padding: 6px 11px;
-        border-radius: 14px;
-        background: var(--popover);
-        font-size: 0.92rem;
-        font-weight: 600;
-        line-height: 1.15;
-    }
-    .fs-wrist span {
-        justify-items: center;
-        text-align: center;
-    }
 </style>

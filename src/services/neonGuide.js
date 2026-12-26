@@ -12,7 +12,7 @@ export const GUIDE_SECTIONS = [
         steps: [
             'Start Neon first, then SteamVR, then VRChat. Neon connects to SteamVR on its own once it is up.',
             'In VRChat, turn on OSC (action menu, Options, OSC, Enabled). The chatbox, speech to text and avatar height all need it.',
-            'In VR, open the SteamVR dashboard (the system button). Neon has its own panel there with three tabs: Space, Main and More. That panel is your remote control for everything below.',
+            'In VR, open the SteamVR dashboard (the system button). Neon has its own panel there with three tabs: Mic and chat, Play space, Timers and VRChat. That panel is your remote control for everything below.',
             'Your wrist: the watch shows on your right wrist when you look at it. The Neon menu opens on your left wrist with the Y button.',
             'Wrist menu in the sidebar: pick the clock face and put your own menu together. Look in the sidebar: the colours of everything, light or dark, and how much moves.',
             'Batteries show on the watch on their own: headset, controllers and trackers (green from 40%, amber from 20, red under 20). The Batteries button on the left wrist menu opens the full list. You can switch this off in Wrist menu. The friend request count only shows on the watch when the friend request watcher is on.'
@@ -24,10 +24,10 @@ export const GUIDE_SECTIONS = [
         title: 'The SteamVR dashboard',
         about: 'The panel inside SteamVR. Click with the laser of either controller.',
         steps: [
-            'Space tab: space drag on/off, reset, set a base, your avatar height slider, beeps.',
-            'Main tab: mic mixer (on, music, mute, volume, music source) and chatbox (on/off, speech to text, request panel, status, BRB, clear, AFK tag, song line).',
-            'More tab: timers (5, 15, 30 minutes and 1 hour) and the rest.',
-            'The Crash VRChat button needs two taps on purpose. Tap once, then again to confirm.'
+            'Mic and chat: mic mixer (on, music, mute, volume, music source) and chatbox (on/off, speech to text, request panel, status, BRB, clear, AFK tag, song line).',
+            'Play space: space drag on/off, reset, save the space, which hand drags, your avatar height, beeps.',
+            'Timers and VRChat: 5, 15, 30 minutes and 1 hour, stop an alarm, close VRChat.',
+            'The Close VRChat button needs two taps on purpose. Tap once, then again to confirm.'
         ],
         vr: true
     },

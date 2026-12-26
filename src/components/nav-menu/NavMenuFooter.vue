@@ -34,7 +34,7 @@
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                             v-if="hasPendingUpdate || hasPendingInstall"
-                            @click="emit('show-vrcx-update-dialog')">
+                            @click="emit('show-update-dialog')">
                             <span>{{ t('nav_menu.update_available') }}</span>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator v-if="hasPendingUpdate || hasPendingInstall" />
@@ -243,7 +243,7 @@
         'show-changelog',
         'support-link',
         'toggle-theme',
-        'show-vrcx-update-dialog',
+        'show-update-dialog',
         'settings-click',
         'theme-select',
         'theme-color-select',

@@ -1,5 +1,5 @@
 <template>
-    <div class="nwp" :style="{ width: size + 'px', height: size + 'px' }">
+    <div class="nwp" :class="{ night: ['cloud', 'charm'].includes(variant) }" :style="{ width: size + 'px', height: size + 'px' }">
         <div class="nw-root nwp-root" aria-hidden="true" inert :style="{ transform: 'scale(' + k + ')', '--nw-fps': w.tone }">
             <WristMenu v-if="kind === 'menu'" :w="w" />
             <WristWatch v-else :variant="variant" :w="w" />
@@ -63,7 +63,7 @@
     const mine = computed(() => ({
         ...wristMine,
         ...props.cfg,
-        items: wristMine.buttons.map((cmd) => ({ ...WRIST_BUTTONS.find((b) => b.cmd === cmd), on: LIT.includes(cmd), warn: false }))
+        items: (props.cfg?.buttons || wristMine.buttons).map((cmd) => ({ ...WRIST_BUTTONS.find((b) => b.cmd === cmd), on: LIT.includes(cmd), warn: false }))
     }));
     const round = computed(() => mine.value.design === 'bubbles' || mine.value.design === 'halo');
     const handles = computed(() => menuLayout(mine.value, SAMPLE).cells);
@@ -138,6 +138,11 @@
         --vr-accent: var(--primary, #8ab4ff);
         --vr-text: #eceef2;
         --vr-border-strong: rgba(255, 255, 255, 0.18);
+    }
+    /* the soft faces are white, they need something behind them */
+    .nwp.night {
+        border-radius: 22px;
+        background: #4a4360;
     }
     .nwp-h {
         position: absolute;

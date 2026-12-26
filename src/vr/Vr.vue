@@ -31,15 +31,11 @@
         <!-- the friend request HUD: locked to the upper left of your view, in both eyes -->
         <WristHud :layout="neonState.hudLayout" :requests="neonState.requestsOn ? neonState.requests : []" />
         <!-- Neon SteamVR dashboard: big buttons for the laser pointer -->
-        <div class="vr-dash">
+        <div class="vr-dash" :class="{ 'vr-day': !wristData.dark }">
             <div class="vr-dash-head">
-                <NeonLogo :size="44" />
-                <span class="vr-dash-name">neon</span>
                 <span class="vr-dash-clock">{{ clock.hm }}</span>
-            </div>
-            <div class="vr-dash-sub">
-                <span>{{ clock.day }}, {{ clock.date }}</span>
-                <span v-if="neonState.nextAlarm">Next alarm {{ neonState.nextAlarm }}</span>
+                <div class="vr-dash-sub">{{ clock.nice }}<br />{{ neonState.nextAlarm ? `Next alarm ${neonState.nextAlarm}` : `${wristData.fps} fps` }}</div>
+                <NeonLogo :size="64" />
             </div>
             <div class="vr-tabs" role="tablist">
                 <button
@@ -72,16 +68,17 @@
                             max="4"
                             step="0.005"
                             :value="Math.log10(Number(neonState.height) || 1.6)"
-                            :style="{ '--fill': `${((Math.log10(Number(neonState.height) || 1.6) + 2) / 6) * 100}%` }"
+                            :style="{ '--fill-to': `${((Math.log10(Number(neonState.height) || 1.6) + 2) / 6) * 100}%` }"
                             @input="(e) => slideHeight(e.target.value)" />
                         <div class="vr-slide-scale"><span>1 cm</span><span>1 m</span><span>100 m</span><span>10 km</span></div>
                     </div>
                     <button
-                        v-for="b in g.buttons"
+                        v-for="(b, i) in g.buttons"
                         :key="b.cmd"
                         type="button"
                         class="vr-tile"
-                        :class="{ on: b.on, warn: b.warn }"
+                        :class="{ on: b.on, warn: b.warn, third: g.thirds, whole: b.whole }"
+                        :style="{ '--c': `var(--nf-${(i % 5) + 1})` }"
                         @click="dashPress(b.cmd)">
                         <NeonIcon :name="b.icon" :size="34" :stroke="1.8" />
                         <span class="vr-tile-label">{{ b.label }}</span>
@@ -93,14 +90,12 @@
                             v-for="side in ['left', 'right']"
                             :key="side"
                             type="button"
-                            class="vr-tile vr-hand"
+                            class="vr-tile half"
                             :class="{ on: handUsed(side) }"
                             :aria-pressed="handUsed(side)"
                             :aria-label="side === 'left' ? 'Left hand' : 'Right hand'"
                             @click="dashPress(side === 'left' ? 'dragHandLeft' : 'dragHandRight')">
-                            <svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" :style="side === 'left' ? 'transform: scaleX(-1)' : ''">
-                                <path d="M24 58V38L15 29a3.4 3.4 0 0 1 5-4.6l4 4.2V14a3.2 3.2 0 0 1 6.4 0v14V9.5a3.2 3.2 0 0 1 6.4 0V28V12a3.2 3.2 0 0 1 6.4 0v16.5V19a3.2 3.2 0 0 1 6.4 0v26c0 7-4.5 13-12 13Z" />
-                            </svg>
+                            <NeonIcon name="hand" :size="44" :stroke="1.6" :style="side === 'left' ? 'transform: scaleX(-1)' : ''" />
                             <span class="vr-tile-label">{{ side === 'left' ? 'Left hand' : 'Right hand' }}</span>
                         </button>
                     </template>
@@ -300,6 +295,7 @@
     import * as workerTimers from 'worker-timers';
 
     import './vr.css';
+    import './dash.css';
     import './wrist/wrist.css';
     import './wrist/neonFaces.css';
 
@@ -419,24 +415,25 @@
         if (wait <= 0) go();
         else heightTimer = setTimeout(go, wait);
     }
-    // the dashboard is one overlay, so it gets its own tabs: Space has drag + height, Main has mic and chatbox, More the rest
+    // the dashboard is one overlay, so it gets its own tabs: mic and chatbox first, then the play space, then the rest
     const dashTabs = [
-        { id: 'space', label: 'Space' },
-        { id: 'main', label: 'Main' },
-        { id: 'more', label: 'More' }
+        { id: 'main', label: 'Mic and chat' },
+        { id: 'space', label: 'Play space' },
+        { id: 'more', label: 'Timers and VRChat' }
     ];
-    const dashTab = ref('space');
+    const dashTab = ref('main');
     const dashGroups = computed(() => [
         {
             title: 'Mic',
             tab: 'main',
+            thirds: true,
             buttons: [
-                { cmd: 'mmToggle', icon: 'power', label: 'Mic mix', state: onOffWord(neonState.mm), on: neonState.mm },
+                { cmd: 'mmToggle', icon: 'sliders', label: 'Mic mix', state: onOffWord(neonState.mm), on: neonState.mm },
                 { cmd: 'mmMusic', icon: 'music', label: 'Music', state: onOffWord(neonState.mm && !neonState.mmMusicMuted), on: neonState.mm && !neonState.mmMusicMuted },
-                { cmd: 'mmMute', icon: neonState.mmMuted ? 'mute' : 'mic', label: 'Mute', state: onOffWord(neonState.mmMuted), on: neonState.mmMuted, warn: neonState.mmMuted },
+                { cmd: 'mmMute', icon: 'muted', label: 'Mute', state: onOffWord(neonState.mmMuted), on: neonState.mmMuted },
                 { cmd: 'mmSource', icon: 'refresh', label: 'Music from', state: neonState.mmApp ? neonState.mmApp.slice(0, 12) : 'None' },
-                { cmd: 'mmDown', icon: 'minus', label: 'Music' },
-                { cmd: 'mmUp', icon: 'plus', label: 'Music', state: neonState.mmVol + '%' }
+                { cmd: 'mmDown', icon: 'quieter', label: 'Quieter' },
+                { cmd: 'mmUp', icon: 'louder', label: 'Louder', state: neonState.mmVol + '%' }
             ]
         },
         {
@@ -444,13 +441,13 @@
             tab: 'main',
             buttons: [
                 { cmd: 'chatbox', icon: 'chat', label: 'Chatbox', state: onOffWord(neonState.chatbox), on: neonState.chatbox },
-                { cmd: 'stt', icon: 'mic', label: 'Speech to text', state: sttWord(neonState.stt), on: neonState.stt === 'listening' },
+                { cmd: 'stt', icon: 'wave', label: 'Speech to text', state: sttWord(neonState.stt), on: neonState.stt === 'listening' },
                 { cmd: 'requests', icon: 'heart', label: 'Request panel', state: neonState.requestsOn ? 'On' : 'Off', on: neonState.requestsOn },
-                { cmd: 'chatboxStatus', icon: 'close', label: 'Status', state: neonState.statusHidden ? 'Hidden' : 'Shown', on: !neonState.statusHidden },
-                { cmd: 'brb', icon: 'arrow', label: 'Send BRB' },
-                { cmd: 'clear', icon: 'close', label: 'Clear' },
+                { cmd: 'chatboxStatus', icon: 'status', label: 'Status', state: neonState.statusHidden ? 'Hidden' : 'Shown', on: !neonState.statusHidden },
+                { cmd: 'brb', icon: 'walk', label: 'Send BRB' },
+                { cmd: 'clear', icon: 'chatclear', label: 'Clear' },
                 { cmd: 'afk', icon: 'moon', label: 'AFK tag', state: onOffWord(neonState.afk), on: neonState.afk },
-                { cmd: 'music', icon: 'music', label: 'Song line', state: onOffWord(neonState.music), on: neonState.music }
+                { cmd: 'music', icon: 'songchat', label: 'Song line', state: onOffWord(neonState.music), on: neonState.music }
             ]
         },
         {
@@ -461,27 +458,31 @@
                 { cmd: 'timer15', icon: 'alarm', label: '15 min' },
                 { cmd: 'timer30', icon: 'alarm', label: '30 min' },
                 { cmd: 'timer60', icon: 'alarm', label: '1 hour' },
-                { cmd: 'stopAlarm', icon: 'close', label: 'Stop alarm', warn: true }
+                { cmd: 'stopAlarm', icon: 'alarmoff', label: 'Stop alarm', whole: true }
             ]
         },
         {
             title: 'Space drag',
             tab: 'space',
             hands: true,
+            thirds: true,
             buttons: [
-                { cmd: 'dragToggle', icon: 'power', label: 'Space drag', state: dragStateWord.value, on: neonState.drag, warn: neonState.dragState === 'missing' },
+                { cmd: 'dragToggle', icon: 'grab', label: 'Space drag', state: dragStateWord.value, on: neonState.drag, warn: neonState.dragState === 'missing' },
                 { cmd: 'dragReset', icon: 'refresh', label: 'Reset space', state: 'Put it back' },
-                { cmd: 'dragBase', icon: 'check', label: 'Set as base', state: 'Keep this spot' },
+                { cmd: 'dragBase', icon: 'pin', label: 'Save space', state: 'Keep this spot' },
             ]
         },
         {
-            title: 'Size / Overlay',
+            title: 'Size and sounds',
             tab: 'space',
             slider: true,
-            buttons: [
-                { cmd: 'sounds', icon: 'speaker', label: 'Beeps', state: onOffWord(neonState.sounds), on: neonState.sounds },
-                { cmd: 'quitGame', icon: 'power', label: quitArmed.value ? 'Tap again' : 'Crash VRChat', state: quitArmed.value ? 'to crash' : undefined, warn: true }
-            ]
+            thirds: true,
+            buttons: [{ cmd: 'sounds', icon: 'speaker', label: 'Beeps', state: onOffWord(neonState.sounds), on: neonState.sounds }]
+        },
+        {
+            title: 'VRChat',
+            tab: 'more',
+            buttons: [{ cmd: 'quitGame', icon: 'power', label: quitArmed.value ? 'Tap again' : 'Close VRChat', warn: quitArmed.value, whole: true }]
         }
     ]);
     const visibleGroups = computed(() => dashGroups.value.filter((g) => g.tab === dashTab.value));

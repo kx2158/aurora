@@ -8,8 +8,6 @@ import Chatbox from './../views/Chatbox/Chatbox.vue';
 import Mic from './../views/Mic/Mic.vue';
 import Automations from './../views/Automations/Automations.vue';
 import Stickers from './../views/Stickers/Stickers.vue';
-import AuraNow from './../views/Aura/NeonNow.vue';
-import AuraPeople from './../views/Aura/NeonPeople.vue';
 import Home from './../views/Home/Home.vue';
 import Feed from './../views/Feed/Feed.vue';
 import FriendList from './../views/FriendList/FriendList.vue';
@@ -46,9 +44,8 @@ const routes = [
         meta: { requiresAuth: true },
         children: [
             { path: '', redirect: { name: 'home' } },
-            { path: 'now', name: 'aura-now', component: AuraNow },
-            { path: 'log', name: 'aura-feed', redirect: { name: 'feed' } },
-            { path: 'people', name: 'aura-people', component: AuraPeople },
+            { path: 'now', redirect: { name: 'home' } },
+            { path: 'people', redirect: { name: 'friends-locations' } },
             { path: 'home', name: 'home', component: Home },
             { path: 'feed', name: 'feed', component: Feed },
             { path: 'neon', name: 'neon', redirect: { name: 'mic' } },
@@ -210,7 +207,7 @@ router.beforeEach((to) => {
     }
 
     if (to.name === 'login' && watchState.isLoggedIn) {
-        return { name: 'aura-now' };
+        return { name: 'home' };
     }
 
     const requiresAuth = to.matched.some((record) => record.meta?.requiresAuth);

@@ -136,10 +136,13 @@
                         saveOpenVROption();
                     " />
             </SettingsItem>
+            <SettingsItem :label="t('view.settings.wrist_overlay.steamvr_wrist_overlay.hide_private_worlds')" toggle>
+                <Switch
+                    :model-value="hidePrivateFromFeed"
+                    :ariaLabel="t('view.settings.wrist_overlay.steamvr_wrist_overlay.hide_private_worlds')"
+                    @update:modelValue="setHidePrivateFromFeed()" />
+            </SettingsItem>
         </SettingsGroup>
-
-        <!-- Wrist Overlay -->
-        <WristOverlaySettings @open-feed-filters="showWristFeedFiltersDialog" />
 
         <!-- VR Extras -->
         <SettingsGroup :title="t('view.settings.vr.vr_extras.header')">
@@ -164,7 +167,6 @@
         </SettingsGroup>
 
         <NotificationPositionDialog v-model:isNotificationPositionDialogVisible="isNotificationPositionDialogVisible" />
-        <FeedFiltersDialog v-model:feedFiltersDialogMode="feedFiltersDialogMode" />
     </div>
 </template>
 
@@ -192,9 +194,7 @@
     } from '@/stores';
 
     import { useRouter } from 'vue-router';
-    import FeedFiltersDialog from '../../dialogs/FeedFiltersDialog.vue';
     import NotificationPositionDialog from '../../dialogs/NotificationPositionDialog.vue';
-    import WristOverlaySettings from '../WristOverlaySettings.vue';
     import SettingsGroup from '../SettingsGroup.vue';
     import SettingsItem from '../SettingsItem.vue';
 
@@ -217,8 +217,8 @@
 
     const { notificationOpacity } = storeToRefs(advancedSettingsStore);
 
-    const { openVRAlways } = storeToRefs(wristOverlaySettingsStore);
-    const { setOpenVRAlways } = wristOverlaySettingsStore;
+    const { hidePrivateFromFeed, openVRAlways } = storeToRefs(wristOverlaySettingsStore);
+    const { setHidePrivateFromFeed, setOpenVRAlways } = wristOverlaySettingsStore;
 
     const { progressPie, progressPieFilter } = storeToRefs(advancedSettingsStore);
 
@@ -235,7 +235,6 @@
     const { setNotificationOpacity } = advancedSettingsStore;
 
     const isNotificationPositionDialogVisible = ref(false);
-    const feedFiltersDialogMode = ref('');
 
     const notificationOpacityValue = computed({
         get: () => [notificationOpacity.value],
@@ -249,10 +248,6 @@
 
     function showNotificationPositionDialog() {
         isNotificationPositionDialogVisible.value = true;
-    }
-
-    function showWristFeedFiltersDialog() {
-        feedFiltersDialogMode.value = 'wrist';
     }
 
     /**

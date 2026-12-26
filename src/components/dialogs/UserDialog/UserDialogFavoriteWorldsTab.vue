@@ -110,6 +110,7 @@
 <script setup>
     import { computed, ref, watch } from 'vue';
     import { Image } from 'lucide-vue-next';
+    import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
     import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
     import { DataTableEmpty } from '@/components/ui/data-table';

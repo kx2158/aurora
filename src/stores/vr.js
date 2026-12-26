@@ -76,10 +76,7 @@ export const useVrStore = defineStore('Vr', () => {
                 }
             }
         }
-        let onlineFor = null;
-        if (!wristOverlaySettingsStore.hideUptimeFromFeed) {
-            onlineFor = userStore.currentUser.$online_for;
-        }
+        const onlineFor = userStore.currentUser.$online_for;
         const lastLocation = {
             date: locationStore.lastLocation.date,
             location: locationStore.lastLocation.location,
@@ -153,15 +150,16 @@ export const useVrStore = defineStore('Vr', () => {
             newState = {
                 active: true,
                 hmdOverlay,
-                // the Y menu needs the wrist overlay even when the feed wrist is switched off
-                wristOverlay: wristOverlaySettingsStore.overlayWrist || wristMenu.value,
-                menuButton: wristOverlaySettingsStore.overlaybutton,
-                overlayHand: parseInt(wristOverlaySettingsStore.overlayHand, 10)
+                // the wrist overlay carries both the watch and the Y menu
+                wristOverlay: rightWatch.value || wristMenu.value,
+                menuButton: false,
+                overlayHand: 0
             };
             if (!LINUX) {
-                // Neon: the extra bits ride along with the hand number (1-2 hand, 4 Y menu, 8 clickable wrist, 16 request HUD)
-                let flags = newState.overlayHand & 3;
-                if (wristMenu.value) flags |= 4 | 8;
+                // the settings travel as bits: 4 watch and menu on their own wrists, 8 clickable, 16 request HUD,
+                // 32 no watch, 64 and 128 pointer mode, 256 watch only when looked at, 512 no menu
+                let flags = 4 | 8;
+                if (!wristMenu.value) flags |= 512;
                 if (pendingRequestPanel.value && pendingRequestAlert.value) flags |= 16;
                 if (!rightWatch.value) flags |= 32;
                 flags |= (pointerMode.value & 3) << 6;

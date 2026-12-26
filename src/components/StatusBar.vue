@@ -1,7 +1,7 @@
 <template>
     <div
         class="aurora-statusbar shrink-0 h-[22px] flex items-center bg-sidebar border-t border-border text-xs select-none overflow-hidden"
-        style="font-family: var(--font-mono-cjk)"
+        style="font-variant-numeric: tabular-nums"
         @contextmenu.prevent>
         <ContextMenu>
             <ContextMenuTrigger as-child>

@@ -25,7 +25,7 @@ export function neonNavLayout(t, wanted = []) {
 }
 
 /** Not in the sidebar unless you put them there: they are inside other pages, or on a key. */
-export const NAV_HIDDEN = ['direct-access', 'search', 'emoji', 'modules', 'friends-manager', 'aura-now', 'aura-people'];
+export const NAV_HIDDEN = ['direct-access', 'search', 'emoji', 'modules', 'friends-manager'];
 
 export async function setGoalNav(wanted) {
     const layout = neonNavLayout((k) => (k === 'nav_aurora.more' ? 'More' : k), wanted);

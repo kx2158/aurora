@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using CefSharp;
 using Windows.Media.Control;
 
 namespace Neon
@@ -158,17 +159,15 @@ namespace Neon
         /// </summary>
         public string GetNeonSong(bool withImage)
         {
-            var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             var result = new Dictionary<string, object>();
             try
             {
                 lock (SongLock)
                 {
-                    _calls++;
+                    logger.Info($"PROBE call image={withImage}");
                     WatchSong();
                     if (_songChanged || Environment.TickCount64 - _songReadAt > SongMaxAgeMs)
                     {
-                        _reads++; if (_songChanged) _dirty++;
                         _songChanged = false; // first, so a change while reading is not lost
                         _songReadAt = Environment.TickCount64;
                         _songProps = _songSession?.TryGetMediaPropertiesAsync().GetAwaiter().GetResult();
@@ -192,15 +191,11 @@ namespace Neon
                 CoverNote("song: " + ex.Message);
             }
 
-            var json = JsonSerializer.Serialize(result);
-            _ticks += System.Diagnostics.Stopwatch.GetTimestamp() - t0;
-            if (_calls % 60 == 0) logger.Info($"PROBE calls {_calls} reads {_reads} dirty {_dirty} wall ms/call {_ticks * 1000.0 / System.Diagnostics.Stopwatch.Frequency / _calls:n2} cpu {System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds:n1}s up {(DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalSeconds:n0}s");
-            return json;
+            return JsonSerializer.Serialize(result);
         }
-        private static long _calls, _reads, _dirty, _ticks;
 
-        // Every read of the media session makes Windows objects the garbage collector is slow to notice. Neon asks for the song
-        // every second, so it is only read again when Windows says that something changed (and now and then, in case it did not).
+        // Windows says when the song changes, and the page is told right then, so nobody has to keep asking. Every read makes Windows
+        // objects the garbage collector is slow to notice: it is only read again after a change (and now and then, in case one was missed).
         private const long SongMaxAgeMs = 10_000;
         private static readonly object SongLock = new();
         private static GlobalSystemMediaTransportControlsSession _songSession;
@@ -218,7 +213,11 @@ namespace Neon
             if (!_songWatched)
             {
                 _songWatched = true;
-                _neonMedia.CurrentSessionChanged += (_, _) => _songSessionChanged = true;
+                _neonMedia.CurrentSessionChanged += (_, _) =>
+                {
+                    _songSessionChanged = true;
+                    TellPage();
+                };
             }
 
             if (!_songSessionChanged)
@@ -238,8 +237,30 @@ namespace Neon
             _songSession.PlaybackInfoChanged += OnSongPlayback;
         }
 
-        private static void OnSongChanged(GlobalSystemMediaTransportControlsSession s, MediaPropertiesChangedEventArgs e) => _songChanged = true;
-        private static void OnSongPlayback(GlobalSystemMediaTransportControlsSession s, PlaybackInfoChangedEventArgs e) => _songChanged = true;
+        private static void OnSongChanged(GlobalSystemMediaTransportControlsSession s, MediaPropertiesChangedEventArgs e)
+        {
+            _songChanged = true;
+            TellPage();
+        }
+        private static void OnSongPlayback(GlobalSystemMediaTransportControlsSession s, PlaybackInfoChangedEventArgs e)
+        {
+            _songChanged = true;
+            TellPage();
+        }
+
+        private static void TellPage()
+        {
+            try
+            {
+                var browser = MainForm.Instance?.Browser;
+                if (browser is { IsDisposed: false, IsLoading: false, CanExecuteJavascriptInMainFrame: true })
+                    browser.ExecuteScriptAsync("window?.$bridge?.songChanged");
+            }
+            catch (Exception ex)
+            {
+                CoverNote("could not tell the page: " + ex.Message);
+            }
+        }
 
         private const int MaxCover = 8 * 1024 * 1024;
         private static string _lastCoverNote;

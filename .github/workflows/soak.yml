@@ -3,21 +3,8 @@ on:
   push:
     branches: ['soak-tmp']
 jobs:
-  live:
-    strategy: { fail-fast: false, matrix: { n: [1, 2] } }
-    runs-on: windows-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v6
-      - shell: pwsh
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          gh release download v2026.12.26.37 -p Neon_Setup_x64.exe
-          Start-Process .\Neon_Setup_x64.exe -ArgumentList '/S' -Wait; Start-Sleep 5
-          Stop-Process -Name Neon -Force -EA SilentlyContinue
-          ./tools/soak/soak.ps1 -Exe "$env:LOCALAPPDATA\Programs\Neon\Neon.exe" -Minutes 21
   new:
-    strategy: { fail-fast: false, matrix: { n: [1, 2] } }
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4] } }
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -38,4 +25,4 @@ jobs:
         run: |
           if (-not (Test-Path build/Cef/html) -and (Test-Path build/html)) { Copy-Item -Recurse build/html build/Cef/html }
           if (-not (Test-Path build/Cef/Version)) { Copy-Item Version build/Cef/Version }
-          ./tools/soak/soak.ps1 -Exe (Resolve-Path build/Cef/Neon.exe).Path -Minutes 21
+          ./tools/soak/soak.ps1 -Exe (Resolve-Path build/Cef/Neon.exe).Path -Minutes 15

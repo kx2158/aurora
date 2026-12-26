@@ -22,6 +22,7 @@ for ($m=0; $m -le $Minutes; $m+=3) {
 $main = Get-Process Neon | Sort-Object StartTime | Select-Object -First 1
 $before=@{}; $main.Threads | %{ $before[$_.Id]=$_.TotalProcessorTime.TotalSeconds }; Start-Sleep 60; $main.Refresh()
 $main.Threads | %{ [pscustomobject]@{id=$_.Id;s=$_.TotalProcessorTime.TotalSeconds-[double]$before[$_.Id];st=$_.StartTime} } | Sort-Object s -Descending | Select-Object -First 6 | %{ "SOAK thread $($_.id) used $([math]::Round($_.s,2)) s in the last minute" }
+"SOAK cpu model $((Get-CimInstance Win32_Processor).Name)"
 $l=Get-ChildItem "$env:APPDATA\Neon\logs" -Filter Neon*.log | Sort-Object LastWriteTime | Select-Object -Last 1
-"--- log"; Get-Content $l.FullName | Select-String 'PROBE|UiPatch|backup|ERROR|WARN|Exception' | Select-Object -First 25 | %{ $_.Line.Substring(0,[math]::Min(220,$_.Line.Length)) }
+"SOAK calls $((Get-Content $l.FullName | Select-String 'PROBE call').Count) covers $((Get-Content $l.FullName | Select-String 'Cover: from').Count)"; "--- log"; Get-Content $l.FullName | Select-String 'PROBE|UiPatch|backup|ERROR|WARN|Exception' | Select-Object -First 25 | %{ $_.Line.Substring(0,[math]::Min(220,$_.Line.Length)) }
 "--- backups"; Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Neon-backups\auto" -EA SilentlyContinue | %{ "$($_.Name) $($_.Length)" }

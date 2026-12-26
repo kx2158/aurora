@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using CefSharp;
+using Windows.Graphics.Imaging;
 using Windows.Media.Control;
 
 namespace Neon
@@ -157,14 +158,37 @@ namespace Neon
         /// { song, artist, album, app, playing, image } of what is playing now. image is a data URL of the cover the player gave
         /// Windows, "" when it gave none, and left out when withImage is false. Nothing here goes online.
         /// </summary>
+        private static bool _probed;
+        private static void Probe()
+        {
+            if (_probed) return;
+            _probed = true;
+            foreach (var (name, id) in new[] { ("tiff", BitmapEncoder.TiffEncoderId), ("jxr", BitmapEncoder.JpegXREncoderId), ("jpeg", BitmapEncoder.JpegEncoderId), ("bmp", BitmapEncoder.BmpEncoderId) })
+            {
+                try
+                {
+                    using var ms = new MemoryStream();
+                    var enc = BitmapEncoder.CreateAsync(id, ms.AsRandomAccessStream()).GetAwaiter().GetResult();
+                    var px = new byte[300 * 300 * 4];
+                    for (var i = 0; i < px.Length; i += 4) { px[i] = (byte)i; px[i + 1] = 80; px[i + 2] = 200; px[i + 3] = 255; }
+                    enc.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, 300, 300, 96, 96, px);
+                    enc.FlushAsync().GetAwaiter().GetResult();
+                    var b = ms.ToArray();
+                    var png = ToPng(b);
+                    logger.Info($"PROBE {name} {b.Length} type={WebPictureType(b) ?? "null"} -> {png.Length} {WebPictureType(png)}");
+                }
+                catch (Exception ex) { logger.Info($"PROBE {name} failed {ex}"); }
+            }
+        }
+
         public string GetNeonSong(bool withImage)
         {
+            Probe();
             var result = new Dictionary<string, object>();
             try
             {
                 lock (SongLock)
                 {
-                    logger.Info($"PROBE call image={withImage}");
                     WatchSong();
                     if (_songChanged || Environment.TickCount64 - _songReadAt > SongMaxAgeMs)
                     {
@@ -299,14 +323,48 @@ namespace Neon
                     return "";
                 }
 
-                CoverNote($"from {app}, {all.Length} bytes");
-                return DataUrl(all.ToArray(), stream.ContentType);
+                var bytes = all.ToArray();
+                var type = WebPictureType(bytes);
+                CoverNote($"from {app}, {bytes.Length} bytes, {type ?? "converted, starts with " + Convert.ToHexString(bytes, 0, Math.Min(12, bytes.Length))}, called \"{stream.ContentType}\"");
+                return type != null ? DataUrl(bytes, type) : DataUrl(ToPng(bytes), "image/png");
             }
             catch (Exception ex)
             {
                 CoverNote($"{app}: {ex.GetType().Name} {ex.Message}");
                 return "";
             }
+        }
+
+        /// <summary>
+        /// The real type, from the first bytes. What the player calls it cannot be trusted: some give a whole list of types, and
+        /// a comma breaks the address of the picture. Null for a format web pages cannot show.
+        /// </summary>
+        internal static string WebPictureType(ReadOnlySpan<byte> b)
+        {
+            if (b.StartsWith(new byte[] { 0xFF, 0xD8, 0xFF }))
+                return "image/jpeg";
+            if (b.StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47 }))
+                return "image/png";
+            if (b.StartsWith("GIF8"u8))
+                return "image/gif";
+            if (b.StartsWith("BM"u8))
+                return "image/bmp";
+            if (b.Length > 12 && b.StartsWith("RIFF"u8) && b.Slice(8, 4).SequenceEqual("WEBP"u8))
+                return "image/webp";
+            return null;
+        }
+
+        /// <summary>Windows opens more formats (TIFF, JPEG XR, HEIC) than a web page does.</summary>
+        internal static byte[] ToPng(byte[] bytes)
+        {
+            using var input = new MemoryStream(bytes);
+            var decoder = BitmapDecoder.CreateAsync(input.AsRandomAccessStream()).GetAwaiter().GetResult();
+            using var picture = decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied).GetAwaiter().GetResult();
+            using var output = new MemoryStream();
+            var encoder = BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, output.AsRandomAccessStream()).GetAwaiter().GetResult();
+            encoder.SetSoftwareBitmap(picture);
+            encoder.FlushAsync().GetAwaiter().GetResult();
+            return output.ToArray();
         }
 
         private static string DataUrl(byte[] bytes, string type) =>

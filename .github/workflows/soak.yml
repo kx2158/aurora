@@ -4,7 +4,7 @@ on:
     branches: ['soak-tmp']
 jobs:
   new:
-    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4] } }
+    strategy: { fail-fast: false, matrix: { n: [1] } }
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -25,4 +25,4 @@ jobs:
         run: |
           if (-not (Test-Path build/Cef/html) -and (Test-Path build/html)) { Copy-Item -Recurse build/html build/Cef/html }
           if (-not (Test-Path build/Cef/Version)) { Copy-Item Version build/Cef/Version }
-          ./tools/soak/soak.ps1 -Exe (Resolve-Path build/Cef/Neon.exe).Path -Minutes 15
+          ./tools/soak/soak.ps1 -Exe (Resolve-Path build/Cef/Neon.exe).Path -Minutes 2

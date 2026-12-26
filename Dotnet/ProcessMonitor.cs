@@ -105,6 +105,11 @@ namespace Neon
                 monitoredProcess.ProcessStarted(process);
                 ProcessStarted?.Invoke(monitoredProcess);
             }
+
+            // this runs every second while VRChat or SteamVR is closed: let go of every process that is not being watched
+            foreach (var process in processes)
+                if (!monitoredProcesses.Values.Any(m => ReferenceEquals(m.Process, process)))
+                    process.Dispose();
         }
 
         /// <summary>

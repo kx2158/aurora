@@ -126,6 +126,8 @@
 
     !macro CloseHelpers
         !insertmacro CloseHelper "Neon.SpaceDrag.exe"
+        ; its name before Neon was called Neon: one left behind keeps opening SteamVR
+        !insertmacro CloseHelper "Aurora.SpaceDrag.exe"
         !insertmacro CloseHelper "aurora-audio-capture.exe"
     !macroend
 

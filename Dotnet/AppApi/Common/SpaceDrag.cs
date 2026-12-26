@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
+using System.Threading;
 
 namespace Neon;
 
@@ -19,7 +20,12 @@ public partial class AppApi
     private static string SpaceDragSettingsFile() => Path.Join(Program.AppDataDirectory, "spacedrag.json");
     private static string SpaceDragStatusFile() => Path.Join(Program.AppDataDirectory, "spacedrag-status.json");
 
-    private static bool SpaceDragRunning() => Process.GetProcessesByName(SpaceDragProcess).Length > 0;
+    private static bool SpaceDragRunning()
+    {
+        var found = Process.GetProcessesByName(SpaceDragProcess);
+        foreach (var p in found) p.Dispose();
+        return found.Length > 0;
+    }
 
     private static JsonObject ReadSpaceDragSettings()
     {
@@ -131,22 +137,44 @@ public partial class AppApi
         }
     }
 
-    /// <summary>Stops the helper. The play space stays where it is until it is reset.</summary>
-    public bool StopSpaceDrag()
+    /// <summary>Stops the helper. The play space goes back to where SteamVR has it.</summary>
+    public bool StopSpaceDrag() => EndSpaceDragHelper();
+
+    /// <summary>
+    /// Asks the helper to let go of SteamVR and end, and only kills it when it does not answer. Also runs when Neon closes, so
+    /// the helper never outlives it (if Neon is killed instead, the helper notices by itself within 15 seconds).
+    /// </summary>
+    internal static bool EndSpaceDragHelper()
     {
+        var helpers = Array.Empty<Process>();
         try
         {
-            foreach (var p in Process.GetProcessesByName(SpaceDragProcess))
+            helpers = Process.GetProcessesByName(SpaceDragProcess);
+            if (helpers.Length == 0) return true;
+#if !LINUX
+            if (EventWaitHandle.TryOpenExisting(@"Local\Neon.SpaceDrag.Quit", out var quit))
             {
+                using (quit) quit.Set();
+            }
+#endif
+            var gone = true;
+            foreach (var p in helpers)
+            {
+                if (p.WaitForExit(2000)) continue;
                 p.Kill();
-                p.Dispose();
+                gone &= p.WaitForExit(2000);
             }
 
-            return true;
+            return gone;
         }
-        catch
+        catch (Exception ex)
         {
+            logger.Warn(ex, "Could not stop the space drag helper");
             return false;
+        }
+        finally
+        {
+            foreach (var p in helpers) p.Dispose();
         }
     }
 

@@ -31,6 +31,10 @@ internal static class Program
     private const float ComfortStep = 0.2f; // meters per jump in comfort mode
     private const int TickMs = 11; // about 90 Hz
 
+    /// <summary>Neon sets this event when it closes or updates: the helper lets go of SteamVR and ends at once.</summary>
+    private const string QuitEvent = @"Local\Neon.SpaceDrag.Quit";
+    private static EventWaitHandle _quit;
+
     private static string _settingsPath;
     private static string _statusPath;
     private static string _baseDir;
@@ -40,6 +44,8 @@ internal static class Program
     {
         using var single = new Mutex(true, "Neon.SpaceDrag.Single", out var first);
         if (!first) return 0; // already running
+        _quit = new EventWaitHandle(false, EventResetMode.ManualReset, QuitEvent);
+        _quit.Reset(); // an old request was not meant for this run
 
         _baseDir = AppContext.BaseDirectory;
         var dataDir = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Neon");
@@ -297,7 +303,15 @@ internal static class Program
 
         while (true)
         {
-            Thread.Sleep(TickMs);
+            if (_quit.WaitOne(TickMs))
+            {
+                Log("Neon asked to end");
+                if (inited) OpenVR.Shutdown();
+                status.SteamVr = false;
+                status.Dragging = false;
+                return;
+            }
+
             var now = DateTime.UtcNow;
 
             // VRChat or SteamVR closed: let go of SteamVR and end, instead of asking for it over and over
@@ -306,6 +320,7 @@ internal static class Program
                 nextAliveCheck = now.AddSeconds(5);
                 if (!ShouldRun())
                 {
+                    Log("ends: VRChat, SteamVR or Neon is not running");
                     if (inited) OpenVR.Shutdown();
                     status.SteamVr = false;
                     status.Dragging = false;
@@ -352,6 +367,13 @@ internal static class Program
                 // a headset that is not there: ask less and less often (5, 10, 20 ... 60 seconds)
                 nextInit = now.AddSeconds(initWait);
                 initWait = Math.Min(60, initWait * 2);
+
+                // connecting to a SteamVR that has just closed would open it again: look once more right before
+                if (!IsRunning("vrserver"))
+                {
+                    nextAliveCheck = DateTime.MinValue;
+                    continue;
+                }
 
                 var err = EVRInitError.None;
                 OpenVR.Init(ref err, EVRApplicationType.VRApplication_Overlay);
@@ -425,6 +447,7 @@ internal static class Program
 
             if (quit)
             {
+                Log("ends: SteamVR closes");
                 system.AcknowledgeQuit_Exiting();
                 OpenVR.Shutdown();
                 inited = false;

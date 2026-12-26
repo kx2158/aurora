@@ -94,7 +94,12 @@ namespace Neon
             GetWindowText(hwnd, sb, sb.Capacity);
             result["window"] = sb.ToString();
             GetWindowThreadProcessId(hwnd, out var pid);
-            try { result["app"] = Process.GetProcessById((int)pid).ProcessName; } catch { }
+            try
+            {
+                using var process = Process.GetProcessById((int)pid);
+                result["app"] = process.ProcessName;
+            }
+            catch { }
         }
 
         private static void AddSystem(Dictionary<string, object> result)
@@ -156,24 +161,78 @@ namespace Neon
             var result = new Dictionary<string, object>();
             try
             {
-                _neonMedia ??= GlobalSystemMediaTransportControlsSessionManager.RequestAsync().GetAwaiter().GetResult();
-                var session = _neonMedia.GetCurrentSession();
-                var props = session?.TryGetMediaPropertiesAsync().GetAwaiter().GetResult();
-                result["song"] = props?.Title ?? "";
-                result["artist"] = props?.Artist ?? "";
-                result["album"] = props?.AlbumTitle ?? "";
-                result["app"] = session?.SourceAppUserModelId ?? "";
-                result["playing"] = session?.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
-                if (withImage)
-                    result["image"] = CoverOf(props, session?.SourceAppUserModelId ?? "");
+                lock (SongLock)
+                {
+                    WatchSong();
+                    if (_songChanged || Environment.TickCount64 - _songReadAt > SongMaxAgeMs)
+                    {
+                        _songChanged = false; // first, so a change while reading is not lost
+                        _songReadAt = Environment.TickCount64;
+                        _songProps = _songSession?.TryGetMediaPropertiesAsync().GetAwaiter().GetResult();
+                        _songPlaying = _songSession?.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+                        _songCover = null;
+                    }
+
+                    var app = _songSession?.SourceAppUserModelId ?? "";
+                    result["song"] = _songProps?.Title ?? "";
+                    result["artist"] = _songProps?.Artist ?? "";
+                    result["album"] = _songProps?.AlbumTitle ?? "";
+                    result["app"] = app;
+                    result["playing"] = _songPlaying;
+                    if (withImage)
+                        result["image"] = _songCover ??= CoverOf(_songProps, app);
+                }
             }
             catch (Exception ex)
             {
+                _songChanged = true;
                 CoverNote("song: " + ex.Message);
             }
 
             return JsonSerializer.Serialize(result);
         }
+
+        // Every read of the media session makes Windows objects the garbage collector is slow to notice. Neon asks for the song
+        // every second, so it is only read again when Windows says that something changed (and now and then, in case it did not).
+        private const long SongMaxAgeMs = 10_000;
+        private static readonly object SongLock = new();
+        private static GlobalSystemMediaTransportControlsSession _songSession;
+        private static GlobalSystemMediaTransportControlsSessionMediaProperties _songProps;
+        private static bool _songWatched, _songPlaying;
+        private static volatile bool _songChanged = true;
+        private static volatile bool _songSessionChanged = true;
+        private static long _songReadAt;
+        private static string _songCover;
+
+        // call with SongLock held
+        private static void WatchSong()
+        {
+            _neonMedia ??= GlobalSystemMediaTransportControlsSessionManager.RequestAsync().GetAwaiter().GetResult();
+            if (!_songWatched)
+            {
+                _songWatched = true;
+                _neonMedia.CurrentSessionChanged += (_, _) => _songSessionChanged = true;
+            }
+
+            if (!_songSessionChanged)
+                return;
+            _songSessionChanged = false;
+            if (_songSession != null)
+            {
+                _songSession.MediaPropertiesChanged -= OnSongChanged;
+                _songSession.PlaybackInfoChanged -= OnSongPlayback;
+            }
+
+            _songSession = _neonMedia.GetCurrentSession();
+            _songChanged = true;
+            if (_songSession == null)
+                return;
+            _songSession.MediaPropertiesChanged += OnSongChanged;
+            _songSession.PlaybackInfoChanged += OnSongPlayback;
+        }
+
+        private static void OnSongChanged(GlobalSystemMediaTransportControlsSession s, MediaPropertiesChangedEventArgs e) => _songChanged = true;
+        private static void OnSongPlayback(GlobalSystemMediaTransportControlsSession s, PlaybackInfoChangedEventArgs e) => _songChanged = true;
 
         private const int MaxCover = 8 * 1024 * 1024;
         private static string _lastCoverNote;

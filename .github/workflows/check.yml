@@ -49,6 +49,10 @@ jobs:
           mkdir -p build/Cef/AuraAudio
           cp AuraAudio/target/release/aurora-audio-capture.exe build/Cef/AuraAudio/
 
+      - name: Space drag helper starts, stops and never stays behind
+        shell: pwsh
+        run: ./SpaceDrag/tests/lifecycle.ps1 -Helper build/Cef/SpaceDrag/Neon.SpaceDrag.exe
+
       # Installs over an install whose helpers are still running. A stand-in program is used, the real ones need SteamVR.
       - name: Installer replaces files while the helpers run
         shell: pwsh

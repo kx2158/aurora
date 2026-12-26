@@ -196,16 +196,33 @@
         if (isLocked(id)) return;
         try {
             await miscRequest.deleteFile(id);
-            for (const table of [stickerTable.value, emojiTable.value]) {
-                const i = table.findIndex((s) => s.id === id);
-                if (i !== -1) table.splice(i, 1);
-            }
-            // a stored copy stays in the vault, just not on the account any more
-            const rec = vault.value.find((r) => r.fileId === id);
-            if (rec) await saveVault({ ...rec, fileId: null }).then(loadVault);
         } catch (err) {
-            console.error('sticker delete failed', err);
-            toast.error(t('message.upload.error'));
+            problem('delete_failed', err);
+            return;
+        }
+        for (const table of [stickerTable.value, emojiTable.value]) {
+            const i = table.findIndex((s) => s.id === id);
+            if (i !== -1) table.splice(i, 1);
+        }
+        // a stored copy stays in the vault, just not on the account any more
+        const rec = vault.value.find((r) => r.fileId === id);
+        if (rec) await change({ ...rec, fileId: null });
+    }
+
+    /** Says what went wrong, and leaves the exact reason in the log. */
+    function problem(what, err) {
+        const reason = err?.message || String(err);
+        console.error(`stickers: ${what}: ${err?.name || 'Error'}: ${reason}`);
+        toast.error(t('view.sticker_maker.' + what), { description: reason });
+    }
+    async function change(record) {
+        try {
+            await saveVault(record);
+            await loadVault();
+            return true;
+        } catch (err) {
+            problem('vault_failed', err);
+            return false;
         }
     }
 
@@ -252,8 +269,7 @@
             await loadVault();
             return true;
         } catch (err) {
-            console.error('sticker vault: keep failed', err);
-            toast.error(t('message.upload.error'));
+            problem('vault_failed', err);
             return false;
         }
     }
@@ -261,13 +277,16 @@
     async function toggleLock(image) {
         const rec = vault.value.find((r) => r.fileId === image.id);
         if (!rec) return keep(image, true);
-        await saveVault({ ...rec, locked: !rec.locked });
-        await loadVault();
+        await change({ ...rec, locked: !rec.locked });
     }
 
     async function dropFromVault(rec) {
-        await removeVault(rec.key);
-        await loadVault();
+        try {
+            await removeVault(rec.key);
+            await loadVault();
+        } catch (err) {
+            problem('vault_failed', err);
+        }
     }
 
     async function uploadCopy(rec) {
@@ -304,8 +323,7 @@
             await loadVault();
             toast.success(t('message.upload.success'));
         } catch (err) {
-            console.error('sticker vault: put on account failed', err);
-            toast.error(t('message.upload.error'));
+            problem('put_failed', err);
         } finally {
             vaultBusy.value = false;
         }

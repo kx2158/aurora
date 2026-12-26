@@ -323,6 +323,7 @@ namespace Neon
 
             logger.Info("{0} Exiting...", Version);
             WebApi.Instance.SaveCookies();
+            AppApi.EndSpaceDragHelper();
             OverlayServer.Instance.Exit();
             CefService.Instance.Exit();
             AutoAppLaunchManager.Instance.Exit();

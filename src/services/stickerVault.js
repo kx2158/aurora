@@ -23,6 +23,7 @@ async function run(mode, fn) {
             const result = fn(tx.objectStore(STORE));
             tx.oncomplete = () => resolve(result?.result);
             tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error || new Error('the sticker storage stopped the change'));
         });
     } finally {
         db.close();
@@ -30,7 +31,15 @@ async function run(mode, fn) {
 }
 
 export const listVault = () => run('readonly', (s) => s.getAll());
-export const saveVault = (record) => run('readwrite', (s) => s.put(record));
+/**
+ * The page hands over records out of its reactive list, and the browser's database refuses those (DataCloneError: even
+ * after `{ ...record }` the settings inside are still Vue proxies). A record is plain JSON, so store a plain copy.
+ */
+export const plainRecord = (record) => JSON.parse(JSON.stringify(record));
+export const saveVault = async (record) => {
+    const copy = plainRecord(record);
+    return run('readwrite', (s) => s.put(copy));
+};
 export const removeVault = (key) => run('readwrite', (s) => s.delete(key));
 
 export function newKey() {

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -42,6 +43,35 @@ namespace Neon
             {
                 return "";
             }
+        }
+
+        private static string BackupFile(string day) =>
+            Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Neon-backups", "auto", $"Neon-{day}.sqlite3");
+
+        /// <summary>
+        /// Where to write the copy of this day, or "" when that day already has one. The copy is made under another name first:
+        /// a copy that was cut short (Neon closed, disk full) must never pass for a backup.
+        /// </summary>
+        public string StartNeonBackup(string day)
+        {
+            if (!DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                throw new ArgumentException("not a day: " + day);
+            var file = BackupFile(day);
+            if (File.Exists(file))
+                return "";
+            File.Delete(file + ".partial"); // left by a copy that never finished
+            return file + ".partial";
+        }
+
+        /// <summary>Gives the finished copy its real name. An existing backup is never replaced.</summary>
+        public bool FinishNeonBackup(string day)
+        {
+            var file = BackupFile(day);
+            var made = new FileInfo(file + ".partial");
+            if (!made.Exists || made.Length == 0 || File.Exists(file))
+                return false;
+            made.MoveTo(file);
+            return true;
         }
 
         private static void MoveMissing(string from, string to)

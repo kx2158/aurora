@@ -60,7 +60,12 @@ namespace Neon
                         var pid = (int)sessions[i].GetProcessID;
                         if (pid == 0 || pid == Environment.ProcessId)
                             continue;
-                        try { names.Add(Process.GetProcessById(pid).ProcessName); } catch { }
+                        try
+                        {
+                            using var process = Process.GetProcessById(pid);
+                            names.Add(process.ProcessName);
+                        }
+                        catch { }
                     }
                 }
             }
@@ -584,6 +589,7 @@ namespace Neon
             var bestTime = DateTime.MaxValue;
             foreach (var p in Process.GetProcessesByName(name))
             {
+                using var _ = p;
                 try
                 {
                     // the oldest process is the root of the app (its helpers started later)

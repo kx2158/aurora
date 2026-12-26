@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
@@ -104,7 +105,21 @@ namespace Neon
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd(Program.Version.Replace(' ', '-') + " (ui-patch)");
 
-            var release = JObject.Parse(await http.GetStringAsync(ReleaseApi));
+            JObject release;
+            using (var answer = await http.GetAsync(ReleaseApi))
+            {
+                // most versions never get a patch: then there is no such release and the installed UI is simply the newest
+                if (answer.StatusCode == HttpStatusCode.NotFound)
+                {
+                    logger.Info("No UI patch published, using the installed UI");
+                    return;
+                }
+
+                answer.EnsureSuccessStatusCode();
+                release = JObject.Parse(await answer.Content.ReadAsStringAsync());
+            }
+
+
             string infoUrl = null, zipUrl = null;
             foreach (var asset in release["assets"] ?? new JArray())
             {
@@ -117,7 +132,11 @@ namespace Neon
             var remote = JObject.Parse(await http.GetStringAsync(infoUrl));
             var remoteId = remote.Value<string>("id") ?? "";
             var remoteBase = remote.Value<string>("baseVersion") ?? "";
-            if (remoteId.Length == 0 || remoteBase != installed) return; // not for this installer
+            if (remoteId.Length == 0 || remoteBase != installed)
+            {
+                logger.Info("The published UI patch is for {0}, not for {1}", remoteBase, installed);
+                return;
+            }
 
             if (Have(InfoFile, ActiveDir, remoteId) || Have(PendingInfoFile, PendingDir, remoteId))
                 return; // already have it

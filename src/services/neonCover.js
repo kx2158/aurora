@@ -19,6 +19,7 @@ let timer = null;
 let song = null;
 let sharp = false; // this song has its cover
 let shown = ''; // the picture as it came, to notice a new one
+let unreadable = ''; // a picture that could not be opened counts as no picture
 let again = 0; // players often change the title a moment before the cover
 /** Seconds between the tries for a cover that is not there yet: half a minute in all. */
 const WAITS = [1, 1, 2, 3, 5, 8, 10];
@@ -79,21 +80,20 @@ async function look() {
     }
     if (now.image === undefined) return;
     again--;
-    if (now.image) {
+    if (now.image && now.image !== shown && now.image !== unreadable && !(await show(now.image, name))) unreadable = now.image;
+    if (now.image && now.image !== unreadable) {
         // the right cover can come a moment after the title: ask two more times, then rest
         if (!sharp) again = Math.min(again, 2);
         sharp = true;
-        if (now.image !== shown) await show(now.image, name);
         return;
     }
     if (sharp) return;
-    // Apple Music does not hand its covers to Windows, so waiting for one would only cost time
+    // Apple Music does not always hand its cover to Windows, and waiting for one would only cost time
     if (now.song && isAppleMusic(now.app) && again === TRIES - 1) {
         const image = await askApple(now, name);
-        if (image) {
+        if (image && (await show(image, name))) {
             sharp = true;
             again = 0;
-            await show(image, name);
             return;
         }
     }
@@ -115,19 +115,22 @@ async function askApple(now, name) {
     }
 }
 
+/** False when the picture could not be opened; what was on screen stays then. */
 async function show(image, name) {
-    shown = image;
     let out = null;
     if (image) {
         try {
             out = await shrink(image);
         } catch {
-            console.warn('Neon cover: the picture could not be read');
+            console.warn(`Neon cover: the picture could not be read (${image.slice(0, 40)})`);
+            return false;
         }
     }
-    if (name !== song) return;
+    if (name !== song) return true;
+    shown = image;
     cover.value = out?.url || '';
     songColors.value = out?.colors || null;
+    return true;
 }
 
 async function turn() {

@@ -32,7 +32,7 @@ describe('the cover of the song', () => {
             naturalHeight = 10;
             set src(v) {
                 this.data = v;
-                queueMicrotask(() => this.onload());
+                queueMicrotask(() => (v.includes('broken') ? this.onerror() : this.onload()));
             }
         });
         HTMLCanvasElement.prototype.getContext = () => ({ drawImage(img) { this.from = img; }, getImageData: () => ({ data: new Uint8ClampedArray(16) }) });
@@ -95,6 +95,28 @@ describe('the cover of the song', () => {
         api.GetNeonSong.mockClear();
         await wait(600);
         expect(api.GetNeonSong.mock.calls.length).toBeLessThanOrEqual(41);
+    });
+    it('asks Apple when Apple Music hands over a picture that cannot be opened', async () => {
+        now.app = 'AppleInc.AppleMusicWin_nzyj5cx40ttqa!App';
+        now.image = 'data:broken';
+        await wait(1);
+        expect(mod.cover.value).toBe('data:apple');
+        await wait(60);
+        expect(mod.cover.value).toBe('data:apple');
+        expect(api.FindAppleSong).toHaveBeenCalledTimes(1);
+        // the next song comes through fine
+        now = { ...now, song: 'Next', image: 'data:good' };
+        mod.songChanged();
+        await wait(1);
+        expect(mod.cover.value).toBe('data:good');
+    });
+    it('never leaves the last cover under a song whose picture cannot be opened', async () => {
+        now.image = 'data:one';
+        await wait(5);
+        now = { ...now, song: 'Next', image: 'data:broken' };
+        mod.songChanged();
+        await wait(10);
+        expect(mod.cover.value).toBe('');
     });
     it('asks Apple once, right away, and only for Apple Music', async () => {
         now.app = 'AppleInc.AppleMusicWin_nzyj5cx40ttqa!App';

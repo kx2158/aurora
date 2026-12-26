@@ -20,8 +20,11 @@ let song = null;
 let sharp = false; // this song has its cover
 let shown = ''; // the picture as it came, to notice a new one
 let again = 0; // players often change the title a moment before the cover
-const TRIES = 10; // half a minute of asking
-const ASK_APPLE_AT = TRIES - 2;
+const EVERY = 1000;
+const TRIES = 30; // half a minute of asking
+const BLANK_AT = TRIES - 3; // how long the last picture may stay while the new one is on its way
+/** Covers Apple's search found, so going back to a song shows it at once. */
+const found = new Map();
 
 function shrink(src) {
     return new Promise((resolve, reject) => {
@@ -74,25 +77,29 @@ async function look() {
         return;
     }
     if (sharp) return;
-    if (now.song && isAppleMusic(now.app) && again === ASK_APPLE_AT) {
-        const found = await askApple(now);
-        if (name !== song) return;
-        if (found) {
+    // Apple Music does not hand its covers to Windows, so waiting for one would only cost time
+    if (now.song && isAppleMusic(now.app) && again === TRIES - 1) {
+        const image = await askApple(now, name);
+        if (image) {
             sharp = true;
             again = 0;
-            await show(found, name);
+            await show(image, name);
             return;
         }
     }
     // keep the old picture for a moment so nothing blinks, but never under the wrong song for long
-    if (!now.song || again <= ASK_APPLE_AT) await show('', name);
+    if (!now.song || again <= BLANK_AT) await show('', name);
 }
 
-async function askApple(now) {
+async function askApple(now, name) {
+    if (found.has(name)) return found.get(name);
     try {
         const who = splitArtist(now.artist, now.album);
         const url = pickCover(await AppApi.FindAppleSong(`${now.song} ${who.artist}`), { song: now.song, ...who });
-        return url ? await AppApi.GetAppleCover(url) : '';
+        const image = url ? await AppApi.GetAppleCover(url) : '';
+        if (image) found.set(name, image);
+        if (found.size > 20) found.delete(found.keys().next().value);
+        return image;
     } catch {
         return '';
     }
@@ -117,7 +124,7 @@ export function initCover() {
     if (timer) return;
     const run = async () => {
         await look();
-        timer = setTimeout(run, 3000);
+        timer = setTimeout(run, EVERY);
     };
     timer = setTimeout(run, 0);
 }

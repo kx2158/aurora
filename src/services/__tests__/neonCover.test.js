@@ -73,9 +73,20 @@ describe('the cover of the song', () => {
     });
     it('asks Apple once, and only for Apple Music', async () => {
         now.app = 'AppleInc.AppleMusicWin_nzyj5cx40ttqa!App';
+        await wait(1);
+        expect(mod.cover.value).toBe('data:apple');
         await wait(40);
         expect(api.FindAppleSong).toHaveBeenCalledTimes(1);
         expect(api.FindAppleSong).toHaveBeenCalledWith('Kerosene Moon Night Ferry');
         expect(mod.cover.value).toBe('data:apple');
+        // a song Apple does not know must not keep the picture of the last one, and going back must not ask again
+        now = { ...now, song: 'My own upload' };
+        await wait(6);
+        expect(mod.cover.value).toBe('');
+        api.FindAppleSong.mockClear();
+        now = { ...now, song: 'Kerosene Moon' };
+        await wait(2);
+        expect(mod.cover.value).toBe('data:apple');
+        expect(api.FindAppleSong).not.toHaveBeenCalled();
     });
 });

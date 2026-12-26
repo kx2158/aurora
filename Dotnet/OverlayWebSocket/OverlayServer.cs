@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Concurrent;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using CefSharp;
@@ -15,15 +17,22 @@ namespace VRCX;
 
 public class OverlayServer
 {
+    // Neon's own port: with the one it inherited, another app of the same family that is open too gets our overlay
+    public const int Port = 34583;
+
     public static OverlayServer Instance { get; private set; }
 
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
-    private static readonly Lock SendLock = new();
-    private static readonly ConcurrentDictionary<WebSocket, byte> ConnectedWebSockets = new();
+    // every connection with the messages that wait for it: a WebSocket takes only one send at a time
+    private static readonly ConcurrentDictionary<WebSocket, Channel<byte[]>> ConnectedWebSockets = new();
     private static CancellationTokenSource _cancellationToken;
 
     private static OverlayVars _overlayVars;
+    private static volatile bool _exiting;
+
+    /// <summary>True while VR is on and Neon is not closing.</summary>
+    public static bool WantsOverlay => !_exiting && _overlayVars?.Active == true;
 
     static OverlayServer()
     {
@@ -38,9 +47,7 @@ public class OverlayServer
         _cancellationToken = new CancellationTokenSource();
         try
         {
-            var listener = new HttpListener();
-            listener.Prefixes.Add("http://127.0.0.1:34582/");
-            listener.Start();
+            var listener = await StartListener();
             logger.Info("Overlay IPC server started");
             while (_cancellationToken != null && !_cancellationToken.IsCancellationRequested)
             {
@@ -62,8 +69,31 @@ public class OverlayServer
         }
     }
 
+    /// <summary>Opens the port. Right after a restart the old Neon can still hold it for a moment, so this keeps trying.</summary>
+    private static async Task<HttpListener> StartListener()
+    {
+        while (true)
+        {
+            var listener = new HttpListener();
+            try
+            {
+                listener.Prefixes.Add($"http://127.0.0.1:{Port}/");
+                listener.Start();
+                return listener;
+            }
+            catch (HttpListenerException e)
+            {
+                logger.Error(e, "Overlay IPC server could not start, trying again");
+                listener.Close();
+            }
+
+            await Task.Delay(3000);
+        }
+    }
+
     public async Task Exit()
     {
+        _exiting = true;
         if (_cancellationToken == null || _cancellationToken.IsCancellationRequested)
             return;
 
@@ -102,20 +132,38 @@ public class OverlayServer
         }
 
         var webSocket = webSocketContext.WebSocket;
+        var outbox = Channel.CreateBounded<byte[]>(new BoundedChannelOptions(1000)
+        {
+            FullMode = BoundedChannelFullMode.DropOldest,
+            SingleReader = true
+        });
         try
         {
-            ConnectedWebSockets.TryAdd(webSocket, 0);
+            ConnectedWebSockets.TryAdd(webSocket, outbox);
+            _ = SendLoop(webSocket, outbox.Reader);
             logger.Info("Overlay IPC connected, count: {0}", ConnectedWebSockets.Count);
             var receiveBuffer = new byte[1024 * 5];
+            using var incoming = new MemoryStream(); // a message can arrive in several pieces
             while (webSocket.State == WebSocketState.Open)
             {
                 var receiveResult = await webSocket.ReceiveAsync(new ArraySegment<byte>(receiveBuffer), CancellationToken.None);
                 switch (receiveResult.MessageType)
                 {
                     case WebSocketMessageType.Text:
-                        var text = Encoding.UTF8.GetString(receiveBuffer, 0, receiveResult.Count);
-                        var message = JsonSerializer.Deserialize<OverlayMessage>(text);
-                        HandleMessage(message);
+                        incoming.Write(receiveBuffer, 0, receiveResult.Count);
+                        if (!receiveResult.EndOfMessage)
+                            continue;
+
+                        var text = Encoding.UTF8.GetString(incoming.GetBuffer(), 0, (int)incoming.Length);
+                        incoming.SetLength(0);
+                        try
+                        {
+                            HandleMessage(JsonSerializer.Deserialize<OverlayMessage>(text));
+                        }
+                        catch (JsonException e)
+                        {
+                            logger.Error(e, "Unreadable overlay message");
+                        }
                         continue;
 
                     case WebSocketMessageType.Close:
@@ -135,9 +183,28 @@ public class OverlayServer
         }
         finally
         {
-            webSocket.Dispose();
             ConnectedWebSockets.TryRemove(webSocket, out _);
+            outbox.Writer.TryComplete();
+            webSocket.Dispose();
             logger.Info("Overlay IPC disconnected, count: {0}", ConnectedWebSockets.Count);
+        }
+    }
+
+    private static async Task SendLoop(WebSocket webSocket, ChannelReader<byte[]> messages)
+    {
+        try
+        {
+            await foreach (var message in messages.ReadAllAsync())
+            {
+                if (webSocket.State != WebSocketState.Open)
+                    return;
+
+                await webSocket.SendAsync(new ArraySegment<byte>(message), WebSocketMessageType.Text, true, CancellationToken.None);
+            }
+        }
+        catch (Exception e)
+        {
+            logger.Warn(e, "Overlay IPC send failed");
         }
     }
 
@@ -178,19 +245,10 @@ public class OverlayServer
 
     public void SendMessage(OverlayMessage message)
     {
-        lock (SendLock)
-        {
-            var buffer = new ArraySegment<byte>(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message)));
-            var connectedWebSockets = ConnectedWebSockets.Keys;
-            logger.Trace($"Sending message to overlay Clients: {connectedWebSockets.Count}, IPC: {message.Type.ToString()}");
-            foreach (var webSocket in connectedWebSockets)
-            {
-                if (webSocket == null || webSocket.State != WebSocketState.Open)
-                    continue;
-
-                webSocket.SendAsync(buffer, WebSocketMessageType.Text, true, CancellationToken.None);
-            }
-        }
+        var buffer = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
+        logger.Trace($"Sending message to overlay Clients: {ConnectedWebSockets.Count}, IPC: {message.Type.ToString()}");
+        foreach (var outbox in ConnectedWebSockets.Values)
+            outbox.Writer.TryWrite(buffer);
     }
 
     public void UpdateVars(OverlayVars overlayVars)

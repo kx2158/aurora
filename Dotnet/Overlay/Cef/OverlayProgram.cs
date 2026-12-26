@@ -34,9 +34,20 @@ internal static class OverlayProgram
     {
         logger.Info("Neon Overlay exiting...");
         // CefService.Instance.Exit();
-        OverlayClient.Exit();
-        VRCXVRInstance.Exit();
-        Environment.Exit(0);
+        try
+        {
+            OverlayClient.Exit();
+            VRCXVRInstance.Exit();
+        }
+        catch (Exception e)
+        {
+            logger.Error(e, "Overlay exit");
+        }
+        finally
+        {
+            // whatever goes wrong above, never stay behind without Neon
+            Environment.Exit(0);
+        }
     }
 
     private static async Task QuitProcess()

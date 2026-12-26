@@ -19,6 +19,9 @@ public class OffScreenBrowser : ChromiumWebBrowser, IRenderHandler
     private ComPtr<ID3D11DeviceContext> _deviceContext;
     private ComPtr<ID3D11Query> _query;
     private ComPtr<ID3D11Texture2D> _renderTarget;
+    // paints come from CEF's thread, the device from the overlay thread
+    private readonly object _renderLock = new();
+    private bool _paintErrorLogged;
 
     // legacy
     private readonly bool _isLegacy;
@@ -59,17 +62,34 @@ public class OffScreenBrowser : ChromiumWebBrowser, IRenderHandler
     // new
     public void UpdateRender(ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> deviceContext, ComPtr<ID3D11Texture2D> renderTarget)
     {
-        _device1.Dispose();
-        _device1 = device.QueryInterface<ID3D11Device1>();
-        _deviceContext = deviceContext;
-        _renderTarget = renderTarget;
-
-        _query.Dispose();
-        device.CreateQuery(new QueryDesc
+        lock (_renderLock)
         {
-            Query = Query.Event,
-            MiscFlags = 0
-        }, ref _query);
+            ReleaseRender();
+            _device1 = device.QueryInterface<ID3D11Device1>();
+            _deviceContext = deviceContext;
+            _renderTarget = renderTarget;
+            _paintErrorLogged = false;
+
+            device.CreateQuery(new QueryDesc
+            {
+                Query = Query.Event,
+                MiscFlags = 0
+            }, ref _query);
+        }
+    }
+
+    /// <summary>Lets go of the graphics device, so its owner can free it. Paints are skipped until the next UpdateRender.</summary>
+    public void ReleaseRender()
+    {
+        lock (_renderLock)
+        {
+            _query.Dispose();
+            _query = default;
+            _device1.Dispose();
+            _device1 = default;
+            _deviceContext = default;
+            _renderTarget = default;
+        }
     }
 
     // legacy
@@ -134,6 +154,7 @@ public class OffScreenBrowser : ChromiumWebBrowser, IRenderHandler
     public new void Dispose()
     {
         RenderHandler = null;
+        ReleaseRender();
         base.Dispose();
 
         // legacy
@@ -179,29 +200,42 @@ public class OffScreenBrowser : ChromiumWebBrowser, IRenderHandler
         if (type != PaintElementType.View)
             return;
 
-        unsafe
+        lock (_renderLock)
         {
-            if ((IntPtr)_device1.Handle == IntPtr.Zero)
-                return;
-
-            if ((IntPtr)_deviceContext.Handle == IntPtr.Zero)
-                return;
-
-            if ((IntPtr)_query.Handle == IntPtr.Zero)
-                return;
-
-            if ((IntPtr)_renderTarget.Handle == IntPtr.Zero)
-                return;
-
-            using ComPtr<ID3D11Texture2D> cefTexture =
-                _device1.OpenSharedResource1<ID3D11Texture2D>(paintInfo.SharedTextureHandle.ToPointer());
-            _deviceContext.CopyResource(_renderTarget, cefTexture);
-            _deviceContext.End(_query);
-            _deviceContext.Flush();
-
-            while (_deviceContext.GetData(_query, IntPtr.Zero.ToPointer(), 0, 0) == 1)
+            try
             {
-                Thread.Yield();
+                unsafe
+                {
+                    if ((IntPtr)_device1.Handle == IntPtr.Zero)
+                        return;
+
+                    if ((IntPtr)_deviceContext.Handle == IntPtr.Zero)
+                        return;
+
+                    if ((IntPtr)_query.Handle == IntPtr.Zero)
+                        return;
+
+                    if ((IntPtr)_renderTarget.Handle == IntPtr.Zero)
+                        return;
+
+                    using ComPtr<ID3D11Texture2D> cefTexture =
+                        _device1.OpenSharedResource1<ID3D11Texture2D>(paintInfo.SharedTextureHandle.ToPointer());
+                    _deviceContext.CopyResource(_renderTarget, cefTexture);
+                    _deviceContext.End(_query);
+                    _deviceContext.Flush();
+
+                    while (_deviceContext.GetData(_query, IntPtr.Zero.ToPointer(), 0, 0) == 1)
+                    {
+                        Thread.Yield();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // thrown into CEF this would end the process
+                if (!_paintErrorLogged)
+                    logger.Error(ex, "Could not copy the page into the VR overlay");
+                _paintErrorLogged = true;
             }
         }
     }

@@ -106,6 +106,8 @@ export const useGeneralSettingsStore = defineStore('GeneralSettings', () => {
         ]);
 
         isStartAtWindowsStartup.value = isStartAtWindowsStartupConfig;
+        // older installers dropped the Windows entry on every update while the switch here stayed on
+        if (isStartAtWindowsStartup.value && WINDOWS) AppApi.SetStartup(true);
         isStartAsMinimizedState.value = isStartAsMinimizedStateConfig === 'true';
 
         if (isCloseToTrayConfigBoolConfig) {

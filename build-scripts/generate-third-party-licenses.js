@@ -472,7 +472,6 @@ function main() {
         .readdirSync(dotnetDir)
         .filter((fileName) => fileName.endsWith('.csproj'))
         .map((fileName) => path.join(dotnetDir, fileName))
-        .concat(path.join(dotnetDir, 'DBMerger', 'DBMerger.csproj'))
         .filter((filePath, index, filePaths) => filePaths.indexOf(filePath) === index && fs.existsSync(filePath));
 
     const dotnetEntries = enrichDotnetEntries(mergeDotnetEntries(csprojFiles));

@@ -15,7 +15,7 @@ describe('home layout', () => {
 describe('wrist menu', () => {
     it('keeps known buttons once and at most the limit', () => {
         const all = WRIST_BUTTONS.map((b) => b.cmd);
-        expect(cleanWrist({ buttons: ['stt', 'stt', 'x'], cols: 9 })).toMatchObject({ buttons: ['stt'], cols: 3, batteries: true });
+        expect(cleanWrist({ buttons: ['stt', 'stt', 'x'], design: 'x' })).toMatchObject({ buttons: ['stt'], design: 'halo', batteries: true });
         expect(cleanWrist({ buttons: all }).buttons).toHaveLength(WRIST_MAX);
     });
     it('only offers buttons the app or the wrist page really handles', () => {

@@ -25,8 +25,8 @@ import { needsHiding, runSteps } from './stealthSteps';
 
 const KEY = 'Aurora_stealth';
 
-/** { on: boolean, at: number, saved: object|null } */
-export const stealth = ref({ on: false, at: 0, saved: null });
+/** { on: boolean, at: number, saved: object|null, left: string[] } - left: steps of the last restore that still have to be done */
+export const stealth = ref({ on: false, at: 0, saved: null, left: [] });
 export const stealthBusy = ref(false);
 /** What failed in the last switch, for the settings page: [{ step, error }] */
 export const stealthFailures = ref([]);
@@ -37,7 +37,7 @@ export async function initStealth() {
     loaded = true;
     try {
         const saved = JSON.parse(await configRepository.getString(KEY, ''));
-        if (saved && typeof saved === 'object') stealth.value = { on: Boolean(saved.on), at: saved.at || 0, saved: saved.saved || null };
+        if (saved && typeof saved === 'object') stealth.value = { on: Boolean(saved.on), at: saved.at || 0, saved: saved.saved || null, left: saved.left || [] };
     } catch {
         // never used
     }
@@ -72,6 +72,8 @@ async function takeSnapshot() {
         .filter((g) => g.visibility && g.name)
         .map((g) => ({ type: g.type, name: g.name, visibility: g.visibility }));
     return {
+        userId: user.id,
+        displayName: user.displayName,
         statusDescription: user.statusDescription || '',
         pronouns: user.pronouns || '',
         profilePicOverride: user.profilePicOverride || '',
@@ -164,26 +166,51 @@ function restoreSteps(s) {
     return steps;
 }
 
+/** The steps that hold text and pictures only you have: a new snapshot over a half restored profile would lose them. */
+const OWN_WORK = ['status text and pronouns', 'bio and banner', 'profile picture', 'languages'];
+
+/**
+ * Tries again what the last restore could not put back.
+ * @returns {Promise<{step: string, error: string}[]>} what still fails
+ */
+async function finishLastRestore() {
+    const { saved, left } = stealth.value;
+    if (!saved || !left?.length || (saved.userId && saved.userId !== useUserStore().currentUser.id)) return [];
+    return runSteps(restoreSteps(saved).filter((s) => left.includes(s.name)));
+}
+
 /**
  * @param {boolean} on
  */
 export async function setStealth(on) {
     await initStealth();
     if (stealthBusy.value || stealth.value.on === Boolean(on)) return;
+    const owner = stealth.value.saved;
+    if (!on && owner?.userId && owner.userId !== useUserStore().currentUser.id) {
+        toast.error(`Stealth mode was turned on for ${owner.displayName}. Switch to that account to turn it off.`);
+        return;
+    }
     stealthBusy.value = true;
     stealthFailures.value = [];
     try {
         if (on) {
+            stealthFailures.value = await finishLastRestore();
+            if (stealthFailures.value.some((f) => OWN_WORK.includes(f.step))) {
+                toast.error('Your profile from last time is not fully back yet, so stealth stays off. Try again in a minute.');
+                return;
+            }
             const saved = await takeSnapshot();
             // the snapshot is on disk before the first thing is hidden
-            stealth.value = { on: true, at: Date.now(), saved };
+            stealth.value = { on: true, at: Date.now(), saved, left: [] };
             await persist();
             stealthFailures.value = await runSteps(hideSteps(saved));
         } else {
             const saved = stealth.value.saved;
             if (saved) stealthFailures.value = await runSteps(restoreSteps(saved));
             // keep the snapshot if something could not be restored, so nothing is lost
-            stealth.value = stealthFailures.value.length ? { ...stealth.value, on: false } : { on: false, at: 0, saved: null };
+            stealth.value = stealthFailures.value.length
+                ? { ...stealth.value, on: false, left: stealthFailures.value.map((f) => f.step) }
+                : { on: false, at: 0, saved: null, left: [] };
             await persist();
         }
         if (stealthFailures.value.length) {
@@ -191,6 +218,9 @@ export async function setStealth(on) {
         } else {
             toast.success(on ? 'Stealth mode on' : 'Stealth mode off, profile restored');
         }
+    } catch (e) {
+        console.error('stealth mode', e);
+        toast.error(`Stealth mode could not be switched: ${e?.message || e}`);
     } finally {
         stealthBusy.value = false;
     }

@@ -6,7 +6,7 @@
         </div>
         <p class="a-note">{{ stealthBusy ? t('view.settings.aurora.stealth.busy') : t('view.settings.aurora.stealth.on_desc') }}</p>
         <p v-if="stealthFailures.length" class="a-note">
-            {{ t('view.settings.aurora.stealth.failed') }} {{ stealthFailures.join(', ') }}
+            {{ t('view.settings.aurora.stealth.failed') }} {{ stealthFailures.map((f) => f.step).join(', ') }}
         </p>
     </section>
 </template>
@@ -17,6 +17,6 @@
     import { Switch } from '@/components/ui/switch';
     import { setStealth, stealth, stealthBusy, stealthFailures } from '../services/stealthMode';
 
-    /** Stealth mode, now a card at the top of Tools (the corner bubble is gone). */
+    /** Stealth mode, a card at the top of Tools. */
     const { t } = useI18n();
 </script>

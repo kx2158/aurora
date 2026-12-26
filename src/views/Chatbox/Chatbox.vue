@@ -85,7 +85,7 @@
                     <p v-if="def.id === 'status'" class="nx-meta nx-full">{{ t('view.chatbox.status_hint') }}</p>
                     <div v-if="def.id === 'status'" class="nx-full nx-pages-in">
                 <h2 class="nx-h2">{{ t('view.chatbox.pages') }}</h2>
-                <div v-for="(page, i) in pages" :key="i" class="nx-page" :class="{ active: i === activeIndex, dim: hiddenOf(i) }">
+                <div v-for="(page, i) in pages" :key="i" class="nx-page" :class="{ dim: hiddenOf(i) }">
                     <span class="nx-num">{{ i + 1 }}</span>
                     <span class="nx-order">
                         <button type="button" class="nx-x" :disabled="i === 0" :aria-label="t('view.chatbox.move_up')" @click="movePage(i, i - 1)">&uarr;</button>
@@ -128,7 +128,7 @@
 
                 <div class="nx-opts">
                     <label class="nx-meta">{{ t('view.chatbox.afk_minutes') }}</label>
-                    <Input type="number" min="1" max="120" :model-value="afkMinutes" class="nx-small" @update:modelValue="setAfkMinutes" />
+                    <Input type="number" min="1" max="120" :model-value="afkMinutes" class="nx-small" @change="onNumber($event, setAfkMinutes, () => afkMinutes)" />
                     <label class="nx-meta">{{ t('view.settings.aurora.chatbox_interval') }}</label>
                     <Input
                         type="number"
@@ -136,18 +136,18 @@
                         max="60"
                         :model-value="chatboxInterval"
                         class="nx-small"
-                        @update:modelValue="setChatboxInterval" />
+                        @change="onNumber($event, setChatboxInterval, () => chatboxInterval)" />
                     <label class="nx-meta">{{ t('view.chatbox.pad') }}</label>
-                    <Input type="number" min="0" max="30" :model-value="chatboxPad" class="nx-small" @update:modelValue="setChatboxPad" />
+                    <Input type="number" min="0" max="30" :model-value="chatboxPad" class="nx-small" @change="onNumber($event, setChatboxPad, () => chatboxPad)" />
                     <label class="nx-meta">{{ t('view.chatbox.typeout') }}</label>
                     <Switch :model-value="chatboxTypeout" :ariaLabel="t('view.chatbox.typeout')" @update:modelValue="setChatboxTypeout" />
                     <template v-if="chatboxTypeout">
                         <label class="nx-meta">{{ t('view.chatbox.type_ms') }}</label>
-                        <Input type="number" min="500" max="30000" step="500" :model-value="chatboxTypeMs" class="nx-small" @update:modelValue="(v) => setTypewriterTimes('type', v)" />
+                        <Input type="number" min="500" max="30000" step="500" :model-value="chatboxTypeMs" class="nx-small" @change="onNumber($event, (v) => setTypewriterTimes('type', v), () => chatboxTypeMs)" />
                         <label class="nx-meta">{{ t('view.chatbox.hold_ms') }}</label>
-                        <Input type="number" min="500" max="30000" step="500" :model-value="chatboxHoldMs" class="nx-small" @update:modelValue="(v) => setTypewriterTimes('hold', v)" />
+                        <Input type="number" min="500" max="30000" step="500" :model-value="chatboxHoldMs" class="nx-small" @change="onNumber($event, (v) => setTypewriterTimes('hold', v), () => chatboxHoldMs)" />
                         <label class="nx-meta">{{ t('view.chatbox.erase_ms') }}</label>
-                        <Input type="number" min="500" max="30000" step="500" :model-value="chatboxEraseMs" class="nx-small" @update:modelValue="(v) => setTypewriterTimes('erase', v)" />
+                        <Input type="number" min="500" max="30000" step="500" :model-value="chatboxEraseMs" class="nx-small" @change="onNumber($event, (v) => setTypewriterTimes('erase', v), () => chatboxEraseMs)" />
                     </template>
                     <label class="nx-meta">{{ t('view.chatbox.live') }}</label>
                     <Switch :model-value="chatboxLive" :ariaLabel="t('view.chatbox.live')" @update:modelValue="setChatboxLive" />
@@ -168,7 +168,7 @@
                         step="100"
                         :model-value="chatboxAnimMs"
                         class="nx-small"
-                        @update:modelValue="setChatboxAnimMs" />
+                        @change="onNumber($event, setChatboxAnimMs, () => chatboxAnimMs)" />
                     <label class="nx-meta">{{ t('view.settings.aurora.chatbox_notify') }}</label>
                     <Switch :model-value="chatboxNotify" :ariaLabel="t('view.settings.aurora.chatbox_notify')" @update:modelValue="setChatboxNotify" />
                 </div>
@@ -209,7 +209,7 @@
 </template>
 
 <script setup>
-    import { computed, onMounted, reactive, ref } from 'vue';
+    import { computed, onDeactivated, onMounted, reactive, ref } from 'vue';
     import { useI18n } from 'vue-i18n';
 
     import { Input } from '@/components/ui/input';
@@ -233,13 +233,11 @@
         setChatboxTwIndicator,
         chatboxInterval,
         chatboxNotify,
-        chatboxPageIndex,
         chatboxPreview,
         chatboxPages,
         chatboxPageSlots,
         chatboxPageHidden,
         initChatbox,
-        renderChatbox,
         sendChatboxNow,
         setChatboxEnabled,
         setChatboxAnimMs,
@@ -282,7 +280,6 @@
     }
 
     const pages = computed(() => chatboxPages.value);
-    const activeIndex = computed(() => chatboxPageIndex.value % Math.max(1, pages.value.length));
     const gameRunning = computed(() => game.isGameRunning);
     const preview = computed(() => chatboxPreview.value || '');
 
@@ -331,14 +328,24 @@
         const i = Math.min(focused.value, pages.value.length - 1);
         editPage(i, (pages.value[i] || '') + '{' + tok + '}');
     }
+    // applied when you leave the field or press Enter: the setters keep a number inside its limits, and doing that on every
+    // key turned a "15" into 35 while it was being typed
+    function onNumber(e, set, get) {
+        set(e.target.value);
+        e.target.value = get();
+    }
     // live typing sends every change as it happens; otherwise only the typing bubble shows until Enter
     function onManualInput() {
         if (chatboxLive.value) {
             liveTypeSend(manual.value);
         } else {
-            setTyping(true);
+            setTyping(!!manual.value.trim());
         }
     }
+    // going to another page with half a message must not leave the typing bubble on
+    onDeactivated(() => {
+        if (manual.value) setTyping(false);
+    });
     function sendManual() {
         if (!manual.value.trim()) {
             return;
@@ -419,9 +426,6 @@
         gap: 10px;
         padding: 4px;
         border-radius: 12px;
-    }
-    .nx-page.active {
-        background: color-mix(in oklch, var(--a-accent) 10%, transparent);
     }
     .nx-num {
         width: 20px;

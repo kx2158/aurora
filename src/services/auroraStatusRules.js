@@ -58,7 +58,7 @@ export const statusRules = ref({
 /** Live state per rule id: { phase: 'waiting'|'fallback'|'joined', since, until } for the cards. */
 export const ruleState = ref({});
 
-let loaded = false;
+let ready = null;
 const onlineNow = new Set();
 /** bumps whenever someone comes online or goes offline, so the cards can refresh */
 const onlineTick = ref(0);
@@ -68,11 +68,41 @@ let lastApplied = null; // what the rules last set, to notice manual changes
 let pausedByHand = false;
 let lastRuleRestores = true; // whether the rule that was in charge wants your old status back
 
-export async function initStatusRules() {
-    if (loaded) {
-        return;
+// Neon closed while a rule was in charge: remember what to put back, or your status would stay changed for good
+const BEFORE_KEY = 'Neon_statusBefore';
+let savedBefore = '';
+let settleUntil = 0;
+let beforeOwner = '';
+function rememberBefore() {
+    const text = before ? JSON.stringify({ userId: beforeOwner, before, lastApplied, restore: lastRuleRestores }) : '';
+    if (text === savedBefore) return;
+    savedBefore = text;
+    configRepository.setString(BEFORE_KEY, text);
+}
+async function recallBefore() {
+    try {
+        savedBefore = await configRepository.getString(BEFORE_KEY, '');
+        const s = savedBefore ? JSON.parse(savedBefore) : null;
+        const me = useUserStore().currentUser;
+        if (!s?.before || !me?.id || s.userId !== me.id) return;
+        ({ before, lastApplied } = s);
+        beforeOwner = me.id;
+        lastRuleRestores = s.restore !== false;
+        // the friend list is still filling in: give the rules a minute before deciding that nobody is online
+        settleUntil = Date.now() + 60000;
+        setTimeout(() => syncFromStore(), 61000);
+    } catch {
+        // nothing to put back
     }
-    loaded = true;
+}
+
+/** Loads the rules once. Friends that come online meanwhile wait for the same load instead of being checked against no rules. */
+export function initStatusRules() {
+    ready ??= load();
+    return ready;
+}
+
+async function load() {
     try {
         const saved = JSON.parse(await configRepository.getString(KEY, ''));
         if (saved && Array.isArray(saved.rules)) {
@@ -114,8 +144,14 @@ export async function initStatusRules() {
     } catch {
         // stores not ready yet, presence events will fill it in
     }
+    await recallBefore();
     save();
     watch(statusRules, save, { deep: true });
+    // switching the rules, or one of them, on or off counts right away
+    watch(
+        () => [statusRules.value.enabled, ...statusRules.value.rules.filter((r) => r.enabled).map((r) => r.id)].join(),
+        () => syncFromStore()
+    );
     startPeriodicCheck();
     try {
         const game = useGameStore();
@@ -159,6 +195,11 @@ function startPeriodicCheck() {
  */
 export async function syncFromStore() {
     if (!statusRules.value.enabled) {
+        // switched off: forget the running rules, apply() puts your status back
+        for (const rule of statusRules.value.rules) {
+            endRule(rule);
+        }
+        await apply();
         return;
     }
     try {
@@ -173,10 +214,11 @@ export async function syncFromStore() {
     }
     onlineTick.value++;
     for (const rule of statusRules.value.rules) {
+        const st = ruleState.value[rule.id];
         if (!rule.enabled) {
+            if (st) endRule(rule);
             continue;
         }
-        const st = ruleState.value[rule.id];
         if (anyOnline(rule) && !st) {
             startWaiting(rule);
         } else if (!anyOnline(rule) && st) {
@@ -329,10 +371,6 @@ function desired() {
             return { status: rule.fallbackStatus, desc: rule.fallbackDesc, rule };
         }
         if (st.phase === 'joined') {
-            const avoid = statusRules.value.avoid;
-            if ((avoid.people.length || avoid.langs?.length) && anyOnline(avoid)) {
-                return { status: avoid.status, desc: avoid.desc, rule };
-            }
             if (rule.joinedStatus === 'keep') {
                 return { keep: true, rule };
             }
@@ -342,10 +380,23 @@ function desired() {
     return null;
 }
 
-async function apply() {
+let applyQueue = Promise.resolve();
+/** One at a time: friends come online in bursts, and a second look while the first change is on its way took it for a change by hand. */
+function apply() {
+    applyQueue = applyQueue.then(applyNow).then(rememberBefore).catch((e) => console.error('status rules', e));
+    return applyQueue;
+}
+
+async function applyNow() {
     const me = useUserStore().currentUser;
     if (!me?.id) {
         return;
+    }
+    if (before && beforeOwner !== me.id) {
+        // you switched accounts: the old status belongs to the other one
+        before = null;
+        lastApplied = null;
+        pausedByHand = false;
     }
     // you changed your status yourself since the rules last did: stay out of it
     if (lastApplied && me.status !== lastApplied.status) {
@@ -353,6 +404,9 @@ async function apply() {
     }
     const want = desired();
     if (!want) {
+        if (Date.now() < settleUntil) {
+            return;
+        }
         // nothing active any more: put your status back if the last rule asked for that
         if (before && !pausedByHand && lastRuleRestores) {
             const prev = before;
@@ -372,6 +426,7 @@ async function apply() {
     }
     if (!before) {
         before = { status: me.status, statusDescription: me.statusDescription || '' };
+        beforeOwner = me.id;
     }
     if (me.status === want.status && (!want.desc || me.statusDescription === want.desc)) {
         lastApplied = { status: want.status };
@@ -381,8 +436,15 @@ async function apply() {
     if (want.desc) {
         params.statusDescription = want.desc;
     }
+    const earlier = lastApplied;
     lastApplied = { status: want.status };
-    await userRequest.saveCurrentUser(params).catch(() => {});
+    try {
+        await userRequest.saveCurrentUser(params);
+    } catch (e) {
+        // VRChat refused: your status is still the old one, so do not mistake that for a change by hand
+        lastApplied = earlier;
+        console.warn('status rules', e);
+    }
 }
 
 /** A friend came online or went offline (from the friend presence code). */

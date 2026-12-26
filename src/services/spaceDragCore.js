@@ -49,23 +49,12 @@ export function dragState(status, settings, inVr = true) {
     if (!inVr) return settings?.enabled ? 'waiting' : 'off';
     if (!settings?.enabled && !status.running) return 'off';
     if (!status.running) return 'starting';
-    if (!settings?.enabled || status.enabled === false) return 'off';
+    if (!settings?.enabled) return 'off';
     if (status.error) return 'error';
     if (!status.steamVr) return 'no-steamvr';
     if (status.dragging) return 'dragging';
     if (!status.bound) return 'unbound';
     return 'ready';
-}
-
-/**
- * The SteamVR dashboard switch flips "enabled" inside the helper. Returns the value Neon should adopt, or null
- * when there is nothing to adopt: no live status, same value, or Neon changed it itself a moment ago (the helper's
- * status lags the settings file by about a second).
- */
-export function enabledFromStatus(status, settings, msSinceLocalChange) {
-    if (!status || !status.running || typeof status.enabled !== 'boolean') return null;
-    if (msSinceLocalChange < 3000) return null;
-    return status.enabled === settings?.enabled ? null : status.enabled;
 }
 
 /** Space drag only makes sense while VRChat itself is running in VR: not on the desktop, not with SteamVR alone. */

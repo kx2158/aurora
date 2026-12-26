@@ -210,9 +210,6 @@ export function removeExternalIntegrations(match) {
     }
 }
 
-/** Integrations that exist in other chatbox apps but are not built yet. */
-export const COMING_SOON = ['Twitch', 'TikTok', 'Discord', 'Spotify (account)', 'Soundpad', 'VR gear battery'];
-
 export const state = reactive({});
 export const mediaSessions = ref([]);
 const weather = ref('');
@@ -242,9 +239,14 @@ export async function initIntegrations() {
     }
     ensureDefaults();
     watch(state, () => configRepository.setString(KEY, JSON.stringify(state)), { deep: true });
-    watch(() => [state.weather?.city, state.weather?.enabled, state.weather?.fahrenheit], startWeather);
+    // wait until you stop typing the city, every look up goes over the network
+    let weatherWait = null;
+    watch(() => [state.weather?.city, state.weather?.enabled, state.weather?.fahrenheit, state.weather?.auto], () => {
+        clearTimeout(weatherWait);
+        weatherWait = setTimeout(startWeather, 800);
+    });
     watch(() => sysInfo.value, trackMedia);
-    watch(() => state.medialink?.enabled, startMediaPoll);
+    watch(() => [state.medialink?.enabled, chatboxEnabled.value, useGameStore().isGameRunning], startMediaPoll);
     // nvidia-smi is only started while the chatbox shows GPU or VRAM
     const syncGpu = () => {
         const c = state.components;
@@ -339,7 +341,8 @@ async function pollMedia() {
 function startMediaPoll() {
     clearInterval(mediaTimer);
     mediaTimer = null;
-    if (state.medialink?.enabled) {
+    // only the chatbox in VRChat needs it to the second, for everything else the system snapshot is quick enough
+    if (state.medialink?.enabled && chatboxEnabled.value && useGameStore().isGameRunning) {
         pollMedia();
         mediaTimer = setInterval(pollMedia, 1000);
     }
@@ -444,7 +447,9 @@ export function cleanArtist(artist, sessionId) {
     return a.split(/\s[\u2014\u2013-]\s/)[0].trim();
 }
 
+let weatherRun = 0;
 async function fetchWeather() {
+    const run = ++weatherRun;
     const w = state.weather;
     if (!w?.enabled || !w.city) {
         weather.value = '';
@@ -452,6 +457,9 @@ async function fetchWeather() {
     }
     try {
         const geo = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&name=${encodeURIComponent(w.city)}`)).json();
+        if (run !== weatherRun) {
+            return; // the city or the unit changed meanwhile
+        }
         const place = geo?.results?.[0];
         if (!place) {
             weather.value = '';
@@ -465,11 +473,15 @@ async function fetchWeather() {
             )
         ).json();
         const c = data?.current;
-        if (c) {
+        if (c && run === weatherRun) {
             weather.value = `${Math.round(c.temperature_2m)}\u00b0${useF ? 'F' : 'C'}`;
         }
     } catch {
-        weather.value = '';
+        // no network yet (Neon starts with Windows): try again soon, not in 15 minutes
+        if (run === weatherRun) {
+            weather.value = '';
+            setTimeout(() => run === weatherRun && fetchWeather(), 60000);
+        }
     }
 }
 function startWeather() {
@@ -488,7 +500,7 @@ function minutesSince(ms) {
     return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
 }
 
-function lineFor(id, statusText) {
+function lineFor(id) {
     const s = state[id];
     const external = externalRenderers.get(id);
     if (external) {
@@ -501,8 +513,6 @@ function lineFor(id, statusText) {
     }
     const info = sysInfo.value || {};
     switch (id) {
-        case 'status':
-            return statusText;
         case 'window': {
             const inVr = !useGameStore().isGameNoVR;
             if (inVr) return s.vrText;
@@ -557,7 +567,6 @@ function lineFor(id, statusText) {
     }
 }
 
-/** Builds the chatbox text from every enabled integration. statusText is the current Personal status page. */
 /** Typewriter: shows only the first part of a status line (reveal 0 to 1); null shows all of it. */
 function maskStatus(text, reveal) {
     return reveal == null ? text : revealText(text, reveal);
@@ -600,7 +609,7 @@ function compose(counter = 0, reveal = null) {
                 put(chatboxPageSlots.value[i] || 'rotate', maskStatus(renderChatbox(page), reveal));
             });
         } else {
-            put(state[def.id].slot, lineFor(def.id, ''));
+            put(state[def.id].slot, lineFor(def.id));
         }
     }
     const lines = [...top];
@@ -617,4 +626,3 @@ export function setSlot(id, slot) {
     }
 }
 
-export { chatboxEnabled };

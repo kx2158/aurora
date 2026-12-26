@@ -77,6 +77,7 @@
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
 
+    import AuroraIcon from '@/components/AuroraIcon.vue';
     import { Switch } from '@/components/ui/switch';
     import { buildStarterPrompt, CONNECTORS } from '@/services/moduleGuide';
     import { initModules, installModule, modulePanels, moduleOpts, modules, removeModule, setModuleEnabled, setModuleOption } from '@/services/auroraModules';

@@ -268,7 +268,7 @@
                 <label class="flex items-center gap-3 mb-2">
                     <button
                         type="button"
-                        class="a-switch"
+                        class="a-toggle"
                         :class="{ on: instanceWatch.autoName }"
                         :aria-pressed="instanceWatch.autoName"
                         @click="instanceWatch.autoName = !instanceWatch.autoName"></button>
@@ -348,7 +348,7 @@
 </template>
 
 <script setup>
-    import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+    import { onActivated, onDeactivated, onMounted, ref, watch } from 'vue';
     import { useI18n } from 'vue-i18n';
 
     import AuroraIcon from '../../components/AuroraIcon.vue';
@@ -398,9 +398,14 @@
         initStatusRules();
         initInstanceWatch();
         initAutoInvite();
+    });
+    // the page is kept when you leave it, so only tick while it is on screen
+    onActivated(() => {
+        now.value = Date.now();
+        clearInterval(tick);
         tick = setInterval(() => (now.value = Date.now()), 1000);
     });
-    onBeforeUnmount(() => clearInterval(tick));
+    onDeactivated(() => clearInterval(tick));
     // people picked from the list get their default invite limit
     watch(() => autoInvite.value.people.length, () => normalizePeople(autoInvite.value.people));
 

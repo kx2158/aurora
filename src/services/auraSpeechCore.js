@@ -4,8 +4,11 @@
 
 export const CHATBOX_LIMIT = 144;
 
-/** The name SteamVR gives the headset's microphone when it streams the headset to the PC. */
-export const STEAM_MIC_MATCH = 'steam streaming microphone';
+/**
+ * The name SteamVR gives the headset's microphone when it streams the headset to the PC. Windows' list cuts names at 31
+ * characters, so "Microphone (Steam Streaming Microphone)" arrives as "Microphone (Steam Streaming Mic".
+ */
+const STEAM_MIC_MATCH = 'steam streaming mic';
 
 /**
  * Which microphone speech to text should use. With auto on: in VR the Steam Streaming Microphone (if Windows lists
@@ -33,15 +36,6 @@ export function sttPhase(status) {
 /** True when the helper has produced a result we have not handled yet. */
 export function hasNewResult(lastSeenId, status) {
     return !!status && Number.isFinite(status.resultId) && status.resultId > lastSeenId && String(status.text || '').trim() !== '';
-}
-
-/** The text as it goes to the VRChat chatbox: trimmed and cut at its length limit, at a word where possible. */
-export function toChatboxText(text, limit = CHATBOX_LIMIT) {
-    const t = String(text || '').replace(/\s+/g, ' ').trim();
-    if (t.length <= limit) return t;
-    const cut = t.slice(0, limit);
-    const space = cut.lastIndexOf(' ');
-    return (space > limit * 0.6 ? cut.slice(0, space) : cut).trim();
 }
 
 /** How often to ask the helper how it is doing: quick while something is going on, never when idle. */

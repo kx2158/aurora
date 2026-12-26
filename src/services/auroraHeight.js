@@ -58,6 +58,7 @@ export const HEIGHT_PRESETS = [
 
 let loaded = false;
 let sendTimer = null;
+let joinTimers = [];
 let lastSendAt = 0;
 
 export async function initHeight() {
@@ -121,6 +122,12 @@ function send() {
 
 /** Sets your height. Slider drags are sent at most about 12 times a second, the last value always arrives. */
 export function setHeight(m) {
+    // you picked one yourself: the height for entering an instance must not put it back seconds later
+    joinTimers.forEach(clearTimeout);
+    applyHeight(m);
+}
+
+function applyHeight(m) {
     height.value = tidy(clamp(m));
     clearTimeout(sendTimer);
     const wait = 80 - (Date.now() - lastSendAt);
@@ -148,8 +155,6 @@ export function setNormalHeight(m = height.value) {
 export const toSlider = (m) => Math.log10(clamp(m));
 export const fromSlider = (v) => 10 ** Number(v);
 
-let joinTimers = [];
-
 /**
  * Called when you enter an instance. VRChat can reset or keep a stale eye height while the avatar loads, so the
  * height is sent a few times over the first seconds. Does nothing if the option is off.
@@ -160,7 +165,7 @@ export async function applyJoinHeight() {
     joinTimers.forEach(clearTimeout);
     joinTimers = [2500, 7000, 14000].map((ms) =>
         setTimeout(() => {
-            if (joinHeight.value.enabled) setHeight(joinHeight.value.m);
+            if (joinHeight.value.enabled) applyHeight(joinHeight.value.m);
         }, ms)
     );
 }

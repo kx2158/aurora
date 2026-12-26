@@ -42,7 +42,8 @@ export const sttTyping = ref(true);
 export const sttFillers = ref(true);
 let typingOn = false;
 
-let seenId = 0;
+/** The last result that was handled; null until the first report, which can hold a line from before this page loaded. */
+let seenId = null;
 let timer = null;
 let loaded = false;
 
@@ -110,7 +111,8 @@ function watchWhereYouPlay() {
     if (watching) return;
     watching = true;
     const g = useGameStore();
-    watch(() => [g.isGameRunning, g.isGameNoVR], () => applyDevice());
+    // the headset's microphone often only shows up in Windows once SteamVR runs, so read the list again
+    watch(() => [g.isGameRunning, g.isGameNoVR], () => refreshDevices());
 }
 
 export async function setSttDevice(name) {
@@ -219,12 +221,11 @@ export async function refreshStt() {
         const status = JSON.parse(await fn());
         sttStatus.value = status;
         syncTyping(status);
-        if (hasNewResult(seenId, status)) {
+        if (seenId === null) {
+            seenId = Number(status.resultId) || 0;
+        } else if (hasNewResult(seenId, status)) {
             seenId = status.resultId;
             handleResult(status);
-        } else if (Number.isFinite(status.resultId) && seenId === 0) {
-            // the helper may have an old result from before this page loaded: do not send it
-            seenId = status.resultId;
         }
     } catch {
         // the helper is not ready
@@ -256,7 +257,7 @@ function pump() {
     // when more lines are waiting (you keep talking), each one goes by faster so the box does not fall behind
     const hold = Math.round(holdForText(line, sttHoldScale.value) * (queue.length > 0 ? 0.6 : 1));
     try {
-        sendChatboxNow(line, false, hold, sttSound.value);
+        sendChatboxNow(line, hold, sttSound.value);
     } catch (e) {
         console.error('speech to chatbox failed', e);
     }
@@ -276,12 +277,12 @@ export async function downloadSttModel() {
     await refreshStt();
 }
 
-export async function startStt() {
+async function startStt() {
     await api('SttStart')?.();
     await refreshStt();
 }
 
-export async function stopStt(transcribe = true) {
+async function stopStt(transcribe = true) {
     await api('SttStop')?.(transcribe);
     await refreshStt();
 }

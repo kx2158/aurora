@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHATBOX_LIMIT, cleanHallucination, hasNewResult, holdForText, removeFillers, inferQuestion, pollDelay, splitForChatbox, sttPhase, toChatboxText } from '../auraSpeechCore.js';
+import { CHATBOX_LIMIT, cleanHallucination, hasNewResult, holdForText, removeFillers, inferQuestion, pollDelay, splitForChatbox, sttPhase } from '../auraSpeechCore.js';
 
 describe('sttPhase', () => {
     it('tells what the card should show', () => {
@@ -20,22 +20,6 @@ describe('hasNewResult', () => {
         expect(hasNewResult(1, { resultId: 1, text: 'hello' })).toBe(false);
         expect(hasNewResult(0, { resultId: 1, text: '   ' })).toBe(false);
         expect(hasNewResult(0, null)).toBe(false);
-    });
-});
-
-describe('toChatboxText', () => {
-    it('trims and squeezes spaces', () => {
-        expect(toChatboxText('  hello   there \n')).toBe('hello there');
-    });
-    it('cuts at the chatbox limit, on a word when it can', () => {
-        const long = 'word '.repeat(60);
-        const out = toChatboxText(long);
-        expect(out.length).toBeLessThanOrEqual(CHATBOX_LIMIT);
-        expect(out.endsWith('word')).toBe(true);
-        expect(toChatboxText('x'.repeat(300)).length).toBe(CHATBOX_LIMIT);
-    });
-    it('is empty for nothing', () => {
-        expect(toChatboxText(undefined)).toBe('');
     });
 });
 
@@ -137,6 +121,10 @@ describe('pickSttDevice', () => {
     it('uses the Steam microphone in VR and the Windows default on desktop', () => {
         expect(pickSttDevice({ auto: true, vr: true, devices, chosen: 'Microphone (Realtek)' })).toBe('Microphone (Steam Streaming Microphone)');
         expect(pickSttDevice({ auto: true, vr: false, devices, chosen: 'Microphone (Realtek)' })).toBe('');
+    });
+    it('knows it by the shortened name Windows gives', () => {
+        const cutOff = [{ index: 0, name: 'Microphone (Steam Streaming Mic' }];
+        expect(pickSttDevice({ auto: true, vr: true, devices: cutOff, chosen: '' })).toBe('Microphone (Steam Streaming Mic');
     });
     it('falls back to the chosen microphone when Windows has no Steam one', () => {
         expect(pickSttDevice({ auto: true, vr: true, devices: [devices[0]], chosen: 'Microphone (Realtek)' })).toBe('Microphone (Realtek)');

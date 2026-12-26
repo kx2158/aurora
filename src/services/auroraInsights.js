@@ -96,13 +96,19 @@ export async function loadInsights({ rangeDays = 30, friendIds = new Set(), frie
         { '@since': since },
         (r) => ({ id: r[0], name: r[1], time: Number(r[2]) || 0, instances: Number(r[3]) || 0 })
     );
+    const [uniquePeople = 0] = await rowsOf(
+        `SELECT COUNT(DISTINCT user_id) FROM gamelog_join_leave
+         WHERE type = 'OnPlayerLeft' AND created_at >= @since AND user_id LIKE 'usr_%'`,
+        { '@since': since },
+        (r) => Number(r[0]) || 0
+    );
     const topFriends = together.filter((p) => friendIds.has(p.id)).slice(0, 10);
 
     const metRows = await rowsOf(
-        `SELECT substr(created_at, 1, 10), COUNT(DISTINCT user_id)
+        `SELECT date(created_at, 'localtime'), COUNT(DISTINCT user_id)
          FROM gamelog_join_leave
          WHERE type = 'OnPlayerJoined' AND created_at >= @since AND user_id LIKE 'usr_%'
-         GROUP BY substr(created_at, 1, 10)`,
+         GROUP BY date(created_at, 'localtime')`,
         { '@since': new Date(now - dayCount * DAY).toISOString() },
         (r) => ({ day: r[0], n: Number(r[1]) || 0 })
     );
@@ -160,7 +166,7 @@ export async function loadInsights({ rangeDays = 30, friendIds = new Set(), frie
         worldCount: topWorlds.length,
         topFriends,
         peopleMet,
-        uniquePeople: together.length,
+        uniquePeople,
         onlineByHour,
         growth
     };

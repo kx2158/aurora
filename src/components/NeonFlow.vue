@@ -25,6 +25,7 @@
     let time = 40 + Math.random() * 200;
     let last = 0;
     let timer = null;
+    let frame = 0;
 
     function draw() {
         const el = cv.value;
@@ -52,10 +53,14 @@
         time += Math.min(0.25, (now - last) / 1000) * (look.motion === 'lively' ? 2.2 : 1);
         last = now;
         draw();
-        timer = setTimeout(() => requestAnimationFrame(step), wait);
+        timer = setTimeout(() => (frame = requestAnimationFrame(step)), wait);
+    }
+    function rest() {
+        clearTimeout(timer);
+        cancelAnimationFrame(frame); // or every wake in that short moment would leave one more loop running
     }
     function wake() {
-        clearTimeout(timer);
+        rest();
         last = performance.now();
         draw();
         step();
@@ -69,7 +74,7 @@
         reduce.addEventListener('change', wake);
     });
     onBeforeUnmount(() => {
-        clearTimeout(timer);
+        rest();
         for (const e of ['focus', 'blur']) window.removeEventListener(e, wake);
         document.removeEventListener('visibilitychange', wake);
         reduce.removeEventListener('change', wake);

@@ -111,7 +111,7 @@
 </template>
 
 <script setup>
-    import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+    import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
     import { storeToRefs } from 'pinia';
     import { Archive, Lock, LockOpen, Trash2, Upload } from 'lucide-vue-next';
     import { toast } from 'vue-sonner';
@@ -122,14 +122,15 @@
     import Emoji from '../../components/Emoji.vue';
     import { miscRequest, vrcPlusIconRequest, vrcPlusImageRequest } from '../../api';
     import { listVault, newKey, paramsFor, removeVault, restoreMissing, saveVault } from '../../services/stickerVault';
-    import { takePendingSticker } from '../../services/stickerHandoff';
+    import { pendingStickerFile, takePendingSticker } from '../../services/stickerHandoff';
+    import { guessType, isVideoType } from '../../services/stickerSheet';
     import { useGalleryStore, useUserStore } from '../../stores';
 
     const { t } = useI18n();
     const router = useRouter();
     const route = useRoute();
     // the Stickers and Emoji sidebar tabs share this page
-    const kind = computed(() => (route.name === 'emoji' ? 'emoji' : 'sticker'));
+    const kind = ref(route.name === 'emoji' ? 'emoji' : 'sticker');
     const galleryStore = useGalleryStore();
     const { stickerTable, emojiTable, galleryDialogStickersLoading } = storeToRefs(galleryStore);
     const { refreshStickerTable, refreshEmojiTable, handleStickerAdd } = galleryStore;
@@ -143,10 +144,35 @@
             items: emojiTable.value.filter((e) => e.frames)
         }
     ]);
-    const { isLocalUserVrcPlusSupporter } = storeToRefs(useUserStore());
+    const { isLocalUserVrcPlusSupporter, currentUser } = storeToRefs(useUserStore());
 
-    // a file dropped on the Gallery's Stickers tab arrives here
-    const initial = ref(takePendingSticker());
+    const initial = ref(null);
+    // the page is kept when you leave it: other pages must not switch the maker (and lose what is in it)
+    watch(
+        () => route.name,
+        (name) => {
+            const next = name === 'emoji' ? 'emoji' : name === 'stickers' ? 'sticker' : kind.value;
+            if (next === kind.value) return;
+            initial.value = null;
+            kind.value = next;
+        }
+    );
+    // a file dropped on the Gallery's Stickers tab arrives here, the first time and every time after that
+    watch(
+        pendingStickerFile,
+        () => {
+            const file = takePendingSticker();
+            if (!file) return;
+            const type = guessType(file.name, file.type);
+            if (isVideoType(type) || type === 'image/gif') {
+                // stickers are still pictures, moving ones belong in the Emoji tab
+                kind.value = 'emoji';
+                router.replace({ name: 'emoji' });
+            }
+            initial.value = file;
+        },
+        { immediate: true }
+    );
 
     const fileUrl = (image) => image.versions?.[image.versions.length - 1]?.file?.url || '';
 
@@ -205,6 +231,7 @@
         return base64;
     }
 
+    /** @returns {Promise<boolean>} true when there is a copy on this computer now */
     async function keep(image, locked = false) {
         try {
             const existing = vault.value.find((r) => r.fileId === image.id);
@@ -218,13 +245,16 @@
                     params: paramsFor(image),
                     base64: await copyOf(image),
                     locked,
+                    ownerId: currentUser.value?.id,
                     savedAt: Date.now()
                 });
             }
             await loadVault();
+            return true;
         } catch (err) {
             console.error('sticker vault: keep failed', err);
             toast.error(t('message.upload.error'));
+            return false;
         }
     }
 
@@ -260,7 +290,8 @@
                     toast.error(t('view.sticker_maker.all_locked'));
                     return;
                 }
-                await keep(victim);
+                // without a copy it would be gone for good
+                if (!(await keep(victim))) return;
                 await miscRequest.deleteFile(victim.id);
                 const i = table.findIndex((f) => f.id === victim.id);
                 if (i !== -1) table.splice(i, 1);
@@ -268,7 +299,7 @@
                 if (old) await saveVault({ ...old, fileId: null });
             }
             const args = await uploadCopy(rec);
-            await saveVault({ ...rec, fileId: args.json.id });
+            await saveVault({ ...rec, fileId: args.json.id, ownerId: currentUser.value?.id });
             onUploaded(args, !isSticker);
             await loadVault();
             toast.success(t('message.upload.success'));
@@ -282,6 +313,8 @@
 
     // locked stickers that vanished from the account (deleted on the website, say) are uploaded again
     async function checkLocks() {
+        // not while a sticker is being swapped: its old file is already gone, its new one not yet written down
+        if (vaultBusy.value || !currentUser.value?.id) return;
         try {
             if (!vault.value.some((r) => r.locked && r.fileId)) return;
             const present = new Set();
@@ -289,7 +322,7 @@
                 const res = await vrcPlusIconRequest.getFileList({ n: 100, tag });
                 for (const f of res.json) present.add(f.id);
             }
-            const restored = await restoreMissing(present, async (rec) => (await uploadCopy(rec)).json.id);
+            const restored = await restoreMissing(present, async (rec) => (await uploadCopy(rec)).json.id, currentUser.value?.id);
             if (restored) {
                 toast.success(t('view.sticker_maker.restored', { n: restored }));
                 refreshAll();

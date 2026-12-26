@@ -47,6 +47,15 @@ export async function initMusicMic() {
     } catch {
         // keep defaults
     }
+    try {
+        // the window reloaded while the mix kept running in the Windows app
+        if (JSON.parse(await AppApi.NeonMusicMicStatus()).running) {
+            wanted = true;
+            mm.value.running = true;
+        }
+    } catch {
+        // not available on this platform
+    }
     refreshAudioLists();
 }
 
@@ -119,14 +128,62 @@ export function setMm(key, value) {
         sendBass();
     } else if (mm.value.running && (key === 'musicVol' || key === 'micVol')) {
         sendVolumes();
-    } else if (mm.value.running && (key === 'app' || key === 'mic' || key === 'out' || key === 'latency')) {
+    } else if (wanted && (key === 'app' || key === 'mic' || key === 'out' || key === 'latency')) {
         // changing what is shared restarts the mix, an empty app means microphone only
         startMusicMic();
     }
 }
 
-export async function startMusicMic() {
+/** What was asked for last: on or off. Starting takes a moment, so quick presses are worked off one after another. */
+let wanted = false;
+let dirty = false;
+let working = null;
+
+export function startMusicMic() {
+    wanted = true;
+    return catchUp();
+}
+
+function catchUp() {
+    dirty = true;
+    working ??= (async () => {
+        await null; // so `working` is set before anything below can fail
+        try {
+            while (dirty) {
+                dirty = false;
+                if (wanted) {
+                    await startMix();
+                } else {
+                    await AppApi.NeonMusicMicStop();
+                    mm.value.running = false;
+                }
+            }
+        } catch (e) {
+            wanted = false;
+            mm.value.running = false;
+            mm.value.error = String(e?.message || e);
+        } finally {
+            working = null;
+        }
+    })();
+    return working;
+}
+
+/** The input side of VB-Cable, if it is installed: that is where the mix has to go to reach VRChat. */
+export function findCable(devices) {
+    return (devices || []).find((d) => /^cable.*\binput\b/i.test(d?.name || ''))?.id || '';
+}
+
+async function startMix() {
     mm.value.error = '';
+    if (!mm.value.out) {
+        await refreshAudioLists();
+        const cable = findCable(audioDevices.value.render);
+        if (cable) {
+            mm.value.out = cable;
+            save();
+        }
+    }
     const m = mm.value;
     const ok = await AppApi.NeonMusicMicStart(
         JSON.stringify({
@@ -146,6 +203,7 @@ export async function startMusicMic() {
     );
     mm.value.running = !!ok;
     if (!ok) {
+        wanted = false;
         try {
             mm.value.error = JSON.parse(await AppApi.NeonMusicMicStatus()).error || 'Could not start.';
         } catch {
@@ -155,12 +213,13 @@ export async function startMusicMic() {
 }
 
 export function stopMusicMic() {
-    AppApi.NeonMusicMicStop();
+    wanted = false;
     mm.value.running = false;
+    return catchUp();
 }
 
 export function toggleMusicMic() {
-    return mm.value.running ? stopMusicMic() : startMusicMic();
+    return wanted ? stopMusicMic() : startMusicMic();
 }
 
 /** For the VR button: switch to the next app that is making sound. */
@@ -171,10 +230,8 @@ export async function nextMusicSource() {
         return;
     }
     const i = apps.indexOf(mm.value.app);
+    // restarts the mix by itself when it is running
     setMm('app', apps[(i + 1) % apps.length]);
-    if (mm.value.running) {
-        await startMusicMic();
-    }
 }
 
 export function nudgeMusicVolume(delta) {
@@ -199,24 +256,24 @@ setInterval(async () => {
 
 /** Starts the mic mix when VRChat opens (if "auto start" is on) and stops it when VRChat closes. */
 export function watchGameForMic(isRunning) {
+    // with nothing picked yet there is nothing to mix, and trying would only show an error
+    const autoStart = () => {
+        if (isRunning() && mm.value.autoStart && !wanted && (mm.value.app || mm.value.mic)) startMusicMic();
+    };
     let was = isRunning();
     setInterval(() => {
         const now = isRunning();
         if (now === was) return;
         was = now;
-        if (now && mm.value.autoStart && !mm.value.running) {
+        if (now) {
             // give VRChat a few seconds to open its audio devices first
-            setTimeout(() => {
-                if (!mm.value.running) startMusicMic();
-            }, 6000);
-        } else if (!now && mm.value.autoStart && mm.value.running) {
+            setTimeout(autoStart, 6000);
+        } else if (mm.value.autoStart && wanted) {
             stopMusicMic();
         }
     }, 2000);
     // VRChat was already running when Neon opened
     if (was) {
-        setTimeout(() => {
-            if (mm.value.autoStart && !mm.value.running) startMusicMic();
-        }, 8000);
+        setTimeout(autoStart, 8000);
     }
 }

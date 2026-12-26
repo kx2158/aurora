@@ -31,10 +31,10 @@ function persist() {
 
 /** Called when VRChat reports a new friend. */
 export async function queueNewFriend(id, name) {
+    await initPendingNotes();
     if (!id || pendingNotes.value.some((f) => f.id === id)) {
         return;
     }
-    await initPendingNotes();
     pendingNotes.value = [{ id, name: name || 'a new friend', at: Date.now() }, ...pendingNotes.value];
     persist();
 }
